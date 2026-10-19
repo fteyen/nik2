@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Niki Neo: Niki von oben, mit Blick nach rechts, auf einem Zahnrad-Feld -->
+  <defs>
+    <linearGradient id="k" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a7bf0"/><stop offset="1" stop-color="#1a52c4"/></linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="#ffd45c"/>
+  <rect x="2.5" y="2.5" width="59" height="59" rx="12" fill="none" stroke="#e09a10" stroke-width="3"/>
+  <g transform="translate(29 32) scale(1.45)">
+    <rect x="-13" y="-19" width="22" height="6" rx="3" fill="#2b3340"/>
+    <rect x="-13" y="13" width="22" height="6" rx="3" fill="#2b3340"/>
+    <rect x="-16" y="-15" width="29" height="30" rx="8" fill="url(#k)" stroke="#0f2f6e" stroke-width="2"/>
+    <rect x="2" y="-11" width="9" height="22" rx="3.5" fill="#fff"/>
+    <circle cx="8" cy="-5" r="2.8" fill="#0f2f6e"/>
+    <circle cx="8" cy="5" r="2.8" fill="#0f2f6e"/>
+    <path d="M14 -7 L21 0 L14 7 Z" fill="#ffcc00" stroke="#0f2f6e" stroke-width="1.5" stroke-linejoin="round"/>
+  </g>
+</svg>
