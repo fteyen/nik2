@@ -61,6 +61,12 @@ body.ohne-spielfeld #weltbereich { width: max-content; max-width: 340px; }
 #immer-label { display: flex; align-items: center; gap: 4px; padding: 6px 6px 8px; font-size: 12px; line-height: 1.2; border-bottom: 1px solid #c4c4c4; margin-bottom: 4px; cursor: pointer; }
 #programmbereich { display: flex; flex-direction: column; min-height: 300px; }
 #programm { flex: 1; min-height: 0; }
+.kurzschrift { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; padding: 8px; border-top: 1px solid #d6dce6; background: #f7f9fc; }
+.kurzschrift label { font-weight: 600; }
+#kurz { flex: 1; min-width: 200px; font: 15px ui-monospace, Consolas, monospace; padding: 6px 8px; border: 1px solid #b8c0cc; border-radius: 6px; }
+#kurz:focus { outline: 2px solid var(--knopf); outline-offset: 0; }
+#kurz-fehler { flex-basis: 100%; margin: 0; color: var(--fehler); font-weight: 600; }
+#kurz-fehler:empty { display: none; }
 .nikiKategorie .blocklyFlyoutLabelText { visibility: hidden; }
 .nikiTrennlinie { stroke-width: 3; stroke-linecap: round; stroke-dasharray: 1 7; }
 #weltbereich { padding: 12px 16px; overflow-y: auto; overflow-x: hidden; }
@@ -142,6 +148,7 @@ body.ohne-spielfeld #weltbereich { width: max-content; max-width: 340px; }
   input[type="range"] { height: 32px; }
   .werkzeuge input[type="number"] { min-height: 40px; font-size: 16px; }
   #immer-label { min-height: 44px; }
+  #kurz { min-height: 44px; font-size: 16px; }
   body .vorrat-box .pfeil { min-width: 48px; min-height: 48px; font-size: 18px; }
 }
 @media (max-width: 900px) {

@@ -4,6 +4,7 @@ import { definiereBloecke, passeBlockTexteAn, werkzeugkasten } from "./blocks";
 import { Interpreter, NikiFehler, type Schritt } from "./interpreter";
 import { registriereKlappKnopf } from "./klappen";
 import { setzeToene, tonAnstossen, tonAufnehmen, tonZiel } from "./toene";
+import { KurzschriftFehler, vonKurzschrift, zuKurzschrift } from "./kurzschrift";
 import { ladeLevelText, zeigeLevelwahl } from "./levelwahl";
 import { registriereToolbox, setzeImmerAnzeigen, toolboxPlugins } from "./toolbox";
 import { WeltAnsicht } from "./view";
@@ -123,6 +124,8 @@ function zeichne(animiert = false): void {
 function ladeProgramm(xml: string): void {
   workspace.clear();
   Blockly.Xml.domToWorkspace(Blockly.utils.xml.textToDom(xml), workspace);
+  kurzGeaendert = false;
+  zeigeKurzschrift();
 }
 
 function programmXml(): string {
@@ -338,6 +341,45 @@ $("neu").addEventListener("click", () => {
   ladeProgramm(LEERES_PROGRAMM);
   zumAnfang();
 });
+
+// Kurzschrift unter den Blöcken: zeigt das Programm laufend an; Eintippen und „In Blöcke“ (oder Enter)
+// ersetzt das Programm. Esc verwirft die Eingabe.
+const kurzFeld = $<HTMLInputElement>("kurz");
+const kurzFehler = $<HTMLParagraphElement>("kurz-fehler");
+let kurzGeaendert = false;
+function zeigeKurzschrift(): void {
+  if (kurzGeaendert) return;
+  kurzFeld.value = zuKurzschrift(programmXml());
+  kurzFehler.textContent = "";
+}
+function uebernimmKurzschrift(): void {
+  try {
+    const xml = vonKurzschrift(kurzFeld.value);
+    stoppe();
+    ladeProgramm(xml);
+    melde("Kurzschrift in Blöcke umgewandelt.");
+  } catch (e) {
+    if (!(e instanceof KurzschriftFehler)) throw e;
+    kurzFehler.textContent = `${e.message} (Stelle ${e.position + 1})`;
+    kurzFeld.focus();
+    kurzFeld.setSelectionRange(e.position, Math.min(kurzFeld.value.length, e.position + 1));
+  }
+}
+workspace.addChangeListener((e) => {
+  if (!e.isUiEvent) zeigeKurzschrift();
+});
+kurzFeld.addEventListener("input", () => {
+  kurzGeaendert = true;
+  kurzFehler.textContent = "";
+});
+kurzFeld.addEventListener("keydown", (e) => {
+  if (e.key === "Enter") uebernimmKurzschrift();
+  if (e.key === "Escape") {
+    kurzGeaendert = false;
+    zeigeKurzschrift();
+  }
+});
+$("kurz-umwandeln").addEventListener("click", uebernimmKurzschrift);
 
 // „Öffnen“ ist ein kleines Menü: mitgelieferte Level oder eine Datei vom Rechner.
 const oeffnenKnopf = $<HTMLButtonElement>("oeffnen");
