@@ -75,8 +75,9 @@ body.ohne-spielfeld #weltbereich { width: max-content; max-width: 340px; }
 #kurz:focus { outline: 2px solid var(--knopf); outline-offset: 0; }
 #kurz-fehler { flex-basis: 100%; margin: 0; color: var(--fehler); font-weight: 600; }
 #kurz-fehler:empty { display: none; }
-.nikiKategorie .blocklyFlyoutLabelText { visibility: hidden; }
-.nikiTrennlinie { stroke-width: 3; stroke-linecap: round; stroke-dasharray: 1 7; }
+/* Kategorie-Trenner: farbiges Etikett mit dem Namen, daneben eine dünne Linie in derselben Farbe */
+.nikiKategorie .blocklyFlyoutLabelText { fill: #fff !important; font-weight: 700; font-size: 12.5px; letter-spacing: 0.05em; dominant-baseline: central; }
+.nikiTrennlinie { stroke-width: 2; stroke-linecap: round; opacity: 0.45; }
 #weltbereich { padding: 12px 16px; overflow-y: auto; overflow-x: hidden; }
 .werkzeuge { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-bottom: 8px; }
 .werkzeuge input[type="number"] { width: 4em; }

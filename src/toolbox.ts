@@ -54,7 +54,8 @@ class NikiFlyout extends ContinuousFlyout {
     return 1;
   }
 
-  /** Zeichnet an jeder (unsichtbaren) Kategorie-Überschrift außer der ersten eine Linie in der Kategoriefarbe. */
+  /** Jede Kategorie-Überschrift wird zum farbigen Etikett mit dem Namen, rechts daneben läuft eine dünne Linie
+   *  in derselben Farbe bis zum Rand der Blockauswahl. */
   override show(inhalt: Blockly.utils.toolbox.FlyoutDefinition | string): void {
     super.show(inhalt);
     const breite = this.getWidth();
@@ -62,12 +63,29 @@ class NikiFlyout extends ContinuousFlyout {
       const label = eintrag.getElement();
       if (!(label instanceof Blockly.FlyoutButton) || !label.isLabel()) continue;
       const kategorie = werkzeugkasten.contents.find((k) => k.name === label.getButtonText());
-      if (!kategorie || kategorie === werkzeugkasten.contents[0]) continue;
+      if (!kategorie) continue;
+      const root = label.getSvgRoot();
+      const text = root.querySelector<SVGTextElement>(".blocklyFlyoutLabelText");
+      if (!text) continue;
+      text.textContent = kategorie.name.toUpperCase();
+      // Platz links für die Rundung des Etiketts
+      text.setAttribute("text-anchor", "start");
+      text.setAttribute("x", "10");
+      const box = text.getBBox();
+      const mitte = label.height / 2;
+      const pille = Blockly.utils.dom.createSvgElement(
+        "rect",
+        { x: box.x - 10, y: mitte - 9, width: box.width + 20, height: 18, rx: 9, fill: kategorie.colour, class: "nikiEtikett" },
+        root,
+      );
+      root.insertBefore(pille, text);
       const x = label.getPosition().x;
+      const linieAb = box.x + box.width + 18;
+      const linieBis = Math.max(linieAb + 10, breite - 2 * x);
       Blockly.utils.dom.createSvgElement(
         "line",
-        { x1: 0, y1: label.height / 2, x2: Math.max(40, breite - 2 * x), y2: label.height / 2, stroke: kategorie.colour, class: "nikiTrennlinie" },
-        label.getSvgRoot(),
+        { x1: linieAb, y1: mitte, x2: linieBis, y2: mitte, stroke: kategorie.colour, class: "nikiTrennlinie" },
+        root,
       );
     }
   }
