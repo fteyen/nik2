@@ -39,6 +39,7 @@ const NIKI = `<g class="niki-atmen">
     <circle cx="8" cy="-5" r="2.8" fill="#0f2f6e"/>
     <circle cx="8" cy="5" r="2.8" fill="#0f2f6e"/>
   </g>
+  <path class="niki-schlaf" d="M8 -7.5V-2.5M8 2.5V7.5" stroke="#0f2f6e" stroke-width="2.2" stroke-linecap="round"/>
   <g class="niki-lachen" stroke="#0f2f6e" stroke-width="2.2" fill="none" stroke-linecap="round">
     <path d="M6 -8.5Q11 -5 6 -1.5"/><path d="M6 1.5Q11 5 6 8.5"/>
   </g>
@@ -127,6 +128,7 @@ export class WeltAnsicht {
   private niki: SVGElement;
   private figur: SVGElement;
   private winkel = 0;
+  private schnarchen: SVGElement | null = null;
   private letzteRichtung = 0;
 
   constructor(private svg: SVGSVGElement) {
@@ -208,6 +210,24 @@ export class WeltAnsicht {
       g.classList.add("herausnehmen");
     }
     window.setTimeout(() => g.remove(), 900);
+  }
+
+  /** Niki schläft (Augen zu, langsames Atmen, aufsteigende „Z“) oder wacht wieder auf. */
+  schlafen(an: boolean, w: Welt): void {
+    this.figur.classList.toggle("schlaeft", an);
+    this.schnarchen?.remove();
+    this.schnarchen = null;
+    if (!an) return;
+    const cx = X(w.niki.x) + ZELLE / 2;
+    const cy = X(w.niki.y) + ZELLE / 2;
+    const g = el("g", { class: "schnarchen", transform: `translate(${cx + 10} ${cy - 14})` });
+    for (let i = 0; i < 3; i++) {
+      const z = el("text", { class: "zzz" }, "z");
+      z.style.animationDelay = `${i * 0.8}s`;
+      g.append(z);
+    }
+    this.effekte.append(g);
+    this.schnarchen = g;
   }
 
   /** Begrüßung: Niki wackelt freundlich hin und her und lacht dabei. */

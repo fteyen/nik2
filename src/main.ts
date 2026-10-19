@@ -531,6 +531,30 @@ $("sichern").addEventListener("click", () => {
 ladeProgramm(LEERES_PROGRAMM);
 zumAnfang();
 
+// Passiert eine Minute lang nichts, legt sich Niki schlafen (ohne Ton); jede Aktion weckt ihn.
+const SCHLAF_NACH_MS = 60_000;
+let letzteAktivitaet = Date.now();
+let schlaeft = false;
+function aktiv(): void {
+  letzteAktivitaet = Date.now();
+  if (schlaeft) {
+    schlaeft = false;
+    ansicht.schlafen(false, welt);
+  }
+}
+for (const ereignis of ["pointerdown", "keydown", "wheel"]) document.addEventListener(ereignis, aktiv, { capture: true, passive: true });
+workspace.addChangeListener((e) => {
+  if (!e.isUiEvent) aktiv();
+});
+window.setInterval(() => {
+  if (timer !== undefined) letzteAktivitaet = Date.now(); // ein laufendes Programm zählt als Aktivität
+  if (!schlaeft && Date.now() - letzteAktivitaet >= SCHLAF_NACH_MS) {
+    schlaeft = true;
+    ansicht.schlafen(true, welt);
+  }
+}, 2000);
+if (import.meta.env.DEV) Object.assign(window, { nikiSchlaf: () => ({ schlaeft, untaetig: Date.now() - letzteAktivitaet, timer }) });
+
 // Zum Start immer das Beispiel-Level mit fertiger Lösung laden.
 const START_LEVEL = "Spielwiese-Loesung.xml";
 ladeLevelText(START_LEVEL)
