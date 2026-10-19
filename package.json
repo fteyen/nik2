@@ -5,10 +5,11 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && node scripts/buildnummer.mjs && vite build",
+    "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "levels": "node scripts/levelindex.mjs"
+    "levels": "node scripts/levelindex.mjs",
+    "build:neu": "tsc --noEmit && node scripts/buildnummer.mjs && vite build"
   },
   "dependencies": {
     "@blockly/continuous-toolbox": "^13.4.0",

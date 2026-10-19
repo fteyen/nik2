@@ -1,7 +1,7 @@
 // Zählt die Buildnummer hoch: yy.name (z. B. 26.ben). Die Namen gehen alphabetisch von adam bis zoi;
 // mit jedem neuen Jahr beginnt es wieder bei adam, nach zoi folgt adam2, ben2, …
 // Die Nummer steht in buildnummer.txt und wird beim Build in die App übernommen.
-// Aufruf über `npm run build` (zählt hoch) oder `node scripts/buildnummer.mjs --zeigen` (nur anzeigen).
+// Aufruf über `npm run build:neu` (zählt hoch; `npm run build` lässt die Nummer stehen) oder `node scripts/buildnummer.mjs --zeigen` (nur anzeigen).
 import { readFileSync, writeFileSync } from "node:fs";
 
 export const NAMEN = ["adam", "ben", "cleo", "dan", "emil", "finn", "gina", "hugo", "ida", "jan", "kai", "lea", "max",
