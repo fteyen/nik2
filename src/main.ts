@@ -379,6 +379,21 @@ function zeigeAenderung(x: number, y: number, vorher: Feld, nikiVorher: NikiZust
   }
 }
 
+// Feld unter der Maus dezent markieren
+svg.addEventListener("pointermove", (ev) => {
+  if (ev.pointerType === "mouse") ansicht.zeigeHover(ansicht.feldBei(ev.clientX, ev.clientY));
+});
+svg.addEventListener("pointerleave", () => ansicht.zeigeHover(null));
+
+// Die Maus wirft ein Licht auf Knöpfe und Schalter: Position des Lichtflecks als CSS-Variablen
+document.addEventListener("pointermove", (ev) => {
+  const ziel = (ev.target as Element | null)?.closest?.<HTMLElement>("button, .umschalter label, .levelkarte");
+  if (!ziel) return;
+  const box = ziel.getBoundingClientRect();
+  ziel.style.setProperty("--licht-x", `${ev.clientX - box.left}px`);
+  ziel.style.setProperty("--licht-y", `${ev.clientY - box.top}px`);
+});
+
 svg.addEventListener("click", (ev) => {
   const feld = ansicht.feldBei(ev.clientX, ev.clientY);
   if (feld) bearbeite(...feld);
