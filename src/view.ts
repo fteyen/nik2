@@ -253,6 +253,23 @@ function ruhigeBewegung(): boolean {
   return typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
+/** Konvexe Hülle (monotone Kette) einer Punktmenge. */
+function huelle(punkte: [number, number][]): [number, number][] {
+  const p = [...punkte].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  const kreuz = (o: number[], a: number[], b: number[]) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+  const unten: [number, number][] = [];
+  for (const q of p) {
+    while (unten.length >= 2 && kreuz(unten[unten.length - 2], unten[unten.length - 1], q) <= 0) unten.pop();
+    unten.push(q);
+  }
+  const oben: [number, number][] = [];
+  for (const q of p.reverse()) {
+    while (oben.length >= 2 && kreuz(oben[oben.length - 2], oben[oben.length - 1], q) <= 0) oben.pop();
+    oben.push(q);
+  }
+  return [...unten.slice(0, -1), ...oben.slice(0, -1)];
+}
+
 /** Risse über einer beschädigten Mauer. */
 function riss(x: number, y: number): string {
   const a = X(x);
@@ -466,7 +483,10 @@ export class WeltAnsicht {
       }
     }
     this.nadeln.innerHTML = n;
-    if (farben.dunkel) this.strahleAn(w);
+    if (farben.dunkel) {
+      this.strahleAn(w);
+      this.werfeSchatten(w);
+    }
 
     // Drehung immer auf dem kürzeren Weg, auch von Süden nach Osten.
     const { x, y, richtung } = w.niki;
@@ -656,6 +676,49 @@ export class WeltAnsicht {
     this.defsEl.innerHTML = defs();
     this.svg.classList.toggle("dunkel", dunkel);
     if (this.letzteWelt) this.zeichne(this.letzteWelt);
+  }
+
+  /** Im Dunkeln: Mauern und Zahnräder halten das Scheinwerferlicht auf. Eine Maske nimmt dem Lichtkegel
+   *  die Flächen der Hindernisse und die Schatten dahinter; das Licht scheint nur an ihnen vorbei. */
+  private werfeSchatten(w: Welt): void {
+    let maske = this.defsEl.querySelector<SVGMaskElement>("#lichtMaske");
+    if (!maske) {
+      maske = el("mask", { id: "lichtMaske", maskUnits: "userSpaceOnUse", x: -60, y: -200, width: 400, height: 400 }) as SVGMaskElement;
+      this.defsEl.append(maske);
+    }
+    this.figur.querySelector(".scheinwerfer")?.setAttribute("mask", "url(#lichtMaske)");
+    const { x: nx, y: ny, richtung } = w.niki;
+    // Weltkoordinaten relativ zu Niki in Nikis eigene Lage drehen (Blick nach Osten = +x)
+    const w0 = (richtung * Math.PI) / 2;
+    const lokal = (dx: number, dy: number): [number, number] => [dx * Math.cos(w0) + dy * Math.sin(w0), -dx * Math.sin(w0) + dy * Math.cos(w0)];
+    const quelle: [number, number] = [16, 0];
+    const schatten: string[] = [];
+    for (let x = Math.max(0, nx - 4); x <= Math.min(GROESSE - 1, nx + 4); x++) {
+      for (let y = Math.max(0, ny - 4); y <= Math.min(GROESSE - 1, ny + 4); y++) {
+        if (x === nx && y === ny) continue;
+        const f = w.felder[x][y];
+        if (!f.mauer && f.scheiben === 0) continue;
+        const [lx, ly] = lokal((x - nx) * ZELLE, (y - ny) * ZELLE);
+        if (lx < 0 || lx > 160 || Math.abs(ly) > 90) continue; // außerhalb des Lichtkegels
+        let punkte: [number, number][];
+        if (f.mauer) {
+          const h = ZELLE / 2;
+          punkte = [[lx - h, ly - h], [lx + h, ly - h], [lx + h, ly + h], [lx - h, ly + h]];
+        } else {
+          const r = 22 * (ZELLE / 60) + 1; // Außenradius des Zahnrads
+          punkte = Array.from({ length: 16 }, (_, i) => [lx + r * Math.cos((i * Math.PI) / 8), ly + r * Math.sin((i * Math.PI) / 8)] as [number, number]);
+        }
+        // Schatten: Hindernis plus seine Punkte, weit vom Scheinwerfer weg verlängert, als konvexe Hülle
+        const weit = punkte.map(([px, py]) => {
+          const vx = px - quelle[0];
+          const vy = py - quelle[1];
+          const l = Math.hypot(vx, vy) || 1;
+          return [px + (vx / l) * 400, py + (vy / l) * 400] as [number, number];
+        });
+        schatten.push(`<polygon points="${huelle([...punkte, ...weit]).map((p) => p.map((z) => z.toFixed(1)).join(",")).join(" ")}" fill="#000"/>`);
+      }
+    }
+    maske.innerHTML = `<rect x="-60" y="-200" width="400" height="400" fill="#fff"/>${schatten.join("")}`;
   }
 
   /** Im Dunkeln: Mauern und Münzen in den zwei Feldern vor Niki liegen im Scheinwerferlicht. */
