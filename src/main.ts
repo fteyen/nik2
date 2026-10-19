@@ -547,6 +547,8 @@ const sperreFeld = $<HTMLInputElement>("sperre");
 function setzeSperre(an: boolean): void {
   sperreFeld.checked = an;
   document.querySelector(".werkzeuge")?.classList.toggle("gesperrt", an);
+  svg.classList.toggle("gesperrt", an); // nur noch ein schwacher grauer Rahmen beim Darüberfahren
+  if (an) ansicht.zeigeVorschau(null, "", welt);
 }
 sperreFeld.addEventListener("change", () => {
   setzeSperre(sperreFeld.checked);
@@ -673,7 +675,7 @@ svg.addEventListener("pointermove", (ev) => {
   const feld = ansicht.feldBei(ev.clientX, ev.clientY);
   ansicht.zeigeHover(feld);
   const werkzeug = (document.querySelector('input[name="werkzeug"]:checked') as HTMLInputElement | null)?.value ?? "";
-  ansicht.zeigeVorschau(timer === undefined && !lauf ? feld : null, werkzeug, welt);
+  ansicht.zeigeVorschau(timer === undefined && !lauf && !sperreFeld.checked ? feld : null, werkzeug, welt);
   setzeBeruehrt(!!feld && feld[0] === welt.niki.x && feld[1] === welt.niki.y && timer === undefined && !lauf);
 });
 svg.addEventListener("pointerleave", () => {
@@ -688,7 +690,7 @@ svg.addEventListener("click", (ev) => {
   if (feld) {
     bearbeite(...feld);
     const werkzeug = (document.querySelector('input[name="werkzeug"]:checked') as HTMLInputElement | null)?.value ?? "";
-    ansicht.zeigeVorschau(feld, werkzeug, welt);
+    if (!sperreFeld.checked) ansicht.zeigeVorschau(feld, werkzeug, welt);
   }
 });
 
