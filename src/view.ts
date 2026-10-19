@@ -31,6 +31,7 @@ const HELL = {
   ziegel: ["#c0392b", "#b23226", "#cc4433"],
   mauerRand: "#8e2219",
   ziel: "#fdecea",
+  zielErreicht: "#d9f5dd",
   schatten: "#5a1010",
 };
 const DUNKEL: typeof HELL = {
@@ -42,6 +43,7 @@ const DUNKEL: typeof HELL = {
   ziegel: ["#b0443a", "#a23a31", "#bb4d40"],
   mauerRand: "#5c1f1a",
   ziel: "#5a3a52",
+  zielErreicht: "#2f5a43",
   schatten: "#0b1020",
 };
 let farben = HELL;
@@ -51,6 +53,7 @@ function defs(): string {
   return `<linearGradient id="gKoerper" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${f.koerper[0]}"/><stop offset="1" stop-color="${f.koerper[1]}"/></linearGradient>
 <radialGradient id="gMuenze" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="${f.muenze[0]}"/><stop offset="1" stop-color="${f.muenze[1]}"/></radialGradient>
 <radialGradient id="gNadel" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ff6b6b"/><stop offset="1" stop-color="#c41e1e"/></radialGradient>
+<radialGradient id="gNadelGruen" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#7be08b"/><stop offset="1" stop-color="#1f8f3a"/></radialGradient>
 <radialGradient id="gLicht" cx="0" cy=".5" r="1" fx="0" fy=".5"><stop offset="0" stop-color="#fff3b0" stop-opacity=".55"/><stop offset=".6" stop-color="#ffe680" stop-opacity=".18"/><stop offset="1" stop-color="#ffe680" stop-opacity="0"/></radialGradient>
 <filter id="leuchten" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
 <filter id="schatten" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="${f.schatten}" flood-opacity="${f.dunkel ? ".45" : ".18"}"/></filter>`;
@@ -166,12 +169,13 @@ function drehpfeil(x: number, y: number): string {
 }
 
 
-function zielFlaeche(x: number, y: number): string {
-  return `<rect x="${X(x) + 3}" y="${X(y) + 3}" width="34" height="34" rx="4" fill="${farben.ziel}"/>`;
+function zielFlaeche(x: number, y: number, erreicht = false): string {
+  const fill = erreicht ? farben.zielErreicht : farben.ziel;
+  return `<rect x="${X(x) + 3}" y="${X(y) + 3}" width="34" height="34" rx="4" fill="${fill}"${erreicht ? ' class="ziel-erreicht"' : ""}/>`;
 }
 
 /** Stecknadel; klein oben rechts, wenn eine Münze oder Niki auf dem Ziel steht, sonst groß in der Mitte. */
-function nadel(x: number, y: number, klein: boolean): string {
+function nadel(x: number, y: number, klein: boolean, erreicht = false): string {
   const lage = klein ? `translate(${X(x) + 32} ${X(y) + 9}) scale(0.6)` : `translate(${X(x) + 20} ${X(y) + 13})`;
   // Die innere Gruppe wackelt (um die Nadelspitze), die äußere bestimmt Lage und Größe.
   const gluehen = farben.dunkel ? `<circle class="ziel-gluehen" cy="3" r="17" fill="#ff5a5a" opacity=".5" filter="url(#leuchten)"/>` : "";
@@ -179,7 +183,7 @@ function nadel(x: number, y: number, klein: boolean): string {
     <ellipse cx="1" cy="21" rx="6" ry="2" fill="#000" opacity=".15"/>
     <g class="nadel-wackeln">
       <path d="M0 21 L0 3" stroke="#6b7280" stroke-width="2.4" stroke-linecap="round"/>
-      <circle r="8.5" fill="url(#gNadel)" stroke="#9b1515" stroke-width="1.4"/>
+      <circle r="8.5" fill="url(#${erreicht ? "gNadelGruen" : "gNadel"})" stroke="${erreicht ? "#14652a" : "#9b1515"}" stroke-width="1.4"/>
       <circle cx="-3" cy="-3" r="2.6" fill="#fff" opacity=".85"/>
     </g></g>`;
 }
@@ -284,7 +288,8 @@ export class WeltAnsicht {
       for (let y = 0; y < GROESSE; y++) {
         const f = w.felder[x][y];
         if (f.mauer) s += teil("mauer", x, y, mauer(x, y) + (this.risse.has(`${x},${y}`) ? riss(x, y) : ""));
-        if (f.ziel) s += teil("ziel", x, y, zielFlaeche(x, y));
+        // Steht Niki auf dem Ziel, wird es grün.
+        if (f.ziel) s += teil("ziel", x, y, zielFlaeche(x, y, w.niki.x === x && w.niki.y === y));
         if (f.scheiben > 0) s += teil("scheibe", x, y, muenze(x, y, f.scheiben));
       }
     }
@@ -295,7 +300,7 @@ export class WeltAnsicht {
         const f = w.felder[x][y];
         if (!f.ziel) continue;
         const belegt = f.scheiben > 0 || (w.niki.x === x && w.niki.y === y);
-        n += teil("ziel", x, y, nadel(x, y, belegt));
+        n += teil("ziel", x, y, nadel(x, y, belegt, w.niki.x === x && w.niki.y === y));
       }
     }
     this.nadeln.innerHTML = n;
@@ -527,11 +532,12 @@ export class WeltAnsicht {
       this.effekte.append(stueck);
       window.setTimeout(() => stueck.remove(), 2200);
     }
-    for (let i = 0; i < 8; i++) {
-      const w = (i / 8) * 2 * Math.PI;
+    for (let i = 0; i < 16; i++) {
+      const w = (i / 16) * 2 * Math.PI;
       const stern = el("polygon", { points: STERN, class: "effekt-stern" });
-      stern.style.setProperty("--dx", `${Math.cos(w) * 46}px`);
-      stern.style.setProperty("--dy", `${Math.sin(w) * 46}px`);
+      const weit = i % 2 ? 46 : 78;
+      stern.style.setProperty("--dx", `${Math.cos(w) * weit}px`);
+      stern.style.setProperty("--dy", `${Math.sin(w) * weit}px`);
       stern.style.setProperty("--start", `translate(${cx}px, ${cy}px)`);
       stern.style.animationDelay = `${(i % 2) * 120}ms`;
       this.effekte.append(stern);

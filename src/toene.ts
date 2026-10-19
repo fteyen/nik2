@@ -187,13 +187,25 @@ export function tonAufnehmen(anzahl = 1): void {
   alsMuenze(() => MUENZ_KLAENGE[Math.floor(Math.random() * MUENZ_KLAENGE.length)](ctx, t, h));
 }
 
-/** Kleiner Dreiklang aufwärts, wenn die Aufgabe gelöst ist. */
+/** Kleine Roboter-Fanfare, wenn die Aufgabe gelöst ist: „ta-ta-taaa“ mit Glitzern am Ende. */
 export function tonZiel(): void {
   const ctx = audio();
   if (!ctx) return;
   const t = ctx.currentTime;
-  // Die Töne folgen ohne Überlappung aufeinander, damit der Dreiklang nicht lauter wird als die anderen Töne.
-  [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => ton(ctx, t + i * 0.11, f, i === 3 ? 0.3 : 0.1, "sine"));
+  // Die Töne folgen ohne Überlappung aufeinander, damit die Fanfare nicht lauter wird als die anderen Töne.
+  const fanfare: [number, number, number][] = [
+    [0, 392, 0.1], // G
+    [0.12, 523.25, 0.1], // C
+    [0.24, 659.25, 0.1], // E
+    [0.4, 783.99, 0.14], // G
+    [0.58, 659.25, 0.1], // E
+    [0.7, 783.99, 0.45], // G, lang
+  ];
+  for (const [ab, f, dauer] of fanfare) ton(ctx, t + ab, f, dauer, "square", f * 1.003);
+  alsMuenze(() => {
+    kling(ctx, t + 0.75, 2093, 0.4);
+    kling(ctx, t + 0.9, 2637, 0.4);
+  });
 }
 
 /** Beim Anstoßen an Mauer oder Rand: dumpfes „Plopp“, danach ein leises, trauriges Roboter-„Oh-oh“ abwärts. */
