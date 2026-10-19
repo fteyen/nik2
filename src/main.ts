@@ -172,9 +172,11 @@ function stoppe(): void {
 // orange, pulsiert und zählt herunter (ohne Ton).
 const anfangKnopf = $<HTMLButtonElement>("anfang");
 let ruecksetzTimer: number | undefined;
+const bleibenKnopf = $<HTMLButtonElement>("bleiben");
 function beendeRuecksetzCountdown(): void {
   window.clearInterval(ruecksetzTimer);
   ruecksetzTimer = undefined;
+  bleibenKnopf.hidden = true;
   anfangKnopf.classList.remove("countdown");
   anfangKnopf.textContent = "Zum Anfang";
 }
@@ -182,6 +184,7 @@ function starteRuecksetzCountdown(): void {
   beendeRuecksetzCountdown();
   let rest = 5;
   anfangKnopf.classList.add("countdown");
+  bleibenKnopf.hidden = false;
   anfangKnopf.textContent = `Zum Anfang (${rest})`;
   ruecksetzTimer = window.setInterval(() => {
     rest--;
@@ -189,6 +192,12 @@ function starteRuecksetzCountdown(): void {
     else zumAnfang();
   }, 1000);
 }
+
+// „Hier bleiben“ bricht das automatische Zurücksetzen ab; Niki und die Welt bleiben, wie sie sind.
+bleibenKnopf.addEventListener("click", () => {
+  beendeRuecksetzCountdown();
+  melde("Zurücksetzen abgebrochen, der Zustand bleibt.");
+});
 
 /** dauer: Niki bewegt sich in so vielen ms an den Start (0 = sofort). */
 function zumAnfang(dauer = 0): void {
