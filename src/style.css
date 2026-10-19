@@ -312,7 +312,7 @@ body.ohne-spielfeld #weltbereich { width: max-content; max-width: 340px; }
 [data-thema="dunkel"] .weltbild .scheinwerfer { display: inline; mix-blend-mode: screen; }
 
 /* Konsole: neueste Meldung oben, Erfolge grün, Misserfolge rot; neue Einträge poppen auf */
-#konsole { list-style: none; margin: 10px 0 0; padding: 0; max-height: 11.5em; overflow-y: auto; overflow-x: hidden; display: flex; flex-direction: column; gap: 4px; }
+#konsole { list-style: none; margin: 10px 0 0; padding: 0 0 6px; height: 20em; min-height: 6em; max-height: 70vh; resize: vertical; overflow-y: auto; overflow-x: hidden; display: flex; flex-direction: column; gap: 4px; }
 #konsole li { padding: 4px 10px; border-radius: 8px; border-left: 4px solid #b8c0cc; background: #f3f5f8; transform-origin: left center; animation: aufpoppen 380ms cubic-bezier(.2, 1.4, .4, 1); }
 #konsole li.erfolg { border-left-color: #2e8b3e; background: #e8f5ea; color: #1e6b2b; font-weight: 600; }
 #konsole li.fehler { border-left-color: var(--fehler); background: #fdecea; color: var(--fehler); font-weight: 600; }
