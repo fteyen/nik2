@@ -33,7 +33,68 @@ function beschrifte(knopf: HTMLButtonElement, symbol: string, text: string, imme
   knopf.title = text;
   knopf.setAttribute("aria-label", text);
   knopf.classList.toggle("immer-text", immerText);
+  passeLeistenAn();
 }
+
+/** Text hat Vorrang: Nur wenn Kopfleiste oder Werkzeugzeile nicht in eine Zeile passen, werden sie kompakt
+ *  (nur Symbole). Wird bei jeder Größenänderung und nach jeder Beschriftung neu geprüft. */
+function passeLeistenAn(): void {
+  const kopf = document.querySelector("header");
+  if (kopf) {
+    kopf.classList.remove("kompakt");
+    const teile = [...kopf.children].filter((e) => (e as HTMLElement).offsetParent !== null) as HTMLElement[];
+    const oben = new Set(teile.map((e) => e.offsetTop));
+    if (oben.size > 1) kopf.classList.add("kompakt");
+  }
+  const werkzeuge = document.querySelector<HTMLElement>(".werkzeuge");
+  if (werkzeuge) {
+    werkzeuge.classList.remove("kompakt");
+    if (werkzeuge.scrollWidth > werkzeuge.clientWidth + 1) werkzeuge.classList.add("kompakt");
+  }
+}
+new ResizeObserver(() => passeLeistenAn()).observe(document.body);
+
+// Eigener, schneller Tooltip beim Darüberfahren (auf dem iPad bei langem Drücken). Der Text kommt aus title,
+// das in data-tipp umgezogen wird, damit nicht zusätzlich der langsame Browser-Tooltip erscheint.
+const tipp = document.createElement("div");
+tipp.className = "tipp";
+tipp.setAttribute("role", "tooltip");
+document.body.append(tipp);
+let tippTimer: number | undefined;
+function tippZiel(e: Event): HTMLElement | null {
+  const el = (e.target as Element | null)?.closest?.<HTMLElement>("[title], [data-tipp]") ?? null;
+  if (el?.title) {
+    el.dataset.tipp = el.title;
+    el.removeAttribute("title");
+  }
+  return el?.dataset.tipp ? el : null;
+}
+function zeigeTipp(el: HTMLElement): void {
+  tipp.textContent = el.dataset.tipp ?? "";
+  const r = el.getBoundingClientRect();
+  tipp.style.left = `${Math.max(8, Math.min(innerWidth - 8 - 220, r.left + r.width / 2 - 110))}px`;
+  tipp.style.top = `${r.bottom + 6}px`;
+  tipp.classList.add("sichtbar");
+}
+function versteckeTipp(): void {
+  window.clearTimeout(tippTimer);
+  tipp.classList.remove("sichtbar");
+}
+document.addEventListener("pointerover", (e) => {
+  if ((e as PointerEvent).pointerType !== "mouse") return;
+  const el = tippZiel(e);
+  window.clearTimeout(tippTimer);
+  if (el) tippTimer = window.setTimeout(() => zeigeTipp(el), 250);
+  else versteckeTipp();
+});
+document.addEventListener("pointerdown", (e) => {
+  versteckeTipp();
+  if ((e as PointerEvent).pointerType === "mouse") return;
+  const el = tippZiel(e);
+  if (el) tippTimer = window.setTimeout(() => zeigeTipp(el), 500); // langes Drücken
+});
+document.addEventListener("pointerup", () => window.setTimeout(versteckeTipp, 1200));
+document.addEventListener("scroll", versteckeTipp, true);
 const svg = document.getElementById("welt") as unknown as SVGSVGElement;
 const ansicht = new WeltAnsicht(svg);
 const konsole = $<HTMLOListElement>("konsole");
@@ -481,7 +542,23 @@ function ausfuehren(): void {
   weiter();
 }
 
+// Spielfeld sperren: verhindert Änderungen an der Welt im Editor (Standard bei den AB-Leveln).
+const sperreFeld = $<HTMLInputElement>("sperre");
+function setzeSperre(an: boolean): void {
+  sperreFeld.checked = an;
+  document.querySelector(".werkzeuge")?.classList.toggle("gesperrt", an);
+}
+sperreFeld.addEventListener("change", () => {
+  setzeSperre(sperreFeld.checked);
+  melde(sperreFeld.checked ? "Spielfeld gesperrt." : "Spielfeld entsperrt, die Welt kann bearbeitet werden.");
+});
+
 function bearbeite(x: number, y: number): void {
+  if (sperreFeld.checked) {
+    ungueltig(x, y);
+    melde("Das Spielfeld ist gesperrt. Zum Bearbeiten das Schloss 🔒 lösen.", "fehler");
+    return;
+  }
   const werkzeug = (document.querySelector('input[name="werkzeug"]:checked') as HTMLInputElement).value;
   const f = entwurf.felder[x][y];
   const s = entwurf.start;
@@ -756,6 +833,7 @@ neuKnopf.addEventListener("click", () => {
   entwurf.start = { x: 0, y: GROESSE - 1, richtung: 0, vorrat: 0 };
   entwurf.niki = { ...entwurf.start };
   dateiname = "welt.xml";
+  setzeSperre(false);
   ladeProgramm(LEERES_PROGRAMM);
   zumAnfang();
   melde("Neue Welt angelegt.");
@@ -849,7 +927,7 @@ oeffnenKnopf.addEventListener("click", (e) => {
 document.addEventListener("click", () => zeigeMenue(false));
 document.addEventListener("keydown", (e) => e.key === "Escape" && zeigeMenue(false));
 $("oeffnen-rechner").addEventListener("click", () => $("datei").click());
-$("oeffnen-level").addEventListener("click", () => void zeigeLevelwahl(oeffneWelt));
+$("oeffnen-level").addEventListener("click", () => void zeigeLevelwahl((text, name, pfad) => oeffneWelt(text, name, /^ABd/.test(pfad))));
 const levelDialog = $<HTMLDialogElement>("levelwahl");
 levelDialog.querySelector(".schliessen")!.addEventListener("click", () => levelDialog.close());
 levelDialog.addEventListener("click", (e) => e.target === levelDialog && levelDialog.close());
@@ -895,7 +973,8 @@ const TIPPS = [
 ];
 
 /** Lädt eine Welt-Datei im Original-Format samt Programm. */
-function oeffneWelt(text: string, name: string): void {
+function oeffneWelt(text: string, name: string, sperren = false): void {
+  setzeSperre(sperren); // AB-Level sind gesperrt, eigene Welten und Beispiele nicht
   try {
     const { programmXml, welt: geladen } = leseWeltDatei(text);
     // Geöffnet wird im Startzustand der Welt.
