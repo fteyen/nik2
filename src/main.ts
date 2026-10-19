@@ -7,7 +7,7 @@ import { entsperreToene, setzeToene, tonUngueltig, tonAnstossen, tonHallo, tonAu
 import { KurzschriftFehler, vonKurzschrift, zuKurzschriftMitStellen } from "./kurzschrift";
 import { ladeLevelText, zeigeLevelwahl } from "./levelwahl";
 import { registriereToolbox, setzeImmerAnzeigen, toolboxPlugins } from "./toolbox";
-import { WeltAnsicht } from "./view";
+import { figurBild, FIGUREN, WeltAnsicht } from "./view";
 import { type Feld, GROESSE, kopiereWelt, leereWelt, linksVon, MAX_VORRAT, type NikiZustand, type Welt } from "./world";
 import { leseWeltDatei, schreibeWeltDatei } from "./worldFile";
 
@@ -85,6 +85,39 @@ function setzeThema(dunkel: boolean): void {
 }
 themaKnopf.addEventListener("click", () => setzeThema(document.documentElement.dataset.thema !== "dunkel"));
 setzeThema(lies("niki.thema") === "dunkel");
+
+// Figurenwahl: sechs Roboter, die Wahl bleibt im Browser (gehört nicht zur Welt-Datei).
+const figurDialog = $<HTMLDialogElement>("figurwahl");
+function setzeFigur(nr: number): void {
+  ansicht.setzeFigur(nr);
+  merke("niki-figur", String(nr));
+}
+$("figur").addEventListener("click", () => {
+  const raster = figurDialog.querySelector(".figurraster")!;
+  const aktuell = Number(lies("niki-figur") ?? 0);
+  raster.replaceChildren(
+    ...FIGUREN.map((f, nr) => {
+      const karte = document.createElement("button");
+      karte.type = "button";
+      karte.className = "figurkarte";
+      karte.setAttribute("aria-pressed", String(nr === aktuell));
+      const name = document.createElement("span");
+      name.textContent = f.name;
+      karte.append(figurBild(nr), name);
+      karte.addEventListener("click", () => {
+        setzeFigur(nr);
+        figurDialog.close();
+        ansicht.winken();
+        melde(`${f.name} ist jetzt deine Figur.`, "begruessung");
+      });
+      return karte;
+    }),
+  );
+  figurDialog.showModal();
+});
+figurDialog.querySelector(".schliessen")!.addEventListener("click", () => figurDialog.close());
+figurDialog.addEventListener("click", (e) => e.target === figurDialog && figurDialog.close());
+ansicht.setzeFigur(Number(lies("niki-figur") ?? 0) || 0);
 
 const toeneFeld = $<HTMLInputElement>("toene");
 toeneFeld.checked = lies("niki.toene") !== "aus";
