@@ -28,7 +28,7 @@ const HELL = {
   muenze: ["#5b97ff", "#1d58c9"],
   muenzRand: "#173f86",
   fuge: "#f1e2d6",
-  ziegel: ["#c0392b", "#b23226", "#cc4433"],
+  ziegel: ["#c0392b", "#b23226", "#cc4433", "#a8322a", "#d0533f", "#b5462f"],
   mauerRand: "#8e2219",
   ziel: "#fdecea",
   zielErreicht: "#d9f5dd",
@@ -40,7 +40,7 @@ const DUNKEL: typeof HELL = {
   muenze: ["#8fbcff", "#2f6ff0"],
   muenzRand: "#a9ccff",
   fuge: "#3b3346",
-  ziegel: ["#b0443a", "#a23a31", "#bb4d40"],
+  ziegel: ["#b0443a", "#a23a31", "#bb4d40", "#99372f", "#c25a47", "#a64a35"],
   mauerRand: "#5c1f1a",
   ziel: "#5a3a52",
   zielErreicht: "#2f5a43",
@@ -104,11 +104,20 @@ const STERN = Array.from({ length: 10 }, (_, i) => {
   return `${(r * Math.cos(w)).toFixed(1)},${(r * Math.sin(w)).toFixed(1)}`;
 }).join(" ");
 
-/** Mauer aus einzelnen, leicht abgerundeten Ziegeln im Verband mit hellen Fugen. */
+/** Fester „Zufall“ je Feld und Ziegel: dieselbe Welt sieht immer gleich aus. */
+function nuance(x: number, y: number, i: number): number {
+  let h = Math.imul(x, 73856093) ^ Math.imul(y, 19349663) ^ Math.imul(i, 83492791);
+  h = Math.imul(h ^ (h >>> 13), 1274126177);
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+}
+
+/** Mauer aus einzelnen, leicht abgerundeten Ziegeln im Verband mit hellen Fugen;
+ *  jeder Ziegel hat einen leicht anderen Rot- oder Braunton. */
 function mauer(x: number, y: number): string {
   const a = X(x);
   const b = X(y);
   let s = `<rect x="${a + 1}" y="${b + 1}" width="38" height="38" rx="4" fill="${farben.fuge}"/>`;
+  let stein = 0;
   for (let reihe = 0; reihe < 4; reihe++) {
     const versatz = reihe % 2 ? -9 : 0;
     for (let spalte = 0; spalte < 3; spalte++) {
@@ -120,7 +129,7 @@ function mauer(x: number, y: number): string {
       }
       if (bx + bw > a + 37) bw = a + 37 - bx;
       if (bw < 4) continue;
-      const farbe = farben.ziegel[(x + y + reihe + spalte) % 3];
+      const farbe = farben.ziegel[Math.floor(nuance(x, y, stein++) * farben.ziegel.length)];
       s += `<rect x="${bx}" y="${b + 3 + reihe * 9}" width="${bw}" height="7.5" rx="1.8" fill="${farbe}"/>`;
       s += `<rect x="${bx + 1}" y="${b + 3.6 + reihe * 9}" width="${bw - 2}" height="1.6" rx=".8" fill="#fff" opacity=".22"/>`;
     }
