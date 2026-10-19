@@ -45,6 +45,7 @@
           </div>
           <button id="figur" class="zeile figur-zeile" type="button"><span>Figur</span><span id="figur-name">Niki ›</span></button>
           <button id="info" class="zeile figur-zeile" type="button"><span>Info</span><span>Über Niki Neo ›</span></button>
+          <button id="impressum-knopf" class="zeile figur-zeile" type="button"><span>Impressum</span><span>Lizenz, Daten ›</span></button>
         </div>
       </div>
     </header>
@@ -109,6 +110,7 @@
       </div>
       <div class="info-inhalt">
         <p>Niki Neo ist eine moderne Web-Fassung des Lernprogramms <strong>Niki der Roboter</strong>. Die Welt-Dateien sind mit dem Original austauschbar.</p>
+        <p><strong>Niki Neo dient ausschließlich schulischen Zwecken</strong>: dem Informatikunterricht und dem Üben zu Hause. Es ist nicht kommerziell, enthält keine Werbung und erfordert keine Anmeldung.</p>
         <h3>Original</h3>
         <p>Niki der Roboter im Netz-Schulbuch: <a href="https://niki.net-schulbuch.de" target="_blank" rel="noopener">niki.net-schulbuch.de</a>. Die Farben der Blöcke, die Anweisungen und das Dateiformat folgen dem Original.</p>
         <h3>Arbeitsblätter und Unterrichtsmaterial</h3>
@@ -122,8 +124,19 @@
           <li>Arbeitsblätter „Anweisungen und Sequenzen“ (Klasse 6): mit Claude (KI) erstellt</li>
         </ul>
         <p class="info-klein">Die Namen stammen aus den Datei-Angaben der Arbeitsblätter (Word-Dokumente). Die PDF-Auszüge enthalten keine Angaben.</p>
-        <h3>Kontakt</h3>
-        <p>Fragen und Hinweise an: <span id="info-mail"><button id="info-mail-zeigen" type="button" class="info-mail-knopf">E-Mail-Adresse anzeigen</button></span></p>
+        <h3>Welche Daten gespeichert werden</h3>
+        <p>Niki Neo speichert nur im eigenen Browser auf diesem Gerät (localStorage), nichts auf einem Server. Es gibt keine Cookies, kein Konto und keine Auswertung des Nutzungsverhaltens. Gespeichert werden:</p>
+        <ul>
+          <li>Einstellungen: Spielfeldgröße, heller oder dunkler Modus, Töne an oder aus, gewählte Figur, ob die Steuerung angezeigt wird und wo das Steuerkreuz liegt</li>
+          <li>die eigenen Anweisungen, damit sie beim Wechsel des Levels erhalten bleiben</li>
+        </ul>
+        <p>Programme und Welten werden nur gespeichert, wenn du sie selbst mit „Sichern“ als Datei herunterlädst. Alles Gespeicherte lässt sich löschen, indem man die Website-Daten im Browser löscht.</p>
+        <p class="info-klein">Die Schrift für den Schriftzug wird von Google Fonts geladen. Dabei erfährt Google die IP-Adresse des Geräts.</p>
+        <h3 id="impressum">Impressum</h3>
+        <p>Niki Neo ist ein privates, nicht kommerzielles Schulprojekt für den Informatikunterricht.</p>
+        <p>Verantwortlich: Fabian, Kontakt: <span id="info-mail"><button id="info-mail-zeigen" type="button" class="info-mail-knopf">E-Mail-Adresse anzeigen</button></span></p>
+        <p>Quelltext: <a href="https://github.com/fteyen/nik2" target="_blank" rel="noopener">github.com/fteyen/nik2</a></p>
+        <p>Lizenz: <a href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank" rel="noopener">GNU General Public License, Version 3 (GPL-3.0)</a>. Niki Neo darf unter dieser Lizenz genutzt, verändert und weitergegeben werden. Die Arbeitsblätter und ihre Welten fallen nicht unter diese Lizenz, die Rechte liegen bei den oben genannten Verfasserinnen und Verfassern.</p>
       </div>
     </dialog>
     <dialog id="levelwahl" aria-label="Level auswählen">
