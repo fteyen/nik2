@@ -1527,6 +1527,27 @@ ladeLevelText(START_LEVEL)
   .then((text) => oeffneWelt(text, START_LEVEL, START_LEVEL))
   .catch(() => melde("Start-Level konnte nicht geladen werden, es geht mit einer leeren Welt los."));
 
+// Bildschirmtastatur (iPad): Offene Dialoge rücken in den sichtbaren Bereich über der Tastatur.
+const ansichtFenster = window.visualViewport;
+function ueberTastatur(): void {
+  if (!ansichtFenster) return;
+  const tastatur = window.innerHeight - ansichtFenster.height > 120; // Tastatur offen
+  for (const d of document.querySelectorAll<HTMLDialogElement>("dialog[open]")) {
+    if (tastatur) {
+      d.style.margin = `${ansichtFenster.offsetTop + 12}px auto auto`;
+      d.style.maxHeight = `${ansichtFenster.height - 24}px`;
+    } else {
+      d.style.margin = "";
+      d.style.maxHeight = "";
+    }
+  }
+  // das Eingabefeld selbst im Blick behalten
+  if (tastatur && document.activeElement instanceof HTMLInputElement) document.activeElement.scrollIntoView({ block: "nearest" });
+}
+ansichtFenster?.addEventListener("resize", ueberTastatur);
+ansichtFenster?.addEventListener("scroll", ueberTastatur);
+document.addEventListener("focusin", () => window.setTimeout(ueberTastatur, 300));
+
 // Statistik: aktive Zeit zählt nur, wenn die Seite sichtbar ist und in den letzten 2 Minuten etwas passiert ist.
 window.setInterval(() => {
   if (document.visibilityState === "visible" && Date.now() - letzteAktivitaet < 120_000) konto.zaehle("sekunden", 15);
