@@ -44,6 +44,11 @@ button:hover, button:active { background: var(--knopf-aktiv); }
 .steuerung #anfang.countdown { background: var(--aktion); border-color: var(--aktion-rand); animation: rueckgaengig-puls 1s ease-in-out infinite; }
 .steuerung .bleiben { background: #6b7280; border-color: #4b5563; }
 .steuerung .bleiben[hidden] { display: none; }
+.steuerung #anfang.nachfragen { background: #d9534f; border-color: #b52b27; animation: rueckgaengig-puls 0.8s ease-in-out infinite; }
+.steuerung .anfang-zurueck { background: var(--aktion); border-color: var(--aktion-rand); animation: rueckgaengig-puls 1s ease-in-out infinite; }
+.steuerung .anfang-zurueck[hidden] { display: none; }
+#welt .auftauchen { animation: auftauchen 700ms ease-out; }
+@keyframes auftauchen { from { opacity: 0; filter: blur(2px); } }
 /* „Neue Welt“ bietet 5 Sekunden lang Rückgängig an */
 #neu.rueckgaengig { background: var(--aktion); border-color: var(--aktion-rand); animation: rueckgaengig-puls 1s ease-in-out infinite; }
 #neu.rueckgaengig:hover { background: #ec971f; }

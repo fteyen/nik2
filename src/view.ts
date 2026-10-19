@@ -466,6 +466,25 @@ export class WeltAnsicht {
     this.spur.append(el("path", { d, style: `stroke-dashoffset:${((z(6) + 1) * 3).toFixed(1)}` }));
   }
 
+  spurSichern(): string {
+    return this.spur.innerHTML;
+  }
+
+  spurWiederherstellen(markup: string): void {
+    this.spur.innerHTML = markup;
+  }
+
+  /** Rückgängig: Spur und Münzen blenden kurz auf, Niki landet. */
+  wiederhergestellt(): void {
+    for (const e of [this.spur, this.felder]) {
+      e.classList.remove("auftauchen");
+      void e.getBoundingClientRect();
+      e.classList.add("auftauchen");
+      window.setTimeout(() => e.classList.remove("auftauchen"), 800);
+    }
+    this.einmal(this.figur, "landen", false);
+  }
+
   loescheSpur(): void {
     this.spur.replaceChildren();
   }
