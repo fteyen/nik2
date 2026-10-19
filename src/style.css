@@ -24,6 +24,8 @@ body {
   background: var(--hintergrund);
   color: var(--text);
   height: 100vh;
+  /* iPad/iPhone: sichtbare Höhe ohne Safari-Leisten, sonst rutscht die Kurzschrift unter den Rand */
+  height: 100dvh;
   display: flex;
   flex-direction: column;
 }
@@ -434,7 +436,7 @@ header.kompakt .konto-knopf { min-width: 46px; }
   body .vorrat-box .pfeil { min-width: 48px; min-height: 48px; font-size: 18px; }
 }
 @media (max-width: 900px) {
-  body { height: auto; min-height: 100vh; }
+  body { height: auto; min-height: 100vh; min-height: 100dvh; }
   main { grid-template-columns: 1fr; grid-template-rows: 60vh auto; }
   #weltbereich { width: auto; max-width: none; }
   #welt { max-width: var(--spielfeld, 524px); margin: 0 auto; }
