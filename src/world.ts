@@ -2,8 +2,8 @@
 
 export const GROESSE = 15;
 
-/** Blickrichtung gegen den Uhrzeigersinn: 0 Osten, 1 Norden, 2 Westen, 3 Süden.
- *  Die Zuordnung zum Original ist noch nicht geprüft. */
+/** Blickrichtung gegen den Uhrzeigersinn: 0 Osten (wie im Original), 1 Norden, 2 Westen, 3 Süden.
+ *  Die Werte 1 bis 3 sind noch nicht mit dem Original abgeglichen. */
 export type Richtung = 0 | 1 | 2 | 3;
 
 export interface Feld {

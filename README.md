@@ -22,5 +22,5 @@ npm run build   # statische Dateien in dist/
 
 ## Offen
 
-- Zuordnung der Richtungswerte (`richtung` 0–3) zum Original ist noch nicht geprüft; angenommen ist 0 = Osten, gegen den Uhrzeigersinn weiter.
+- `richtung` 0 = rechts (Osten) ist bestätigt; ob 1 bis 3 im Original gegen den Uhrzeigersinn weiterzählen, ist noch nicht geprüft.
 - Bibliothek eigener Anweisungen, Speichern im Browser, PWA/Offline.
