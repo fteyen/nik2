@@ -217,3 +217,12 @@ export function tonAnstossen(): void {
   ton(ctx, t + 0.22, 440, 0.22, "triangle", 415);
   ton(ctx, t + 0.48, 349, 0.4, "triangle", 294);
 }
+
+/** Dumpfes, kurzes „Bonk“: das geht hier nicht. */
+export function tonUngueltig(): void {
+  const ctx = audio();
+  if (!ctx) return;
+  const t = ctx.currentTime;
+  ton(ctx, t, 200, 0.1, "square", 140);
+  ton(ctx, t + 0.11, 150, 0.14, "square", 100);
+}

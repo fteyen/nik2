@@ -448,30 +448,36 @@ export class WeltAnsicht {
     }
   }
 
-  /** Fahrspur: Niki hinterlässt für jeden Schritt eine leicht zittrige Punktlinie von Feldmitte zu Feldmitte.
-   *  Der Zufall hängt nur an der Schrittnummer, mehrfach befahrene Wege werden dichter. */
-  spurSchritt(von: [number, number], nach: [number, number], schritt: number): void {
-    const z = (i: number) => nuance(schritt, 7919, i) * 2 - 1; // fester Zufall in [-1, 1]
-    const [ax, ay] = [X(von[0]) + ZELLE / 2, X(von[1]) + ZELLE / 2];
-    const [bx, by] = [X(nach[0]) + ZELLE / 2, X(nach[1]) + ZELLE / 2];
-    const [nx, ny] = [-(by - ay) / ZELLE, (bx - ax) / ZELLE]; // quer zur Fahrtrichtung
-    const versatz = z(0) * 3.5;
-    let d = `M${ax} ${ay}`;
-    for (let i = 1; i <= 5; i++) {
-      const t = i / 6;
-      const q = versatz + z(i) * 1.2;
-      d += ` L${(ax + (bx - ax) * t + nx * q).toFixed(1)} ${(ay + (by - ay) * t + ny * q).toFixed(1)}`;
+  /** Fahrspur „Punkte wachsen mit“: je Wegstück zwischen zwei Feldmitten eine gerade Punktlinie; je öfter
+   *  Niki das Stück fährt (egal in welche Richtung), desto größer und kräftiger die Punkte. */
+  private spurZaehler = new Map<string, number>();
+
+  spurSchritt(von: [number, number], nach: [number, number]): void {
+    const [a, b] = [von.join(","), nach.join(",")].sort();
+    const schluessel = `${a}|${b}`;
+    this.spurZaehler.set(schluessel, (this.spurZaehler.get(schluessel) ?? 0) + 1);
+    this.zeichneSpur();
+  }
+
+  private zeichneSpur(): void {
+    let s = "";
+    for (const [schluessel, n] of this.spurZaehler) {
+      const [[ax, ay], [bx, by]] = schluessel.split("|").map((t) => t.split(",").map((z) => X(Number(z)) + ZELLE / 2));
+      const breite = 3 + 2.4 * (n - 1);
+      const abstand = 7 + 2 * (n - 1);
+      const deckkraft = Math.min(1, 0.45 + 0.2 * (n - 1));
+      s += `<path d="M${ax} ${ay} L${bx} ${by}" style="stroke-width:${breite};stroke-dasharray:0.1 ${abstand};opacity:${deckkraft}"/>`;
     }
-    d += ` L${bx} ${by}`;
-    this.spur.append(el("path", { d, style: `stroke-dashoffset:${((z(6) + 1) * 3).toFixed(1)}` }));
+    this.spur.innerHTML = s;
   }
 
   spurSichern(): string {
-    return this.spur.innerHTML;
+    return JSON.stringify([...this.spurZaehler]);
   }
 
-  spurWiederherstellen(markup: string): void {
-    this.spur.innerHTML = markup;
+  spurWiederherstellen(gesichert: string): void {
+    this.spurZaehler = new Map(JSON.parse(gesichert));
+    this.zeichneSpur();
   }
 
   /** Rückgängig: Spur und Münzen blenden kurz auf, Niki landet. */
@@ -486,6 +492,7 @@ export class WeltAnsicht {
   }
 
   loescheSpur(): void {
+    this.spurZaehler.clear();
     this.spur.replaceChildren();
   }
 
@@ -569,6 +576,13 @@ export class WeltAnsicht {
   /** Begrüßung: Niki wackelt freundlich hin und her und lacht dabei. */
   winken(): void {
     this.einmal(this.figur, "winken", false);
+  }
+
+  /** Ungültiger Klick im Editor: rotes Aufblitzen und Wackeln des Feldes. */
+  ungueltig(x: number, y: number): void {
+    const r = el("rect", { x: X(x) + 2, y: X(y) + 2, width: ZELLE - 4, height: ZELLE - 4, rx: 5, class: "ungueltig" });
+    this.effekte.append(r);
+    window.setTimeout(() => r.remove(), 600);
   }
 
   /** Niki wurde im Editor versetzt: er landet federnd auf dem neuen Feld. */
