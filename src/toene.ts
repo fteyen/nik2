@@ -149,8 +149,12 @@ export function tonZiel(): void {
   [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => ton(ctx, t + i * 0.11, f, i === 3 ? 0.3 : 0.1, "sine"));
 }
 
-/** Dumpfes „Plopp“ beim Anstoßen an Mauer oder Rand. */
+/** Beim Anstoßen an Mauer oder Rand: dumpfes „Plopp“, danach ein leises, trauriges Roboter-„Oh-oh“ abwärts. */
 export function tonAnstossen(): void {
   const ctx = audio();
-  if (ctx) ton(ctx, ctx.currentTime, 160, 0.16, "triangle", 70);
+  if (!ctx) return;
+  const t = ctx.currentTime;
+  ton(ctx, t, 160, 0.16, "triangle", 70);
+  ton(ctx, t + 0.22, 440, 0.22, "triangle", 415);
+  ton(ctx, t + 0.48, 349, 0.4, "triangle", 294);
 }
