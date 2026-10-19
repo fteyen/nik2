@@ -1,6 +1,6 @@
 // Zeichnet die Welt als SVG im Stil „Klassisch klar“, leicht modernisiert: weißer Grund,
 // Farben des Originals, weicher und plastischer gezeichnet.
-import { GROESSE, type Welt } from "./world";
+import { GROESSE, nachbar, type Welt } from "./world";
 
 const ZELLE = 40;
 const RAND = 20;
@@ -21,13 +21,44 @@ function svgTeil(markup: string): SVGElement {
   return g;
 }
 
-const DEFS = `<linearGradient id="gKoerper" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a7bf0"/><stop offset="1" stop-color="#1a52c4"/></linearGradient>
-<radialGradient id="gMuenze" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#5b97ff"/><stop offset="1" stop-color="#1d58c9"/></radialGradient>
+/** Farben je Modus; Boden, Raster und Rahmen kommen aus CSS-Variablen (style.css). */
+const HELL = {
+  dunkel: false,
+  koerper: ["#3a7bf0", "#1a52c4"],
+  muenze: ["#5b97ff", "#1d58c9"],
+  muenzRand: "#173f86",
+  fuge: "#f1e2d6",
+  ziegel: ["#c0392b", "#b23226", "#cc4433"],
+  mauerRand: "#8e2219",
+  ziel: "#fdecea",
+  schatten: "#5a1010",
+};
+const DUNKEL: typeof HELL = {
+  dunkel: true,
+  koerper: ["#5a95ff", "#2a63e0"],
+  muenze: ["#8fbcff", "#2f6ff0"],
+  muenzRand: "#a9ccff",
+  fuge: "#3b3346",
+  ziegel: ["#b0443a", "#a23a31", "#bb4d40"],
+  mauerRand: "#5c1f1a",
+  ziel: "#5a3a52",
+  schatten: "#0b1020",
+};
+let farben = HELL;
+
+function defs(): string {
+  const f = farben;
+  return `<linearGradient id="gKoerper" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${f.koerper[0]}"/><stop offset="1" stop-color="${f.koerper[1]}"/></linearGradient>
+<radialGradient id="gMuenze" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="${f.muenze[0]}"/><stop offset="1" stop-color="${f.muenze[1]}"/></radialGradient>
 <radialGradient id="gNadel" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ff6b6b"/><stop offset="1" stop-color="#c41e1e"/></radialGradient>
-<filter id="schatten" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#5a1010" flood-opacity=".18"/></filter>`;
+<radialGradient id="gLicht" cx="0" cy=".5" r="1" fx="0" fy=".5"><stop offset="0" stop-color="#fff3b0" stop-opacity=".55"/><stop offset=".6" stop-color="#ffe680" stop-opacity=".18"/><stop offset="1" stop-color="#ffe680" stop-opacity="0"/></radialGradient>
+<filter id="leuchten" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<filter id="schatten" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="${f.schatten}" flood-opacity="${f.dunkel ? ".45" : ".18"}"/></filter>`;
+}
 
 /** Niki mit Blick nach Osten; gedreht wird die umgebende Gruppe. */
-const NIKI = `<g class="niki-atmen">
+const NIKI = `<path class="scheinwerfer" d="M18 -6 L92 -38 Q104 0 92 38 L18 6 Z" fill="url(#gLicht)"/>
+<g class="niki-atmen">
   <ellipse cx="1" cy="3" rx="18" ry="17" fill="#0f2f6e" opacity=".14"/>
   <rect x="-13" y="-19" width="22" height="6" rx="3" fill="#2b3340"/>
   <rect x="-13" y="13" width="22" height="6" rx="3" fill="#2b3340"/>
@@ -70,13 +101,11 @@ const STERN = Array.from({ length: 10 }, (_, i) => {
   return `${(r * Math.cos(w)).toFixed(1)},${(r * Math.sin(w)).toFixed(1)}`;
 }).join(" ");
 
-const ZIEGELFARBEN = ["#c0392b", "#b23226", "#cc4433"];
-
 /** Mauer aus einzelnen, leicht abgerundeten Ziegeln im Verband mit hellen Fugen. */
 function mauer(x: number, y: number): string {
   const a = X(x);
   const b = X(y);
-  let s = `<rect x="${a + 1}" y="${b + 1}" width="38" height="38" rx="4" fill="#f1e2d6"/>`;
+  let s = `<rect x="${a + 1}" y="${b + 1}" width="38" height="38" rx="4" fill="${farben.fuge}"/>`;
   for (let reihe = 0; reihe < 4; reihe++) {
     const versatz = reihe % 2 ? -9 : 0;
     for (let spalte = 0; spalte < 3; spalte++) {
@@ -88,12 +117,12 @@ function mauer(x: number, y: number): string {
       }
       if (bx + bw > a + 37) bw = a + 37 - bx;
       if (bw < 4) continue;
-      const farbe = ZIEGELFARBEN[(x + y + reihe + spalte) % 3];
+      const farbe = farben.ziegel[(x + y + reihe + spalte) % 3];
       s += `<rect x="${bx}" y="${b + 3 + reihe * 9}" width="${bw}" height="7.5" rx="1.8" fill="${farbe}"/>`;
       s += `<rect x="${bx + 1}" y="${b + 3.6 + reihe * 9}" width="${bw - 2}" height="1.6" rx=".8" fill="#fff" opacity=".22"/>`;
     }
   }
-  return s + `<rect x="${a + 1}" y="${b + 1}" width="38" height="38" rx="4" fill="none" stroke="#8e2219" stroke-width="1.2"/>`;
+  return s + `<rect x="${a + 1}" y="${b + 1}" width="38" height="38" rx="4" fill="none" stroke="${farben.mauerRand}" stroke-width="1.2"/>`;
 }
 
 /** Blaue Münze mit Anzahl. Ein kleiner Glanzstern blitzt selten auf, je Münze zu einer anderen Zeit. */
@@ -102,32 +131,35 @@ function muenze(x: number, y: number, n: number): string {
   const cy = X(y) + 20;
   const dauer = (6 + Math.random() * 6).toFixed(1);
   const versatz = (-Math.random() * 12).toFixed(1);
-  return `<ellipse cx="${cx}" cy="${cy + 3}" rx="12" ry="10" fill="#0f2f6e" opacity=".12"/>
-    <circle cx="${cx}" cy="${cy}" r="12.5" fill="url(#gMuenze)" stroke="#173f86" stroke-width="1.6"/>
+  const glanz = farben.dunkel ? `<circle cx="${cx}" cy="${cy}" r="15" fill="#5aa0ff" opacity=".45" filter="url(#leuchten)"/>` : "";
+  return `${glanz}<ellipse cx="${cx}" cy="${cy + 3}" rx="12" ry="10" fill="#0f2f6e" opacity=".12"/>
+    <circle cx="${cx}" cy="${cy}" r="12.5" fill="url(#gMuenze)" stroke="${farben.muenzRand}" stroke-width="1.6"/>
     <circle cx="${cx}" cy="${cy}" r="9" fill="none" stroke="#fff" stroke-opacity=".35"/>
     <text x="${cx}" y="${cy + 5}" class="anzahl">${n}</text>
     <path class="glanz" style="animation-duration:${dauer}s;animation-delay:${versatz}s"
       d="M${cx + 6} ${cy - 12}l1.4 3.6 3.6 1.4-3.6 1.4-1.4 3.6-1.4-3.6-3.6-1.4 3.6-1.4z"/>`;
 }
 
-/** Zielfeld: sehr helle rote Fläche ohne Rand, bleibt auch mit Münze oder Niki darauf erkennbar. */
 /** Risse über einer beschädigten Mauer. */
 function riss(x: number, y: number): string {
   const a = X(x);
   const b = X(y);
   return `<g class="riss"><path d="M${a + 6} ${b + 4} l7 9 -4 6 8 7 -3 9 M${a + 13} ${b + 13} l9 -3 6 5 M${a + 21} ${b + 26} l8 2" fill="none" stroke="#3a0d08" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-    <rect x="${a + 24}" y="${b + 5}" width="10" height="7" rx="1.5" fill="#f1e2d6"/></g>`;
+    <rect x="${a + 24}" y="${b + 5}" width="10" height="7" rx="1.5" fill="${farben.fuge}"/></g>`;
 }
 
+/** Zielfeld: sehr helle rote Fläche ohne Rand (dunkel: gedämpftes Rot), bleibt auch mit Münze oder Niki darauf erkennbar. */
+
 function zielFlaeche(x: number, y: number): string {
-  return `<rect x="${X(x) + 3}" y="${X(y) + 3}" width="34" height="34" rx="4" fill="#fdecea"/>`;
+  return `<rect x="${X(x) + 3}" y="${X(y) + 3}" width="34" height="34" rx="4" fill="${farben.ziel}"/>`;
 }
 
 /** Stecknadel; klein oben rechts, wenn eine Münze oder Niki auf dem Ziel steht, sonst groß in der Mitte. */
 function nadel(x: number, y: number, klein: boolean): string {
   const lage = klein ? `translate(${X(x) + 32} ${X(y) + 9}) scale(0.6)` : `translate(${X(x) + 20} ${X(y) + 13})`;
   // Die innere Gruppe wackelt (um die Nadelspitze), die äußere bestimmt Lage und Größe.
-  return `<g transform="${lage}">
+  const gluehen = farben.dunkel ? `<circle class="ziel-gluehen" cy="3" r="17" fill="#ff5a5a" opacity=".5" filter="url(#leuchten)"/>` : "";
+  return `<g transform="${lage}">${gluehen}
     <ellipse cx="1" cy="21" rx="6" ry="2" fill="#000" opacity=".15"/>
     <g class="nadel-wackeln">
       <path d="M0 21 L0 3" stroke="#6b7280" stroke-width="2.4" stroke-linecap="round"/>
@@ -164,6 +196,7 @@ export class WeltAnsicht {
   private heilTimer: number | undefined;
   private rauch: SVGElement | null = null;
   private letzteWelt: Welt | null = null;
+  private defsEl: SVGElement;
   private letzteRichtung = 0;
 
   constructor(private svg: SVGSVGElement) {
@@ -179,7 +212,9 @@ export class WeltAnsicht {
     this.niki.style.setProperty("--blinzel-versatz", `${-Math.random() * 4}s`);
     const rahmen = `<rect x="${RAND - 5}" y="${RAND - 5}" width="${GROESSE * ZELLE + 10}" height="${GROESSE * ZELLE + 10}" rx="10" class="rahmen"/>
       <rect x="${RAND - 1.5}" y="${RAND - 1.5}" width="${GROESSE * ZELLE + 3}" height="${GROESSE * ZELLE + 3}" rx="6" class="rahmen-innen"/>`;
-    svg.replaceChildren(svgTeil(`<defs>${DEFS}</defs><rect x="${RAND - 6}" y="${RAND - 6}" width="${GROESSE * ZELLE + 12}" height="${GROESSE * ZELLE + 12}" rx="12" class="boden" filter="url(#schatten)"/>${gitter()}`), this.felder, svgTeil(rahmen), this.effekte, this.niki, this.nadeln);
+    this.defsEl = el("defs");
+    this.defsEl.innerHTML = defs();
+    svg.replaceChildren(this.defsEl, svgTeil(`<rect x="${RAND - 6}" y="${RAND - 6}" width="${GROESSE * ZELLE + 12}" height="${GROESSE * ZELLE + 12}" rx="12" class="boden" filter="url(#schatten)"/>${gitter()}`), this.felder, svgTeil(rahmen), this.effekte, this.niki, this.nadeln);
   }
 
   /** Rechnet einen Klick in Feldkoordinaten um, oder null außerhalb der Welt. */
@@ -213,6 +248,7 @@ export class WeltAnsicht {
       }
     }
     this.nadeln.innerHTML = n;
+    if (farben.dunkel) this.strahleAn(w);
 
     // Drehung immer auf dem kürzeren Weg, auch von Süden nach Osten.
     const { x, y, richtung } = w.niki;
@@ -256,6 +292,25 @@ export class WeltAnsicht {
       g.classList.add("herausnehmen");
     }
     window.setTimeout(() => g.remove(), 900);
+  }
+
+  /** Hell oder dunkel; zeichnet die Welt sofort neu. */
+  setzeThema(dunkel: boolean): void {
+    farben = dunkel ? DUNKEL : HELL;
+    this.defsEl.innerHTML = defs();
+    this.svg.classList.toggle("dunkel", dunkel);
+    if (this.letzteWelt) this.zeichne(this.letzteWelt);
+  }
+
+  /** Im Dunkeln: Mauern und Münzen in den zwei Feldern vor Niki liegen im Scheinwerferlicht. */
+  private strahleAn(w: Welt): void {
+    let feld: [number, number] | null = [w.niki.x, w.niki.y];
+    for (let i = 0; i < 2 && feld; i++) {
+      feld = nachbar(feld[0], feld[1], w.niki.richtung);
+      if (!feld) break;
+      for (const art of ["mauer", "scheibe"]) this.felder.querySelector(`[data-teil="${art}-${feld[0]}-${feld[1]}"]`)?.classList.add("lit");
+      if (w.felder[feld[0]][feld[1]].mauer) break; // hinter einer Mauer bleibt es dunkel
+    }
   }
 
   /** Niki prallt gegen eine Mauer (oder den Rand): Risse in der Mauer, Dellen an Niki, etwas Rauch. */
@@ -343,6 +398,23 @@ export class WeltAnsicht {
     const cx = X(x) + ZELLE / 2;
     const cy = X(y) + ZELLE / 2;
     this.einmal(this.figur, "freuen", false);
+    // Abschlussbild: großes „Geschafft!“ und Konfetti über der Welt
+    const mitte = BREITE / 2;
+    const text = el("text", { x: mitte, y: mitte - 40, class: "geschafft" }, "Geschafft!");
+    this.effekte.append(text);
+    window.setTimeout(() => text.remove(), 3200);
+    const KONFETTI = ["#d62828", "#1f5fd6", "#ffcc00", "#2a9d4b"];
+    for (let i = 0; i < 36; i++) {
+      const w = Math.random() * 2 * Math.PI;
+      const weit = 60 + Math.random() * 120;
+      const stueck = el("rect", { width: 6, height: 11, rx: 1.5, fill: KONFETTI[i % 4], class: "konfetti" });
+      stueck.style.setProperty("--start", `translate(${cx}px, ${cy}px)`);
+      stueck.style.setProperty("--dx", `${Math.cos(w) * weit}px`);
+      stueck.style.setProperty("--dy", `${Math.sin(w) * weit + 60}px`);
+      stueck.style.setProperty("--dreh", `${Math.random() * 720 - 360}deg`);
+      this.effekte.append(stueck);
+      window.setTimeout(() => stueck.remove(), 2200);
+    }
     for (let i = 0; i < 8; i++) {
       const w = (i / 8) * 2 * Math.PI;
       const stern = el("polygon", { points: STERN, class: "effekt-stern" });

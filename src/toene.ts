@@ -138,14 +138,16 @@ export function tonHallo(): void {
   ton(ctx, t + 0.16, 783.99, 0.22, "triangle", 880);
 }
 
-/** Beim Aufnehmen: zwei metallische Münz-Klänge, dann ein kurzes Roboter-„Bip“. */
-export function tonAufnehmen(): void {
+/** Beim Aufnehmen: zwei metallische Münz-Klänge, dann ein kurzes Roboter-„Bip“. Mit jeder weiteren
+ *  Münze im selben Lauf klingt es etwas höher (bis zur 12. Münze, dann bleibt die Tonhöhe). */
+export function tonAufnehmen(anzahl = 1): void {
   const ctx = audio();
   if (!ctx) return;
   const t = ctx.currentTime;
-  kling(ctx, t, 1250);
-  kling(ctx, t + 0.07, 1650, 0.3);
-  ton(ctx, t + 0.16, 660, 0.06, "square", 990);
+  const hoeher = Math.pow(2, Math.min(anzahl - 1, 12) / 24); // je Münze ein Viertelton
+  kling(ctx, t, 1250 * hoeher);
+  kling(ctx, t + 0.07, 1650 * hoeher, 0.3);
+  ton(ctx, t + 0.16, 660 * hoeher, 0.06, "square", 990 * hoeher);
 }
 
 /** Kleiner Dreiklang aufwärts, wenn die Aufgabe gelöst ist. */
