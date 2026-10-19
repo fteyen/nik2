@@ -55,3 +55,18 @@ describe("Keine Münzen auf dem Ziel", () => {
   });
 });
 
+
+describe("Level-Infos", () => {
+  it("gibt es für jedes mitgelieferte Level, mit gültigen Bausteinen", async () => {
+    const fs = await import("node:fs");
+    const index = JSON.parse(fs.readFileSync("public/levels/index.json", "utf8")) as { gruppen: { levels: { pfad: string }[] }[] };
+    const { level } = JSON.parse(fs.readFileSync("public/levels/level-info.json", "utf8")) as { level: Record<string, { ziel: string; bausteine: string[]; quelle: string }> };
+    const erlaubt = ["Abfragen", "Verzweigungen", "Zählschleife", "Wiederholschleife", "Eigene Anweisungen"];
+    for (const { pfad } of index.gruppen.flatMap((g) => g.levels)) {
+      expect(level[pfad], pfad).toBeDefined();
+      expect(level[pfad].ziel.length).toBeGreaterThan(5);
+      expect(level[pfad].bausteine.every((b) => erlaubt.includes(b)), pfad).toBe(true);
+      expect(["belegt", "abgeleitet", "unklar"]).toContain(level[pfad].quelle);
+    }
+  });
+});
