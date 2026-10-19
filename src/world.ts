@@ -3,7 +3,7 @@
 export const GROESSE = 15;
 
 /** Blickrichtung im Uhrzeigersinn wie im Original: 0 Osten, 1 Süden, 2 Westen, 3 Norden
- *  (bestätigt an AB2/niki10.xml, dort schaut Niki mit richtung 1 nach Süden). */
+ *  (alle vier Richtungen am Original geprüft, z. B. AB2/niki10.xml: richtung 1 = Süden). */
 export type Richtung = 0 | 1 | 2 | 3;
 
 export interface Feld {
