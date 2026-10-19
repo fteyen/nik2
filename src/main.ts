@@ -30,9 +30,9 @@ const workspace = Blockly.inject($("programm"), {
 });
 // Zum Untersuchen im Entwicklungsserver.
 if (import.meta.env.DEV) Object.assign(window, { nikiWorkspace: workspace, Blockly });
-// Spielfeld verkleinern oder ausblenden; die Einstellung bleibt im Browser gespeichert.
-const groesseFeld = $<HTMLInputElement>("groesse");
-const ausblendenFeld = $<HTMLInputElement>("ausblenden");
+// Spielfeld normal, klein oder ausgeblendet (dann nur Vorschau); die Wahl bleibt im Browser gespeichert.
+type Spielfeld = "normal" | "klein" | "aus";
+const spielfeldWahl = document.querySelectorAll<HTMLInputElement>('input[name="spielfeld"]');
 function lies(schluessel: string): string | null {
   try {
     return localStorage.getItem(schluessel);
@@ -47,22 +47,16 @@ function merke(schluessel: string, wert: string): void {
     // ohne Speicher geht es auch
   }
 }
-function zeigeSpielfeld(sichtbar: boolean): void {
-  document.body.classList.toggle("ohne-spielfeld", !sichtbar);
-  ausblendenFeld.checked = !sichtbar;
-  merke("niki.spielfeld", sichtbar ? "an" : "aus");
+function zeigeSpielfeld(art: Spielfeld): void {
+  document.body.classList.toggle("ohne-spielfeld", art === "aus");
+  document.documentElement.style.setProperty("--spielfeld", art === "klein" ? "300px" : "480px");
+  for (const feld of spielfeldWahl) feld.checked = feld.value === art;
+  merke("niki.spielfeld", art);
   Blockly.svgResize(workspace);
 }
-function setzeGroesse(px: string): void {
-  document.documentElement.style.setProperty("--spielfeld", `${px}px`);
-  merke("niki.groesse", px);
-  Blockly.svgResize(workspace);
-}
-groesseFeld.value = lies("niki.groesse") ?? groesseFeld.value;
-setzeGroesse(groesseFeld.value);
-groesseFeld.addEventListener("input", () => setzeGroesse(groesseFeld.value));
-zeigeSpielfeld(lies("niki.spielfeld") !== "aus");
-ausblendenFeld.addEventListener("change", () => zeigeSpielfeld(!ausblendenFeld.checked));
+const gemerkt = lies("niki.spielfeld");
+zeigeSpielfeld(gemerkt === "klein" || gemerkt === "aus" ? gemerkt : "normal");
+for (const feld of spielfeldWahl) feld.addEventListener("change", () => zeigeSpielfeld(feld.value as Spielfeld));
 
 const toeneFeld = $<HTMLInputElement>("toene");
 toeneFeld.checked = lies("niki.toene") !== "aus";

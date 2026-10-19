@@ -44,9 +44,19 @@ button:hover, button:active { background: var(--knopf-aktiv); }
 input[type="range"] { accent-color: var(--regler); }
 main { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) auto; min-height: 0; }
 /* Ausgeblendet: nur eine kleine Vorschau der Welt, ohne Werkzeuge und ohne Bearbeiten */
-body.ohne-spielfeld #weltbereich > :not(.spielfeldleiste, #konsole, #welt), body.ohne-spielfeld #groesse-label { display: none; }
+body.ohne-spielfeld #weltbereich > :not(.spielfeldleiste, #konsole, #welt) { display: none; }
 body.ohne-spielfeld #weltbereich { width: 232px; }
 body.ohne-spielfeld #welt { width: 200px; pointer-events: none; }
+/* Umschalter normal / klein / ausblenden als Segmente */
+.umschalter { display: inline-flex; align-items: center; gap: 0; }
+.umschalter > span { margin-right: 8px; font-weight: 600; }
+.umschalter label { position: relative; padding: 4px 12px; border: 1px solid var(--knopf-rand); background: #fff; color: var(--knopf); cursor: pointer; }
+.umschalter label + label { border-left-width: 0; }
+.umschalter label:nth-of-type(1) { border-radius: 6px 0 0 6px; }
+.umschalter label:last-of-type { border-radius: 0 6px 6px 0; }
+.umschalter input { position: absolute; opacity: 0; pointer-events: none; }
+.umschalter label:has(input:checked) { background: var(--knopf); color: #fff; }
+.umschalter label:has(input:focus-visible) { outline: 2px solid var(--knopf); outline-offset: 2px; }
 .spielfeldleiste { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; margin-bottom: 8px; }
 #immer-label { display: flex; align-items: center; gap: 4px; padding: 6px 6px 8px; font-size: 12px; line-height: 1.2; border-bottom: 1px solid #c4c4c4; margin-bottom: 4px; cursor: pointer; }
 #programmbereich { display: flex; flex-direction: column; min-height: 300px; }
