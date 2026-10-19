@@ -3,7 +3,7 @@ import * as De from "blockly/msg/de";
 import { definiereBloecke, passeBlockTexteAn, werkzeugkasten } from "./blocks";
 import { Interpreter, NikiFehler, type Schritt } from "./interpreter";
 import { registriereKlappKnopf } from "./klappen";
-import { setzeToene, tonAnstossen, tonAufnehmen, tonEntfernen, tonSetzen, tonZiel } from "./toene";
+import { setzeToene, tonAnstossen, tonHallo, tonAufnehmen, tonEntfernen, tonSetzen, tonZiel } from "./toene";
 import { KurzschriftFehler, vonKurzschrift, zuKurzschrift } from "./kurzschrift";
 import { ladeLevelText, zeigeLevelwahl } from "./levelwahl";
 import { registriereToolbox, setzeImmerAnzeigen, toolboxPlugins } from "./toolbox";
@@ -97,7 +97,7 @@ function zeigeVorrat(): void {
   vorratAnzeige.classList.add("geaendert");
 }
 
-type Art = "info" | "erfolg" | "fehler" | "statistik";
+type Art = "info" | "erfolg" | "fehler" | "statistik" | "begruessung";
 const MAX_EINTRAEGE = 40;
 
 /** Schreibt ein Ereignis in die Konsole; der neueste Eintrag steht oben und poppt auf. */
@@ -405,6 +405,7 @@ neuKnopf.addEventListener("click", () => {
   ladeProgramm(LEERES_PROGRAMM);
   zumAnfang();
   melde("Neue Welt angelegt.");
+  begruesse("Willkommen in deiner neuen Welt. Bau mir etwas!");
   let rest = 5;
   neuKnopf.classList.add("rueckgaengig");
   neuKnopf.textContent = `↶ Rückgängig (${rest})`;
@@ -480,6 +481,27 @@ $<HTMLInputElement>("datei").addEventListener("change", async (ev) => {
   oeffneWelt(await datei.text(), datei.name);
 });
 
+/** Lesbarer Levelname aus dem Dateinamen, z. B. „Spielwiese-Loesung.xml“ → „Spielwiese Lösung“. */
+function levelName(datei: string): string {
+  return datei
+    .replace(/.xml$/i, "")
+    .replace(/^A_(d+)_/, "A$1 ")
+    .replace(/^niki(d+)$/i, "Niki $1")
+    .replace(/Loesung/g, "Lösung")
+    .replace(/[_-]+/g, " ")
+    .replace(/^Spielwiese Lösung$/, "Spielwiese mit Lösung")
+    .replace(/^Spielwiese Schleife$/, "Spielwiese mit Schleifen");
+}
+
+const GRUESSE = ["Hallo! Ich bin Niki.", "Hi, schön dass du da bist!", "Hallo! Niki ist bereit.", "Servus! Los geht's."];
+
+/** Niki begrüßt den Spieler: er winkt, ein kurzer Ton, und ein Gruß erscheint in der Konsole. */
+function begruesse(text: string): void {
+  ansicht.winken();
+  tonHallo();
+  melde(`${GRUESSE[Math.floor(Math.random() * GRUESSE.length)]} ${text}`, "begruessung");
+}
+
 /** Lädt eine Welt-Datei im Original-Format samt Programm. */
 function oeffneWelt(text: string, name: string): void {
   try {
@@ -491,6 +513,7 @@ function oeffneWelt(text: string, name: string): void {
     ladeProgramm(programmXml);
     zumAnfang();
     melde(`„${name}“ geöffnet.`);
+    begruesse(`Willkommen im Level „${levelName(name)}“.`);
   } catch (e) {
     melde(`Datei kann nicht geöffnet werden: ${(e as Error).message}`, "fehler");
   }
