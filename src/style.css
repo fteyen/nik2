@@ -382,6 +382,18 @@ body.ohne-spielfeld #weltbereich { width: max-content; max-width: 340px; }
 #welt .scheinwerfer { display: none; mix-blend-mode: screen; pointer-events: none; animation: flackern 3s ease-in-out infinite; }
 #welt.dunkel .scheinwerfer { display: inline; }
 @keyframes flackern { 0%, 100% { opacity: 0.85; } 50% { opacity: 1; } }
+/* Der Scheinwerfer reagiert: kurz heller beim Einsammeln, lang und stark am Ziel */
+#welt .niki-figur.licht-kurz .scheinwerfer { animation: licht-kurz 650ms ease-out; }
+#welt .niki-figur.licht-lang .scheinwerfer { animation: licht-lang 2100ms ease-in-out; }
+@keyframes licht-kurz {
+  0%, 100% { opacity: 0.85; filter: none; transform: none; }
+  30% { opacity: 1; filter: brightness(1.9) saturate(1.2); transform: scale(1.12); }
+}
+@keyframes licht-lang {
+  0%, 100% { opacity: 0.85; filter: none; transform: none; }
+  20%, 70% { opacity: 1; filter: brightness(2.4) saturate(1.3); transform: scale(1.3); }
+  45% { filter: brightness(2.8) saturate(1.4); transform: scale(1.4); }
+}
 #welt .teil.lit { filter: brightness(1.55) saturate(1.15) drop-shadow(0 0 4px rgba(255, 230, 140, 0.75)); }
 #welt .ziel-gluehen { transform-box: fill-box; transform-origin: center; animation: gluehen 2.2s ease-in-out infinite; }
 @keyframes gluehen { 0%, 100% { opacity: 0.45; transform: scale(0.9); } 50% { opacity: 0.9; transform: scale(1.12); } }

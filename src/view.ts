@@ -678,6 +678,15 @@ export class WeltAnsicht {
     this.einmal(this.figur, "landen", false);
   }
 
+  /** Scheinwerfer leuchtet kurz (Einsammeln) oder lang und stark (Ziel) heller auf; sichtbar nur im Dunkelmodus. */
+  private leuchte(art: "kurz" | "lang"): void {
+    const klasse = `licht-${art}`;
+    this.figur.classList.remove("licht-kurz", "licht-lang");
+    void this.figur.getBoundingClientRect();
+    this.figur.classList.add(klasse);
+    window.setTimeout(() => this.figur.classList.remove(klasse), art === "kurz" ? 700 : 2200);
+  }
+
   /** Niki nimmt etwas auf: die Münze springt hoch und verschwindet in Niki, dazu „+1“. */
   aufnehmen(x: number, y: number): void {
     const cx = X(x) + ZELLE / 2;
@@ -691,6 +700,7 @@ export class WeltAnsicht {
     this.einmal(text, "aufsteigen", true);
     window.setTimeout(() => g.remove(), 1000);
     this.einmal(this.figur, "schlucken", false);
+    this.leuchte("kurz");
   }
 
   /** Niki fährt gegen eine Mauer oder den Rand: kurzer Stoß nach vorn, Zurückprallen und Wackeln. */
@@ -703,6 +713,7 @@ export class WeltAnsicht {
     const cx = X(x) + ZELLE / 2;
     const cy = X(y) + ZELLE / 2;
     this.einmal(this.figur, "freuen", false);
+    this.leuchte("lang");
     // Abschlussbild: großes „Geschafft!“ und Konfetti über der Welt
     const mitte = BREITE / 2;
     const text = el("text", { x: mitte, y: mitte - 40, class: "geschafft" }, "Geschafft!");
