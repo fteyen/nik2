@@ -199,24 +199,26 @@ export function tonAufnehmen(anzahl = 1): void {
   alsMuenze(() => MUENZ_KLAENGE[Math.floor(Math.random() * MUENZ_KLAENGE.length)](ctx, t, h));
 }
 
-/** Kleine Roboter-Fanfare, wenn die Aufgabe gelöst ist: „ta-ta-taaa“ mit Glitzern am Ende. */
+/** Vier ähnliche Roboter-Fanfaren (Start, Zeit, Frequenz, Dauer) mit Glitzern am Ende; beim Erreichen des
+ *  Ziels kommt zufällig eine davon. Die Töne folgen ohne Überlappung, damit es nicht lauter wird als die anderen Töne. */
+const ZIEL_FANFAREN: { toene: [number, number, number][]; glitzer: [number, number][] }[] = [
+  // 1: „ta-ta-taaa“ aufwärts (G C E G E G)
+  { toene: [[0, 392, 0.1], [0.12, 523.25, 0.1], [0.24, 659.25, 0.1], [0.4, 783.99, 0.14], [0.58, 659.25, 0.1], [0.7, 783.99, 0.45]], glitzer: [[0.75, 2093], [0.9, 2637]] },
+  // 2: Dreiklang hoch, kurzer Triller, Schluss auf der Oktave (C E G C')
+  { toene: [[0, 523.25, 0.1], [0.12, 659.25, 0.1], [0.24, 783.99, 0.1], [0.38, 987.77, 0.07], [0.47, 1046.5, 0.07], [0.56, 987.77, 0.07], [0.66, 1046.5, 0.42]], glitzer: [[0.72, 2349], [0.86, 3136]] },
+  // 3: „da-da-dam, da-daaa“ (F A C, A C')
+  { toene: [[0, 349.23, 0.1], [0.12, 440, 0.1], [0.24, 523.25, 0.16], [0.46, 440, 0.1], [0.58, 698.46, 0.45]], glitzer: [[0.64, 1760], [0.8, 2793]] },
+  // 4: Roboter-Hüpfer: tief, hoch, tief, ganz hoch (D A D' F#' A')
+  { toene: [[0, 293.66, 0.08], [0.1, 440, 0.08], [0.2, 587.33, 0.08], [0.32, 739.99, 0.12], [0.5, 587.33, 0.08], [0.6, 880, 0.45]], glitzer: [[0.66, 2217], [0.82, 2960]] },
+];
 export function tonZiel(): void {
   const ctx = audio();
   if (!ctx) return;
   const t = ctx.currentTime;
-  // Die Töne folgen ohne Überlappung aufeinander, damit die Fanfare nicht lauter wird als die anderen Töne.
-  const fanfare: [number, number, number][] = [
-    [0, 392, 0.1], // G
-    [0.12, 523.25, 0.1], // C
-    [0.24, 659.25, 0.1], // E
-    [0.4, 783.99, 0.14], // G
-    [0.58, 659.25, 0.1], // E
-    [0.7, 783.99, 0.45], // G, lang
-  ];
-  for (const [ab, f, dauer] of fanfare) ton(ctx, t + ab, f, dauer, "square", f * 1.003);
+  const { toene, glitzer } = ZIEL_FANFAREN[Math.floor(Math.random() * ZIEL_FANFAREN.length)];
+  for (const [ab, f, dauer] of toene) ton(ctx, t + ab, f, dauer, "square", f * 1.003);
   alsMuenze(() => {
-    kling(ctx, t + 0.75, 2093, 0.4);
-    kling(ctx, t + 0.9, 2637, 0.4);
+    for (const [ab, f] of glitzer) kling(ctx, t + ab, f, 0.4);
   });
 }
 

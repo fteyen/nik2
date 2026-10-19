@@ -150,7 +150,65 @@ function merke(schluessel: string, wert: string): void {
     // ohne Speicher geht es auch
   }
 }
+/** „Spielfeld groß“ als Bau-Ansicht: Werkzeug-Dock oben, Steuerung links, Ausgabe rechts, Feld in der Mitte.
+ *  Die vorhandenen Elemente werden dafür umgehängt und beim Verlassen wieder an ihren Platz gesetzt. */
+const bauPlaetze: [Element, ParentNode, Node | null][] = [];
+let bauText: { weniger: string; mehr: string } | null = null;
+function haenge(el: Element | null, ziel: Element): void {
+  if (!el) return;
+  bauPlaetze.push([el, el.parentNode!, el.nextSibling]);
+  ziel.append(el);
+}
+function betreteBau(): void {
+  if (document.getElementById("bau")) return;
+  const bau = document.createElement("div");
+  bau.id = "bau";
+  bau.innerHTML = `<div class="bau-dock" id="bau-dock" role="toolbar" aria-label="Werkzeuge"></div>
+    <div class="bau-oben-rechts" id="bau-rechts"><button id="bau-verlassen" class="bau-verlassen" type="button" title="Verlassen – Zurück zu Blöcken und Spielfeld" aria-label="Großes Spielfeld verlassen">✕</button></div>
+    <div class="bau-steuer" id="bau-steuer"></div>
+    <div class="bau-feld" id="bau-feld"></div>
+    <section class="bau-ausgabe" id="bau-ausgabe" aria-label="Ausgabe"><h2>Ausgabe</h2></section>`;
+  document.body.append(bau);
+  const dock = $("bau-dock");
+  haenge(document.querySelector(".werkzeuge"), dock);
+  const trenner = document.createElement("span");
+  trenner.className = "bau-trenner";
+  dock.append(trenner);
+  haenge(document.querySelector(".vorrat-box"), dock);
+  const zurueck = document.createElement("button");
+  zurueck.type = "button";
+  zurueck.className = "bau-rueckgaengig";
+  zurueck.title = "Rückgängig – Letzte Änderung an der Welt zurücknehmen";
+  zurueck.innerHTML = '<span aria-hidden="true">↶</span><span>Rückgängig</span>';
+  zurueck.addEventListener("click", macheRueckgaengig);
+  dock.append(zurueck);
+  bauText = { weniger: $("vorrat-weniger").textContent ?? "", mehr: $("vorrat-mehr").textContent ?? "" };
+  $("vorrat-weniger").textContent = "−";
+  $("vorrat-mehr").textContent = "+";
+  const uhr = $("stoppuhr");
+  bauPlaetze.push([uhr, uhr.parentNode!, uhr.nextSibling]);
+  $("bau-rechts").prepend(uhr);
+  haenge(document.querySelector("#steuerleiste"), $("bau-steuer"));
+  haenge(document.querySelector(".welt-huelle"), $("bau-feld"));
+  haenge(document.querySelector("#konsole"), $("bau-ausgabe"));
+  $("bau-verlassen").addEventListener("click", () => zeigeSpielfeld("normal"));
+}
+function verlasseBau(): void {
+  const bau = document.getElementById("bau");
+  if (!bau) return;
+  // in umgekehrter Reihenfolge zurück, damit die Nachbarn schon wieder da sind
+  for (const [el, eltern, danach] of bauPlaetze.reverse()) eltern.insertBefore(el, danach && danach.parentNode === eltern ? danach : null);
+  bauPlaetze.length = 0;
+  if (bauText) {
+    $("vorrat-weniger").textContent = bauText.weniger;
+    $("vorrat-mehr").textContent = bauText.mehr;
+  }
+  bau.remove();
+}
+
 function zeigeSpielfeld(art: Spielfeld): void {
+  if (art === "max") betreteBau();
+  else verlasseBau();
   document.body.classList.toggle("ohne-spielfeld", art === "aus");
   document.body.classList.toggle("max-spielfeld", art === "max"); // nur Spielfeld und Steuerung, fast Vollbild
   // Auf dem iPad (Finger) 15 % kleiner, damit die Blöcke mehr Platz haben
@@ -171,7 +229,8 @@ function zeigeSpielfeld(art: Spielfeld): void {
 }
 /** Größe des Spielfelds im Modus „max“: so groß, wie Breite und Höhe es zulassen. */
 function maxGroesse(): number {
-  return Math.max(300, Math.min(innerHeight - 260, innerWidth - 80, 900));
+  // Platz zwischen Dock oben, Steuerung links (ca. 110 px) und Ausgabe rechts (ca. 200 px)
+  return Math.max(260, Math.min(innerHeight - 130, innerWidth - 360, 900));
 }
 window.addEventListener("resize", () => {
   if (document.body.classList.contains("max-spielfeld")) document.documentElement.style.setProperty("--spielfeld", `${maxGroesse()}px`);
@@ -866,7 +925,14 @@ function sperreDirekt(): void {
 const steuerungFeld = $<HTMLInputElement>("steuerung-zeigen");
 const touch = matchMedia("(pointer: coarse)");
 function zeigeSteuerung(): void {
-  const an = steuerungFeld.checked || document.body.classList.contains("max-spielfeld"); // in „max“ immer
+  const gross = document.body.classList.contains("max-spielfeld");
+  const an = steuerungFeld.checked || gross; // in „max“ immer
+  if (gross) {
+    // In der Bau-Ansicht steht die Steuerung als Leiste links, auch auf dem iPad
+    steuerleiste.hidden = false;
+    steuerkreuz.hidden = true;
+    return;
+  }
   steuerleiste.hidden = !an || touch.matches;
   steuerkreuz.hidden = !an || !touch.matches;
 }
@@ -1205,7 +1271,26 @@ sperreFeld.addEventListener("change", () => {
   melde(sperreFeld.checked ? "Spielfeld gesperrt." : "Spielfeld entsperrt, die Welt kann bearbeitet werden.");
 });
 
+// Rückgängig im Bau-Dock: Jede Änderung an der Welt legt den Stand davor ab (höchstens 40 Schritte).
+const weltVorher: Welt[] = [];
+function merkeFuerRueckgaengig(vorher: Welt, nachher: Welt): void {
+  if (JSON.stringify(vorher) === JSON.stringify(nachher)) return;
+  weltVorher.push(vorher);
+  if (weltVorher.length > 40) weltVorher.shift();
+}
+function macheRueckgaengig(): void {
+  const alt = weltVorher.pop();
+  if (!alt) return void melde("Es gibt nichts zum Rückgängigmachen.");
+  entwurf = alt;
+  zumAnfang();
+  melde("Letzte Änderung rückgängig gemacht.");
+}
 function bearbeite(x: number, y: number): void {
+  const vorher = kopiereWelt(entwurf);
+  bearbeiteFeld(x, y);
+  merkeFuerRueckgaengig(vorher, entwurf);
+}
+function bearbeiteFeld(x: number, y: number): void {
   unberuehrt = false;
   merkeZuletzt();
   if (sperreFeld.checked) {
@@ -1389,6 +1474,7 @@ svg.addEventListener("click", (ev) => {
  *  zählt nach kurzer Pause weiter und wird dabei schneller. */
 function aendereStartvorrat(schritt: number): void {
   if (sperreFeld.checked) return;
+  merkeFuerRueckgaengig(kopiereWelt(entwurf), { ...kopiereWelt(entwurf), start: { ...entwurf.start, vorrat: entwurf.start.vorrat + schritt } });
   const v = Math.max(0, Math.min(MAX_VORRAT, entwurf.start.vorrat + schritt));
   entwurf.start.vorrat = entwurf.niki.vorrat = v;
   zumAnfang();

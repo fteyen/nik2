@@ -94,6 +94,52 @@ main { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) auto; min-h
 /* Ausgeblendet: nur Umschalter, Vorrat und Konsole bleiben stehen, so schmal wie der Umschalter */
 body.ohne-spielfeld #weltbereich > :not(.spielfeldleiste, #konsole) { display: none; }
 body.ohne-spielfeld #weltbereich { width: max-content; max-width: 340px; }
+/* Bau-Ansicht („Spielfeld groß“): Dock oben, Steuerung links, Feld mittig, Ausgabe rechts */
+:root { --bau-grund: #eef1f5; --bau-flaeche: #fff; --bau-rand: #d3d9e3; --bau-wahl: #e3ecfb; --bau-akzent: #2f6fd6; }
+[data-thema="dunkel"] { --bau-grund: #1a2131; --bau-flaeche: #252e44; --bau-rand: #3a4560; --bau-wahl: #34405c; --bau-akzent: #8fb6ff; }
+body.max-spielfeld > header, body.max-spielfeld > main { display: none !important; }
+#bau { position: fixed; inset: 0; z-index: 30; background: var(--bau-grund); display: grid; gap: 14px 18px;
+  grid-template-columns: auto 1fr auto; grid-template-rows: auto 1fr; grid-template-areas: "dock dock rechts" "steuer feld ausgabe";
+  padding: max(12px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(14px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
+.bau-dock { grid-area: dock; justify-self: center; display: flex; align-items: center; gap: 8px; padding: 6px 10px; background: var(--bau-flaeche);
+  border: 1px solid var(--bau-rand); border-radius: 18px; box-shadow: 0 6px 20px rgba(20, 40, 80, 0.12); max-width: 100%; overflow-x: auto; }
+#bau .werkzeuge { display: flex; gap: 6px; margin: 0; padding: 0; border: 0; background: none; flex-wrap: nowrap; }
+#bau .werkzeuge label { width: 50px !important; height: 50px !important; min-width: 0; padding: 2px !important; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 1px; border-radius: 12px; border: 2px solid transparent; background: transparent; font-size: 22px; }
+#bau .werkzeuge label .btn-text { display: block !important; font-size: 10px; line-height: 1.1; color: var(--text); white-space: nowrap; }
+#bau .werkzeuge label:has(input:checked) { background: var(--bau-wahl); border-color: var(--bau-akzent); }
+#bau .werkzeuge label:has(input:checked) .btn-text { color: var(--bau-akzent); font-weight: 700; }
+#bau .werkzeug-name, #bau .sperre { display: none !important; }
+.bau-trenner { width: 1px; align-self: stretch; margin: 6px 2px; background: var(--bau-rand); }
+#bau .vorrat-box { display: inline-flex; align-items: center; gap: 4px; font-size: 0; }
+#bau .vorrat-box > * { font-size: 16px; }
+#bau .vorrat-box .pfeil { min-width: 34px; min-height: 34px; border-radius: 10px; font-size: 20px; padding: 0; }
+.bau-rueckgaengig { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 64px; height: 50px; padding: 2px; border-radius: 12px;
+  background: transparent; color: var(--text); border: 2px solid transparent; font-size: 10px; }
+.bau-rueckgaengig span:first-child { font-size: 22px; line-height: 1; }
+.bau-rueckgaengig:hover { background: var(--bau-wahl); transform: none !important; box-shadow: none !important; }
+.bau-oben-rechts { grid-area: rechts; display: flex; align-items: center; gap: 10px; justify-self: end; }
+#bau .stoppuhr { border-radius: 999px; padding: 8px 14px; min-height: 44px; }
+.bau-verlassen { width: 44px; height: 44px; border-radius: 50%; padding: 0; font-size: 18px; background: var(--bau-flaeche); color: var(--text); border: 1px solid var(--bau-rand); }
+.bau-steuer { grid-area: steuer; align-self: center; }
+#bau .leiste { flex-direction: column; gap: 8px; margin: 0; padding: 10px; background: var(--bau-flaeche); border: 1px solid var(--bau-rand); border-radius: 16px; max-width: none; }
+#bau .leiste .direkt-knopf { width: 64px; height: 50px; }
+.bau-feld { grid-area: feld; display: grid; place-items: center; min-width: 0; min-height: 0; }
+#bau .welt-huelle { width: var(--spielfeld); max-width: 100%; }
+#bau #welt { border-radius: 14px; box-shadow: 0 10px 30px rgba(20, 40, 80, 0.18); }
+.bau-ausgabe { grid-area: ausgabe; width: 182px; display: flex; flex-direction: column; min-height: 0; background: var(--bau-flaeche); border: 1px solid var(--bau-rand); border-radius: 16px; padding: 10px; }
+.bau-ausgabe h2 { margin: 0 0 6px; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.7; }
+/* neueste Meldung unten, die Liste scrollt */
+#bau #konsole { flex: 1; height: auto; max-height: none; min-height: 0; margin: 0; resize: none; display: flex; flex-direction: column-reverse; justify-content: flex-start; overflow-y: auto; gap: 6px; }
+#bau #konsole li { opacity: 1 !important; position: relative; padding: 2px 0 2px 14px; border: 0; background: none; color: var(--text); font-weight: 400; font-size: 12.5px; animation: none; }
+#bau #konsole li::before { content: ""; position: absolute; left: 0; top: 0.55em; width: 7px; height: 7px; border-radius: 50%; background: #9aa3b5; }
+#bau #konsole li.erfolg::before { background: #2e9e4f; }
+#bau #konsole li.fehler::before { background: #d0533f; }
+@media (max-width: 760px) {
+  #bau { grid-template-columns: 1fr; grid-template-rows: auto auto auto auto; grid-template-areas: "rechts" "dock" "feld" "steuer" "ausgabe"; overflow-y: auto; }
+  #bau .leiste { flex-direction: row; flex-wrap: wrap; justify-content: center; }
+  .bau-ausgabe { width: auto; max-height: 30vh; }
+}
 /* „max“: nur Spielfeld und Steuerung */
 body.max-spielfeld #programmbereich { display: none; }
 body.max-spielfeld main { grid-template-columns: 1fr; }
