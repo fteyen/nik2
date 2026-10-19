@@ -171,11 +171,18 @@ body.ohne-spielfeld #weltbereich { width: max-content; max-width: 340px; }
 .reiter button { background: #eef2f6; color: var(--text); border: 0; }
 .reiter button[aria-selected="true"] { background: var(--knopf); color: #fff; }
 .levelkopf .schliessen { background: transparent; color: var(--text); border: 0; font-size: 18px; }
-.levelraster { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; padding: 16px; overflow-y: auto; }
+.levelraster { display: grid; grid-auto-rows: max-content; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; padding: 16px; overflow-y: auto; }
 .levelkarte { display: flex; flex-direction: column; gap: 6px; padding: 8px; background: #fff; color: var(--text); border: 1px solid #d6dce6; border-radius: 12px; text-align: center; }
 .levelkarte:hover, .levelkarte:focus-visible { background: #f3f7fc; border-color: var(--knopf); }
 .levelbild { aspect-ratio: 1; display: grid; place-items: center; color: #99a; }
 .levelbild svg { width: 100%; height: 100%; }
+/* Vorschaubilder: dieselbe Grafik wie das Spielfeld, aber als Standbild */
+.weltbild .boden { fill: var(--feld); }
+.weltbild .gitter line { stroke: var(--gitter); stroke-width: 1.3; }
+.weltbild .rahmen { fill: none; stroke: var(--rand); stroke-width: 8; }
+.weltbild .anzahl { fill: #fff; font-size: 14px; font-weight: 700; text-anchor: middle; }
+.weltbild :is(.niki-schlaf, .niki-lachen, .niki-schaden, .glanz, .scheinwerfer) { display: none; }
+[data-thema="dunkel"] .weltbild .scheinwerfer { display: inline; mix-blend-mode: screen; }
 
 /* Konsole: neueste Meldung oben, Erfolge grün, Misserfolge rot; neue Einträge poppen auf */
 #konsole { list-style: none; margin: 10px 0 0; padding: 0; max-height: 11.5em; overflow-y: auto; overflow-x: hidden; display: flex; flex-direction: column; gap: 4px; }
