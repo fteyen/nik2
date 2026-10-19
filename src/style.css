@@ -42,6 +42,8 @@ button {
 button:hover, button:active { background: var(--knopf-aktiv); }
 /* Nach einem Unfall zählt „Zum Anfang“ bis zum automatischen Zurücksetzen herunter */
 .steuerung #anfang.countdown { background: var(--aktion); border-color: var(--aktion-rand); animation: rueckgaengig-puls 1s ease-in-out infinite; }
+.steuerung .bleiben { background: #6b7280; border-color: #4b5563; }
+.steuerung .bleiben[hidden] { display: none; }
 /* „Neue Welt“ bietet 5 Sekunden lang Rückgängig an */
 #neu.rueckgaengig { background: var(--aktion); border-color: var(--aktion-rand); animation: rueckgaengig-puls 1s ease-in-out infinite; }
 #neu.rueckgaengig:hover { background: #ec971f; }
