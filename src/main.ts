@@ -11,7 +11,7 @@ import { ladeLevelText, zeigeLevelwahl, ladeLevelInfo, type Baustein, type Level
 import { registriereToolbox, setzeImmerAnzeigen, toolboxPlugins } from "./toolbox";
 import { figurBild, FIGUREN, WeltAnsicht, faviconSvg } from "./view";
 import { type Feld, GROESSE, kopiereWelt, leereWelt, linksVon, MAX_VORRAT, type NikiZustand, type Welt } from "./world";
-import { leseWeltDatei, schreibeWeltDatei } from "./worldFile";
+import { leseWeltDatei, schreibeWeltDatei, erkenneDatei } from "./worldFile";
 
 Blockly.setLocale(De as unknown as Record<string, string>);
 definiereBloecke();
@@ -428,6 +428,10 @@ anweisungenDatei.addEventListener("change", async () => {
   if (!datei) return;
   // Auch eine Welt-Datei geht: dann zählt nur ihr Programmteil.
   const text = await datei.text();
+  const art = erkenneDatei(text);
+  if (art.art === "unbekannt") return melde(`„${datei.name}“ ist keine Datei mit eigenen Anweisungen. ${art.grund}`, "fehler");
+  if (!art.anzahlAnweisungen)
+    return melde(`„${datei.name}“ ist ${art.art === "welt" ? "eine Welt" : "ein Programm"} ohne eigene Anweisungen. Zum Öffnen einer Welt: Öffnen → „Vom Rechner öffnen …“.`, "fehler");
   const ende = text.lastIndexOf("</xml>");
   try {
     const dom = Blockly.utils.xml.textToDom(ende >= 0 ? text.slice(0, ende + 6) : text);
@@ -1309,8 +1313,18 @@ $<HTMLInputElement>("datei").addEventListener("change", async (ev) => {
   const datei = input.files?.[0];
   input.value = "";
   if (!datei) return;
-  oeffneWelt(await datei.text(), datei.name);
+  const text = await datei.text();
+  // Erst prüfen, ob es wirklich eine Welt ist, und bei anderen Niki-Dateien sagen, wie sie geladen werden.
+  const art = erkenneDatei(text);
+  if (art.art === "anweisungen") {
+    melde(`„${datei.name}“ enthält eigene Anweisungen, aber keine Welt. Lade sie über Öffnen → „Anweisungen aus Datei laden …“.`, "fehler");
+    return;
+  }
+  if (art.art === "programm") return melde(`„${datei.name}“ enthält nur ein Programm ohne Welt und kann nicht als Welt geöffnet werden.`, "fehler");
+  if (art.art === "unbekannt") return melde(`„${datei.name}“ ist keine Niki-Welt. ${art.grund}`, "fehler");
+  oeffneWelt(text, datei.name);
 });
+$("oeffnen-anweisungen").addEventListener("click", () => anweisungenDatei.click());
 
 /** Lesbarer Levelname aus dem Dateinamen, z. B. „Spielwiese-Loesung.xml“ → „Spielwiese Lösung“. */
 function levelName(datei: string): string {
