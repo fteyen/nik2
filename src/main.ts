@@ -30,7 +30,7 @@ const workspace = Blockly.inject($("programm"), {
 });
 // Zum Untersuchen im Entwicklungsserver.
 if (import.meta.env.DEV) Object.assign(window, { nikiWorkspace: workspace, Blockly });
-// Spielfeld normal, klein oder ausgeblendet (dann nur Vorschau); die Wahl bleibt im Browser gespeichert.
+// Spielfeld normal (so groß wie im Original), klein oder ausgeblendet; die Wahl bleibt im Browser gespeichert.
 type Spielfeld = "normal" | "klein" | "aus";
 const spielfeldWahl = document.querySelectorAll<HTMLInputElement>('input[name="spielfeld"]');
 function lies(schluessel: string): string | null {
@@ -49,7 +49,7 @@ function merke(schluessel: string, wert: string): void {
 }
 function zeigeSpielfeld(art: Spielfeld): void {
   document.body.classList.toggle("ohne-spielfeld", art === "aus");
-  document.documentElement.style.setProperty("--spielfeld", art === "klein" ? "300px" : "480px");
+  document.documentElement.style.setProperty("--spielfeld", art === "klein" ? "300px" : "524px");
   for (const feld of spielfeldWahl) feld.checked = feld.value === art;
   merke("niki.spielfeld", art);
   Blockly.svgResize(workspace);
