@@ -244,6 +244,7 @@ function restScheiben(): number {
 /** Eine Münze fliegt im Bogen vom Feld (x, y) in „Nikis Vorrat“ (rein) oder von dort zurück aufs Feld (raus). */
 function fliegeMuenze(x: number, y: number, richtung: "rein" | "raus"): void {
   const feld = svg.getBoundingClientRect();
+  if (!feld.width) return; // Spielfeld ausgeblendet
   const massstab = feld.width / 640;
   const feldX = feld.left + (20 + (x + 0.5) * 40) * massstab;
   const feldY = feld.top + (20 + (y + 0.5) * 40) * massstab;
