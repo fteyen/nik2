@@ -384,10 +384,12 @@ function merkeAnweisungen(): void {
   merke(ANWEISUNGEN_SCHLUESSEL, JSON.stringify(alle));
 }
 /** Fügt Definitionen (Block-XML) ein; ersetzen: gleichnamige vorhandene Anweisungen werden ersetzt, sonst übersprungen. */
-function fuegeAnweisungenEin(xmls: string[], ersetzen: boolean): number {
-  let anzahl = 0;
-  let y = 20;
-  const rechts = Math.max(260, ...workspace.getTopBlocks(false).map((b) => b.getRelativeToSurfaceXY().x + b.getHeightWidth().width + 40));
+function fuegeAnweisungenEin(xmls: string[], ersetzen: boolean): Blockly.BlockSvg[] {
+  const eingefuegt: Blockly.BlockSvg[] = [];
+  // Unter das Programm, links bündig, damit die Anweisungen gleich zu sehen sind.
+  const programm = workspace.getTopBlocks(false).find((b) => b.type === "programm");
+  const links = programm?.getRelativeToSurfaceXY().x ?? 20;
+  const unterkante = () => Math.max(20, ...workspace.getTopBlocks(false).map((b) => b.getRelativeToSurfaceXY().y + b.getHeightWidth().height + 30));
   for (const xml of xmls) {
     let dom: Element;
     try {
@@ -398,13 +400,14 @@ function fuegeAnweisungenEin(xmls: string[], ersetzen: boolean): number {
     const name = dom.querySelector('field[name="NAME"]')?.textContent ?? "";
     const vorhanden = definitionen().find((b) => b.getFieldValue("NAME") === name);
     if (vorhanden && !ersetzen) continue;
+    const alteLage = vorhanden?.getRelativeToSurfaceXY();
     vorhanden?.dispose(false);
+    const y = alteLage?.y ?? unterkante();
     const block = Blockly.Xml.domToBlock(dom, workspace) as Blockly.BlockSvg;
-    block.moveTo(new Blockly.utils.Coordinate(rechts, y));
-    y += block.getHeightWidth().height + 30;
-    anzahl++;
+    block.moveTo(new Blockly.utils.Coordinate(alteLage?.x ?? links, y));
+    eingefuegt.push(block);
   }
-  return anzahl;
+  return eingefuegt;
 }
 workspace.addChangeListener((e) => {
   if (!e.isUiEvent) merkeAnweisungen();
@@ -436,7 +439,14 @@ anweisungenDatei.addEventListener("change", async () => {
   try {
     const dom = Blockly.utils.xml.textToDom(ende >= 0 ? text.slice(0, ende + 6) : text);
     const defs = [...dom.children].filter((k) => k.tagName === "block" && k.getAttribute("type") === "procedures_defnoreturn");
-    const n = fuegeAnweisungenEin(defs.map((d) => new XMLSerializer().serializeToString(d)), true);
+    const neu = fuegeAnweisungenEin(defs.map((d) => new XMLSerializer().serializeToString(d)), true);
+    const n = neu.length;
+    if (n) {
+      // Geladene Anweisungen ins Bild holen und kurz auswählen; die Kurzschrift zeigt sie auch.
+      workspace.scrollBoundsIntoView(neu[0].getBoundingRectangle());
+      neu[0].select();
+      zeigeKurzschrift();
+    }
     melde(n ? `${n === 1 ? "1 eigene Anweisung" : `${n} eigene Anweisungen`} aus „${datei.name}“ geladen.` : `In „${datei.name}“ ist keine eigene Anweisung.`, n ? "erfolg" : "fehler");
   } catch {
     melde(`„${datei.name}“ kann nicht gelesen werden.`, "fehler");
