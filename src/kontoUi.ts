@@ -12,6 +12,8 @@ export interface KontoUmgebung {
   /** aktuelle Welt samt Programm im Dateiformat und ihr Name */
   aktuellerStand(): { text: string; name: string };
   herunterladen(): void;
+  anzahlAnweisungen(): number;
+  sichereAnweisungen(): void;
   /** eigene Anweisungen im Arbeitsbereich durch die des aktuellen Benutzers (bzw. des Geräts) ersetzen */
   tauscheAnweisungen(): void;
   schliesseEinstellungen(): void;
@@ -346,6 +348,14 @@ export function richteKontoEin(u: KontoUmgebung): void {
       dialog.close();
       u.herunterladen();
     });
+    const n = u.anzahlAnweisungen();
+    const anweisungen = el("button", { type: "button", klasse: "konto-zweit" }, n ? `🧩 ${n === 1 ? "Eigene Anweisung" : `${n} eigene Anweisungen`} als Datei sichern` : "🧩 Eigene Anweisungen als Datei sichern");
+    anweisungen.disabled = !n;
+    if (!n) anweisungen.title = "Es gibt noch keine eigene Anweisung.";
+    anweisungen.addEventListener("click", () => {
+      dialog.close();
+      u.sichereAnweisungen();
+    });
     const feld = el("input", { type: "text", value: name.replace(/\.xml$/i, ""), maxLength: 80, klasse: "konto-eingabe" });
     const meldung = el("p", { klasse: "konto-meldung" });
     const knopf = el("button", { type: "submit", klasse: "konto-haupt" }, "In Meine Level speichern");
@@ -387,7 +397,7 @@ export function richteKontoEin(u: KontoUmgebung): void {
         meldung.textContent = `${fehlerText(fehler)} Lade das Level zur Sicherheit als Datei herunter.`;
       }
     });
-    zeige("Sichern", datei, el("hr"), form);
+    zeige("Sichern", datei, anweisungen, el("hr"), form);
   }
   $("sichern").addEventListener("click", zeigeSichern);
 

@@ -424,8 +424,11 @@ workspace.addChangeListener((e) => {
   // Statistik: selbst gesetzte Blöcke (nicht beim Laden)
   if (e.type === Blockly.Events.BLOCK_CREATE && e.group !== "niki-laden") konto.zaehle("bloecke", (e as Blockly.Events.BlockCreate).ids?.length ?? 1);
 });
-workspace.registerButtonCallback("ANWEISUNGEN_SICHERN", () => {
+workspace.registerButtonCallback("ANWEISUNGEN_SICHERN", () => sichereAnweisungen());
+/** Alle eigenen Anweisungen als Datei herunterladen (aus der Blockauswahl und aus „Sichern“). */
+function sichereAnweisungen(): void {
   const defs = definitionen();
+  if (!defs.length) return void melde("Es gibt noch keine eigene Anweisung zum Sichern.", "fehler");
   const xml = `<xml xmlns="https://developers.google.com/blockly/xml">${defs.map((b) => Blockly.Xml.domToText(Blockly.Xml.blockToDom(b, true))).join("")}</xml>`;
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([xml], { type: "text/xml" }));
@@ -433,7 +436,7 @@ workspace.registerButtonCallback("ANWEISUNGEN_SICHERN", () => {
   a.click();
   URL.revokeObjectURL(a.href);
   melde(`${defs.length === 1 ? "1 eigene Anweisung" : `${defs.length} eigene Anweisungen`} als Datei gesichert.`, "erfolg");
-});
+}
 const anweisungenDatei = document.createElement("input");
 anweisungenDatei.type = "file";
 anweisungenDatei.accept = ".xml,text/xml";
@@ -1491,6 +1494,8 @@ richteKontoEin({
   oeffneWelt: (text, name) => oeffneWelt(text, name),
   aktuellerStand: () => ({ text: schreibeWeltDatei({ programmXml: programmXml(), welt: entwurf }), name: dateiname }),
   herunterladen,
+  anzahlAnweisungen: () => definitionen().length,
+  sichereAnweisungen,
   tauscheAnweisungen,
   schliesseEinstellungen: () => zeigeEinstellungen(false),
   zeigeDatenschutz: () => {
