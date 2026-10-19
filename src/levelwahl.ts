@@ -28,7 +28,7 @@ export function vorschauSvg(w: Welt): SVGSVGElement {
       const f = w.felder[x][y];
       if (f.mauer) s += `<rect x="${x + 0.04}" y="${y + 0.04}" width="0.92" height="0.92" rx="0.12" fill="#c0392b"/>`;
       if (f.ziel) s += `<circle cx="${x + 0.5}" cy="${y + 0.4}" r="0.28" fill="#d62828"/>`;
-      if (f.scheiben > 0) s += `<circle cx="${x + 0.5}" cy="${y + 0.5}" r="0.32" fill="#f5c542" stroke="#9a6b00" stroke-width="0.06"/>`;
+      if (f.scheiben > 0) s += `<circle cx="${x + 0.5}" cy="${y + 0.5}" r="0.32" fill="#2a6fdb"/>`;
     }
   }
   const { x, y, richtung } = w.start;

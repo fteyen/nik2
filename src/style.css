@@ -78,7 +78,7 @@ body.ohne-spielfeld #weltbereich { width: max-content; max-width: 340px; }
 #welt .gitter line { stroke: var(--gitter); stroke-width: 1.3; }
 #welt .rahmen { fill: none; stroke: var(--rand); stroke-width: 8; }
 #welt .rahmen-innen { fill: none; stroke: #b33a3a; stroke-width: 1; opacity: 0.6; }
-#welt .anzahl { fill: #5a3d00; font-size: 14px; font-weight: 700; text-anchor: middle; }
+#welt .anzahl { fill: #fff; font-size: 14px; font-weight: 700; text-anchor: middle; }
 #welt .niki { pointer-events: none; transition-property: transform; transition-timing-function: ease-in-out; }
 #welt .niki-atmen { animation: atmen 1.6s ease-in-out infinite; }
 @keyframes atmen { 50% { transform: scale(1.035); } }
@@ -99,7 +99,7 @@ body.ohne-spielfeld #weltbereich { width: max-content; max-width: 340px; }
 .vorrat-box .pfeil { min-width: 32px; padding: 2px 6px; font-size: 12px; line-height: 1.4; touch-action: manipulation;
   user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 #vorrat-anzeige { display: inline-grid; place-items: center; min-width: 28px; height: 28px; padding: 0 6px; border-radius: 14px; color: #fff; font-weight: 700;
-  background: radial-gradient(circle at 35% 30%, #fff0a0, #f5c542 45%, #c8900e); border: 1.5px solid #9a6b00; color: #5a3d00; }
+  background: radial-gradient(circle at 35% 30%, #5b97ff, #1d58c9); border: 1.5px solid #173f86; }
 #vorrat-anzeige.geaendert { animation: vorrat-huepfen 400ms ease-out; }
 @keyframes vorrat-huepfen { 40% { transform: scale(1.35); } }
 #konsole li.statistik { border-left-color: #337ab7; background: #eaf2fb; color: #1f4f80; font-weight: 600; }
@@ -162,14 +162,14 @@ body.ohne-spielfeld #weltbereich { width: max-content; max-width: 340px; }
 .nikiKlappZeichen { stroke: #333; stroke-width: 2; stroke-linecap: round; fill: none; }
 .nikiKlappKnopf:hover .nikiKlappFlaeche { fill-opacity: 1; }
 /* Effekte beim Aufnehmen und wenn die Aufgabe gelöst ist */
-#welt .effekt-scheibe { fill: url(#gMuenze); stroke: #9a6b00; stroke-width: 2; opacity: 0; }
+#welt .effekt-scheibe { fill: url(#gMuenze); stroke: #173f86; stroke-width: 2; opacity: 0; }
 #welt .effekt-scheibe.aufnehmen { animation: aufnehmen 450ms ease-in forwards; }
 @keyframes aufnehmen {
   0% { opacity: 1; transform: scale(1); }
   35% { opacity: 1; transform: translateY(-10px) scale(1.25); }
   100% { opacity: 0; transform: scale(0.1); }
 }
-#welt .effekt-plus { fill: #b07900; stroke: #fff; stroke-width: 4; paint-order: stroke; font-size: 17px; font-weight: 700; text-anchor: middle; opacity: 0; }
+#welt .effekt-plus { fill: #1f5fd6; stroke: #fff; stroke-width: 4; paint-order: stroke; font-size: 17px; font-weight: 700; text-anchor: middle; opacity: 0; }
 #welt .effekt-plus.aufsteigen { animation: aufsteigen 700ms ease-out forwards; }
 @keyframes aufsteigen {
   0% { opacity: 1; transform: translateY(0); }
