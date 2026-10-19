@@ -9,13 +9,13 @@
   <body>
     <header>
       <h1>Niki</h1>
-      <div class="gruppe">
+      <div class="gruppe datei">
         <button id="neu">Neue Welt</button>
         <button id="oeffnen">Öffnen</button>
         <button id="sichern">Sichern</button>
         <input id="datei" type="file" accept=".xml,text/xml" hidden />
       </div>
-      <div class="gruppe">
+      <div class="gruppe steuerung">
         <button id="ausfuehren">▶ Ausführen</button>
         <button id="schritt">Schritt</button>
         <button id="stopp">■ Stopp</button>
@@ -23,17 +23,17 @@
         <label>Tempo <input id="tempo" type="range" min="0" max="10" value="5" /></label>
         <label><input id="toene" type="checkbox" checked /> Töne</label>
       </div>
-      <div class="gruppe">
-        <button id="spielfeld" aria-pressed="true">Spielfeld ausblenden</button>
-        <label id="groesse-label">Größe <input id="groesse" type="range" min="240" max="800" step="20" value="480" /></label>
-      </div>
     </header>
     <main>
       <section id="programmbereich">
-        <label class="leiste"><input id="immer" type="checkbox" checked /> immer anzeigen</label>
+        <label id="immer-label"><input id="immer" type="checkbox" checked /> immer anzeigen</label>
         <div id="programm"></div>
       </section>
       <section id="weltbereich">
+        <div class="spielfeldleiste">
+          <label><input id="ausblenden" type="checkbox" /> Spielfeld ausblenden</label>
+          <label id="groesse-label">Größe <input id="groesse" type="range" min="240" max="800" step="20" value="480" /></label>
+        </div>
         <div class="werkzeuge" role="radiogroup" aria-label="Werkzeug">
           <label><input type="radio" name="werkzeug" value="niki" checked /> Niki</label>
           <label><input type="radio" name="werkzeug" value="mauer" /> Mauer</label>
