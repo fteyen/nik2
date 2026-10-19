@@ -40,6 +40,8 @@ button {
   cursor: pointer;
 }
 button:hover, button:active { background: var(--knopf-aktiv); }
+/* Nach einem Unfall zählt „Zum Anfang“ bis zum automatischen Zurücksetzen herunter */
+.steuerung #anfang.countdown { background: var(--aktion); border-color: var(--aktion-rand); animation: rueckgaengig-puls 1s ease-in-out infinite; }
 /* „Neue Welt“ bietet 5 Sekunden lang Rückgängig an */
 #neu.rueckgaengig { background: var(--aktion); border-color: var(--aktion-rand); animation: rueckgaengig-puls 1s ease-in-out infinite; }
 #neu.rueckgaengig:hover { background: #ec971f; }

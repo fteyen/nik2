@@ -14,8 +14,9 @@ export function setzeToene(ein: boolean): void {
   an = ein;
 }
 
-function audio(): AudioContext | null {
-  if (!an) return null;
+/** Browser spielen Töne erst nach einer Eingabe ab. Deshalb wird die Tonausgabe beim ersten Klick bzw.
+ *  Tastendruck angelegt (entsperreToene); vorher bleibt alles still, statt Töne zu verschlucken. */
+export function entsperreToene(): void {
   try {
     if (!kontext) {
       kontext = new AudioContext();
@@ -24,10 +25,17 @@ function audio(): AudioContext | null {
       ausgang.connect(kontext.destination);
     }
     if (kontext.state === "suspended") void kontext.resume();
-    return kontext;
   } catch {
-    return null; // Browser ohne Web Audio: einfach still
+    // Browser ohne Web Audio: einfach still
   }
+}
+
+function audio(): AudioContext | null {
+  if (!an || !kontext || kontext.state !== "running") {
+    if (an && kontext?.state === "suspended") void kontext.resume();
+    return null;
+  }
+  return kontext;
 }
 
 /** Ein einzelner Ton mit weichem Ein- und Ausklingen. */
