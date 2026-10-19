@@ -17,7 +17,7 @@ registriereKlappKnopf();
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const svg = document.getElementById("welt") as unknown as SVGSVGElement;
 const ansicht = new WeltAnsicht(svg);
-const meldung = $<HTMLParagraphElement>("meldung");
+const konsole = $<HTMLOListElement>("konsole");
 const vorratFeld = $<HTMLInputElement>("vorrat");
 
 registriereToolbox();
@@ -89,9 +89,20 @@ let lauf: Generator<Schritt, void, void> | null = null;
 let timer: number | undefined;
 let dateiname = "welt.xml";
 
-function melde(text: string, fehler = false): void {
-  meldung.textContent = text;
-  meldung.classList.toggle("fehler", fehler);
+type Art = "info" | "erfolg" | "fehler";
+const MAX_EINTRAEGE = 40;
+
+/** Schreibt ein Ereignis in die Konsole; der neueste Eintrag steht oben und poppt auf. */
+function melde(text: string, art: Art = "info"): void {
+  const eintrag = document.createElement("li");
+  eintrag.className = art;
+  eintrag.textContent = text;
+  konsole.prepend(eintrag);
+  while (konsole.children.length > MAX_EINTRAEGE) konsole.lastElementChild!.remove();
+}
+
+function leereKonsole(): void {
+  konsole.replaceChildren();
 }
 
 /** animiert: Niki fährt und dreht sich weich, passend zum eingestellten Tempo. */
@@ -118,30 +129,26 @@ function stoppe(): void {
 function zumAnfang(): void {
   stoppe();
   welt = kopiereWelt(entwurf);
-  melde("");
+  leereKonsole();
   zeichne();
 }
 
 /** Führt einen Schritt aus; gibt false zurück, wenn das Programm beendet ist. */
 function einSchritt(): boolean {
   try {
-    if (!lauf) lauf = new Interpreter(programmXml(), welt).lauf();
+    if (!lauf) {
+      lauf = new Interpreter(programmXml(), welt).lauf();
+      melde("Programm gestartet.");
+    }
     const r = lauf.next();
     zeichne(true);
     if (r.done) {
       stoppe();
-      if (aufgabeGeloest()) {
-        ansicht.freuen(welt.niki.x, welt.niki.y);
-        tonZiel();
-        melde("Geschafft! Niki freut sich.");
-      } else melde("Programm beendet.");
+      meldeEnde();
       return false;
     }
     workspace.highlightBlock(r.value);
-    if (workspace.getBlockById(r.value)?.type === "nimmauf") {
-      ansicht.aufnehmen(welt.niki.x, welt.niki.y);
-      tonAufnehmen();
-    }
+    meldeSchritt(workspace.getBlockById(r.value)?.type);
     return true;
   } catch (e) {
     stoppe();
@@ -150,9 +157,46 @@ function einSchritt(): boolean {
       ansicht.anstossen();
       tonAnstossen();
     }
-    melde(e instanceof NikiFehler ? e.message : `Fehler: ${(e as Error).message}`, true);
+    melde(e instanceof NikiFehler ? e.message : `Fehler: ${(e as Error).message}`, "fehler");
     return false;
   }
+}
+
+function restScheiben(): number {
+  return welt.felder.flat().reduce((summe, f) => summe + f.scheiben, 0);
+}
+
+/** Ereignisse nach einer Anweisung: Aufnehmen, Ablegen, Ziel betreten. */
+function meldeSchritt(typ: string | undefined): void {
+  const { x, y, vorrat } = welt.niki;
+  if (typ === "nimmauf") {
+    ansicht.aufnehmen(x, y);
+    tonAufnehmen();
+    melde(`Markierung aufgesammelt (Vorrat: ${vorrat}).`, "erfolg");
+    if (restScheiben() === 0) melde("Alle Markierungen eingesammelt!", "erfolg");
+  } else if (typ === "legeab") {
+    melde(`Markierung abgelegt (Vorrat: ${vorrat}).`);
+  } else if (typ === "vorwaerts" && welt.felder[x][y].ziel) {
+    melde("Ziel erreicht.", "erfolg");
+  }
+}
+
+/** Am Programmende: gelöst (grün), nicht gelöst (rot) oder einfach beendet. */
+function meldeEnde(): void {
+  if (aufgabeGeloest()) {
+    ansicht.freuen(welt.niki.x, welt.niki.y);
+    tonZiel();
+    melde("Geschafft! Niki freut sich.", "erfolg");
+    return;
+  }
+  const gibtZiel = entwurf.felder.flat().some((f) => f.ziel);
+  const hatteScheiben = entwurf.felder.flat().some((f) => f.scheiben > 0);
+  const offen: string[] = [];
+  const rest = restScheiben();
+  if (hatteScheiben && rest > 0) offen.push(rest === 1 ? "1 Markierung liegt noch" : `${rest} Markierungen liegen noch`);
+  if (gibtZiel && !welt.felder[welt.niki.x][welt.niki.y].ziel) offen.push("Niki steht nicht auf dem Ziel");
+  if (offen.length) melde(`Programm beendet, aber noch nicht gelöst: ${offen.join(", ")}.`, "fehler");
+  else melde("Programm beendet.");
 }
 
 /** Gelöst: Es gab etwas zu tun, alles ist aufgenommen und Niki steht auf einem Ziel (falls es eins gibt). */
@@ -174,7 +218,6 @@ function pause(): number {
 
 function ausfuehren(): void {
   if (timer !== undefined) return;
-  melde("Programm läuft …");
   const weiter = () => {
     timer = einSchritt() ? window.setTimeout(weiter, pause()) : undefined;
   };
@@ -260,7 +303,7 @@ $<HTMLInputElement>("datei").addEventListener("change", async (ev) => {
     zumAnfang();
     melde(`„${datei.name}“ geöffnet.`);
   } catch (e) {
-    melde(`Datei kann nicht geöffnet werden: ${(e as Error).message}`, true);
+    melde(`Datei kann nicht geöffnet werden: ${(e as Error).message}`, "fehler");
   }
 });
 

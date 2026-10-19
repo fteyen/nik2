@@ -44,7 +44,7 @@ button:hover, button:active { background: var(--knopf-aktiv); }
 input[type="range"] { accent-color: var(--regler); }
 main { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) auto; min-height: 0; }
 /* Ausgeblendet: nur eine kleine Vorschau der Welt, ohne Werkzeuge und ohne Bearbeiten */
-body.ohne-spielfeld #weltbereich > :not(.spielfeldleiste, #meldung, #welt), body.ohne-spielfeld #groesse-label { display: none; }
+body.ohne-spielfeld #weltbereich > :not(.spielfeldleiste, #konsole, #welt), body.ohne-spielfeld #groesse-label { display: none; }
 body.ohne-spielfeld #weltbereich { width: 232px; }
 body.ohne-spielfeld #welt { width: 200px; pointer-events: none; }
 .spielfeldleiste { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; margin-bottom: 8px; }
@@ -53,7 +53,7 @@ body.ohne-spielfeld #welt { width: 200px; pointer-events: none; }
 #programm { flex: 1; min-height: 0; }
 .nikiKategorie .blocklyFlyoutLabelText { visibility: hidden; }
 .nikiTrennlinie { stroke-width: 3; stroke-linecap: round; stroke-dasharray: 1 7; }
-#weltbereich { padding: 12px 16px; overflow: auto; }
+#weltbereich { padding: 12px 16px; overflow-y: auto; overflow-x: hidden; }
 .werkzeuge { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-bottom: 8px; }
 .werkzeuge input[type="number"] { width: 4em; }
 #weltbereich { width: calc(var(--spielfeld, 480px) + 32px); max-width: 60vw; }
@@ -79,8 +79,17 @@ body.ohne-spielfeld #welt { width: 200px; pointer-events: none; }
   #welt .niki { transition: none; }
   #welt .niki-atmen { animation: none; }
 }
-#meldung { min-height: 1.4em; }
-#meldung.fehler { color: var(--fehler); font-weight: 600; }
+/* Konsole: neueste Meldung oben, Erfolge grün, Misserfolge rot; neue Einträge poppen auf */
+#konsole { list-style: none; margin: 10px 0 0; padding: 0; max-height: 11.5em; overflow-y: auto; overflow-x: hidden; display: flex; flex-direction: column; gap: 4px; }
+#konsole li { padding: 4px 10px; border-radius: 8px; border-left: 4px solid #b8c0cc; background: #f3f5f8; transform-origin: left center; animation: aufpoppen 380ms cubic-bezier(.2, 1.4, .4, 1); }
+#konsole li.erfolg { border-left-color: #2e8b3e; background: #e8f5ea; color: #1e6b2b; font-weight: 600; }
+#konsole li.fehler { border-left-color: var(--fehler); background: #fdecea; color: var(--fehler); font-weight: 600; }
+#konsole li:not(:first-child) { opacity: 0.75; }
+@keyframes aufpoppen {
+  0% { opacity: 0; transform: translateX(-12px) scale(0.9); }
+  60% { opacity: 1; transform: translateX(2px) scale(1.04); }
+  100% { transform: none; }
+}
 /* Tablets und Touch-Geräte: alles groß genug zum Tippen (mindestens 44–48 px) */
 @media (pointer: coarse) {
   button { min-height: 48px; min-width: 48px; padding: 0 16px; font-size: 16px; border-radius: 10px; }
