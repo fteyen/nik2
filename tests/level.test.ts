@@ -35,7 +35,7 @@ describe("Richtungen wie im Original", () => {
 });
 
 describe("Spielwiese mit Wiederholschleifen", () => {
-  it("löst die Spielwiese und nutzt solange-Schleifen", () => {
+  it("wird mit einer kurzen solange-Schleife gelöst", () => {
     const text = readFileSync("public/levels/Spielwiese-Schleife.xml", "utf8");
     const { programmXml, welt } = leseWeltDatei(text);
     expect(programmXml).toContain('type="schleife"');

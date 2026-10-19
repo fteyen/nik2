@@ -12,10 +12,15 @@ function titel(datei) {
     .replace(/\.xml$/i, "")
     .replace(/^A_(\d+)_/, "A$1 ")
     .replace(/^niki(\d+)$/i, "Niki $1")
-    .replace(/[_-]+/g, " ")
-    .replace(/ Loesung$/, " (Lösung)")
-    .replace(/ Schleife$/, " (Lösung mit Schleifen)");
+    .replace(/[_-]+/g, " ");
 }
+
+/** Feste Namen und Reihenfolge für die Beispiele; alle anderen Dateien folgen alphabetisch. */
+const BEISPIELE = [
+  ["Spielwiese.xml", "Spielwiese"],
+  ["Spielwiese-Loesung.xml", "Spielwiese mit Lösung"],
+  ["Spielwiese-Schleife.xml", "Spielwiese mit Schleifen"],
+];
 
 function levels(ordner) {
   return readdirSync(join(WURZEL, ordner))
@@ -24,7 +29,12 @@ function levels(ordner) {
     .map((d) => ({ titel: titel(d), pfad: ordner ? `${ordner}/${d}` : d }));
 }
 
-const gruppen = [{ name: "Beispiele", levels: levels("") }];
+const beispiele = levels("").map((l) => {
+  const fest = BEISPIELE.findIndex(([datei]) => datei === l.pfad);
+  return { ...l, titel: fest >= 0 ? BEISPIELE[fest][1] : l.titel, rang: fest >= 0 ? fest : BEISPIELE.length };
+});
+beispiele.sort((a, b) => a.rang - b.rang);
+const gruppen = [{ name: "Beispiele", levels: beispiele.map(({ titel, pfad }) => ({ titel, pfad })) }];
 for (const ordner of readdirSync(WURZEL).sort(sortierung)) {
   if (statSync(join(WURZEL, ordner)).isDirectory()) gruppen.push({ name: ordner, levels: levels(ordner) });
 }

@@ -4,16 +4,16 @@
       "name": "Beispiele",
       "levels": [
         {
-          "titel": "Spielwiese (Lösung)",
+          "titel": "Spielwiese",
+          "pfad": "Spielwiese.xml"
+        },
+        {
+          "titel": "Spielwiese mit Lösung",
           "pfad": "Spielwiese-Loesung.xml"
         },
         {
-          "titel": "Spielwiese (Lösung mit Schleifen)",
+          "titel": "Spielwiese mit Schleifen",
           "pfad": "Spielwiese-Schleife.xml"
-        },
-        {
-          "titel": "Spielwiese",
-          "pfad": "Spielwiese.xml"
         }
       ]
     },
