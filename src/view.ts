@@ -11,9 +11,36 @@ function el(tag: string, attrs: Record<string, string | number>, text?: string):
   return e;
 }
 
+/** Ziegelmauer: rote Steine mit grauen Fugen, versetzt in zwei Reihen pro Feld. */
+function ziegelMuster(): SVGElement {
+  const defs = el("defs", {});
+  const muster = el("pattern", { id: "ziegel", width: ZELLE, height: ZELLE / 2, patternUnits: "userSpaceOnUse" });
+  muster.append(el("rect", { width: ZELLE, height: ZELLE / 2, fill: "var(--mauer)" }));
+  const h = ZELLE / 4;
+  muster.append(
+    el("path", {
+      d: `M0 ${h} H${ZELLE} M0 ${2 * h} H${ZELLE} M${ZELLE / 2} 0 V${h} M0 ${h} V${2 * h} M${ZELLE} ${h} V${2 * h}`,
+      stroke: "var(--fuge)",
+      "stroke-width": 2,
+    }),
+  );
+  defs.append(muster);
+  return defs;
+}
+
+/** Rote Stecknadel als Zielmarkierung, Spitze unten in der Feldmitte. */
+function zielNadel(cx: number, py: number): SVGElement {
+  const g = el("g", { class: "ziel" });
+  const r = ZELLE * 0.22;
+  const kopf = py + ZELLE * 0.35;
+  g.append(el("path", { d: `M${cx} ${py + ZELLE * 0.9} L${cx - r * 0.9} ${kopf + r * 0.45} A${r} ${r} 0 1 1 ${cx + r * 0.9} ${kopf + r * 0.45} Z` }));
+  g.append(el("circle", { cx, cy: kopf, r: r * 0.4, fill: "#000" }));
+  return g;
+}
+
 export function zeichneWelt(svg: SVGSVGElement, w: Welt): void {
   svg.setAttribute("viewBox", `0 0 ${GROESSE * ZELLE} ${GROESSE * ZELLE}`);
-  svg.replaceChildren();
+  svg.replaceChildren(ziegelMuster());
   for (let x = 0; x < GROESSE; x++) {
     for (let y = 0; y < GROESSE; y++) {
       const f = w.felder[x][y];
@@ -21,7 +48,7 @@ export function zeichneWelt(svg: SVGSVGElement, w: Welt): void {
       const py = y * ZELLE;
       const g = el("g", { "data-x": x, "data-y": y });
       g.append(el("rect", { x: px, y: py, width: ZELLE, height: ZELLE, class: f.mauer ? "mauer" : "feld" }));
-      if (f.ziel) g.append(el("rect", { x: px + 4, y: py + 4, width: ZELLE - 8, height: ZELLE - 8, class: "ziel" }));
+      if (f.ziel) g.append(zielNadel(px + ZELLE / 2, py));
       if (f.scheiben > 0) {
         g.append(el("circle", { cx: px + ZELLE / 2, cy: py + ZELLE / 2, r: ZELLE * 0.3, class: "scheibe" }));
         g.append(el("text", { x: px + ZELLE / 2, y: py + ZELLE / 2, class: "anzahl" }, String(f.scheiben)));
