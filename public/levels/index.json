@@ -1,0 +1,212 @@
+{
+  "gruppen": [
+    {
+      "name": "Beispiele",
+      "levels": [
+        {
+          "titel": "Spielwiese (Lösung)",
+          "pfad": "Spielwiese-Loesung.xml"
+        },
+        {
+          "titel": "Spielwiese",
+          "pfad": "Spielwiese.xml"
+        }
+      ]
+    },
+    {
+      "name": "AB2",
+      "levels": [
+        {
+          "titel": "Niki 1",
+          "pfad": "AB2/niki1.xml"
+        },
+        {
+          "titel": "Niki 2",
+          "pfad": "AB2/niki2.xml"
+        },
+        {
+          "titel": "Niki 3",
+          "pfad": "AB2/niki3.xml"
+        },
+        {
+          "titel": "Niki 4",
+          "pfad": "AB2/niki4.xml"
+        },
+        {
+          "titel": "Niki 5",
+          "pfad": "AB2/niki5.xml"
+        },
+        {
+          "titel": "Niki 6",
+          "pfad": "AB2/niki6.xml"
+        },
+        {
+          "titel": "Niki 7",
+          "pfad": "AB2/niki7.xml"
+        },
+        {
+          "titel": "Niki 8",
+          "pfad": "AB2/niki8.xml"
+        },
+        {
+          "titel": "Niki 9",
+          "pfad": "AB2/niki9.xml"
+        },
+        {
+          "titel": "Niki 10",
+          "pfad": "AB2/niki10.xml"
+        },
+        {
+          "titel": "Niki 11",
+          "pfad": "AB2/niki11.xml"
+        },
+        {
+          "titel": "Niki 12",
+          "pfad": "AB2/niki12.xml"
+        },
+        {
+          "titel": "Niki 13",
+          "pfad": "AB2/niki13.xml"
+        },
+        {
+          "titel": "Niki 14",
+          "pfad": "AB2/niki14.xml"
+        },
+        {
+          "titel": "Niki 15",
+          "pfad": "AB2/niki15.xml"
+        },
+        {
+          "titel": "Niki 16",
+          "pfad": "AB2/niki16.xml"
+        },
+        {
+          "titel": "Niki 17",
+          "pfad": "AB2/niki17.xml"
+        },
+        {
+          "titel": "Niki 18",
+          "pfad": "AB2/niki18.xml"
+        },
+        {
+          "titel": "Niki 19",
+          "pfad": "AB2/niki19.xml"
+        },
+        {
+          "titel": "Niki 20",
+          "pfad": "AB2/niki20.xml"
+        },
+        {
+          "titel": "Niki 21",
+          "pfad": "AB2/niki21.xml"
+        },
+        {
+          "titel": "Niki 22",
+          "pfad": "AB2/niki22.xml"
+        },
+        {
+          "titel": "Niki 23",
+          "pfad": "AB2/niki23.xml"
+        },
+        {
+          "titel": "Niki 24",
+          "pfad": "AB2/niki24.xml"
+        },
+        {
+          "titel": "Niki 25",
+          "pfad": "AB2/niki25.xml"
+        },
+        {
+          "titel": "Niki 26",
+          "pfad": "AB2/niki26.xml"
+        },
+        {
+          "titel": "Niki 27",
+          "pfad": "AB2/niki27.xml"
+        },
+        {
+          "titel": "Niki 28",
+          "pfad": "AB2/niki28.xml"
+        },
+        {
+          "titel": "Niki 29",
+          "pfad": "AB2/niki29.xml"
+        },
+        {
+          "titel": "Niki 30",
+          "pfad": "AB2/niki30.xml"
+        },
+        {
+          "titel": "Niki 31",
+          "pfad": "AB2/niki31.xml"
+        },
+        {
+          "titel": "Niki 32",
+          "pfad": "AB2/niki32.xml"
+        },
+        {
+          "titel": "Niki 33",
+          "pfad": "AB2/niki33.xml"
+        }
+      ]
+    },
+    {
+      "name": "AB3",
+      "levels": [
+        {
+          "titel": "A1 Gang",
+          "pfad": "AB3/A_1_Gang.xml"
+        },
+        {
+          "titel": "A2 Gang",
+          "pfad": "AB3/A_2_Gang.xml"
+        },
+        {
+          "titel": "A3 Gang",
+          "pfad": "AB3/A_3_Gang.xml"
+        },
+        {
+          "titel": "A4 Gang",
+          "pfad": "AB3/A_4_Gang.xml"
+        },
+        {
+          "titel": "A5 Vorrat kl",
+          "pfad": "AB3/A_5_Vorrat_kl.xml"
+        },
+        {
+          "titel": "A6 Vorrat gr",
+          "pfad": "AB3/A_6_Vorrat_gr.xml"
+        },
+        {
+          "titel": "A6 Vorrat var",
+          "pfad": "AB3/A_6_Vorrat_var.xml"
+        },
+        {
+          "titel": "A7 Gaenge",
+          "pfad": "AB3/A_7_Gaenge.xml"
+        },
+        {
+          "titel": "A8 Labyrinth",
+          "pfad": "AB3/A_8_Labyrinth.xml"
+        }
+      ]
+    },
+    {
+      "name": "AB4",
+      "levels": [
+        {
+          "titel": "A1 Labyrinth",
+          "pfad": "AB4/A_1_Labyrinth.xml"
+        },
+        {
+          "titel": "A2 Vorratsammeln",
+          "pfad": "AB4/A_2_Vorratsammeln.xml"
+        },
+        {
+          "titel": "A3 Spirale",
+          "pfad": "AB4/A_3_Spirale.xml"
+        }
+      ]
+    }
+  ]
+}

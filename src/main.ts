@@ -4,6 +4,7 @@ import { definiereBloecke, passeBlockTexteAn, werkzeugkasten } from "./blocks";
 import { Interpreter, NikiFehler, type Schritt } from "./interpreter";
 import { registriereKlappKnopf } from "./klappen";
 import { setzeToene, tonAnstossen, tonAufnehmen, tonZiel } from "./toene";
+import { ladeLevelText, zeigeLevelwahl } from "./levelwahl";
 import { registriereToolbox, setzeImmerAnzeigen, toolboxPlugins } from "./toolbox";
 import { WeltAnsicht } from "./view";
 import { kopiereWelt, leereWelt, linksVon, MAX_VORRAT, type Welt } from "./world";
@@ -318,7 +319,24 @@ $("neu").addEventListener("click", () => {
   zumAnfang();
 });
 
-$("oeffnen").addEventListener("click", () => $("datei").click());
+// „Öffnen“ ist ein kleines Menü: mitgelieferte Level oder eine Datei vom Rechner.
+const oeffnenKnopf = $<HTMLButtonElement>("oeffnen");
+const oeffnenMenue = $<HTMLDivElement>("oeffnen-menue");
+function zeigeMenue(offen: boolean): void {
+  oeffnenMenue.hidden = !offen;
+  oeffnenKnopf.setAttribute("aria-expanded", String(offen));
+}
+oeffnenKnopf.addEventListener("click", (e) => {
+  e.stopPropagation();
+  zeigeMenue(oeffnenMenue.hidden);
+});
+document.addEventListener("click", () => zeigeMenue(false));
+document.addEventListener("keydown", (e) => e.key === "Escape" && zeigeMenue(false));
+$("oeffnen-rechner").addEventListener("click", () => $("datei").click());
+$("oeffnen-level").addEventListener("click", () => void zeigeLevelwahl(oeffneWelt));
+const levelDialog = $<HTMLDialogElement>("levelwahl");
+levelDialog.querySelector(".schliessen")!.addEventListener("click", () => levelDialog.close());
+levelDialog.addEventListener("click", (e) => e.target === levelDialog && levelDialog.close());
 $<HTMLInputElement>("datei").addEventListener("change", async (ev) => {
   const input = ev.target as HTMLInputElement;
   const datei = input.files?.[0];
@@ -358,7 +376,6 @@ zumAnfang();
 
 // Zum Start immer das Beispiel-Level mit fertiger Lösung laden.
 const START_LEVEL = "Spielwiese-Loesung.xml";
-fetch(`${import.meta.env.BASE_URL}levels/${START_LEVEL}`)
-  .then((antwort) => (antwort.ok ? antwort.text() : Promise.reject(new Error(String(antwort.status)))))
+ladeLevelText(START_LEVEL)
   .then((text) => oeffneWelt(text, START_LEVEL))
   .catch(() => melde("Start-Level konnte nicht geladen werden, es geht mit einer leeren Welt los."));

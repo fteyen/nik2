@@ -85,6 +85,32 @@ body.ohne-spielfeld #welt { width: 200px; pointer-events: none; }
 #vorrat-anzeige.geaendert { animation: vorrat-huepfen 400ms ease-out; }
 @keyframes vorrat-huepfen { 40% { transform: scale(1.35); } }
 #konsole li.statistik { border-left-color: #337ab7; background: #eaf2fb; color: #1f4f80; font-weight: 600; }
+/* Öffnen-Menü */
+.menue { position: relative; }
+#oeffnen-menue { position: absolute; top: calc(100% + 4px); left: 0; z-index: 50; display: flex; flex-direction: column; gap: 2px; padding: 6px;
+  background: #fff; border: 1px solid #d6dce6; border-radius: 10px; box-shadow: 0 8px 24px rgba(20, 40, 80, 0.15); min-width: 200px; }
+#oeffnen-menue[hidden] { display: none; }
+#oeffnen-menue button { background: transparent; color: var(--text); border: 0; text-align: left; padding: 8px 12px; }
+#oeffnen-menue button:hover, #oeffnen-menue button:focus-visible { background: #eaf2fb; }
+
+/* Level-Auswahl */
+#levelwahl { width: min(960px, calc(100vw - 32px)); max-height: calc(100vh - 48px); padding: 0; border: 0; border-radius: 16px;
+  box-shadow: 0 20px 60px rgba(20, 40, 80, 0.3); overflow: hidden; }
+#levelwahl[open] { display: flex; flex-direction: column; animation: dialog-auf 200ms ease-out; }
+#levelwahl::backdrop { background: rgba(20, 30, 45, 0.45); }
+@keyframes dialog-auf { from { opacity: 0; transform: translateY(12px) scale(0.98); } }
+.levelkopf { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 14px 16px; border-bottom: 1px solid #e3e7ee; }
+.levelkopf h2 { margin: 0; font-size: 1.15rem; }
+.reiter { display: flex; flex-wrap: wrap; gap: 6px; flex: 1; }
+.reiter button { background: #eef2f6; color: var(--text); border: 0; }
+.reiter button[aria-selected="true"] { background: var(--knopf); color: #fff; }
+.levelkopf .schliessen { background: transparent; color: var(--text); border: 0; font-size: 18px; }
+.levelraster { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; padding: 16px; overflow-y: auto; }
+.levelkarte { display: flex; flex-direction: column; gap: 6px; padding: 8px; background: #fff; color: var(--text); border: 1px solid #d6dce6; border-radius: 12px; text-align: center; }
+.levelkarte:hover, .levelkarte:focus-visible { background: #f3f7fc; border-color: var(--knopf); }
+.levelbild { aspect-ratio: 1; display: grid; place-items: center; color: #99a; }
+.levelbild svg { width: 100%; height: 100%; }
+
 /* Konsole: neueste Meldung oben, Erfolge grün, Misserfolge rot; neue Einträge poppen auf */
 #konsole { list-style: none; margin: 10px 0 0; padding: 0; max-height: 11.5em; overflow-y: auto; overflow-x: hidden; display: flex; flex-direction: column; gap: 4px; }
 #konsole li { padding: 4px 10px; border-radius: 8px; border-left: 4px solid #b8c0cc; background: #f3f5f8; transform-origin: left center; animation: aufpoppen 380ms cubic-bezier(.2, 1.4, .4, 1); }
