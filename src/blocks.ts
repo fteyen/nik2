@@ -114,8 +114,8 @@ export function registriereEigeneAnweisungen(workspace: Blockly.WorkspaceSvg): v
       block("procedures_defnoreturn", { fields: { NAME: "neu" } }),
       ...ohneRueckgabe.map(([name]) => block("procedures_callnoreturn", { extraState: { name } })),
       // Eigene Anweisungen als Datei sichern oder laden (Rückrufe in main.ts)
-      ...(ohneRueckgabe.length ? [{ kind: "button", text: "💾 Anweisungen als Datei sichern", callbackKey: "ANWEISUNGEN_SICHERN" }] : []),
-      { kind: "button", text: "📂 Anweisungen aus Datei laden", callbackKey: "ANWEISUNGEN_LADEN" },
+      ...(ohneRueckgabe.length ? [{ kind: "button", text: "💾 Datei sichern", callbackKey: "ANWEISUNGEN_SICHERN" }] : []),
+      { kind: "button", text: "📂 Datei laden", callbackKey: "ANWEISUNGEN_LADEN" },
     ] as Blockly.utils.toolbox.FlyoutItemInfoArray;
   });
 }

@@ -679,6 +679,13 @@ button:active, .umschalter label:active, .levelkarte:active { transform: scale(0
 
 /* Touch-Geräte (iPad): Werkzeuge und Regler groß genug für den Finger */
 @media (pointer: coarse) {
+  /* schmale Kategorienspalte mit Kurznamen, damit die Blockspalte mehr Platz hat */
+  .blocklyToolbox .blocklyToolboxCategoryLabel[data-kurz] { width: 52px; font-size: 0 !important; }
+  .blocklyToolbox .blocklyToolboxCategoryLabel[data-kurz]::after { content: attr(data-kurz); font-size: 11px; }
+  #immer-label { font-size: 0; width: 52px; justify-content: center; }
+  /* Werkzeuge am Spielfeld nur als Symbole, der Name steht daneben */
+  .werkzeuge label .btn-text { display: none; }
+  .werkzeuge label { width: 48px; padding: 0; justify-content: center; }
   .werkzeuge label { min-width: 48px; height: 48px; font-size: 22px; }
   .werkzeuge.kompakt label { width: 48px; }
   .tempo input[type="range"] { width: 120px; height: 40px; }
