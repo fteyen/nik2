@@ -61,6 +61,13 @@ function richteEin(PDO $pdo): void
         geaendert BIGINT NOT NULL,
         UNIQUE (benutzer_id, name)
     )$zusatz");
+    $pdo->exec("CREATE TABLE IF NOT EXISTS niki_zuletzt (
+        benutzer_id INT NOT NULL PRIMARY KEY,
+        name VARCHAR(120) NOT NULL,
+        pfad VARCHAR(120) NOT NULL,
+        inhalt $text NOT NULL,
+        geaendert BIGINT NOT NULL
+    )$zusatz");
     $pdo->exec("CREATE TABLE IF NOT EXISTS niki_sperre (
         schluessel VARCHAR(80) NOT NULL PRIMARY KEY,
         fehler INT NOT NULL,

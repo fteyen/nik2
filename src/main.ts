@@ -445,6 +445,10 @@ function fuegeAnweisungenEin(xmls: string[], ersetzen: boolean): Blockly.BlockSv
 workspace.addChangeListener((e) => {
   if (e.isUiEvent) return;
   merkeAnweisungen();
+  if (e.group !== "niki-laden") {
+    unberuehrt = false;
+    merkeZuletzt();
+  }
   // Statistik: selbst gesetzte Blöcke (nicht beim Laden)
   if (e.type === Blockly.Events.BLOCK_CREATE && e.group !== "niki-laden") konto.zaehle("bloecke", (e as Blockly.Events.BlockCreate).ids?.length ?? 1);
 });
@@ -952,6 +956,8 @@ sperreFeld.addEventListener("change", () => {
 });
 
 function bearbeite(x: number, y: number): void {
+  unberuehrt = false;
+  merkeZuletzt();
   if (sperreFeld.checked) {
     ungueltig(x, y);
     melde("Das Spielfeld ist gesperrt. Zum Bearbeiten das Schloss 🔒 lösen.", "fehler");
@@ -1255,6 +1261,32 @@ function beendeRueckgaengig(): void {
   neuKnopf.classList.remove("rueckgaengig");
   beschrifte(neuKnopf, "✚", "Neue Welt");
 }
+/** Leere Welt: Niki unten links mit Blick nach Osten, leeres Programm. */
+function neueWelt(): void {
+  entwurf = leereWelt();
+  entwurf.start = { x: 0, y: GROESSE - 1, richtung: 0, vorrat: 0 };
+  entwurf.niki = { ...entwurf.start };
+  dateiname = "welt.xml";
+  aktuellesLevel = "";
+  aktuellerPfad = "";
+  setzeSperre(false);
+  levelInfo = null;
+  ladeProgramm(LEERES_PROGRAMM);
+  zumAnfang();
+}
+
+// Zuletzt geöffnete Welt (angemeldet): beim Öffnen und bei Änderungen merken, beim nächsten Start wieder öffnen.
+let unberuehrt = true; // noch die neue Welt vom Start, ohne Änderungen
+let aktuellerPfad = "";
+let zuletztTimer: number | undefined;
+function merkeZuletzt(): void {
+  if (!konto.angemeldet()) return;
+  window.clearTimeout(zuletztTimer);
+  zuletztTimer = window.setTimeout(() => {
+    konto.setzeZuletzt({ name: dateiname, pfad: aktuellerPfad, inhalt: schreibeWeltDatei({ programmXml: programmXml(), welt: entwurf }) });
+  }, 1500);
+}
+
 neuKnopf.addEventListener("click", () => {
   if (rueckgaengig) {
     const alt = rueckgaengig;
@@ -1267,14 +1299,9 @@ neuKnopf.addEventListener("click", () => {
     return;
   }
   rueckgaengig = { entwurf: kopiereWelt(entwurf), programm: programmXml(), dateiname };
-  entwurf = leereWelt();
-  entwurf.start = { x: 0, y: GROESSE - 1, richtung: 0, vorrat: 0 };
-  entwurf.niki = { ...entwurf.start };
-  dateiname = "welt.xml";
-  setzeSperre(false);
-  levelInfo = null;
-  ladeProgramm(LEERES_PROGRAMM);
-  zumAnfang();
+  neueWelt();
+  unberuehrt = false;
+  merkeZuletzt();
   melde("Neue Welt angelegt.");
   begruesse("Willkommen in deiner neuen Welt. Bau mir etwas!");
   let rest = 5;
@@ -1458,6 +1485,9 @@ const TIPPS = [
 let aktuellesLevel = "";
 function oeffneWelt(text: string, name: string, pfad = ""): void {
   aktuellesLevel = pfad || name;
+  aktuellerPfad = pfad;
+  unberuehrt = false;
+  window.setTimeout(merkeZuletzt, 0);
   setzeSperre(/^AB\d/.test(pfad)); // AB-Level sind gesperrt, eigene Welten und Beispiele nicht
   levelInfo = null;
   if (pfad) {
@@ -1535,10 +1565,9 @@ window.setInterval(() => {
 if (import.meta.env.DEV) Object.assign(window, { nikiSchlaf: () => ({ schlaeft, untaetig: Date.now() - letzteAktivitaet, timer }) });
 
 // Zum Start immer das Beispiel-Level mit fertiger Lösung laden.
-const START_LEVEL = "Spielwiese-Schleife.xml";
-ladeLevelText(START_LEVEL)
-  .then((text) => oeffneWelt(text, START_LEVEL, START_LEVEL))
-  .catch(() => melde("Start-Level konnte nicht geladen werden, es geht mit einer leeren Welt los."));
+// Start: immer mit einer neuen Welt. Ist noch jemand angemeldet, öffnet kontoUi die zuletzt geöffnete Welt.
+neueWelt();
+begruesse("Willkommen in deiner neuen Welt. Bau mir etwas!");
 
 // Bildschirmtastatur (iPad): Offene Dialoge rücken in den sichtbaren Bereich über der Tastatur.
 const ansichtFenster = window.visualViewport;
@@ -1583,6 +1612,11 @@ richteKontoEin({
   figurFarben: () => {
     const f = FIGUREN[Number(lies("niki-figur") ?? 0)] ?? FIGUREN[0];
     return [f.c0, f.c1, f.linie];
+  },
+  istUnberuehrt: () => unberuehrt,
+  oeffneZuletzt: (z) => {
+    oeffneWelt(z.inhalt, z.name, z.pfad);
+    melde(`Deine zuletzt geöffnete Welt „${z.name}“ ist wieder da.`, "info");
   },
   zeigeDatenschutz: () => {
     infoDialog.showModal();

@@ -90,8 +90,31 @@ describe("Benutzer", () => {
 
   it("begrüßt mit Datum und einem Fakt aus der eigenen Statistik", async () => {
     const k = await import("../src/konto");
-    const konto = { name: "fab123456", vorname: "Fabian", statistik: { level: [], sekunden: 0, bloecke: 0, zahnraeder: 0, meter: 210 }, anweisungen: {} };
+    const konto = { name: "fab123456", vorname: "Fabian", zuletzt: null, statistik: { level: [], sekunden: 0, bloecke: 0, zahnraeder: 0, meter: 210 }, anweisungen: {} };
     expect(k.begruessung(konto)).toBe("Willkommen bei Niki, Fabian! Niki ist für dich schon 210 m gefahren, das sind 2,0 Fußballfelder (je 105 m).");
     expect(k.begruessung(konto, Date.UTC(2026, 9, 19, 12) / 1000)).toMatch(/^Hallo Fabian! Du warst zuletzt am Montag, 19\. Oktober 2026 hier\./);
+  });
+});
+
+describe("Zuletzt geöffnete Welt", () => {
+  it("wird angemeldet mit dem nächsten Speichern übertragen", async () => {
+    localStorage.clear();
+    vi.resetModules();
+    const gesendet: Record<string, unknown>[] = [];
+    vi.stubGlobal("fetch", vi.fn(async (_u: string, init: RequestInit) => {
+      const a = JSON.parse(String(init.body)) as Record<string, unknown>;
+      gesendet.push(a);
+      const antwort = a.aktion === "anmelden"
+        ? { ok: true, name: "fab123456", vorname: "Fabian", statistik: {}, anweisungen: {}, zuletzt: { name: "niki5.xml", pfad: "AB2/niki5.xml", inhalt: "<xml></xml>{}" } }
+        : { ok: true };
+      return new Response(JSON.stringify(antwort));
+    }));
+    const k = await import("../src/konto");
+    k.setzeZuletzt({ name: "x.xml", pfad: "", inhalt: "<xml></xml>{}" }); // ohne Anmeldung: nichts
+    const r = await k.anmelden("fab123456");
+    expect(r.ok && r.konto.zuletzt?.pfad).toBe("AB2/niki5.xml");
+    k.setzeZuletzt({ name: "welt.xml", pfad: "", inhalt: "<xml></xml>{\"felder\":[]}" });
+    await k.sende();
+    expect(gesendet.at(-1)).toMatchObject({ aktion: "speichern", zuletzt: { name: "welt.xml" } });
   });
 });
