@@ -35,6 +35,7 @@
         <div id="einstellungen-menue" class="einstellungen-liste" hidden>
           <label class="zeile tempo" title="Tempo"><span>Tempo</span><span class="tempo-regler"><input id="tempo" type="range" min="0" max="10" value="3" aria-label="Tempo" /><output id="tempo-wert" for="tempo">3</output></span></label>
           <label class="zeile"><span>Töne</span><input id="toene" type="checkbox" checked /></label>
+          <label class="zeile"><span>Steuerung anzeigen</span><input id="steuerung-zeigen" type="checkbox" checked /></label>
           <div class="zeile"><span>Dunkelmodus</span>
             <button id="thema" class="thema-schalter" type="button" role="switch" aria-checked="false" aria-label="Dunkler Modus" title="Hell / dunkel umschalten">
               <span class="spur"><span class="schieber"><span class="sonne">☀</span><span class="mond">☾</span></span></span>
@@ -83,7 +84,11 @@
           <span id="werkzeug-name" class="werkzeug-name leer">kein Werkzeug</span>
           <label class="sperre" title="Spielfeld sperren: keine Änderungen an der Welt"><input id="sperre" type="checkbox" aria-label="Spielfeld sperren" /><span class="sym" aria-hidden="true">🔒</span><span class="btn-text">sperren</span></label>
         </div>
-        <svg id="welt" aria-label="Welt"></svg>
+        <div class="welt-huelle">
+          <svg id="welt" aria-label="Welt"></svg>
+          <div id="steuerkreuz" class="direkt kreuz" role="group" aria-label="Niki direkt steuern" hidden></div>
+        </div>
+        <div id="steuerleiste" class="direkt leiste" role="group" aria-label="Niki direkt steuern" hidden></div>
         <ol id="konsole" aria-live="polite" aria-label="Konsole"></ol>
       </section>
     </main>

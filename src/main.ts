@@ -398,6 +398,7 @@ function einSchritt(): boolean {
       schritte = 0;
       aufgesammelt = 0;
       melde("Programm gestartet.");
+      sperreDirekt();
     }
     const vorher: [number, number] = [welt.niki.x, welt.niki.y];
     const r = lauf.next();
@@ -434,6 +435,133 @@ function einSchritt(): boolean {
     return false;
   }
 }
+
+// Direkte Steuerung: fünf Knöpfe führen eine Anweisung sofort aus, ohne das Programm zu ändern.
+// Am Rechner als Leiste unter dem Spielfeld, auf Touch-Geräten als verschiebbares Steuerkreuz auf dem Spielfeld.
+const DIREKT: { typ: string; name: string; tipp: string }[] = [
+  { typ: "vorwaerts", name: "vor", tipp: "gehe vor" },
+  { typ: "drehelinks", name: "links", tipp: "drehe links" },
+  { typ: "dreherechts", name: "rechts", tipp: "drehe rechts" },
+  { typ: "nimmauf", name: "nimm auf", tipp: "nimm auf" },
+  { typ: "legeab", name: "lege ab", tipp: "lege ab" },
+];
+function direktSymbol(typ: string): string {
+  const s = 'fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"';
+  const abbiegen = `<path d="M5 9V1A6 6 0 0 0 -1 -5H-8M-4 -9L-8 -5L-4 -1" ${s}/>`;
+  let zahnrad = "";
+  const st = (Math.PI * 2) / 8;
+  for (let i = 0; i < 8; i++) {
+    const punkte: [number, number][] = [[i * st, 5.4], [i * st + st * 0.15, 6.8], [i * st + st * 0.5, 6.8], [i * st + st * 0.65, 5.4]];
+    punkte.forEach(([w, r], j) => (zahnrad += `${i || j ? "L" : "M"}${(Math.cos(w) * r).toFixed(1)} ${(Math.sin(w) * r).toFixed(1)}`));
+  }
+  const rad = `<path d="${zahnrad}Z" transform="translate(0 4.5)" fill="currentColor"/><circle cy="4.5" r="2.2" class="rad-nabe"/>`;
+  const inneres: Record<string, string> = {
+    vorwaerts: `<path d="M0 9V-8M-6.5 -1.5L0 -8L6.5 -1.5" ${s}/>`,
+    drehelinks: abbiegen,
+    dreherechts: `<g transform="scale(-1 1)">${abbiegen}</g>`,
+    nimmauf: `${rad}<path d="M0 -3V-11M-3.5 -7.5L0 -11L3.5 -7.5" ${s} stroke-width="2.3"/>`,
+    legeab: `${rad}<path d="M0 -11.5V-3.5M-3.5 -7L0 -3.5L3.5 -7" ${s} stroke-width="2.3"/>`,
+  };
+  return `<svg viewBox="-12 -12 24 24" aria-hidden="true">${inneres[typ]}</svg>`;
+}
+const steuerleiste = $<HTMLDivElement>("steuerleiste");
+const steuerkreuz = $<HTMLDivElement>("steuerkreuz");
+for (const ziel of [steuerleiste, steuerkreuz]) {
+  for (const { typ, name, tipp: hinweis } of DIREKT) {
+    const knopf = document.createElement("button");
+    knopf.type = "button";
+    knopf.className = `direkt-knopf d-${typ}`;
+    knopf.title = hinweis;
+    knopf.setAttribute("aria-label", hinweis);
+    knopf.innerHTML = direktSymbol(typ) + (ziel === steuerleiste ? `<span>${name}</span>` : "");
+    knopf.addEventListener("click", () => direkt(typ));
+    ziel.append(knopf);
+  }
+}
+const griff = document.createElement("span");
+griff.className = "griff";
+griff.title = "Steuerkreuz verschieben";
+steuerkreuz.append(griff);
+
+/** Eine Anweisung sofort ausführen, mit denselben Animationen, Tönen und Meldungen wie im Programm. */
+function direkt(typ: string): void {
+  if (timer !== undefined || lauf) return; // während ein Programm läuft oder pausiert, gesperrt
+  beendeRuecksetzCountdown();
+  try {
+    const vorher: [number, number] = [welt.niki.x, welt.niki.y];
+    const xml = `<xml><block type="programm"><next><block type="${typ}"></block></next></block></xml>`;
+    for (const _ of new Interpreter(xml, welt).lauf());
+    if (welt.niki.x !== vorher[0] || welt.niki.y !== vorher[1]) ansicht.spurSchritt(vorher, [welt.niki.x, welt.niki.y]);
+    zeichne(true);
+    meldeSchritt(typ);
+    if (aufgabeGeloest()) meldeEnde();
+  } catch (e) {
+    zeichne();
+    if (e instanceof NikiFehler && e.anstoss) {
+      ansicht.anstossen();
+      ansicht.beschaedige(welt, e.mauer);
+      ansicht.beben();
+      tonAnstossen();
+    }
+    melde(e instanceof NikiFehler ? e.message : `Fehler: ${(e as Error).message}`, "fehler");
+  }
+}
+function sperreDirekt(): void {
+  const gesperrt = timer !== undefined || lauf !== null;
+  for (const k of document.querySelectorAll<HTMLButtonElement>(".direkt-knopf")) k.disabled = gesperrt;
+}
+
+const steuerungFeld = $<HTMLInputElement>("steuerung-zeigen");
+const touch = matchMedia("(pointer: coarse)");
+function zeigeSteuerung(): void {
+  const an = steuerungFeld.checked;
+  steuerleiste.hidden = !an || touch.matches;
+  steuerkreuz.hidden = !an || !touch.matches;
+}
+steuerungFeld.checked = lies("niki.steuerung") !== "aus";
+steuerungFeld.addEventListener("change", () => {
+  merke("niki.steuerung", steuerungFeld.checked ? "an" : "aus");
+  zeigeSteuerung();
+});
+touch.addEventListener("change", zeigeSteuerung);
+zeigeSteuerung();
+
+// Das Steuerkreuz lässt sich am Griff verschieben; die Lage wird gemerkt (als Anteil der freien Fläche).
+function kreuzSpielraum(): { huelle: DOMRect; maxL: number; maxO: number } {
+  const huelle = steuerkreuz.parentElement!.getBoundingClientRect();
+  return { huelle, maxL: Math.max(1, huelle.width - steuerkreuz.offsetWidth), maxO: Math.max(1, huelle.height - steuerkreuz.offsetHeight) };
+}
+function setzeKreuzLage(links: number, oben: number): void {
+  const { maxL, maxO } = kreuzSpielraum();
+  steuerkreuz.style.left = `${Math.min(1, Math.max(0, links)) * maxL}px`;
+  steuerkreuz.style.top = `${Math.min(1, Math.max(0, oben)) * maxO}px`;
+  steuerkreuz.style.right = steuerkreuz.style.bottom = "auto";
+}
+try {
+  const lage = JSON.parse(lies("niki.kreuz") ?? "null") as [number, number] | null;
+  if (lage) requestAnimationFrame(() => setzeKreuzLage(...lage));
+} catch {
+  /* keine gemerkte Lage */
+}
+griff.addEventListener("pointerdown", (ev) => {
+  ev.preventDefault();
+  griff.setPointerCapture(ev.pointerId);
+  const start = steuerkreuz.getBoundingClientRect();
+  const dx = ev.clientX - start.left;
+  const dy = ev.clientY - start.top;
+  const bewege = (e: PointerEvent) => {
+    const { huelle, maxL, maxO } = kreuzSpielraum();
+    setzeKreuzLage((e.clientX - dx - huelle.left) / maxL, (e.clientY - dy - huelle.top) / maxO);
+  };
+  const ende = () => {
+    griff.removeEventListener("pointermove", bewege);
+    const { maxL, maxO } = kreuzSpielraum();
+    merke("niki.kreuz", JSON.stringify([steuerkreuz.offsetLeft / maxL, steuerkreuz.offsetTop / maxO]));
+  };
+  griff.addEventListener("pointermove", bewege);
+  griff.addEventListener("pointerup", ende, { once: true });
+  griff.addEventListener("pointercancel", ende, { once: true });
+});
 
 function restScheiben(): number {
   return welt.felder.flat().reduce((summe, f) => summe + f.scheiben, 0);
@@ -553,6 +681,7 @@ function zeigeLaufzustand(): void {
   if (laeuft) beschrifte(ausfuehrenKnopf, "❚❚", "Pause");
   else beschrifte(ausfuehrenKnopf, "▶", lauf ? "Weiter" : "Ausführen");
   ausfuehrenKnopf.classList.toggle("pausieren", laeuft);
+  sperreDirekt();
 }
 
 function ausfuehren(): void {
