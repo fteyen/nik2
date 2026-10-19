@@ -26,7 +26,8 @@ const workspace = Blockly.inject($("programm"), {
   toolbox: werkzeugkasten,
   plugins: toolboxPlugins,
   trashcan: true,
-  zoom: { controls: true },
+  // Vier Zoomstufen (80 %, 100 %, 125 %, 156 %), gilt auch für Zwei-Finger-Zoom auf dem iPad.
+  zoom: { controls: true, wheel: false, pinch: true, startScale: 1, minScale: 0.8, maxScale: 1.5625, scaleSpeed: 1.25 },
 });
 // Zum Untersuchen im Entwicklungsserver.
 if (import.meta.env.DEV) Object.assign(window, { nikiWorkspace: workspace, Blockly });
