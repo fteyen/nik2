@@ -2,6 +2,7 @@ import * as Blockly from "blockly";
 import * as De from "blockly/msg/de";
 import { definiereBloecke, werkzeugkasten } from "./blocks";
 import { Interpreter, NikiFehler, type Schritt } from "./interpreter";
+import { registriereKlappKnopf } from "./klappen";
 import { registriereToolbox, setzeImmerAnzeigen, toolboxPlugins } from "./toolbox";
 import { WeltAnsicht } from "./view";
 import { kopiereWelt, leereWelt, linksVon, MAX_VORRAT, type Welt } from "./world";
@@ -9,6 +10,7 @@ import { leseWeltDatei, schreibeWeltDatei } from "./worldFile";
 
 Blockly.setLocale(De as unknown as Record<string, string>);
 definiereBloecke();
+registriereKlappKnopf();
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const svg = document.getElementById("welt") as unknown as SVGSVGElement;
@@ -79,10 +81,14 @@ function einSchritt(): boolean {
     zeichne(true);
     if (r.done) {
       stoppe();
-      melde("Programm beendet.");
+      if (aufgabeGeloest()) {
+        ansicht.freuen(welt.niki.x, welt.niki.y);
+        melde("Geschafft! Niki freut sich.");
+      } else melde("Programm beendet.");
       return false;
     }
     workspace.highlightBlock(r.value);
+    if (workspace.getBlockById(r.value)?.type === "nimmauf") ansicht.aufnehmen(welt.niki.x, welt.niki.y);
     return true;
   } catch (e) {
     stoppe();
@@ -90,6 +96,18 @@ function einSchritt(): boolean {
     melde(e instanceof NikiFehler ? e.message : `Fehler: ${(e as Error).message}`, true);
     return false;
   }
+}
+
+/** Gelöst: Es gab etwas zu tun, alles ist aufgenommen und Niki steht auf einem Ziel (falls es eins gibt). */
+function aufgabeGeloest(): boolean {
+  const start = entwurf.felder.flat();
+  const jetzt = welt.felder.flat();
+  const gibtZiel = start.some((f) => f.ziel);
+  const hatteScheiben = start.some((f) => f.scheiben > 0);
+  if (!gibtZiel && !hatteScheiben) return false;
+  const allesAufgenommen = jetzt.every((f) => f.scheiben === 0);
+  const amZiel = !gibtZiel || welt.felder[welt.niki.x][welt.niki.y].ziel;
+  return allesAufgenommen && amZiel;
 }
 
 function pause(): number {

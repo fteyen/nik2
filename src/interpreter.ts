@@ -18,6 +18,11 @@ function ersterBlock(el: Element | undefined): Element | undefined {
   return el ? Array.from(el.children).find((c) => c.localName === "block" || c.localName === "shadow") : undefined;
 }
 
+/** Per Rechtsklick deaktiviert: neueres Blockly schreibt disabled-reasons, älteres disabled="true". */
+function deaktiviert(block: Element): boolean {
+  return block.hasAttribute("disabled-reasons") || block.getAttribute("disabled") === "true";
+}
+
 function feld(block: Element, name: string): string {
   return kinder(block, "field", name)[0]?.textContent ?? "";
 }
@@ -34,7 +39,7 @@ export class Interpreter {
     if (doc.getElementsByTagName("parsererror").length) throw new NikiFehler("Programm kann nicht gelesen werden.");
     const bloecke = kinder(doc.documentElement, "block");
     for (const b of bloecke) {
-      if (b.getAttribute("type") === "procedures_defnoreturn") this.prozeduren.set(feld(b, "NAME"), b);
+      if (b.getAttribute("type") === "procedures_defnoreturn" && !deaktiviert(b)) this.prozeduren.set(feld(b, "NAME"), b);
     }
     const start = bloecke.find((b) => b.getAttribute("type") === "programm");
     if (!start) throw new NikiFehler("Startblock „Programm“ fehlt.");
@@ -48,7 +53,8 @@ export class Interpreter {
 
   private *folge(block: Element | undefined, tiefe: number): Generator<Schritt, void, void> {
     while (block) {
-      yield* this.anweisung(block, tiefe);
+      // Deaktivierte Bausteine samt Inhalt überspringen, die folgenden laufen weiter.
+      if (!deaktiviert(block)) yield* this.anweisung(block, tiefe);
       block = ersterBlock(kinder(block, "next")[0]);
     }
   }
@@ -123,7 +129,8 @@ export class Interpreter {
   }
 
   private wert(block: Element, name: string): Element | undefined {
-    return ersterBlock(kinder(block, "value", name)[0]);
+    const b = ersterBlock(kinder(block, "value", name)[0]);
+    return b && !deaktiviert(b) ? b : undefined;
   }
 
   private zahl(block: Element, name: string): number {
