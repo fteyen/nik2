@@ -1,4 +1,5 @@
-// Zeichnet die Welt als SVG im Stil „Klassisch klar“ (Farben des Originals, neu gezeichnet).
+// Zeichnet die Welt als SVG im Stil „Klassisch klar“, leicht modernisiert: weißer Grund,
+// Farben des Originals, weicher und plastischer gezeichnet.
 import { GROESSE, type Welt } from "./world";
 
 const ZELLE = 40;
@@ -20,23 +21,29 @@ function svgTeil(markup: string): SVGElement {
   return g;
 }
 
-const DEFS = `<pattern id="ziegel" width="20" height="10" patternUnits="userSpaceOnUse">
-  <rect width="20" height="10" fill="#b8322a"/>
-  <path d="M0 .5H20M0 5.5H20M10 0V5M0 5V10M20 5V10" stroke="#ecd9c6" stroke-width="1.2"/>
-</pattern>`;
+const DEFS = `<linearGradient id="gKoerper" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a7bf0"/><stop offset="1" stop-color="#1a52c4"/></linearGradient>
+<radialGradient id="gScheibe" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#5b97ff"/><stop offset="1" stop-color="#1d58c9"/></radialGradient>
+<radialGradient id="gNadel" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ff6b6b"/><stop offset="1" stop-color="#c41e1e"/></radialGradient>
+<filter id="schatten" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#5a1010" flood-opacity=".18"/></filter>`;
 
 /** Niki mit Blick nach Osten; gedreht wird die umgebende Gruppe. */
-const NIKI = `<ellipse cx="1" cy="2" rx="18" ry="17" fill="#000" opacity=".15"/>
-  <rect x="-13" y="-19" width="22" height="6" rx="2" fill="#2b3340"/>
-  <rect x="-13" y="13" width="22" height="6" rx="2" fill="#2b3340"/>
-  <rect x="-16" y="-15" width="29" height="30" rx="7" fill="#1f5fd6" stroke="#0f2f6e" stroke-width="2"/>
-  <rect x="-12" y="-11" width="9" height="4" rx="2" fill="#fff" opacity=".35"/>
-  <rect x="2" y="-11" width="9" height="22" rx="3" fill="#fff"/>
+const NIKI = `<g class="niki-atmen">
+  <ellipse cx="1" cy="3" rx="18" ry="17" fill="#0f2f6e" opacity=".14"/>
+  <rect x="-13" y="-19" width="22" height="6" rx="3" fill="#2b3340"/>
+  <rect x="-13" y="13" width="22" height="6" rx="3" fill="#2b3340"/>
+  <path d="M-12 -16H8M-12 16H8" stroke="#8a93a3" stroke-width="4" stroke-dasharray="2 3"/>
+  <rect x="-16" y="-15" width="29" height="30" rx="8" fill="url(#gKoerper)" stroke="#0f2f6e" stroke-width="2"/>
+  <rect x="-12" y="-11" width="10" height="4" rx="2" fill="#fff" opacity=".4"/>
+  <rect x="2" y="-11" width="9" height="22" rx="3.5" fill="#fff"/>
   <g class="niki-augen">
     <circle cx="8" cy="-5" r="2.8" fill="#0f2f6e"/>
     <circle cx="8" cy="5" r="2.8" fill="#0f2f6e"/>
   </g>
-  <path d="M14 -7 L22 0 L14 7 Z" fill="#ffcc00" stroke="#0f2f6e" stroke-width="1.5" stroke-linejoin="round"/>`;
+  <g class="niki-lachen" stroke="#0f2f6e" stroke-width="2.2" fill="none" stroke-linecap="round">
+    <path d="M6 -8.5Q11 -5 6 -1.5"/><path d="M6 1.5Q11 5 6 8.5"/>
+  </g>
+  <path d="M14 -7 L22 0 L14 7 Z" fill="#ffcc00" stroke="#0f2f6e" stroke-width="1.5" stroke-linejoin="round"/>
+</g>`;
 
 const X = (x: number) => RAND + x * ZELLE;
 
@@ -50,19 +57,48 @@ const STERN = Array.from({ length: 10 }, (_, i) => {
   return `${(r * Math.cos(w)).toFixed(1)},${(r * Math.sin(w)).toFixed(1)}`;
 }).join(" ");
 
+const ZIEGELFARBEN = ["#c0392b", "#b23226", "#cc4433"];
+
+/** Mauer aus einzelnen, leicht abgerundeten Ziegeln im Verband mit hellen Fugen. */
 function mauer(x: number, y: number): string {
-  return `<rect x="${X(x) + 1}" y="${X(y) + 1}" width="38" height="38" fill="url(#ziegel)" stroke="#7d1d17"/>`;
+  const a = X(x);
+  const b = X(y);
+  let s = `<rect x="${a + 1}" y="${b + 1}" width="38" height="38" rx="4" fill="#f1e2d6"/>`;
+  for (let reihe = 0; reihe < 4; reihe++) {
+    const versatz = reihe % 2 ? -9 : 0;
+    for (let spalte = 0; spalte < 3; spalte++) {
+      let bx = a + 3 + versatz + spalte * 18;
+      let bw = 16;
+      if (bx < a + 3) {
+        bw -= a + 3 - bx;
+        bx = a + 3;
+      }
+      if (bx + bw > a + 37) bw = a + 37 - bx;
+      if (bw < 4) continue;
+      const farbe = ZIEGELFARBEN[(x + y + reihe + spalte) % 3];
+      s += `<rect x="${bx}" y="${b + 3 + reihe * 9}" width="${bw}" height="7.5" rx="1.8" fill="${farbe}"/>`;
+      s += `<rect x="${bx + 1}" y="${b + 3.6 + reihe * 9}" width="${bw - 2}" height="1.6" rx=".8" fill="#fff" opacity=".22"/>`;
+    }
+  }
+  return s + `<rect x="${a + 1}" y="${b + 1}" width="38" height="38" rx="4" fill="none" stroke="#8e2219" stroke-width="1.2"/>`;
 }
 
 function markierung(x: number, y: number, n: number): string {
-  return `<circle cx="${X(x) + 20}" cy="${X(y) + 20}" r="12" fill="#2a6fdb" stroke="#173f86" stroke-width="2"/>
-    <text x="${X(x) + 20}" y="${X(y) + 25}" class="anzahl">${n}</text>`;
+  const cx = X(x) + 20;
+  const cy = X(y) + 20;
+  return `<ellipse cx="${cx}" cy="${cy + 3}" rx="12" ry="10" fill="#0f2f6e" opacity=".12"/>
+    <circle cx="${cx}" cy="${cy}" r="12.5" fill="url(#gScheibe)" stroke="#173f86" stroke-width="1.6"/>
+    <circle cx="${cx}" cy="${cy}" r="8.5" fill="none" stroke="#fff" stroke-opacity=".35"/>
+    <text x="${cx}" y="${cy + 5}" class="anzahl">${n}</text>`;
 }
 
 function ziel(x: number, y: number): string {
-  return `<line x1="${X(x) + 20}" y1="${X(y) + 33}" x2="${X(x) + 20}" y2="${X(y) + 14}" stroke="#555" stroke-width="2.5" stroke-linecap="round"/>
-    <circle cx="${X(x) + 20}" cy="${X(y) + 13}" r="8" fill="#d62828" stroke="#8a1515" stroke-width="1.5"/>
-    <circle cx="${X(x) + 17}" cy="${X(y) + 10}" r="2.5" fill="#fff" opacity=".8"/>`;
+  const cx = X(x) + 20;
+  const cy = X(y) + 20;
+  return `<ellipse cx="${cx + 1}" cy="${cy + 14}" rx="6" ry="2" fill="#000" opacity=".15"/>
+    <path d="M${cx} ${cy + 14} L${cx} ${cy - 4}" stroke="#6b7280" stroke-width="2.4" stroke-linecap="round"/>
+    <circle cx="${cx}" cy="${cy - 7}" r="8.5" fill="url(#gNadel)" stroke="#9b1515" stroke-width="1.4"/>
+    <circle cx="${cx - 3}" cy="${cy - 10}" r="2.6" fill="#fff" opacity=".85"/>`;
 }
 
 function gitter(): string {
@@ -93,8 +129,9 @@ export class WeltAnsicht {
     this.niki.append(this.figur);
     // Jeder Niki blinzelt in einem etwas anderen Takt.
     this.niki.style.setProperty("--blinzel-versatz", `${-Math.random() * 4}s`);
-    const rahmen = `<rect x="${RAND - 5}" y="${RAND - 5}" width="${GROESSE * ZELLE + 10}" height="${GROESSE * ZELLE + 10}" rx="4" class="rahmen"/>`;
-    svg.replaceChildren(svgTeil(`<defs>${DEFS}</defs><rect x="${RAND}" y="${RAND}" width="${GROESSE * ZELLE}" height="${GROESSE * ZELLE}" class="boden"/>${gitter()}`), this.felder, svgTeil(rahmen), this.effekte, this.niki);
+    const rahmen = `<rect x="${RAND - 5}" y="${RAND - 5}" width="${GROESSE * ZELLE + 10}" height="${GROESSE * ZELLE + 10}" rx="10" class="rahmen"/>
+      <rect x="${RAND - 1.5}" y="${RAND - 1.5}" width="${GROESSE * ZELLE + 3}" height="${GROESSE * ZELLE + 3}" rx="6" class="rahmen-innen"/>`;
+    svg.replaceChildren(svgTeil(`<defs>${DEFS}</defs><rect x="${RAND - 6}" y="${RAND - 6}" width="${GROESSE * ZELLE + 12}" height="${GROESSE * ZELLE + 12}" rx="12" class="boden" filter="url(#schatten)"/>${gitter()}`), this.felder, svgTeil(rahmen), this.effekte, this.niki);
   }
 
   /** Rechnet einen Klick in Feldkoordinaten um, oder null außerhalb der Welt. */
