@@ -197,6 +197,31 @@ function gitter(): string {
   return `<g class="gitter">${s}</g>`;
 }
 
+/** Standbild einer Welt im aktuellen Stil (hell oder dunkel), z. B. als Vorschaubild in der Level-Auswahl. */
+export function weltBild(w: Welt): SVGSVGElement {
+  const svg = document.createElementNS(NS, "svg") as SVGSVGElement;
+  svg.setAttribute("viewBox", `0 0 ${BREITE} ${BREITE}`);
+  svg.setAttribute("aria-hidden", "true");
+  svg.classList.add("weltbild");
+  let felder = "";
+  let nadeln = "";
+  for (let x = 0; x < GROESSE; x++) {
+    for (let y = 0; y < GROESSE; y++) {
+      const f = w.felder[x][y];
+      if (f.mauer) felder += mauer(x, y);
+      if (f.ziel) felder += zielFlaeche(x, y);
+      if (f.scheiben > 0) felder += muenze(x, y, f.scheiben);
+      if (f.ziel) nadeln += nadel(x, y, f.scheiben > 0 || (w.start.x === x && w.start.y === y));
+    }
+  }
+  const { x, y, richtung } = w.start;
+  const n = GROESSE * ZELLE;
+  svg.innerHTML = `<rect x="${RAND - 6}" y="${RAND - 6}" width="${n + 12}" height="${n + 12}" rx="12" class="boden"/>${gitter()}${felder}
+    <rect x="${RAND - 5}" y="${RAND - 5}" width="${n + 10}" height="${n + 10}" rx="10" class="rahmen"/>
+    <g transform="translate(${X(x) + ZELLE / 2} ${X(y) + ZELLE / 2}) rotate(${90 * richtung})">${NIKI}</g>${nadeln}`;
+  return svg;
+}
+
 /** Zeichnet die Welt. Niki bleibt dasselbe Element, damit Fahren und Drehen weich animiert werden. */
 export class WeltAnsicht {
   private felder: SVGElement;
