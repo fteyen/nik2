@@ -280,8 +280,19 @@ body.ohne-spielfeld #weltbereich { width: max-content; max-width: 340px; }
   .karte-bausteine .baustein-schild { font-size: 10px; padding: 0 6px; box-shadow: none; }
   .baustein-schild.filter { min-height: 44px; }
 }
+/* Benutzer-Knopf mit Avatar */
+.konto-knopf { background: #eef2f6; color: var(--text); border-color: #c9cfda; padding-left: 6px !important; }
+.konto-knopf:hover, .konto-knopf:active { background: #e1e8f1; }
+[data-thema="dunkel"] .konto-knopf { background: #3a4764; border-color: #4a5674; }
+.avatar { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; flex: none;
+  background: #dfe5ee; color: #6b7487; border: 2px solid var(--avatar-linie, #9aa3b5); }
+.avatar svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.avatar.angemeldet { background: linear-gradient(135deg, var(--avatar-hell), var(--avatar-dunkel)); color: #fff; font-weight: 700; font-size: 16px; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35); }
+[data-thema="dunkel"] .avatar:not(.angemeldet) { background: #2c3750; color: #b8c2d6; }
+header.kompakt .konto-knopf { min-width: 46px; }
+.konto .einstellungen-liste { min-width: 230px; }
 /* Benutzer, Statistik, Meine Level */
-.konto-zeilen { display: flex; flex-direction: column; gap: 2px; border-top: 1px solid #e3e7ee; border-bottom: 1px solid #e3e7ee; padding: 2px 0; }
+.konto-zeilen { display: flex; flex-direction: column; gap: 2px; }
 .konto-zeilen:empty { display: none; }
 .einstellungen-liste .konto-name strong { font-family: ui-monospace, monospace; letter-spacing: 0.05em; }
 .einstellungen-liste .gefahr span:first-child { color: #c0392b; }

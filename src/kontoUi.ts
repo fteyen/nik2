@@ -17,6 +17,8 @@ export interface KontoUmgebung {
   /** eigene Anweisungen im Arbeitsbereich durch die des aktuellen Benutzers (bzw. des Geräts) ersetzen */
   tauscheAnweisungen(): void;
   schliesseEinstellungen(): void;
+  /** Farben der gewählten Figur: [hell, dunkel, Linie] */
+  figurFarben(): [string, string, string];
   zeigeDatenschutz(): void;
 }
 
@@ -44,13 +46,50 @@ export function richteKontoEin(u: KontoUmgebung): void {
     inhalt.querySelector<HTMLInputElement>("input")?.focus();
   }
 
-  // ---------- Zeilen im Einstellungsmenü ----------
+  // ---------- Benutzer-Knopf mit Avatar und eigenem Menü ----------
+  const knopf = $<HTMLButtonElement>("konto-knopf");
+  const menue = $("konto-menue");
+  const zeigeMenue = (offen: boolean) => {
+    menue.hidden = !offen;
+    knopf.setAttribute("aria-expanded", String(offen));
+  };
+  knopf.addEventListener("click", (e) => {
+    e.stopPropagation();
+    u.schliesseEinstellungen();
+    zeigeMenue(menue.hidden);
+  });
+  menue.addEventListener("click", (e) => e.stopPropagation());
+  document.addEventListener("click", () => zeigeMenue(false));
+  document.addEventListener("keydown", (e) => e.key === "Escape" && zeigeMenue(false));
+  $("einstellungen").addEventListener("click", () => zeigeMenue(false));
+
+  /** Avatar: angemeldet der Anfangsbuchstabe auf den Farben der gewählten Figur, sonst ein allgemeiner Benutzer. */
+  function zeigeAvatar(): void {
+    const k = konto.angemeldet();
+    const [hell, dunkel, linie] = u.figurFarben();
+    const avatar = $("avatar");
+    avatar.style.setProperty("--avatar-hell", hell);
+    avatar.style.setProperty("--avatar-dunkel", dunkel);
+    avatar.style.setProperty("--avatar-linie", linie);
+    avatar.classList.toggle("angemeldet", !!k);
+    avatar.innerHTML = k
+      ? `<span>${(k.vorname.trim()[0] ?? k.name[0]).toUpperCase().replace(/[<>&]/g, "")}</span>`
+      : `<svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="4"/><path d="M4.5 20.5c1.2-4 4.2-6 7.5-6s6.3 2 7.5 6"/></svg>`;
+    $("konto-knopf-text").textContent = k ? k.vorname : "Anmelden";
+    const titel = k ? `Angemeldet als ${k.vorname} (${k.name})` : "Benutzer: anmelden oder anlegen";
+    knopf.title = titel;
+    knopf.setAttribute("aria-label", titel);
+  }
+  // für main.ts: nach Figurwechsel neu einfärben
+  document.addEventListener("niki-figur", zeigeAvatar);
+
+  // ---------- Zeilen im Benutzer-Menü ----------
   const zeilen = $("konto-zeilen");
   function zeile(text: string, rechts: string, aktion: () => void, klasse = ""): HTMLButtonElement {
     const k = el("button", { type: "button", klasse: `zeile figur-zeile ${klasse}` }, el("span", {}, text), el("span", {}, rechts));
     k.addEventListener("click", (e) => {
       e.stopPropagation();
-      u.schliesseEinstellungen();
+      zeigeMenue(false);
       aktion();
     });
     return k;
@@ -60,7 +99,7 @@ export function richteKontoEin(u: KontoUmgebung): void {
     const teile: Node[] = [];
     if (konto.verfuegbar()) {
       if (k) {
-        teile.push(el("div", { klasse: "zeile konto-name" }, el("span", {}, "Angemeldet"), el("strong", {}, k.name)));
+        teile.push(el("div", { klasse: "zeile konto-name" }, el("span", {}, `Hallo ${k.vorname}`), el("strong", {}, k.name)));
         teile.push(zeile("Abmelden", "", () => void abmelden()));
         teile.push(zeile("Benutzer löschen", "›", zeigeLoeschen, "gefahr"));
       } else {
@@ -68,8 +107,11 @@ export function richteKontoEin(u: KontoUmgebung): void {
         teile.push(zeile("Benutzer anlegen", "›", zeigeAnlegen));
       }
     }
+    else teile.push(el("p", { klasse: "zeile konto-klein" }, "Anmelden geht nur auf der Website mit Server."));
+    teile.push(zeile("Meine Level", "›", () => void zeigeMeineLevel()));
     teile.push(zeile("Meine Statistik", "›", zeigeStatistik));
     zeilen.replaceChildren(...teile);
+    zeigeAvatar();
   }
   konto.wennAbgemeldet(() => {
     u.melde("Du bist nicht mehr angemeldet. Deine Arbeit bleibt hier, melde dich zum Speichern wieder an.", "fehler");
