@@ -138,16 +138,37 @@ export function tonHallo(): void {
   ton(ctx, t + 0.16, 783.99, 0.22, "triangle", 880);
 }
 
-/** Beim Aufnehmen: zwei metallische Münz-Klänge, dann ein kurzes Roboter-„Bip“. Mit jeder weiteren
+/** Drei Münz-Klänge, von denen beim Aufsammeln zufällig einer gespielt wird; h hebt die Tonhöhe an. */
+const MUENZ_KLAENGE: ((ctx: AudioContext, t: number, h: number) => void)[] = [
+  // 1: zwei helle Klinge, dann Roboter-„Bip“
+  (ctx, t, h) => {
+    kling(ctx, t, 1250 * h);
+    kling(ctx, t + 0.07, 1650 * h, 0.3);
+    ton(ctx, t + 0.16, 660 * h, 0.06, "square", 990 * h);
+  },
+  // 2: Münze klimpert dreimal kurz, wie beim Hinfallen, dann ein tiefes „Bop“
+  (ctx, t, h) => {
+    kling(ctx, t, 1500 * h, 0.18);
+    kling(ctx, t + 0.06, 1420 * h, 0.15);
+    kling(ctx, t + 0.11, 1560 * h, 0.22);
+    ton(ctx, t + 0.2, 440 * h, 0.07, "square", 330 * h);
+  },
+  // 3: ein voller, tieferer Klang, danach ein aufsteigendes Roboter-„Bi-dip“
+  (ctx, t, h) => {
+    kling(ctx, t, 980 * h, 0.45);
+    ton(ctx, t + 0.12, 520 * h, 0.05, "square", 780 * h);
+    ton(ctx, t + 0.18, 780 * h, 0.05, "square", 1170 * h);
+  },
+];
+
+/** Beim Aufnehmen: einer von drei metallischen Münz-Klängen mit Roboter-Ton. Mit jeder weiteren
  *  Münze im selben Lauf klingt es etwas höher (bis zur 12. Münze, dann bleibt die Tonhöhe). */
 export function tonAufnehmen(anzahl = 1): void {
   const ctx = audio();
   if (!ctx) return;
   const t = ctx.currentTime;
-  const hoeher = Math.pow(2, Math.min(anzahl - 1, 12) / 24); // je Münze ein Viertelton
-  kling(ctx, t, 1250 * hoeher);
-  kling(ctx, t + 0.07, 1650 * hoeher, 0.3);
-  ton(ctx, t + 0.16, 660 * hoeher, 0.06, "square", 990 * hoeher);
+  const h = Math.pow(2, Math.min(anzahl - 1, 12) / 24); // je Münze ein Viertelton höher
+  MUENZ_KLAENGE[Math.floor(Math.random() * MUENZ_KLAENGE.length)](ctx, t, h);
 }
 
 /** Kleiner Dreiklang aufwärts, wenn die Aufgabe gelöst ist. */
