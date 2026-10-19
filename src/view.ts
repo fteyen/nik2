@@ -48,7 +48,12 @@ const NIKI = `<g class="niki-atmen">
 const X = (x: number) => RAND + x * ZELLE;
 
 /** CSS-Klassen der einmaligen Animationen (siehe style.css). */
-const EFFEKTE = ["aufnehmen", "aufsteigen", "schlucken", "freuen", "funkeln", "anstossen"];
+const EFFEKTE = ["aufnehmen", "aufsteigen", "schlucken", "freuen", "funkeln", "anstossen", "einsetzen", "landen", "herausnehmen"];
+
+/** Was im Editor auf ein Feld gesetzt oder davon entfernt werden kann. */
+export type Teil = "mauer" | "ziel" | "scheibe";
+
+const teil = (art: Teil, x: number, y: number, inhalt: string) => `<g class="teil" data-teil="${art}-${x}-${y}">${inhalt}</g>`;
 
 /** Fünfzackiger Stern um den Ursprung. */
 const STERN = Array.from({ length: 10 }, (_, i) => {
@@ -148,9 +153,9 @@ export class WeltAnsicht {
     for (let x = 0; x < GROESSE; x++) {
       for (let y = 0; y < GROESSE; y++) {
         const f = w.felder[x][y];
-        if (f.mauer) s += mauer(x, y);
-        if (f.ziel) s += ziel(x, y);
-        if (f.scheiben > 0) s += markierung(x, y, f.scheiben);
+        if (f.mauer) s += teil("mauer", x, y, mauer(x, y));
+        if (f.ziel) s += teil("ziel", x, y, ziel(x, y));
+        if (f.scheiben > 0) s += teil("scheibe", x, y, markierung(x, y, f.scheiben));
       }
     }
     this.felder.innerHTML = s;
@@ -174,6 +179,35 @@ export class WeltAnsicht {
     e.addEventListener("animationend", fertig, { once: true });
     // Falls animationend ausbleibt (z. B. im Hintergrund-Tab), trotzdem aufräumen.
     window.setTimeout(fertig, 2000);
+  }
+
+  /** Im Editor gesetzt: das Teil fällt federnd ins Feld. */
+  eingesetzt(art: Teil, x: number, y: number): void {
+    const g = this.felder.querySelector<SVGElement>(`[data-teil="${art}-${x}-${y}"]`);
+    if (g) this.einmal(g, "einsetzen", false);
+  }
+
+  /** Im Editor entfernt: eine Mauer wird eingerissen (Ziegel fallen auseinander), Ziel und Scheiben springen heraus. */
+  entfernt(art: Teil, x: number, y: number, anzahl = 1): void {
+    const g = svgTeil(art === "mauer" ? mauer(x, y) : art === "ziel" ? ziel(x, y) : markierung(x, y, anzahl));
+    this.effekte.append(g);
+    if (art === "mauer") {
+      for (const stein of Array.from(g.children) as SVGElement[]) {
+        stein.classList.add("truemmer");
+        stein.style.setProperty("--dx", `${(Math.random() - 0.5) * 50}px`);
+        stein.style.setProperty("--dy", `${20 + Math.random() * 40}px`);
+        stein.style.setProperty("--dreh", `${(Math.random() - 0.5) * 120}deg`);
+        stein.style.animationDelay = `${Math.random() * 120}ms`;
+      }
+    } else {
+      g.classList.add("herausnehmen");
+    }
+    window.setTimeout(() => g.remove(), 900);
+  }
+
+  /** Niki wurde im Editor versetzt: er landet federnd auf dem neuen Feld. */
+  nikiGesetzt(): void {
+    this.einmal(this.figur, "landen", false);
   }
 
   /** Niki nimmt etwas auf: die Scheibe springt hoch und verschwindet in Niki, dazu „+1“. */
