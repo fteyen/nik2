@@ -43,7 +43,10 @@ button {
 button:hover, button:active { background: var(--knopf-aktiv); }
 input[type="range"] { accent-color: var(--regler); }
 main { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-height: 0; }
-#programm { min-height: 300px; }
+#programmbereich { display: flex; flex-direction: column; min-height: 300px; }
+#programmbereich .leiste { padding: 4px 8px; }
+#programm { flex: 1; min-height: 0; }
+.nikiTrenner .blocklyFlyoutLabelText { fill: var(--gitter); }
 #weltbereich { padding: 12px 16px; overflow: auto; }
 .werkzeuge { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-bottom: 8px; }
 .werkzeuge input[type="number"] { width: 4em; }

@@ -85,13 +85,12 @@ export const werkzeugkasten = {
       kind: "category",
       name: "Abfragen",
       colour: ABFRAGE,
-      contents: ["vornefrei", "linksfrei", "rechtsfrei", "feldbelegt", "hatvorrat", "zielerreicht"].map((t) => block(t)),
-    },
-    {
-      kind: "category",
-      name: "Logik",
-      colour: ABFRAGE,
-      contents: [block("logic_negate"), block("logic_operation", { fields: { OP: "AND" } }), block("logic_operation", { fields: { OP: "OR" } })],
+      contents: [
+        ...["vornefrei", "linksfrei", "rechtsfrei", "feldbelegt", "hatvorrat", "zielerreicht"].map((t) => block(t)),
+        block("logic_negate"),
+        block("logic_operation", { fields: { OP: "AND" } }),
+        block("logic_operation", { fields: { OP: "OR" } }),
+      ],
     },
     { kind: "category", name: "Verzweigungen", colour: STEUERUNG, contents: [block("if"), block("ifelse")] },
     {
@@ -103,6 +102,17 @@ export const werkzeugkasten = {
         block("schleife"),
       ],
     },
-    { kind: "category", name: "Eigene Anweisungen", colour: EIGENE, custom: "PROCEDURE" },
+    { kind: "category", name: "Eigene Anweisungen", colour: EIGENE, custom: "NIKI_ANWEISUNGEN" },
   ],
 };
+
+/** Eigene Anweisungen wie im Original: nur „definieren“ (ohne Rückgabe) und je ein Aufruf pro Anweisung. */
+export function registriereEigeneAnweisungen(workspace: Blockly.WorkspaceSvg): void {
+  workspace.registerToolboxCategoryCallback("NIKI_ANWEISUNGEN", (ws) => {
+    const [ohneRueckgabe] = Blockly.Procedures.allProcedures(ws);
+    return [
+      block("procedures_defnoreturn", { fields: { NAME: "neue Anweisung" } }),
+      ...ohneRueckgabe.map(([name]) => block("procedures_callnoreturn", { extraState: { name } })),
+    ];
+  });
+}

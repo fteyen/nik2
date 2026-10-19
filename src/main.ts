@@ -2,6 +2,7 @@ import * as Blockly from "blockly";
 import * as De from "blockly/msg/de";
 import { definiereBloecke, werkzeugkasten } from "./blocks";
 import { Interpreter, NikiFehler, type Schritt } from "./interpreter";
+import { registriereToolbox, setzeImmerAnzeigen, toolboxPlugins } from "./toolbox";
 import { zeichneWelt } from "./view";
 import { GROESSE, kopiereWelt, leereWelt, linksVon, MAX_VORRAT, type Welt } from "./world";
 import { leseWeltDatei, schreibeWeltDatei } from "./worldFile";
@@ -14,7 +15,17 @@ const svg = document.getElementById("welt") as unknown as SVGSVGElement;
 const meldung = $<HTMLParagraphElement>("meldung");
 const vorratFeld = $<HTMLInputElement>("vorrat");
 
-const workspace = Blockly.inject($("programm"), { toolbox: werkzeugkasten, trashcan: true, zoom: { controls: true } });
+registriereToolbox();
+const workspace = Blockly.inject($("programm"), {
+  toolbox: werkzeugkasten,
+  plugins: toolboxPlugins,
+  trashcan: true,
+  zoom: { controls: true },
+});
+// Zum Untersuchen im Entwicklungsserver.
+if (import.meta.env.DEV) Object.assign(window, { nikiWorkspace: workspace, Blockly });
+const immerFeld = $<HTMLInputElement>("immer");
+immerFeld.addEventListener("change", () => setzeImmerAnzeigen(workspace, immerFeld.checked));
 
 const LEERES_PROGRAMM =
   '<xml xmlns="https://developers.google.com/blockly/xml"><block type="programm" deletable="false" x="20" y="20"></block></xml>';
