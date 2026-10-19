@@ -199,6 +199,7 @@ body.ohne-spielfeld #weltbereich { width: max-content; max-width: 340px; }
   pointer-events: none; opacity: 0; transform: translateY(-3px); transition: opacity 0.12s, transform 0.12s; text-align: center; left: 0; top: 0; }
 .tipp.sichtbar { opacity: 1; transform: none; }
 [data-thema="dunkel"] .tipp { background: #eef2fa; color: #1d2733; }
+.werkzeug-name.leer { opacity: 0.55; font-style: italic; }
 /* Spielfeld sperren */
 .werkzeuge .sperre { margin-left: auto; }
 .werkzeuge.gesperrt label:not(.sperre) { opacity: 0.4; filter: grayscale(0.6); }
