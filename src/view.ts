@@ -395,13 +395,13 @@ export class WeltAnsicht {
   }
 
   /** Maus berührt Niki: er kichert (lacht und wackelt) und zeigt den Tipp zum Drehen. */
-  nikiBeruehrt(an: boolean, w: Welt, tipp = "Klick mich, dann drehe ich mich!"): void {
+  nikiBeruehrt(an: boolean, w: Welt, mitTipp: boolean, tipp = "Klick mich, dann drehe ich mich!"): void {
     this.blase.querySelector("text")!.textContent = tipp;
     this.figur.classList.toggle("gekitzelt", an);
-    this.blase.classList.toggle("sichtbar", an);
+    this.blase.classList.toggle("sichtbar", an && mitTipp);
     window.clearTimeout(this.blasenTimer);
     // Der Tipp verschwindet nach einigen Sekunden von selbst (erneut über Niki fahren zeigt ihn wieder).
-    if (an) this.blasenTimer = window.setTimeout(() => this.blase.classList.remove("sichtbar"), 3500);
+    if (an && mitTipp) this.blasenTimer = window.setTimeout(() => this.blase.classList.remove("sichtbar"), 3500);
     if (an) {
       // Blase über Niki, am Rand nach innen verschoben, damit sie nicht abgeschnitten wird
       const cx = Math.min(Math.max(X(w.niki.x) + ZELLE / 2, 116), BREITE - 116);
@@ -446,6 +446,14 @@ export class WeltAnsicht {
     this.zeichne(w);
     window.clearTimeout(this.heilTimer);
     this.heilTimer = window.setTimeout(() => this.heile(), 10_000);
+  }
+
+  /** Das ganze Spielfeld bebt kurz (beim Anprall). */
+  beben(): void {
+    this.svg.classList.remove("beben");
+    void this.svg.getBoundingClientRect();
+    this.svg.classList.add("beben");
+    window.setTimeout(() => this.svg.classList.remove("beben"), 600);
   }
 
   /** Alle Schäden verschwinden wieder. */

@@ -227,6 +227,7 @@ function einSchritt(): boolean {
     if (e instanceof NikiFehler && e.anstoss) {
       ansicht.anstossen();
       ansicht.beschaedige(welt, e.mauer);
+      ansicht.beben();
       tonAnstossen();
       starteRuecksetzCountdown();
     }
@@ -383,11 +384,14 @@ function zeigeAenderung(x: number, y: number, vorher: Feld, nikiVorher: NikiZust
 // Feld unter der Maus dezent markieren
 // Berührt die Maus Niki (und läuft gerade kein Programm), kichert er und zeigt den Tipp zum Drehen.
 let nikiBeruehrt = false;
+let tippGezeigt = false; // die Sprechblase „Klick mich“ erscheint nur einmal
 function setzeBeruehrt(an: boolean): void {
   if (an === nikiBeruehrt) return;
   nikiBeruehrt = an;
   const nikiWerkzeug = (document.querySelector('input[name="werkzeug"]:checked') as HTMLInputElement | null)?.value === "niki";
-  ansicht.nikiBeruehrt(an, welt, nikiWerkzeug ? "Klick mich, dann drehe ich mich!" : "Wähle „Niki“ und klick mich!");
+  const mitTipp = an && !tippGezeigt;
+  if (mitTipp) tippGezeigt = true;
+  ansicht.nikiBeruehrt(an, welt, mitTipp, nikiWerkzeug ? "Klick mich, dann drehe ich mich!" : "Wähle „Niki“ und klick mich!");
 }
 svg.addEventListener("pointermove", (ev) => {
   if (ev.pointerType !== "mouse") return;
@@ -403,14 +407,6 @@ svg.addEventListener("pointerleave", () => {
   setzeBeruehrt(false);
 });
 
-// Die Maus wirft ein Licht auf Knöpfe und Schalter: Position des Lichtflecks als CSS-Variablen
-document.addEventListener("pointermove", (ev) => {
-  const ziel = (ev.target as Element | null)?.closest?.<HTMLElement>("button, .umschalter label, .levelkarte");
-  if (!ziel) return;
-  const box = ziel.getBoundingClientRect();
-  ziel.style.setProperty("--licht-x", `${ev.clientX - box.left}px`);
-  ziel.style.setProperty("--licht-y", `${ev.clientY - box.top}px`);
-});
 
 svg.addEventListener("click", (ev) => {
   const feld = ansicht.feldBei(ev.clientX, ev.clientY);
