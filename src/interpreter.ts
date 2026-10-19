@@ -2,10 +2,11 @@
 import { istFrei, linksVon, MAX_VORRAT, nachbar, rechtsVon, type Welt } from "./world";
 
 export class NikiFehler extends Error {
-  /** anstoss: Niki ist gegen eine Mauer oder an den Rand gefahren. */
+  /** anstoss: Niki ist gegen eine Mauer oder an den Rand gefahren; mauer: das getroffene Mauerfeld. */
   constructor(
     message: string,
     readonly anstoss = false,
+    readonly mauer?: [number, number],
   ) {
     super(message);
   }
@@ -78,7 +79,7 @@ export class Interpreter {
     switch (block.getAttribute("type")) {
       case "vorwaerts": {
         if (!nachbar(n.x, n.y, n.richtung)) throw new NikiFehler("Niki ist an den Rand gestoßen.", true);
-        if (!istFrei(w, n.richtung)) throw new NikiFehler("Niki ist gegen eine Mauer gefahren.", true);
+        if (!istFrei(w, n.richtung)) throw new NikiFehler("Niki ist gegen eine Mauer gefahren.", true, nachbar(n.x, n.y, n.richtung)!);
         [n.x, n.y] = nachbar(n.x, n.y, n.richtung)!;
         yield id;
         return;

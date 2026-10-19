@@ -1,9 +1,13 @@
 // Kurze Töne, direkt im Browser erzeugt (keine Audiodateien).
 
-/** Alle Töne gleich laut: 50 % der vollen Lautstärke. */
-const LAUTSTAERKE = 0.5;
+/** Gesamtlautstärke aller Töne (25 % der vollen Lautstärke). Jeder Ton läuft über den gemeinsamen
+ *  Ausgang, deshalb gilt der Wert automatisch auch für künftige Töne. */
+const GESAMT_LAUTSTAERKE = 0.25;
+/** Spitzenpegel eines einzelnen Tons vor dem gemeinsamen Ausgang; alle Töne sind gleich laut. */
+const LAUTSTAERKE = 1;
 
 let kontext: AudioContext | null = null;
+let ausgang: GainNode | null = null;
 let an = true;
 
 export function setzeToene(ein: boolean): void {
@@ -13,7 +17,12 @@ export function setzeToene(ein: boolean): void {
 function audio(): AudioContext | null {
   if (!an) return null;
   try {
-    kontext ??= new AudioContext();
+    if (!kontext) {
+      kontext = new AudioContext();
+      ausgang = kontext.createGain();
+      ausgang.gain.value = GESAMT_LAUTSTAERKE;
+      ausgang.connect(kontext.destination);
+    }
     if (kontext.state === "suspended") void kontext.resume();
     return kontext;
   } catch {
@@ -31,7 +40,7 @@ function ton(ctx: AudioContext, start: number, frequenz: number, dauer: number, 
   gain.gain.setValueAtTime(0.0001, start);
   gain.gain.exponentialRampToValueAtTime(LAUTSTAERKE, start + 0.01);
   gain.gain.exponentialRampToValueAtTime(0.0001, start + dauer);
-  osc.connect(gain).connect(ctx.destination);
+  osc.connect(gain).connect(ausgang!);
   osc.start(start);
   osc.stop(start + dauer + 0.02);
 }
@@ -50,8 +59,32 @@ function rauschen(ctx: AudioContext, start: number, dauer: number, filterFrequen
   const gain = ctx.createGain();
   gain.gain.setValueAtTime(LAUTSTAERKE, start);
   gain.gain.exponentialRampToValueAtTime(0.0001, start + dauer);
-  quelle.connect(filter).connect(gain).connect(ctx.destination);
+  quelle.connect(filter).connect(gain).connect(ausgang!);
   quelle.start(start);
+}
+
+/** Metallisches „Kling“ einer Münze: mehrere unharmonische Teiltöne, die schnell verklingen.
+ *  Die Teiltöne teilen sich die Lautstärke, damit der Klang nicht lauter ist als die anderen Töne. */
+function kling(ctx: AudioContext, start: number, grund: number, dauer = 0.35): void {
+  const teile: [number, number][] = [
+    [1, 0.5],
+    [2.76, 0.25],
+    [5.4, 0.15],
+    [8.93, 0.1],
+  ];
+  for (const [faktor, anteil] of teile) {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(grund * faktor, start);
+    const ende = start + dauer / Math.sqrt(faktor);
+    gain.gain.setValueAtTime(0.0001, start);
+    gain.gain.exponentialRampToValueAtTime(LAUTSTAERKE * anteil, start + 0.004);
+    gain.gain.exponentialRampToValueAtTime(0.0001, ende);
+    osc.connect(gain).connect(ausgang!);
+    osc.start(start);
+    osc.stop(ende + 0.02);
+  }
 }
 
 /** Töne im Welt-Editor: Setzen klingt aufwärts, Entfernen abwärts; Mauern klacken bzw. krachen. */
@@ -66,7 +99,7 @@ export function tonSetzen(art: "mauer" | "ziel" | "scheibe" | "niki"): void {
     ton(ctx, t, 660, 0.08, "sine");
     ton(ctx, t + 0.09, 990, 0.12, "sine");
   } else if (art === "scheibe") {
-    ton(ctx, t, 600, 0.08, "sine", 900);
+    kling(ctx, t, 1400); // Münze wird hingelegt
   } else {
     ton(ctx, t, 400, 0.12, "triangle", 800);
   }
@@ -83,7 +116,8 @@ export function tonEntfernen(art: "mauer" | "ziel" | "scheibe"): void {
     ton(ctx, t, 990, 0.08, "sine");
     ton(ctx, t + 0.09, 660, 0.12, "sine");
   } else {
-    ton(ctx, t, 900, 0.1, "sine", 500);
+    kling(ctx, t, 1100, 0.25); // Münze wird weggenommen: etwas tiefer und kürzer
+    ton(ctx, t + 0.05, 520, 0.05, "square", 330);
   }
 }
 
@@ -96,10 +130,14 @@ export function tonHallo(): void {
   ton(ctx, t + 0.16, 783.99, 0.22, "triangle", 880);
 }
 
-/** Helles „Pling“ beim Aufnehmen. */
+/** Beim Aufnehmen: zwei metallische Münz-Klänge, dann ein kurzes Roboter-„Bip“. */
 export function tonAufnehmen(): void {
   const ctx = audio();
-  if (ctx) ton(ctx, ctx.currentTime, 880, 0.12, "sine", 1320);
+  if (!ctx) return;
+  const t = ctx.currentTime;
+  kling(ctx, t, 1250);
+  kling(ctx, t + 0.07, 1650, 0.3);
+  ton(ctx, t + 0.16, 660, 0.06, "square", 990);
 }
 
 /** Kleiner Dreiklang aufwärts, wenn die Aufgabe gelöst ist. */

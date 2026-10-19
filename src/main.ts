@@ -144,6 +144,7 @@ function stoppe(): void {
 function zumAnfang(dauer = 0): void {
   stoppe();
   welt = kopiereWelt(entwurf);
+  ansicht.heile();
   leereKonsole();
   ansicht.zeichne(welt, dauer);
   zeigeVorrat();
@@ -174,6 +175,7 @@ function einSchritt(): boolean {
     zeichne();
     if (e instanceof NikiFehler && e.anstoss) {
       ansicht.anstossen();
+      ansicht.beschaedige(welt, e.mauer);
       tonAnstossen();
     }
     melde(e instanceof NikiFehler ? e.message : `Fehler: ${(e as Error).message}`, "fehler");
@@ -197,6 +199,7 @@ function meldeSchritt(typ: string | undefined): void {
     melde(`Münze aufgesammelt (Vorrat: ${vorrat}).`, "erfolg");
     if (restScheiben() === 0) melde("Alle Münzen eingesammelt!", "erfolg");
   } else if (typ === "legeab") {
+    tonSetzen("scheibe");
     melde(`Münze abgelegt (Vorrat: ${vorrat}).`);
   } else if (typ === "vorwaerts" && welt.felder[x][y].ziel) {
     melde("Ziel erreicht.", "erfolg");
