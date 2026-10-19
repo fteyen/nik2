@@ -1,0 +1,352 @@
+// Freiwilliger Benutzer auf deine-domain: Anlegen, Anmelden (nur Benutzername, Sperre pro Gerät),
+// Statistik, eigene Level und eigene Anweisungen. Ohne Anmeldung liegt alles nur im Browser.
+
+export interface Statistik {
+  level: string[];
+  sekunden: number;
+  bloecke: number;
+  zahnraeder: number;
+  meter: number;
+}
+export interface Konto {
+  name: string;
+  vorname: string;
+  statistik: Statistik;
+  anweisungen: Record<string, string>;
+}
+export interface LevelEintrag {
+  name: string;
+  geaendert: number;
+}
+
+const API = `${import.meta.env.BASE_URL}api/niki.php`;
+const LEER: Statistik = { level: [], sekunden: 0, bloecke: 0, zahnraeder: 0, meter: 0 };
+const ZAEHLER = ["sekunden", "bloecke", "zahnraeder", "meter"] as const;
+type Zaehler = (typeof ZAEHLER)[number];
+
+export class ServerFehler extends Error {}
+
+function lies(schluessel: string): string | null {
+  try {
+    return localStorage.getItem(schluessel);
+  } catch {
+    return null;
+  }
+}
+function merke(schluessel: string, wert: string | null): void {
+  try {
+    if (wert === null) localStorage.removeItem(schluessel);
+    else localStorage.setItem(schluessel, wert);
+  } catch {
+    /* Speicher nicht verfügbar */
+  }
+}
+function liesJson<T>(schluessel: string, standard: T): T {
+  try {
+    const wert = JSON.parse(lies(schluessel) ?? "null") as T | null;
+    return wert ?? standard;
+  } catch {
+    return standard;
+  }
+}
+
+/** Ruft eine Aktion des Servers auf; ServerFehler, wenn er nicht erreichbar ist oder kein JSON liefert. */
+export async function rufe(aktion: string, daten: object = {}, keepalive = false): Promise<Record<string, unknown>> {
+  let antwort: Response;
+  try {
+    antwort = await fetch(API, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-Niki": "1" },
+      credentials: "same-origin",
+      body: JSON.stringify({ aktion, ...daten }),
+      keepalive,
+    });
+  } catch {
+    throw new ServerFehler("Der Server ist nicht erreichbar.");
+  }
+  let json: Record<string, unknown>;
+  try {
+    json = (await antwort.json()) as Record<string, unknown>;
+  } catch {
+    throw new ServerFehler("Der Server ist nicht erreichbar.");
+  }
+  if (json.abgemeldet) abgemeldetVomServer();
+  return json;
+}
+
+// ---------- Zustand ----------
+
+let konto: Konto | null = null;
+let serverVerfuegbar = false;
+/** Zuwachs der Statistik, der noch nicht auf dem Server ist. */
+let ausstehend: Statistik = { ...LEER, level: [] };
+let anweisungenGeaendert = false;
+let beimAbmelden: (() => void) | null = null;
+
+export const angemeldet = () => konto;
+export const verfuegbar = () => serverVerfuegbar;
+export function wennAbgemeldet(f: () => void): void {
+  beimAbmelden = f;
+}
+function abgemeldetVomServer(): void {
+  if (!konto) return;
+  konto = null;
+  beimAbmelden?.();
+}
+
+/** Beim Start: Gibt es den Server, und ist noch jemand angemeldet (Sitzung im Browser)? */
+export async function pruefeServer(): Promise<Konto | null> {
+  try {
+    const a = await rufe("ich");
+    serverVerfuegbar = a.ok === true;
+    if (a.angemeldet) konto = alsKonto(a);
+  } catch {
+    serverVerfuegbar = false;
+  }
+  return konto;
+}
+
+function alsKonto(a: Record<string, unknown>): Konto {
+  const s = (a.statistik ?? {}) as Partial<Statistik>;
+  const anweisungen = a.anweisungen && typeof a.anweisungen === "object" && !Array.isArray(a.anweisungen) ? (a.anweisungen as Record<string, string>) : {};
+  return { name: String(a.name), vorname: String(a.vorname), statistik: { ...LEER, ...s, level: s.level ?? [] }, anweisungen };
+}
+
+// ---------- Sperre pro Gerät ----------
+
+export function geraetId(): string {
+  let id = lies("niki.geraet");
+  if (!id || !/^[a-z0-9]{8,40}$/.test(id)) {
+    id = Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) => (b % 36).toString(36)).join("");
+    merke("niki.geraet", id);
+  }
+  return id;
+}
+/** Restliche Sekunden der Anmeldesperre auf diesem Gerät. */
+export function sperreRest(): number {
+  const bis = Number(lies("niki.sperre") ?? 0);
+  return Math.max(0, Math.ceil((bis - Date.now()) / 1000));
+}
+
+export type Ergebnis = { ok: true; konto: Konto; vorher?: number } | { ok: false; fehler: string; gesperrt?: number };
+
+export async function anmelden(name: string): Promise<Ergebnis> {
+  const rest = sperreRest();
+  if (rest > 0) return { ok: false, fehler: "Die Anmeldung ist kurz gesperrt.", gesperrt: rest };
+  const a = await rufe("anmelden", { name: name.trim().toLowerCase(), geraet: geraetId() });
+  if (a.ok !== true) {
+    const gesperrt = Number(a.gesperrt ?? 0);
+    if (gesperrt > 0) merke("niki.sperre", String(Date.now() + gesperrt * 1000));
+    return { ok: false, fehler: String(a.fehler ?? "Die Anmeldung hat nicht geklappt."), gesperrt };
+  }
+  merke("niki.sperre", null);
+  konto = alsKonto(a);
+  return { ok: true, konto, vorher: Number(a.vorher) || undefined };
+}
+
+export async function anlegen(vorname: string): Promise<Ergebnis> {
+  const a = await rufe("anlegen", { vorname });
+  if (a.ok !== true) return { ok: false, fehler: String(a.fehler ?? "Das Anlegen hat nicht geklappt.") };
+  konto = alsKonto(a);
+  return { ok: true, konto };
+}
+
+export async function abmelden(): Promise<void> {
+  await sende().catch(() => undefined);
+  konto = null;
+  await rufe("abmelden").catch(() => undefined);
+}
+
+export async function loeschen(vorname: string): Promise<{ ok: boolean; fehler?: string }> {
+  const a = await rufe("loeschen", { vorname });
+  if (a.ok !== true) return { ok: false, fehler: String(a.fehler ?? "Das Löschen hat nicht geklappt.") };
+  konto = null;
+  ausstehend = { ...LEER, level: [] };
+  return { ok: true };
+}
+
+/** Benutzername so, wie der Server ihn bildet (Anfang): für die Vorschau beim Anlegen. */
+export function namensanfang(vorname: string): string {
+  const s = vorname.trim().toLowerCase().replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/ß/g, "ss").replace(/[^a-z]/g, "");
+  return s.slice(0, 3).padEnd(3, "x");
+}
+
+// ---------- Statistik ----------
+
+/** Statistik ohne Anmeldung (lokal) bzw. des angemeldeten Benutzers. */
+export function statistik(): Statistik {
+  if (konto) return konto.statistik;
+  const s = liesJson<Partial<Statistik>>("niki.statistik", {});
+  return { ...LEER, ...s, level: s.level ?? [] };
+}
+function speichereLokal(s: Statistik): void {
+  merke("niki.statistik", JSON.stringify(s));
+}
+export function zaehle(feld: Zaehler, n = 1): void {
+  if (konto) {
+    konto.statistik[feld] += n;
+    ausstehend[feld] += n;
+  } else {
+    const s = statistik();
+    s[feld] += n;
+    speichereLokal(s);
+  }
+}
+export function geschafft(level: string): void {
+  const s = statistik();
+  if (s.level.includes(level)) return;
+  s.level.push(level);
+  if (konto) ausstehend.level.push(level);
+  else speichereLokal(s);
+}
+/** Zuwachs und geänderte Anweisungen an den Server schicken (nur angemeldet). */
+export async function sende(beimVerlassen = false): Promise<void> {
+  if (!konto) return;
+  const zuwachs = ausstehend;
+  const etwas = ZAEHLER.some((f) => zuwachs[f] > 0) || zuwachs.level.length > 0 || anweisungenGeaendert;
+  if (!etwas) return;
+  ausstehend = { ...LEER, level: [] };
+  const mitAnweisungen = anweisungenGeaendert;
+  anweisungenGeaendert = false;
+  try {
+    const a = await rufe("speichern", { statistik: zuwachs, ...(mitAnweisungen ? { anweisungen: konto.anweisungen } : {}) }, beimVerlassen);
+    if (a.ok !== true) throw new ServerFehler(String(a.fehler));
+  } catch (e) {
+    // Später noch einmal versuchen
+    for (const f of ZAEHLER) ausstehend[f] += zuwachs[f];
+    ausstehend.level.push(...zuwachs.level);
+    anweisungenGeaendert ||= mitAnweisungen;
+    throw e;
+  }
+}
+window.setInterval(() => void sende().catch(() => undefined), 30_000);
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "hidden") void sende(true).catch(() => undefined);
+});
+
+/** Ein Spaß-Fakt aus der eigenen Statistik, nur mit nachprüfbaren Vergleichen. */
+export function spassFakt(s: Statistik): string | null {
+  const fakten: string[] = [];
+  const m = s.meter;
+  if (m >= 42_195) fakten.push(`Niki ist für dich schon ${(m / 1000).toFixed(1).replace(".", ",")} km gefahren, mehr als ein Marathon (42,195 km)!`);
+  else if (m >= 330) fakten.push(`Niki ist für dich schon ${m} m gefahren. Das ist mehr, als der Eiffelturm hoch ist (330 m).`);
+  else if (m >= 105) fakten.push(`Niki ist für dich schon ${m} m gefahren, das sind ${(m / 105).toFixed(1).replace(".", ",")} Fußballfelder (je 105 m).`);
+  else if (m > 0) fakten.push(`Niki ist für dich schon ${m} m gefahren. Bis zur Länge eines Fußballfelds (105 m) fehlen noch ${105 - m} m.`);
+  if (s.zahnraeder > 0) fakten.push(`Du hast schon ${s.zahnraeder} ${s.zahnraeder === 1 ? "Zahnrad" : "Zahnräder"} eingesammelt.`);
+  if (s.bloecke > 0) fakten.push(`Du hast schon ${s.bloecke} ${s.bloecke === 1 ? "Block" : "Blöcke"} gesetzt.`);
+  const min = Math.floor(s.sekunden / 60);
+  if (min >= 45) fakten.push(`Du hast schon ${min} Minuten mit Niki programmiert, das sind ${(min / 45).toFixed(1).replace(".", ",")} Schulstunden.`);
+  else if (min > 0) fakten.push(`Du hast schon ${min} ${min === 1 ? "Minute" : "Minuten"} mit Niki programmiert.`);
+  if (s.level.length > 0) fakten.push(`Du hast schon ${s.level.length} ${s.level.length === 1 ? "Level" : "Level"} geschafft.`);
+  return fakten.length ? fakten[Math.floor(Math.random() * fakten.length)] : null;
+}
+
+export function begruessung(k: Konto, vorher?: number): string {
+  const fakt = spassFakt(k.statistik);
+  if (!vorher) return `Willkommen bei Niki, ${k.vorname}!${fakt ? ` ${fakt}` : ""}`;
+  const tag = new Date(vorher * 1000).toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  return `Hallo ${k.vorname}! Du warst zuletzt am ${tag} hier.${fakt ? ` ${fakt}` : ""}`;
+}
+
+// ---------- Eigene Anweisungen ----------
+
+export function anweisungen(): Record<string, string> {
+  return konto ? konto.anweisungen : liesJson<Record<string, string>>("niki.anweisungen", {});
+}
+export function setzeAnweisungen(alle: Record<string, string>): void {
+  if (konto) {
+    if (JSON.stringify(alle) === JSON.stringify(konto.anweisungen)) return;
+    konto.anweisungen = alle;
+    anweisungenGeaendert = true;
+  } else merke("niki.anweisungen", JSON.stringify(alle));
+}
+
+// ---------- Meine Level ----------
+
+type LokaleLevel = Record<string, { inhalt: string; geaendert: number }>;
+export const MAX_LEVEL = 30;
+const lokaleLevel = () => liesJson<LokaleLevel>("niki.meinelevel", {});
+
+export async function levelListe(): Promise<LevelEintrag[]> {
+  if (konto) {
+    const a = await rufe("level_liste");
+    if (a.ok !== true) throw new ServerFehler(String(a.fehler));
+    return (a.level as { name: string; geaendert: number | string }[]).map((l) => ({ name: l.name, geaendert: Number(l.geaendert) }));
+  }
+  return Object.entries(lokaleLevel())
+    .map(([name, l]) => ({ name, geaendert: l.geaendert }))
+    .sort((a, b) => b.geaendert - a.geaendert);
+}
+export async function levelLaden(name: string): Promise<string> {
+  if (konto) {
+    const a = await rufe("level_laden", { name });
+    if (a.ok !== true) throw new ServerFehler(String(a.fehler));
+    return String(a.inhalt);
+  }
+  const l = lokaleLevel()[name];
+  if (!l) throw new ServerFehler("Dieses Level gibt es nicht mehr.");
+  return l.inhalt;
+}
+/** Speichert unter dem Namen; vorhanden: true, wenn es den Namen schon gibt und nicht überschrieben werden soll. */
+export async function levelSpeichern(name: string, inhalt: string, ueberschreiben: boolean): Promise<{ ok: boolean; vorhanden?: boolean; fehler?: string }> {
+  if (konto) {
+    const a = await rufe("level_speichern", { name, inhalt, ueberschreiben });
+    return { ok: a.ok === true, vorhanden: a.vorhanden === true, fehler: a.ok === true ? undefined : String(a.fehler) };
+  }
+  const alle = lokaleLevel();
+  if (alle[name] && !ueberschreiben) return { ok: false, vorhanden: true };
+  if (!alle[name] && Object.keys(alle).length >= MAX_LEVEL) return { ok: false, fehler: `Du hast schon ${MAX_LEVEL} eigene Level. Lösche erst eines.` };
+  alle[name] = { inhalt, geaendert: Math.floor(Date.now() / 1000) };
+  merke("niki.meinelevel", JSON.stringify(alle));
+  return { ok: true };
+}
+export async function levelLoeschen(name: string): Promise<void> {
+  if (konto) {
+    const a = await rufe("level_loeschen", { name });
+    if (a.ok !== true) throw new ServerFehler(String(a.fehler));
+    return;
+  }
+  const alle = lokaleLevel();
+  delete alle[name];
+  merke("niki.meinelevel", JSON.stringify(alle));
+}
+
+// ---------- Übernehmen der Daten ohne Anmeldung ----------
+
+/** Was ohne Anmeldung auf diesem Gerät liegt und in den Benutzer übernommen werden kann. */
+export function lokaleDaten(): { level: number; anweisungen: number; statistik: boolean } {
+  const s = liesJson<Partial<Statistik>>("niki.statistik", {});
+  const etwas = ZAEHLER.some((f) => (s[f] ?? 0) > 0) || (s.level?.length ?? 0) > 0;
+  return { level: Object.keys(lokaleLevel()).length, anweisungen: Object.keys(liesJson("niki.anweisungen", {})).length, statistik: etwas };
+}
+
+/** Übernimmt Level, Anweisungen und Statistik vom Gerät in den angemeldeten Benutzer und leert sie lokal. */
+export async function uebernimmLokaleDaten(): Promise<{ level: number; fehler: string[] }> {
+  if (!konto) return { level: 0, fehler: [] };
+  const fehler: string[] = [];
+  let anzahl = 0;
+  const level = lokaleLevel();
+  const vorhanden = new Set((await levelListe()).map((l) => l.name));
+  for (const [name, l] of Object.entries(level)) {
+    let ziel = name;
+    for (let i = 2; vorhanden.has(ziel); i++) ziel = `${name} (${i})`;
+    const r = await levelSpeichern(ziel, l.inhalt, false);
+    if (r.ok) {
+      anzahl++;
+      vorhanden.add(ziel);
+      delete level[name];
+    } else fehler.push(`${name}: ${r.fehler ?? "nicht gespeichert"}`);
+  }
+  merke("niki.meinelevel", Object.keys(level).length ? JSON.stringify(level) : null);
+  // Anweisungen: die des Benutzers behalten, fehlende vom Gerät ergänzen
+  const lokal = liesJson<Record<string, string>>("niki.anweisungen", {});
+  setzeAnweisungen({ ...lokal, ...konto.anweisungen });
+  merke("niki.anweisungen", null);
+  // Statistik als Zuwachs
+  const s = liesJson<Partial<Statistik>>("niki.statistik", {});
+  for (const f of ZAEHLER) zaehle(f, Math.max(0, Math.floor(s[f] ?? 0)));
+  for (const l of s.level ?? []) geschafft(l);
+  merke("niki.statistik", null);
+  await sende().catch(() => fehler.push("Die Statistik wird später übertragen."));
+  return { level: anzahl, fehler };
+}

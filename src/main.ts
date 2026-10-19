@@ -1,6 +1,8 @@
 // Schrift lokal mitgeliefert (kein Abruf bei Google Fonts)
 import "@fontsource/atkinson-hyperlegible/700.css";
 import * as Blockly from "blockly";
+import * as konto from "./konto";
+import { richteKontoEin } from "./kontoUi";
 import * as De from "blockly/msg/de";
 import { definiereBloecke, passeBlockTexteAn, werkzeugkasten } from "./blocks";
 import { Interpreter, NikiFehler, type Schritt } from "./interpreter";
@@ -358,22 +360,29 @@ function zeichne(animiert = false): void {
 
 /** mitBibliothek: gemerkte eigene Anweisungen, die im Programm fehlen, wieder einfügen (beim Öffnen von Leveln). */
 function ladeProgramm(xml: string, mitBibliothek = true): void {
+  // Geladene Blöcke zählen nicht als „gesetzt“ in der Statistik (Ereignisgruppe niki-laden).
+  Blockly.Events.setGroup("niki-laden");
   workspace.clear();
   Blockly.Xml.domToWorkspace(Blockly.utils.xml.textToDom(xml), workspace);
   if (mitBibliothek) fuegeAnweisungenEin(Object.values(gemerkteAnweisungen()), false);
+  Blockly.Events.setGroup(false);
   kurzGeaendert = false;
   zeigeKurzschrift();
 }
 
-// Eigene Anweisungen bleiben gespeichert (im Browser) und kommen in jedes geöffnete Level mit.
-// Der Speicher spiegelt die Anweisungen im Arbeitsbereich: Löschen oder Umbenennen wirkt sich also aus.
-const ANWEISUNGEN_SCHLUESSEL = "niki.anweisungen";
+/** Nach An- oder Abmelden: die eigenen Anweisungen im Arbeitsbereich gegen die des Benutzers bzw. Geräts tauschen. */
+function tauscheAnweisungen(): void {
+  Blockly.Events.setGroup("niki-laden");
+  for (const b of definitionen()) b.dispose(false);
+  fuegeAnweisungenEin(Object.values(gemerkteAnweisungen()), true);
+  Blockly.Events.setGroup(false);
+  zeigeKurzschrift();
+}
+
+// Eigene Anweisungen bleiben gespeichert (im Browser bzw. beim angemeldeten Benutzer) und kommen in jedes
+// geöffnete Level mit. Der Speicher spiegelt die Anweisungen im Arbeitsbereich: Löschen oder Umbenennen wirkt sich aus.
 function gemerkteAnweisungen(): Record<string, string> {
-  try {
-    return JSON.parse(lies(ANWEISUNGEN_SCHLUESSEL) ?? "{}") as Record<string, string>;
-  } catch {
-    return {};
-  }
+  return konto.anweisungen();
 }
 function definitionen(): Blockly.BlockSvg[] {
   return workspace.getTopBlocks(true).filter((b) => b.type === "procedures_defnoreturn");
@@ -381,7 +390,7 @@ function definitionen(): Blockly.BlockSvg[] {
 function merkeAnweisungen(): void {
   const alle: Record<string, string> = {};
   for (const b of definitionen()) alle[b.getFieldValue("NAME")] = Blockly.Xml.domToText(Blockly.Xml.blockToDom(b, true));
-  merke(ANWEISUNGEN_SCHLUESSEL, JSON.stringify(alle));
+  konto.setzeAnweisungen(alle);
 }
 /** Fügt Definitionen (Block-XML) ein; ersetzen: gleichnamige vorhandene Anweisungen werden ersetzt, sonst übersprungen. */
 function fuegeAnweisungenEin(xmls: string[], ersetzen: boolean): Blockly.BlockSvg[] {
@@ -410,7 +419,10 @@ function fuegeAnweisungenEin(xmls: string[], ersetzen: boolean): Blockly.BlockSv
   return eingefuegt;
 }
 workspace.addChangeListener((e) => {
-  if (!e.isUiEvent) merkeAnweisungen();
+  if (e.isUiEvent) return;
+  merkeAnweisungen();
+  // Statistik: selbst gesetzte Blöcke (nicht beim Laden)
+  if (e.type === Blockly.Events.BLOCK_CREATE && e.group !== "niki-laden") konto.zaehle("bloecke", (e as Blockly.Events.BlockCreate).ids?.length ?? 1);
 });
 workspace.registerButtonCallback("ANWEISUNGEN_SICHERN", () => {
   const defs = definitionen();
@@ -439,7 +451,9 @@ anweisungenDatei.addEventListener("change", async () => {
   try {
     const dom = Blockly.utils.xml.textToDom(ende >= 0 ? text.slice(0, ende + 6) : text);
     const defs = [...dom.children].filter((k) => k.tagName === "block" && k.getAttribute("type") === "procedures_defnoreturn");
+    Blockly.Events.setGroup("niki-laden");
     const neu = fuegeAnweisungenEin(defs.map((d) => new XMLSerializer().serializeToString(d)), true);
+    Blockly.Events.setGroup(false);
     const n = neu.length;
     if (n) {
       // Geladene Anweisungen ins Bild holen und kurz auswählen; die Kurzschrift zeigt sie auch.
@@ -760,7 +774,11 @@ function fliegeMuenze(x: number, y: number, richtung: "rein" | "raus"): void {
 /** Ereignisse nach einer Anweisung: Aufnehmen, Ablegen, Ziel betreten. */
 function meldeSchritt(typ: string | undefined): void {
   const { x, y, vorrat } = welt.niki;
-  if (typ === "vorwaerts") schritte++;
+  if (typ === "vorwaerts") {
+    schritte++;
+    konto.zaehle("meter"); // 1 Feld = 1 m
+  }
+  if (typ === "nimmauf") konto.zaehle("zahnraeder");
   if (typ === "nimmauf") {
     aufgesammelt++;
     ansicht.aufnehmen(x, y);
@@ -829,7 +847,10 @@ function meldeEnde(mitBausteinen = true): void {
     ansicht.freuen(welt.niki.x, welt.niki.y);
     tonZiel();
     melde("Geschafft! Niki freut sich.", "erfolg");
-    if (mitBausteinen) meldeBausteine();
+    if (mitBausteinen) {
+      meldeBausteine();
+      konto.geschafft(aktuellesLevel || dateiname);
+    }
     return;
   }
   const gibtZiel = entwurf.felder.flat().some((f) => f.ziel);
@@ -1371,7 +1392,9 @@ const TIPPS = [
 
 /** Lädt eine Welt-Datei im Original-Format samt Programm. */
 /** pfad: Pfad des mitgelieferten Levels (für Sperre und Level-Infos); fehlt bei Dateien vom Rechner. */
+let aktuellesLevel = "";
 function oeffneWelt(text: string, name: string, pfad = ""): void {
+  aktuellesLevel = pfad || name;
   setzeSperre(/^AB\d/.test(pfad)); // AB-Level sind gesperrt, eigene Welten und Beispiele nicht
   levelInfo = null;
   if (pfad) {
@@ -1410,14 +1433,14 @@ function oeffneWelt(text: string, name: string, pfad = ""): void {
   }
 }
 
-$("sichern").addEventListener("click", () => {
+function herunterladen(): void {
   const text = schreibeWeltDatei({ programmXml: programmXml(), welt: entwurf });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([text], { type: "text/xml" }));
   a.download = dateiname;
   a.click();
   URL.revokeObjectURL(a.href);
-});
+}
 
 ladeProgramm(LEERES_PROGRAMM);
 zumAnfang();
@@ -1452,3 +1475,26 @@ const START_LEVEL = "Spielwiese-Schleife.xml";
 ladeLevelText(START_LEVEL)
   .then((text) => oeffneWelt(text, START_LEVEL, START_LEVEL))
   .catch(() => melde("Start-Level konnte nicht geladen werden, es geht mit einer leeren Welt los."));
+
+// Statistik: aktive Zeit zählt nur, wenn die Seite sichtbar ist und in den letzten 2 Minuten etwas passiert ist.
+window.setInterval(() => {
+  if (document.visibilityState === "visible" && Date.now() - letzteAktivitaet < 120_000) konto.zaehle("sekunden", 15);
+}, 15_000);
+
+richteKontoEin({
+  melde,
+  begruesse: (text) => {
+    ansicht.winken();
+    tonHallo();
+    melde(text, "begruessung");
+  },
+  oeffneWelt: (text, name) => oeffneWelt(text, name),
+  aktuellerStand: () => ({ text: schreibeWeltDatei({ programmXml: programmXml(), welt: entwurf }), name: dateiname }),
+  herunterladen,
+  tauscheAnweisungen,
+  schliesseEinstellungen: () => zeigeEinstellungen(false),
+  zeigeDatenschutz: () => {
+    infoDialog.showModal();
+    $("datenschutz").scrollIntoView({ block: "start" });
+  },
+});

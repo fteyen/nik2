@@ -1,0 +1,403 @@
+// Oberfläche für Benutzer, Statistik und „Meine Level“: Zeilen im Einstellungsmenü und ein Dialog.
+import * as konto from "./konto";
+import { erkenneDatei } from "./worldFile";
+
+type Art = "info" | "erfolg" | "fehler" | "statistik" | "begruessung" | "tipp";
+
+export interface KontoUmgebung {
+  melde(text: string, art?: Art): void;
+  /** Begrüßung mit Winken und Ton */
+  begruesse(text: string): void;
+  oeffneWelt(text: string, name: string): void;
+  /** aktuelle Welt samt Programm im Dateiformat und ihr Name */
+  aktuellerStand(): { text: string; name: string };
+  herunterladen(): void;
+  /** eigene Anweisungen im Arbeitsbereich durch die des aktuellen Benutzers (bzw. des Geräts) ersetzen */
+  tauscheAnweisungen(): void;
+  schliesseEinstellungen(): void;
+  zeigeDatenschutz(): void;
+}
+
+const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+function el<K extends keyof HTMLElementTagNameMap>(tag: K, eigenschaften: Partial<HTMLElementTagNameMap[K]> & { klasse?: string } = {}, ...kinder: (Node | string)[]): HTMLElementTagNameMap[K] {
+  const { klasse, ...rest } = eigenschaften;
+  const e = Object.assign(document.createElement(tag), rest);
+  if (klasse) e.className = klasse;
+  e.append(...kinder);
+  return e;
+}
+const fehlerText = (e: unknown) => (e instanceof konto.ServerFehler ? e.message : "Etwas hat nicht geklappt.");
+
+export function richteKontoEin(u: KontoUmgebung): void {
+  const dialog = $<HTMLDialogElement>("konto");
+  const titel = $("konto-titel");
+  const inhalt = $("konto-inhalt");
+  dialog.querySelector(".schliessen")!.addEventListener("click", () => dialog.close());
+  dialog.addEventListener("click", (e) => e.target === dialog && dialog.close());
+
+  function zeige(t: string, ...teile: Node[]): void {
+    titel.textContent = t;
+    inhalt.replaceChildren(...teile);
+    if (!dialog.open) dialog.showModal();
+    inhalt.querySelector<HTMLInputElement>("input")?.focus();
+  }
+
+  // ---------- Zeilen im Einstellungsmenü ----------
+  const zeilen = $("konto-zeilen");
+  function zeile(text: string, rechts: string, aktion: () => void, klasse = ""): HTMLButtonElement {
+    const k = el("button", { type: "button", klasse: `zeile figur-zeile ${klasse}` }, el("span", {}, text), el("span", {}, rechts));
+    k.addEventListener("click", (e) => {
+      e.stopPropagation();
+      u.schliesseEinstellungen();
+      aktion();
+    });
+    return k;
+  }
+  function zeigeZeilen(): void {
+    const k = konto.angemeldet();
+    const teile: Node[] = [];
+    if (konto.verfuegbar()) {
+      if (k) {
+        teile.push(el("div", { klasse: "zeile konto-name" }, el("span", {}, "Angemeldet"), el("strong", {}, k.name)));
+        teile.push(zeile("Abmelden", "", () => void abmelden()));
+        teile.push(zeile("Benutzer löschen", "›", zeigeLoeschen, "gefahr"));
+      } else {
+        teile.push(zeile("Anmelden", "›", zeigeAnmelden));
+        teile.push(zeile("Benutzer anlegen", "›", zeigeAnlegen));
+      }
+    }
+    teile.push(zeile("Meine Statistik", "›", zeigeStatistik));
+    zeilen.replaceChildren(...teile);
+  }
+  konto.wennAbgemeldet(() => {
+    u.melde("Du bist nicht mehr angemeldet. Deine Arbeit bleibt hier, melde dich zum Speichern wieder an.", "fehler");
+    u.tauscheAnweisungen();
+    zeigeZeilen();
+  });
+
+  // ---------- Anmelden ----------
+  let sperrTimer: number | undefined;
+  function zeigeAnmelden(): void {
+    const feld = el("input", { type: "text", autocomplete: "username", placeholder: "z. B. fab123456", maxLength: 9, klasse: "konto-eingabe" });
+    feld.setAttribute("autocapitalize", "off");
+    feld.setAttribute("spellcheck", "false");
+    const meldung = el("p", { klasse: "konto-meldung" });
+    const knopf = el("button", { type: "submit", klasse: "konto-haupt" }, "Anmelden");
+    const anlegenLink = el("button", { type: "button", klasse: "konto-link" }, "Noch keinen Benutzer? Hier anlegen");
+    anlegenLink.addEventListener("click", zeigeAnlegen);
+    const form = el("form", { klasse: "konto-form" }, el("label", {}, "Dein Benutzername", feld), knopf, meldung, anlegenLink);
+    const sperre = () => {
+      window.clearInterval(sperrTimer);
+      const rest = konto.sperreRest();
+      knopf.disabled = rest > 0;
+      if (rest <= 0) return;
+      const zeigeRest = () => {
+        const r = konto.sperreRest();
+        if (r <= 0) {
+          window.clearInterval(sperrTimer);
+          knopf.disabled = false;
+          meldung.textContent = "Du kannst es jetzt wieder versuchen.";
+          return;
+        }
+        meldung.textContent = `Zu viele falsche Versuche. Warte noch ${r < 60 ? `${r} Sekunden` : `${Math.ceil(r / 60)} Minuten`}. Niki kannst du so lange ohne Anmeldung benutzen.`;
+      };
+      zeigeRest();
+      sperrTimer = window.setInterval(zeigeRest, 1000);
+    };
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!feld.value.trim()) return;
+      knopf.disabled = true;
+      try {
+        const r = await konto.anmelden(feld.value);
+        if (!r.ok) {
+          meldung.textContent = r.fehler;
+          knopf.disabled = false;
+          sperre();
+          return;
+        }
+        nachAnmeldung(r.konto, r.vorher);
+      } catch (fehler) {
+        meldung.textContent = fehlerText(fehler);
+        knopf.disabled = false;
+      }
+    });
+    zeige("Anmelden", form);
+    sperre();
+  }
+
+  // ---------- Anlegen ----------
+  function zeigeAnlegen(): void {
+    const feld = el("input", { type: "text", autocomplete: "given-name", placeholder: "Vorname", maxLength: 40, klasse: "konto-eingabe" });
+    const vorschau = el("p", { klasse: "konto-klein" }, "Dein Benutzername besteht aus den ersten drei Buchstaben und sechs Ziffern.");
+    feld.addEventListener("input", () => {
+      vorschau.textContent = feld.value.trim()
+        ? `Dein Benutzername wird so aussehen: ${konto.namensanfang(feld.value)} und sechs Ziffern.`
+        : "Dein Benutzername besteht aus den ersten drei Buchstaben und sechs Ziffern.";
+    });
+    const meldung = el("p", { klasse: "konto-meldung" });
+    const knopf = el("button", { type: "submit", klasse: "konto-haupt" }, "Benutzer anlegen");
+    const datenschutz = el("button", { type: "button", klasse: "konto-link" }, "Was wird gespeichert?");
+    datenschutz.addEventListener("click", () => {
+      dialog.close();
+      u.zeigeDatenschutz();
+    });
+    const form = el(
+      "form",
+      { klasse: "konto-form" },
+      el("label", {}, "Dein Vorname", feld),
+      el("p", { klasse: "konto-klein" }, "Gib nur deinen Vornamen oder einen Spitznamen ein, keine weiteren Angaben. Gespeichert werden dann deine Level, eigenen Anweisungen und deine Statistik."),
+      vorschau,
+      knopf,
+      meldung,
+      datenschutz,
+    );
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!feld.value.trim()) return;
+      knopf.disabled = true;
+      try {
+        const r = await konto.anlegen(feld.value);
+        if (!r.ok) {
+          meldung.textContent = r.fehler;
+          knopf.disabled = false;
+          return;
+        }
+        const weiter = el("button", { type: "button", klasse: "konto-haupt" }, "Aufgeschrieben, weiter");
+        weiter.addEventListener("click", () => nachAnmeldung(r.konto));
+        zeige(
+          "Dein Benutzername",
+          el("p", {}, "Schreib dir deinen Benutzernamen auf. Damit meldest du dich an, auch auf anderen Geräten:"),
+          el("p", { klasse: "konto-gross" }, r.konto.name),
+          el("p", { klasse: "konto-klein" }, "Behalte ihn für dich: Wer ihn kennt, kann deine Level sehen und ändern."),
+          weiter,
+        );
+      } catch (fehler) {
+        meldung.textContent = fehlerText(fehler);
+        knopf.disabled = false;
+      }
+    });
+    zeige("Benutzer anlegen", form);
+  }
+
+  /** Nach Anmelden oder Anlegen: Daten vom Gerät übernehmen, Anweisungen tauschen, begrüßen. */
+  function nachAnmeldung(k: konto.Konto, vorher?: number): void {
+    const fertig = () => {
+      dialog.close();
+      u.tauscheAnweisungen();
+      zeigeZeilen();
+      u.begruesse(konto.begruessung(k, vorher));
+    };
+    const lokal = konto.lokaleDaten();
+    if (!lokal.level && !lokal.anweisungen && !lokal.statistik) return fertig();
+    const teile = [
+      lokal.level ? `${lokal.level} ${lokal.level === 1 ? "eigenes Level" : "eigene Level"}` : "",
+      lokal.anweisungen ? `${lokal.anweisungen} ${lokal.anweisungen === 1 ? "eigene Anweisung" : "eigene Anweisungen"}` : "",
+      lokal.statistik ? "eine Statistik" : "",
+    ].filter(Boolean);
+    const ja = el("button", { type: "button", klasse: "konto-haupt" }, "Ja, übernehmen");
+    const nein = el("button", { type: "button", klasse: "konto-zweit" }, "Nein, auf dem Gerät lassen");
+    ja.addEventListener("click", async () => {
+      ja.disabled = nein.disabled = true;
+      try {
+        const r = await konto.uebernimmLokaleDaten();
+        if (r.level) u.melde(`${r.level} ${r.level === 1 ? "Level" : "Level"} in deinen Benutzer übernommen.`, "erfolg");
+        for (const f of r.fehler) u.melde(f, "fehler");
+      } catch (fehler) {
+        u.melde(fehlerText(fehler), "fehler");
+      }
+      fertig();
+    });
+    nein.addEventListener("click", fertig);
+    zeige(
+      "Daten übernehmen?",
+      el("p", {}, `Auf diesem Gerät gibt es ohne Anmeldung ${teile.join(", ").replace(/, ([^,]*)$/, " und $1")}. Sollen sie in deinen Benutzer übernommen werden? Danach sind sie nur noch dort gespeichert.`),
+      el("div", { klasse: "konto-knoepfe" }, ja, nein),
+    );
+  }
+
+  async function abmelden(): Promise<void> {
+    await konto.abmelden();
+    u.tauscheAnweisungen();
+    zeigeZeilen();
+    u.melde("Du bist abgemeldet. Niki speichert jetzt wieder nur auf diesem Gerät.");
+  }
+
+  // ---------- Löschen ----------
+  function zeigeLoeschen(): void {
+    const k = konto.angemeldet();
+    if (!k) return;
+    const feld = el("input", { type: "text", placeholder: "Vorname", maxLength: 40, klasse: "konto-eingabe" });
+    const meldung = el("p", { klasse: "konto-meldung" });
+    const knopf = el("button", { type: "submit", klasse: "konto-haupt gefahr" }, "Alles endgültig löschen");
+    const form = el(
+      "form",
+      { klasse: "konto-form" },
+      el("p", {}, `Damit werden dein Benutzer ${k.name}, deine Level, eigenen Anweisungen und deine Statistik sofort und endgültig vom Server gelöscht.`),
+      el("label", {}, "Gib zur Bestätigung deinen Vornamen ein", feld),
+      knopf,
+      meldung,
+    );
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      knopf.disabled = true;
+      try {
+        const r = await konto.loeschen(feld.value);
+        if (!r.ok) {
+          meldung.textContent = r.fehler ?? "";
+          knopf.disabled = false;
+          return;
+        }
+        dialog.close();
+        u.tauscheAnweisungen();
+        zeigeZeilen();
+        u.melde("Dein Benutzer und alle seine Daten sind gelöscht.", "erfolg");
+      } catch (fehler) {
+        meldung.textContent = fehlerText(fehler);
+        knopf.disabled = false;
+      }
+    });
+    zeige("Benutzer löschen", form);
+  }
+
+  // ---------- Statistik ----------
+  function zeigeStatistik(): void {
+    const s = konto.statistik();
+    const k = konto.angemeldet();
+    const stunden = s.sekunden / 3600;
+    const zeit = stunden >= 1 ? `${stunden.toFixed(1).replace(".", ",")} Stunden` : `${Math.floor(s.sekunden / 60)} Minuten`;
+    const km = s.meter >= 1000 ? `${(s.meter / 1000).toFixed(2).replace(".", ",")} km` : `${s.meter} m`;
+    const reihe = (name: string, wert: string) => el("div", { klasse: "statistik-reihe" }, el("span", {}, name), el("strong", {}, wert));
+    const fakt = konto.spassFakt(s);
+    zeige(
+      "Meine Statistik",
+      el("p", { klasse: "konto-klein" }, k ? `Gespeichert für ${k.name}.` : "Ohne Anmeldung, nur auf diesem Gerät gespeichert."),
+      reihe("Geschaffte Level", String(s.level.length)),
+      reihe("Aktive Zeit", zeit),
+      reihe("Gesetzte Blöcke", String(s.bloecke)),
+      reihe("Eingesammelte Zahnräder", String(s.zahnraeder)),
+      reihe("Gefahrene Strecke (1 Feld = 1 m)", km),
+      ...(fakt ? [el("p", { klasse: "konto-fakt" }, fakt)] : []),
+    );
+  }
+
+  // ---------- Meine Level ----------
+  async function zeigeMeineLevel(): Promise<void> {
+    const k = konto.angemeldet();
+    const liste = el("ul", { klasse: "meine-level" });
+    const ort = el("p", { klasse: "konto-klein" }, k ? `Gespeichert für ${k.name}, auf jedem Gerät verfügbar.` : "Ohne Anmeldung nur auf diesem Gerät gespeichert.");
+    zeige("Meine Level", ort, liste);
+    let eintraege: konto.LevelEintrag[];
+    try {
+      eintraege = await konto.levelListe();
+    } catch (fehler) {
+      liste.replaceChildren(el("li", { klasse: "konto-meldung" }, fehlerText(fehler)));
+      return;
+    }
+    if (!eintraege.length) {
+      liste.replaceChildren(el("li", { klasse: "konto-klein" }, "Noch keine eigenen Level. Speichere eines über „Sichern“ → „In Meine Level speichern“."));
+      return;
+    }
+    liste.replaceChildren(
+      ...eintraege.map((l) => {
+        const oeffnen = el("button", { type: "button", klasse: "meine-level-name" }, l.name, el("small", {}, new Date(l.geaendert * 1000).toLocaleString("de-DE", { dateStyle: "medium", timeStyle: "short" })));
+        oeffnen.addEventListener("click", async () => {
+          try {
+            const text = await konto.levelLaden(l.name);
+            if (erkenneDatei(text).art !== "welt") throw new konto.ServerFehler("Dieses Level ist beschädigt.");
+            dialog.close();
+            u.oeffneWelt(text, `${l.name}.xml`);
+          } catch (fehler) {
+            u.melde(fehlerText(fehler), "fehler");
+          }
+        });
+        const weg = el("button", { type: "button", klasse: "meine-level-weg", title: `„${l.name}“ löschen` }, "🗑");
+        weg.setAttribute("aria-label", `„${l.name}“ löschen`);
+        weg.addEventListener("click", async () => {
+          if (!weg.classList.contains("nachfragen")) {
+            weg.classList.add("nachfragen");
+            weg.textContent = "Löschen?";
+            window.setTimeout(() => {
+              weg.classList.remove("nachfragen");
+              weg.textContent = "🗑";
+            }, 3000);
+            return;
+          }
+          try {
+            await konto.levelLoeschen(l.name);
+            u.melde(`„${l.name}“ gelöscht.`);
+            void zeigeMeineLevel();
+          } catch (fehler) {
+            u.melde(fehlerText(fehler), "fehler");
+          }
+        });
+        return el("li", {}, oeffnen, weg);
+      }),
+    );
+  }
+  $("oeffnen-meine").addEventListener("click", () => void zeigeMeineLevel());
+
+  // ---------- Sichern ----------
+  function zeigeSichern(): void {
+    const { name } = u.aktuellerStand();
+    const k = konto.angemeldet();
+    const datei = el("button", { type: "button", klasse: "konto-zweit" }, "💾 Als Datei herunterladen");
+    datei.addEventListener("click", () => {
+      dialog.close();
+      u.herunterladen();
+    });
+    const feld = el("input", { type: "text", value: name.replace(/\.xml$/i, ""), maxLength: 80, klasse: "konto-eingabe" });
+    const meldung = el("p", { klasse: "konto-meldung" });
+    const knopf = el("button", { type: "submit", klasse: "konto-haupt" }, "In Meine Level speichern");
+    let ueberschreiben = false;
+    feld.addEventListener("input", () => {
+      ueberschreiben = false;
+      knopf.textContent = "In Meine Level speichern";
+    });
+    const form = el(
+      "form",
+      { klasse: "konto-form" },
+      el("label", {}, "Name des Levels", feld),
+      el("p", { klasse: "konto-klein" }, k ? `Wird für ${k.name} auf dem Server gespeichert.` : "Ohne Anmeldung nur auf diesem Gerät."),
+      knopf,
+      meldung,
+    );
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const levelName = feld.value.trim();
+      if (!levelName) return;
+      knopf.disabled = true;
+      try {
+        const r = await konto.levelSpeichern(levelName, u.aktuellerStand().text, ueberschreiben);
+        knopf.disabled = false;
+        if (r.vorhanden) {
+          ueberschreiben = true;
+          knopf.textContent = "Überschreiben";
+          meldung.textContent = `„${levelName}“ gibt es schon. Noch einmal drücken zum Überschreiben.`;
+          return;
+        }
+        if (!r.ok) {
+          meldung.textContent = r.fehler ?? "";
+          return;
+        }
+        dialog.close();
+        u.melde(`„${levelName}“ in Meine Level gespeichert.`, "erfolg");
+      } catch (fehler) {
+        knopf.disabled = false;
+        meldung.textContent = `${fehlerText(fehler)} Lade das Level zur Sicherheit als Datei herunter.`;
+      }
+    });
+    zeige("Sichern", datei, el("hr"), form);
+  }
+  $("sichern").addEventListener("click", zeigeSichern);
+
+  // Beim Start: Server prüfen, ggf. noch angemeldet (Sitzung)
+  zeigeZeilen();
+  void konto.pruefeServer().then((k) => {
+    zeigeZeilen();
+    if (k) {
+      u.tauscheAnweisungen();
+      u.melde(`Angemeldet als ${k.name}.`, "info");
+    }
+  });
+}

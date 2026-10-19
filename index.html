@@ -19,6 +19,7 @@
             <button id="oeffnen-level" role="menuitem">Level auswählen …</button>
             <button id="oeffnen-rechner" role="menuitem">Vom Rechner öffnen …</button>
             <button id="oeffnen-anweisungen" role="menuitem">Anweisungen aus Datei laden …</button>
+            <button id="oeffnen-meine" role="menuitem">Meine Level …</button>
           </div>
         </div>
         <button id="sichern" title="Sichern" aria-label="Sichern"><span class="sym" aria-hidden="true">💾</span><span class="btn-text">Sichern</span></button>
@@ -43,6 +44,7 @@
               <span class="spur"><span class="schieber"><span class="sonne">☀</span><span class="mond">☾</span></span></span>
             </button>
           </div>
+          <div id="konto-zeilen" class="konto-zeilen"></div>
           <button id="figur" class="zeile figur-zeile" type="button"><span>Figur</span><span id="figur-name">Niki ›</span></button>
           <button id="info" class="zeile figur-zeile" type="button"><span>Info</span><span>Über Niki Neo ›</span></button>
           <button id="impressum-knopf" class="zeile figur-zeile" type="button"><span>Impressum</span><span>Lizenz, Daten ›</span></button>
@@ -124,20 +126,50 @@
           <li>Arbeitsblätter „Anweisungen und Sequenzen“ (Klasse 6): mit Claude (KI) erstellt</li>
         </ul>
         <p class="info-klein">Die Namen stammen aus den Datei-Angaben der Arbeitsblätter (Word-Dokumente). Die PDF-Auszüge enthalten keine Angaben.</p>
-        <h3>Welche Daten gespeichert werden</h3>
-        <p>Niki Neo speichert nur im eigenen Browser auf diesem Gerät (localStorage), nichts auf einem Server. Es gibt keine Cookies, kein Konto und keine Auswertung des Nutzungsverhaltens. Gespeichert werden:</p>
+        <h3 id="datenschutz">Datenschutz</h3>
+        <p><strong>Verantwortlich:</strong> Fabian (Kontakt siehe Impressum). Datenschutzbeauftragte/r der Schule: [Name, Kontakt]</p>
+        <h4>Nutzung ohne Anmeldung</h4>
+        <p>Niki Neo kann vollständig <strong>ohne Anmeldung</strong> genutzt werden. Dann werden keine persönlichen Daten an unseren Server übertragen. Deine Programme, Level, eigenen Anweisungen, deine Statistik und deine Einstellungen werden nur <strong>in deinem Browser</strong> auf deinem Gerät gespeichert. Du kannst sie jederzeit löschen, indem du die Website-Daten im Browser löschst.</p>
+        <h4>Nutzung mit Benutzernamen (freiwillig)</h4>
+        <p>Unter <strong>Einstellungen</strong> kannst du freiwillig einen Benutzernamen anlegen. Dann werden deine Level und deine Statistik auf unserem Server gespeichert, damit du sie auf jedem Gerät wiederfindest. Dafür speichern wir:</p>
         <ul>
-          <li>Einstellungen: Spielfeldgröße, heller oder dunkler Modus, Töne an oder aus, gewählte Figur, ob die Steuerung angezeigt wird und wo das Steuerkreuz liegt</li>
-          <li>die eigenen Anweisungen, damit sie beim Wechsel des Levels erhalten bleiben</li>
+          <li>deinen <strong>Vornamen</strong>: für die Begrüßung und als Bestätigung beim Löschen</li>
+          <li>deinen <strong>Benutzernamen</strong> (z. B. fab123456): zum Anmelden; er wird automatisch erzeugt und enthält nur die ersten drei Buchstaben deines Vornamens und Ziffern</li>
+          <li>deine <strong>Level, Programme und eigenen Anweisungen</strong>: damit du weiterarbeiten kannst</li>
+          <li>deine <strong>Statistik</strong>: geschaffte Level, aktive Zeit, gesetzte Blöcke, eingesammelte Zahnräder, gefahrene Strecke, für deine eigene Übersicht und die Begrüßung</li>
+          <li>den <strong>Tag deiner letzten Anmeldung</strong>: für die Begrüßung und die automatische Löschung</li>
         </ul>
-        <p>Programme und Welten werden nur gespeichert, wenn du sie selbst mit „Sichern“ als Datei herunterlädst. Alles Gespeicherte lässt sich löschen, indem man die Website-Daten im Browser löscht.</p>
-        <p>Niki Neo lädt nichts von fremden Servern nach, auch die Schrift wird mitgeliefert.</p>
+        <p>Wir speichern <strong>keinen</strong> Nachnamen, <strong>keine</strong> E-Mail-Adresse, <strong>kein</strong> Passwort und <strong>keine</strong> Klasse. Gib bei „Vorname“ bitte nur deinen Vornamen oder einen Spitznamen ein.</p>
+        <p>Rechtsgrundlage: deine Einwilligung (Art. 6 Abs. 1 lit. a DSGVO) bzw. die Erfüllung des schulischen Bildungsauftrags [von der Schule zu ergänzen].</p>
+        <h4>Schutz deines Benutzernamens</h4>
+        <p>Zum Anmelden reicht der Benutzername. Damit niemand fremde Benutzernamen ausprobieren kann, wird die Anmeldung nach <strong>3 falschen Eingaben</strong> gesperrt: zuerst für 10 Sekunden, dann für 30 Sekunden, dann für 5 Minuten. Während der Sperre kannst du Niki ganz normal ohne Anmeldung benutzen. Gegen massenhaftes Ausprobieren zählt der Server Fehlversuche außerdem je Internetanschluss; die IP-Adresse wird dafür nur verschlüsselt (gehasht) gespeichert und nach einer Stunde gelöscht.</p>
+        <p>Behalte deinen Benutzernamen für dich. Wer ihn kennt, kann deine Level sehen und ändern.</p>
+        <h4>Wann werden deine Daten gelöscht?</h4>
+        <ul>
+          <li><strong>Selbst löschen:</strong> Einstellungen → „Benutzer löschen“. Zur Bestätigung gibst du deinen Vornamen noch einmal ein. Danach sind <strong>alle</strong> deine Daten sofort und endgültig vom Server gelöscht.</li>
+          <li><strong>Automatisch:</strong> Wenn du dich <strong>6 Monate lang nicht angemeldet</strong> hast, werden dein Benutzername und alle zugehörigen Daten automatisch gelöscht.</li>
+          <li>In den Sicherungskopien des Hosters können gelöschte Daten noch bis zu [Anzahl] Tage vorhanden sein und werden danach überschrieben.</li>
+        </ul>
+        <h4>Wo werden die Daten gespeichert?</h4>
+        <p>Die Website wird bei der <strong>Hetzner Online GmbH</strong> in Deutschland betrieben. Mit Hetzner besteht ein Vertrag zur Auftragsverarbeitung nach Art. 28 DSGVO. Die Daten verlassen die EU nicht und werden nicht an andere weitergegeben. Die Verbindung ist per <strong>HTTPS</strong> verschlüsselt.</p>
+        <p>Beim Aufruf der Website speichert der Server technisch bedingt kurzzeitig Zugriffsdaten (IP-Adresse, Zeitpunkt, aufgerufene Seite) in Protokolldateien. Diese werden nach [Anzahl] Tagen gelöscht.</p>
+        <h4>Cookies und lokale Speicherung</h4>
+        <p>Es gibt <strong>keine Werbe- oder Tracking-Cookies</strong> und keine Analyse-Dienste. Niki Neo lädt nichts von fremden Servern nach, auch die Schrift wird mitgeliefert. Bist du angemeldet, setzt der Server ein Sitzungs-Cookie, das beim Schließen des Browsers verfällt. Im Browser werden sonst nur Daten gespeichert, die für die Funktion nötig sind: deine Level, Anweisungen, Statistik und Einstellungen sowie eine zufällige Gerätekennung für die Anmeldesperre.</p>
+        <h4>Deine Rechte</h4>
+        <p>Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung und Widerruf deiner Einwilligung. Die Löschung kannst du jederzeit selbst durchführen. Für alles andere wende dich an den Kontakt im Impressum. Du kannst dich außerdem bei der Datenschutz-Aufsichtsbehörde beschweren: [zuständige Landesbehörde].</p>
         <h3 id="impressum">Impressum</h3>
         <p>Niki Neo ist ein privates, nicht kommerzielles Schulprojekt für den Informatikunterricht.</p>
         <p>Verantwortlich: Fabian, Kontakt: <span id="info-mail"><button id="info-mail-zeigen" type="button" class="info-mail-knopf">E-Mail-Adresse anzeigen</button></span></p>
         <p>Quelltext: <a href="https://github.com/fteyen/nik2" target="_blank" rel="noopener">github.com/fteyen/nik2</a></p>
         <p>Lizenz: <a href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank" rel="noopener">GNU General Public License, Version 3 (GPL-3.0)</a>. Niki Neo darf unter dieser Lizenz genutzt, verändert und weitergegeben werden. Die Arbeitsblätter und ihre Welten fallen nicht unter diese Lizenz, die Rechte liegen bei den oben genannten Verfasserinnen und Verfassern.</p>
       </div>
+    </dialog>
+    <dialog id="konto" aria-labelledby="konto-titel">
+      <div class="levelkopf">
+        <h2 id="konto-titel">Benutzer</h2>
+        <button class="schliessen" type="button" aria-label="Schließen">✕</button>
+      </div>
+      <div id="konto-inhalt" class="konto-inhalt"></div>
     </dialog>
     <dialog id="levelwahl" aria-label="Level auswählen">
       <div class="levelkopf">
