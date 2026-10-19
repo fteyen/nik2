@@ -41,7 +41,7 @@ const NIKI = `<ellipse cx="1" cy="2" rx="18" ry="17" fill="#000" opacity=".15"/>
 const X = (x: number) => RAND + x * ZELLE;
 
 /** CSS-Klassen der einmaligen Animationen (siehe style.css). */
-const EFFEKTE = ["aufnehmen", "aufsteigen", "schlucken", "freuen", "funkeln"];
+const EFFEKTE = ["aufnehmen", "aufsteigen", "schlucken", "freuen", "funkeln", "anstossen"];
 
 /** Fünfzackiger Stern um den Ursprung. */
 const STERN = Array.from({ length: 10 }, (_, i) => {
@@ -152,6 +152,11 @@ export class WeltAnsicht {
     this.einmal(text, "aufsteigen", true);
     window.setTimeout(() => g.remove(), 1000);
     this.einmal(this.figur, "schlucken", false);
+  }
+
+  /** Niki fährt gegen eine Mauer oder den Rand: kurzer Stoß nach vorn, Zurückprallen und Wackeln. */
+  anstossen(): void {
+    this.einmal(this.figur, "anstossen", false);
   }
 
   /** Aufgabe gelöst: Niki hüpft und wackelt, Sterne fliegen heraus. */

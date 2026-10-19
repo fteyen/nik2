@@ -3,6 +3,7 @@ import * as De from "blockly/msg/de";
 import { definiereBloecke, passeBlockTexteAn, werkzeugkasten } from "./blocks";
 import { Interpreter, NikiFehler, type Schritt } from "./interpreter";
 import { registriereKlappKnopf } from "./klappen";
+import { setzeToene, tonAnstossen, tonAufnehmen, tonZiel } from "./toene";
 import { registriereToolbox, setzeImmerAnzeigen, toolboxPlugins } from "./toolbox";
 import { WeltAnsicht } from "./view";
 import { kopiereWelt, leereWelt, linksVon, MAX_VORRAT, type Welt } from "./world";
@@ -63,6 +64,14 @@ groesseFeld.addEventListener("input", () => setzeGroesse(groesseFeld.value));
 zeigeSpielfeld(lies("niki.spielfeld") !== "aus");
 spielfeldKnopf.addEventListener("click", () => zeigeSpielfeld(document.body.classList.contains("ohne-spielfeld")));
 
+const toeneFeld = $<HTMLInputElement>("toene");
+toeneFeld.checked = lies("niki.toene") !== "aus";
+setzeToene(toeneFeld.checked);
+toeneFeld.addEventListener("change", () => {
+  setzeToene(toeneFeld.checked);
+  merke("niki.toene", toeneFeld.checked ? "an" : "aus");
+});
+
 const immerFeld = $<HTMLInputElement>("immer");
 immerFeld.addEventListener("change", () => setzeImmerAnzeigen(workspace, immerFeld.checked));
 
@@ -119,16 +128,24 @@ function einSchritt(): boolean {
       stoppe();
       if (aufgabeGeloest()) {
         ansicht.freuen(welt.niki.x, welt.niki.y);
+        tonZiel();
         melde("Geschafft! Niki freut sich.");
       } else melde("Programm beendet.");
       return false;
     }
     workspace.highlightBlock(r.value);
-    if (workspace.getBlockById(r.value)?.type === "nimmauf") ansicht.aufnehmen(welt.niki.x, welt.niki.y);
+    if (workspace.getBlockById(r.value)?.type === "nimmauf") {
+      ansicht.aufnehmen(welt.niki.x, welt.niki.y);
+      tonAufnehmen();
+    }
     return true;
   } catch (e) {
     stoppe();
     zeichne();
+    if (e instanceof NikiFehler && e.anstoss) {
+      ansicht.anstossen();
+      tonAnstossen();
+    }
     melde(e instanceof NikiFehler ? e.message : `Fehler: ${(e as Error).message}`, true);
     return false;
   }

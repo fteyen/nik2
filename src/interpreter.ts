@@ -1,7 +1,15 @@
 // Führt ein Programm im Blockly-XML-Format des Originals Schritt für Schritt aus.
 import { istFrei, linksVon, MAX_VORRAT, nachbar, rechtsVon, type Welt } from "./world";
 
-export class NikiFehler extends Error {}
+export class NikiFehler extends Error {
+  /** anstoss: Niki ist gegen eine Mauer oder an den Rand gefahren. */
+  constructor(
+    message: string,
+    readonly anstoss = false,
+  ) {
+    super(message);
+  }
+}
 
 /** Ein Ausführungsschritt: die ID des Blocks, der gerade ausgeführt wurde. */
 export type Schritt = string;
@@ -69,7 +77,8 @@ export class Interpreter {
     const id = block.getAttribute("id") ?? "";
     switch (block.getAttribute("type")) {
       case "vorwaerts": {
-        if (!istFrei(w, n.richtung)) throw new NikiFehler("Niki ist gegen eine Mauer gefahren.");
+        if (!nachbar(n.x, n.y, n.richtung)) throw new NikiFehler("Niki ist an den Rand gestoßen.", true);
+        if (!istFrei(w, n.richtung)) throw new NikiFehler("Niki ist gegen eine Mauer gefahren.", true);
         [n.x, n.y] = nachbar(n.x, n.y, n.richtung)!;
         yield id;
         return;
