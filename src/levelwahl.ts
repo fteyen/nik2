@@ -36,7 +36,7 @@ export function ladeLevelText(pfad: string): Promise<string> {
 }
 
 /** Zeigt den Auswahlbildschirm; gewaehlt bekommt Text und Dateinamen des gewählten Levels. */
-export async function zeigeLevelwahl(gewaehlt: (text: string, name: string) => void): Promise<void> {
+export async function zeigeLevelwahl(gewaehlt: (text: string, name: string, pfad: string) => void): Promise<void> {
   const dialog = document.getElementById("levelwahl") as HTMLDialogElement;
   const reiter = dialog.querySelector(".reiter")!;
   const raster = dialog.querySelector(".levelraster")!;
@@ -69,7 +69,7 @@ export async function zeigeLevelwahl(gewaehlt: (text: string, name: string) => v
         .catch(() => (bild.textContent = "?"));
       karte.addEventListener("click", async () => {
         const name = level.pfad.split("/").pop()!;
-        gewaehlt(await ladeLevelText(level.pfad), name);
+        gewaehlt(await ladeLevelText(level.pfad), name, level.pfad);
         dialog.close();
       });
     }
