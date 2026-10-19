@@ -112,6 +112,8 @@ let lauf: Generator<Schritt, void, void> | null = null;
 /** Zähler für die Statistik am Programmende. */
 let schritte = 0;
 let aufgesammelt = 0;
+/** Zählt alle Spur-Schritte seit dem Laden; bestimmt den festen Zufall jeder Spur. */
+let spurZaehler = 0;
 let timer: number | undefined;
 let dateiname = "welt.xml";
 
@@ -205,6 +207,7 @@ function zumAnfang(dauer = 0): void {
   stoppe();
   welt = kopiereWelt(entwurf);
   ansicht.heile();
+  ansicht.loescheSpur();
   leereKonsole();
   ansicht.zeichne(welt, dauer);
   zeigeVorrat();
@@ -219,7 +222,9 @@ function einSchritt(): boolean {
       aufgesammelt = 0;
       melde("Programm gestartet.");
     }
+    const vorher: [number, number] = [welt.niki.x, welt.niki.y];
     const r = lauf.next();
+    if (welt.niki.x !== vorher[0] || welt.niki.y !== vorher[1]) ansicht.spurSchritt(vorher, [welt.niki.x, welt.niki.y], ++spurZaehler);
     zeichne(true);
     if (r.done) {
       stoppe();

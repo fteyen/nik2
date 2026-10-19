@@ -271,6 +271,7 @@ export class WeltAnsicht {
   private hover: SVGElement;
   private vorschau: SVGElement;
   private markierungen: SVGElement;
+  private spur: SVGElement;
   private blase: SVGElement;
   private blasenTimer: number | undefined;
   private letzteRichtung = 0;
@@ -287,6 +288,7 @@ export class WeltAnsicht {
     this.hover = el("rect", { width: ZELLE - 4, height: ZELLE - 4, rx: 5, class: "feld-hover" });
     this.vorschau = el("g", { class: "vorschau" });
     this.markierungen = el("g");
+    this.spur = el("g", { class: "spur" });
     this.figur = svgTeil(NIKI);
     this.figur.classList.add("niki-figur");
     this.niki = el("g", { class: "niki" });
@@ -297,7 +299,7 @@ export class WeltAnsicht {
       <rect x="${RAND - 1.5}" y="${RAND - 1.5}" width="${GROESSE * ZELLE + 3}" height="${GROESSE * ZELLE + 3}" rx="6" class="rahmen-innen"/>`;
     this.defsEl = el("defs");
     this.defsEl.innerHTML = defs();
-    svg.replaceChildren(this.defsEl, svgTeil(`<rect x="${RAND - 6}" y="${RAND - 6}" width="${GROESSE * ZELLE + 12}" height="${GROESSE * ZELLE + 12}" rx="12" class="boden" filter="url(#schatten)"/>`), this.markierungen, svgTeil(gitter()), this.felder, svgTeil(rahmen), this.hover, this.vorschau, this.niki, this.effekte, this.nadeln, this.blase);
+    svg.replaceChildren(this.defsEl, svgTeil(`<rect x="${RAND - 6}" y="${RAND - 6}" width="${GROESSE * ZELLE + 12}" height="${GROESSE * ZELLE + 12}" rx="12" class="boden" filter="url(#schatten)"/>`), this.markierungen, svgTeil(gitter()), this.spur, this.felder, svgTeil(rahmen), this.hover, this.vorschau, this.niki, this.effekte, this.nadeln, this.blase);
   }
 
   /** Rechnet einen Klick in Feldkoordinaten um, oder null außerhalb der Welt. */
@@ -444,6 +446,28 @@ export class WeltAnsicht {
       this.blase.setAttribute("transform", `translate(${cx} ${cy})${w.niki.y === 0 ? " scale(1 -1)" : ""}`);
       this.blase.querySelector("text")!.setAttribute("transform", w.niki.y === 0 ? "scale(1 -1) translate(0 32)" : "");
     }
+  }
+
+  /** Fahrspur: Niki hinterlässt für jeden Schritt eine leicht zittrige Punktlinie von Feldmitte zu Feldmitte.
+   *  Der Zufall hängt nur an der Schrittnummer, mehrfach befahrene Wege werden dichter. */
+  spurSchritt(von: [number, number], nach: [number, number], schritt: number): void {
+    const z = (i: number) => nuance(schritt, 7919, i) * 2 - 1; // fester Zufall in [-1, 1]
+    const [ax, ay] = [X(von[0]) + ZELLE / 2, X(von[1]) + ZELLE / 2];
+    const [bx, by] = [X(nach[0]) + ZELLE / 2, X(nach[1]) + ZELLE / 2];
+    const [nx, ny] = [-(by - ay) / ZELLE, (bx - ax) / ZELLE]; // quer zur Fahrtrichtung
+    const versatz = z(0) * 3.5;
+    let d = `M${ax} ${ay}`;
+    for (let i = 1; i <= 5; i++) {
+      const t = i / 6;
+      const q = versatz + z(i) * 1.2;
+      d += ` L${(ax + (bx - ax) * t + nx * q).toFixed(1)} ${(ay + (by - ay) * t + ny * q).toFixed(1)}`;
+    }
+    d += ` L${bx} ${by}`;
+    this.spur.append(el("path", { d, style: `stroke-dashoffset:${((z(6) + 1) * 3).toFixed(1)}` }));
+  }
+
+  loescheSpur(): void {
+    this.spur.replaceChildren();
   }
 
   /** Hell oder dunkel; zeichnet die Welt sofort neu. */
