@@ -5,7 +5,7 @@ import { Interpreter, NikiFehler, type Schritt } from "./interpreter";
 import { registriereKlappKnopf } from "./klappen";
 import { entsperreToene, setzeToene, tonUngueltig, tonAnstossen, tonHallo, tonAufnehmen, tonEntfernen, tonSetzen, tonZiel } from "./toene";
 import { KurzschriftFehler, vonKurzschrift, zuKurzschriftMitStellen } from "./kurzschrift";
-import { ladeLevelText, zeigeLevelwahl } from "./levelwahl";
+import { ladeLevelText, zeigeLevelwahl, ladeLevelInfo, type Baustein, type LevelInfo } from "./levelwahl";
 import { registriereToolbox, setzeImmerAnzeigen, toolboxPlugins } from "./toolbox";
 import { figurBild, FIGUREN, WeltAnsicht } from "./view";
 import { type Feld, GROESSE, kopiereWelt, leereWelt, linksVon, MAX_VORRAT, type NikiZustand, type Welt } from "./world";
@@ -495,7 +495,7 @@ function direkt(typ: string): void {
     if (welt.niki.x !== vorher[0] || welt.niki.y !== vorher[1]) ansicht.spurSchritt(vorher, [welt.niki.x, welt.niki.y]);
     zeichne(true);
     meldeSchritt(typ);
-    if (aufgabeGeloest()) meldeEnde();
+    if (aufgabeGeloest()) meldeEnde(false); // direkt gesteuert: keine Rückmeldung zu den Bausteinen
   } catch (e) {
     zeichne();
     if (e instanceof NikiFehler && e.anstoss) {
@@ -661,11 +661,72 @@ function meldeStatistik(): void {
 }
 
 /** Am Programmende: gelöst (grün), nicht gelöst (rot) oder einfach beendet. */
-function meldeEnde(): void {
+// Level-Infos: Ziel und empfohlene Bausteine laut Arbeitsblatt, als Karte über dem Spielfeld.
+let levelInfo: LevelInfo | null = null;
+const BAUSTEIN_KLASSE: Record<Baustein, string> = {
+  Abfragen: "abfragen", Verzweigungen: "verzweigungen", Zählschleife: "schleifen", Wiederholschleife: "schleifen", "Eigene Anweisungen": "eigene",
+};
+function zeigeLevelInfo(): void {
+  const karte = $<HTMLDivElement>("level-info");
+  karte.hidden = !levelInfo;
+  if (!levelInfo) return;
+  $("level-info-aufgabe").textContent = `${levelInfo.aufgabe}:`;
+  $("level-info-ziel").textContent = levelInfo.ziel;
+  const chips = $("level-info-chips");
+  chips.replaceChildren();
+  const liste: [string, string][] = levelInfo.bausteine.length
+    ? levelInfo.bausteine.map((b) => [b, BAUSTEIN_KLASSE[b]])
+    : [["nur Anweisungen", "anweisungen"]];
+  for (const [text, klasse] of liste) {
+    const chip = document.createElement("span");
+    chip.className = `baustein-chip ${klasse}`;
+    chip.textContent = text;
+    chips.append(chip);
+  }
+  karte.title = levelInfo.idee ? `Lösungsidee: ${levelInfo.idee}` : "";
+}
+$("level-info-zu").addEventListener("click", () => ($<HTMLDivElement>("level-info").hidden = true));
+
+/** Welche Bausteinarten das Programm benutzt (nur aktive Blöcke im Programm und in eigenen Anweisungen). */
+function benutzteBausteine(): Set<Baustein> {
+  const art: Record<string, Baustein> = {
+    vornefrei: "Abfragen", linksfrei: "Abfragen", rechtsfrei: "Abfragen", feldbelegt: "Abfragen", hatvorrat: "Abfragen", zielerreicht: "Abfragen",
+    logic_negate: "Abfragen", logic_operation: "Abfragen", if: "Verzweigungen", ifelse: "Verzweigungen",
+    controls_repeat_ext: "Zählschleife", schleife: "Wiederholschleife", procedures_callnoreturn: "Eigene Anweisungen",
+  };
+  const benutzt = new Set<Baustein>();
+  for (const oben of workspace.getTopBlocks(false)) {
+    if (oben.type !== "programm" && oben.type !== "procedures_defnoreturn") continue;
+    for (const b of oben.getDescendants(false)) if (b.isEnabled() && art[b.type]) benutzt.add(art[b.type]);
+  }
+  return benutzt;
+}
+
+/** Freundliche Rückmeldung nach dem Lösen: Wurden die laut Arbeitsblatt vorgesehenen Bausteine benutzt? */
+function meldeBausteine(): void {
+  if (!levelInfo) return;
+  const benutzt = benutzteBausteine();
+  const erwartet = levelInfo.bausteine;
+  const hat = (b: Baustein) => benutzt.has(b) || (b === "Zählschleife" && benutzt.has("Wiederholschleife"));
+  const fehlt = erwartet.filter((b) => !hat(b));
+  if (!erwartet.length) {
+    const extra = [...benutzt];
+    if (!extra.length) melde("Ideal gelöst: nur mit Anweisungen, so wie es das Arbeitsblatt vorsieht.", "erfolg");
+    else melde(`Gelöst! Hier reichen laut Arbeitsblatt die Anweisungen, du hast sogar schon ${extra.join(", ")} benutzt.`, "info");
+  } else if (!fehlt.length) {
+    melde(`Ideal gelöst: mit den vorgesehenen Bausteinen (${erwartet.join(", ")}).`, "erfolg");
+  } else {
+    const kuerzer = fehlt.some((b) => b === "Zählschleife" || b === "Wiederholschleife" || b === "Eigene Anweisungen");
+    melde(`Ziel erreicht! Laut Arbeitsblatt geht es auch mit ${fehlt.join(" und ")}${kuerzer ? ", damit wird dein Programm kürzer" : ""}. Probier es doch mal aus.`, "info");
+  }
+}
+
+function meldeEnde(mitBausteinen = true): void {
   if (aufgabeGeloest()) {
     ansicht.freuen(welt.niki.x, welt.niki.y);
     tonZiel();
     melde("Geschafft! Niki freut sich.", "erfolg");
+    if (mitBausteinen) meldeBausteine();
     return;
   }
   const gibtZiel = entwurf.felder.flat().some((f) => f.ziel);
@@ -1056,6 +1117,8 @@ neuKnopf.addEventListener("click", () => {
   entwurf.niki = { ...entwurf.start };
   dateiname = "welt.xml";
   setzeSperre(false);
+  levelInfo = null;
+  zeigeLevelInfo();
   ladeProgramm(LEERES_PROGRAMM);
   zumAnfang();
   melde("Neue Welt angelegt.");
@@ -1149,7 +1212,7 @@ oeffnenKnopf.addEventListener("click", (e) => {
 document.addEventListener("click", () => zeigeMenue(false));
 document.addEventListener("keydown", (e) => e.key === "Escape" && zeigeMenue(false));
 $("oeffnen-rechner").addEventListener("click", () => $("datei").click());
-$("oeffnen-level").addEventListener("click", () => void zeigeLevelwahl((text, name, pfad) => oeffneWelt(text, name, /^AB\d/.test(pfad))));
+$("oeffnen-level").addEventListener("click", () => void zeigeLevelwahl((text, name, pfad) => oeffneWelt(text, name, pfad)));
 const levelDialog = $<HTMLDialogElement>("levelwahl");
 levelDialog.querySelector(".schliessen")!.addEventListener("click", () => levelDialog.close());
 levelDialog.addEventListener("click", (e) => e.target === levelDialog && levelDialog.close());
@@ -1195,8 +1258,18 @@ const TIPPS = [
 ];
 
 /** Lädt eine Welt-Datei im Original-Format samt Programm. */
-function oeffneWelt(text: string, name: string, sperren = false): void {
-  setzeSperre(sperren); // AB-Level sind gesperrt, eigene Welten und Beispiele nicht
+/** pfad: Pfad des mitgelieferten Levels (für Sperre und Level-Infos); fehlt bei Dateien vom Rechner. */
+function oeffneWelt(text: string, name: string, pfad = ""): void {
+  setzeSperre(/^AB\d/.test(pfad)); // AB-Level sind gesperrt, eigene Welten und Beispiele nicht
+  levelInfo = null;
+  zeigeLevelInfo();
+  if (pfad) {
+    void ladeLevelInfo(pfad).then((info) => {
+      levelInfo = info;
+      zeigeLevelInfo();
+      if (info) melde(`Ziel: ${info.ziel} ${info.bausteine.length ? `Empfohlene Bausteine: ${info.bausteine.join(", ")}.` : "Dafür reichen die Anweisungen."}`, "info");
+    });
+  }
   try {
     const { programmXml, welt: geladen } = leseWeltDatei(text);
     // Geöffnet wird im Startzustand der Welt.
@@ -1267,5 +1340,5 @@ if (import.meta.env.DEV) Object.assign(window, { nikiSchlaf: () => ({ schlaeft, 
 // Zum Start immer das Beispiel-Level mit fertiger Lösung laden.
 const START_LEVEL = "Spielwiese-Schleife.xml";
 ladeLevelText(START_LEVEL)
-  .then((text) => oeffneWelt(text, START_LEVEL))
+  .then((text) => oeffneWelt(text, START_LEVEL, START_LEVEL))
   .catch(() => melde("Start-Level konnte nicht geladen werden, es geht mit einer leeren Welt los."));

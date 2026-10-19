@@ -248,6 +248,22 @@ body.ohne-spielfeld #weltbereich { width: max-content; max-width: 340px; }
 .kreuz .griff { position: absolute; top: 0; right: 0; width: 40px; height: 40px; cursor: grab; touch-action: none;
   background: linear-gradient(#8a93a6, #8a93a6) center 13px / 14px 2px no-repeat, linear-gradient(#8a93a6, #8a93a6) center 18px / 14px 2px no-repeat, linear-gradient(#8a93a6, #8a93a6) center 23px / 14px 2px no-repeat; }
 .kreuz .griff:active { cursor: grabbing; }
+/* Level-Infos: Aufgabe, Ziel und empfohlene Bausteine über dem Spielfeld */
+.level-info { position: relative; margin: 0 0 8px; padding: 8px 34px 8px 12px; border-radius: 10px; background: #eef5ff; border: 1px solid #c8daf5; color: #1f3d66; font-size: 14px; line-height: 1.35;
+  animation: aufpoppen 380ms cubic-bezier(.2, 1.4, .4, 1); max-width: var(--spielfeld, 524px); }
+.level-info[hidden] { display: none; }
+.level-info-bausteine { margin-top: 5px; display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+.level-info-label { font-weight: 600; font-size: 13px; }
+.baustein-chip { display: inline-block; padding: 1px 9px; border-radius: 10px; color: #fff; font-size: 12.5px; font-weight: 700; }
+.baustein-chip.anweisungen { background: #e8952e; }
+.baustein-chip.abfragen { background: #5b80a5; }
+.baustein-chip.verzweigungen { background: #5b67a5; }
+.baustein-chip.schleifen { background: #5ba55b; }
+.baustein-chip.eigene { background: #9a5ba5; }
+.level-info-zu { position: absolute; top: 4px; right: 4px; width: 28px; height: 28px; padding: 0; border: none; border-radius: 50%; background: transparent; color: #4a6487; font-size: 14px; }
+.level-info-zu:hover { background: rgba(31, 95, 214, 0.12); }
+[data-thema="dunkel"] .level-info { background: #24344f; border-color: #3d5276; color: #dbe6f8; }
+[data-thema="dunkel"] .level-info-zu { color: #bcd0ef; }
 /* Spielfeld sperren */
 .vorrat-box .pfeil:disabled { opacity: 0.35; cursor: not-allowed; filter: grayscale(0.6); transform: none; box-shadow: none; }
 .werkzeuge .sperre { margin-left: auto; }

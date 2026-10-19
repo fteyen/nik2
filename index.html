@@ -84,6 +84,11 @@
           <span id="werkzeug-name" class="werkzeug-name leer">kein Werkzeug</span>
           <label class="sperre" title="Spielfeld sperren: keine Änderungen an der Welt"><input id="sperre" type="checkbox" aria-label="Spielfeld sperren" /><span class="sym" aria-hidden="true">🔒</span><span class="btn-text">sperren</span></label>
         </div>
+        <div id="level-info" class="level-info" hidden>
+          <div class="level-info-text"><strong id="level-info-aufgabe"></strong> <span id="level-info-ziel"></span></div>
+          <div class="level-info-bausteine"><span class="level-info-label">Bausteine:</span> <span id="level-info-chips"></span></div>
+          <button id="level-info-zu" class="level-info-zu" type="button" title="Hinweis schließen" aria-label="Hinweis schließen">✕</button>
+        </div>
         <div class="welt-huelle">
           <svg id="welt" aria-label="Welt"></svg>
           <div id="steuerkreuz" class="direkt kreuz" role="group" aria-label="Niki direkt steuern" hidden></div>

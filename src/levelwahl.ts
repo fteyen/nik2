@@ -22,6 +22,26 @@ function ladeIndex(): Promise<LevelIndex> {
   return index;
 }
 
+/** Zusatzangaben zu einem Level aus public/levels/level-info.json (die Level-Dateien bleiben unverändert). */
+export interface LevelInfo {
+  aufgabe: string;
+  ziel: string;
+  /** empfohlene Bausteine laut Anleitung; leer = nur Anweisungen */
+  bausteine: Baustein[];
+  idee?: string;
+  quelle: "belegt" | "abgeleitet" | "unklar";
+}
+export type Baustein = "Abfragen" | "Verzweigungen" | "Zählschleife" | "Wiederholschleife" | "Eigene Anweisungen";
+
+let infos: Promise<Record<string, LevelInfo>> | null = null;
+export async function ladeLevelInfo(pfad: string): Promise<LevelInfo | null> {
+  infos ??= fetch(`${BASIS}level-info.json`)
+    .then((a) => (a.ok ? a.json() : { level: {} }))
+    .then((d: { level: Record<string, LevelInfo> }) => d.level)
+    .catch(() => ({}));
+  return (await infos)[pfad] ?? null;
+}
+
 /** Lädt eine Level-Datei (einmal je Sitzung). */
 export function ladeLevelText(pfad: string): Promise<string> {
   if (!dateien.has(pfad)) {
