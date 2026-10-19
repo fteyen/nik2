@@ -86,10 +86,23 @@ const LEERES_PROGRAMM =
 let entwurf: Welt = leereWelt();
 let welt: Welt = kopiereWelt(entwurf);
 let lauf: Generator<Schritt, void, void> | null = null;
+/** Zähler für die Statistik am Programmende. */
+let schritte = 0;
+let aufgesammelt = 0;
 let timer: number | undefined;
 let dateiname = "welt.xml";
 
-type Art = "info" | "erfolg" | "fehler";
+/** Nikis aktueller Vorrat, immer sichtbar; ändert er sich, hüpft die Zahl kurz. */
+function zeigeVorrat(): void {
+  const neu = String(welt.niki.vorrat);
+  if (vorratAnzeige.textContent === neu) return;
+  vorratAnzeige.textContent = neu;
+  vorratAnzeige.classList.remove("geaendert");
+  void vorratAnzeige.offsetWidth;
+  vorratAnzeige.classList.add("geaendert");
+}
+
+type Art = "info" | "erfolg" | "fehler" | "statistik";
 const MAX_EINTRAEGE = 40;
 
 /** Schreibt ein Ereignis in die Konsole; der neueste Eintrag steht oben und poppt auf. */
@@ -106,8 +119,11 @@ function leereKonsole(): void {
 }
 
 /** animiert: Niki fährt und dreht sich weich, passend zum eingestellten Tempo. */
+const vorratAnzeige = $<HTMLSpanElement>("vorrat-anzeige");
+
 function zeichne(animiert = false): void {
   ansicht.zeichne(welt, animiert ? Math.min(300, pause() * 0.8) : 0);
+  zeigeVorrat();
 }
 
 function ladeProgramm(xml: string): void {
@@ -138,6 +154,8 @@ function einSchritt(): boolean {
   try {
     if (!lauf) {
       lauf = new Interpreter(programmXml(), welt).lauf();
+      schritte = 0;
+      aufgesammelt = 0;
       melde("Programm gestartet.");
     }
     const r = lauf.next();
@@ -145,6 +163,7 @@ function einSchritt(): boolean {
     if (r.done) {
       stoppe();
       meldeEnde();
+      meldeStatistik();
       return false;
     }
     workspace.highlightBlock(r.value);
@@ -158,6 +177,7 @@ function einSchritt(): boolean {
       tonAnstossen();
     }
     melde(e instanceof NikiFehler ? e.message : `Fehler: ${(e as Error).message}`, "fehler");
+    meldeStatistik();
     return false;
   }
 }
@@ -169,7 +189,9 @@ function restScheiben(): number {
 /** Ereignisse nach einer Anweisung: Aufnehmen, Ablegen, Ziel betreten. */
 function meldeSchritt(typ: string | undefined): void {
   const { x, y, vorrat } = welt.niki;
+  if (typ === "vorwaerts") schritte++;
   if (typ === "nimmauf") {
+    aufgesammelt++;
     ansicht.aufnehmen(x, y);
     tonAufnehmen();
     melde(`Markierung aufgesammelt (Vorrat: ${vorrat}).`, "erfolg");
@@ -179,6 +201,16 @@ function meldeSchritt(typ: string | undefined): void {
   } else if (typ === "vorwaerts" && welt.felder[x][y].ziel) {
     melde("Ziel erreicht.", "erfolg");
   }
+}
+
+/** Am Ende: wie viele Blöcke das Programm hat, wie weit Niki gefahren ist, was er eingesammelt hat. */
+function meldeStatistik(): void {
+  const bloecke = workspace.getAllBlocks(false).filter((b) => !b.isShadow() && b.type !== "programm").length;
+  const mz = (n: number, eins: string, viele: string) => `${n} ${n === 1 ? eins : viele}`;
+  melde(
+    `Statistik: ${mz(bloecke, "Block", "Blöcke")}, ${mz(schritte, "Schritt", "Schritte")}, ${mz(aufgesammelt, "Markierung", "Markierungen")} aufgesammelt.`,
+    "statistik",
+  );
 }
 
 /** Am Programmende: gelöst (grün), nicht gelöst (rot) oder einfach beendet. */
@@ -292,20 +324,25 @@ $<HTMLInputElement>("datei").addEventListener("change", async (ev) => {
   const datei = input.files?.[0];
   input.value = "";
   if (!datei) return;
+  oeffneWelt(await datei.text(), datei.name);
+});
+
+/** Lädt eine Welt-Datei im Original-Format samt Programm. */
+function oeffneWelt(text: string, name: string): void {
   try {
-    const { programmXml, welt: geladen } = leseWeltDatei(await datei.text());
+    const { programmXml, welt: geladen } = leseWeltDatei(text);
     // Geöffnet wird im Startzustand der Welt.
     geladen.niki = { ...geladen.start };
     entwurf = geladen;
     vorratFeld.value = String(entwurf.start.vorrat);
-    dateiname = datei.name;
+    dateiname = name;
     ladeProgramm(programmXml);
     zumAnfang();
-    melde(`„${datei.name}“ geöffnet.`);
+    melde(`„${name}“ geöffnet.`);
   } catch (e) {
     melde(`Datei kann nicht geöffnet werden: ${(e as Error).message}`, "fehler");
   }
-});
+}
 
 $("sichern").addEventListener("click", () => {
   const text = schreibeWeltDatei({ programmXml: programmXml(), welt: entwurf });
@@ -318,3 +355,10 @@ $("sichern").addEventListener("click", () => {
 
 ladeProgramm(LEERES_PROGRAMM);
 zumAnfang();
+
+// Zum Start immer das Beispiel-Level mit fertiger Lösung laden.
+const START_LEVEL = "Spielwiese-Loesung.xml";
+fetch(`${import.meta.env.BASE_URL}levels/${START_LEVEL}`)
+  .then((antwort) => (antwort.ok ? antwort.text() : Promise.reject(new Error(String(antwort.status)))))
+  .then((text) => oeffneWelt(text, START_LEVEL))
+  .catch(() => melde("Start-Level konnte nicht geladen werden, es geht mit einer leeren Welt los."));

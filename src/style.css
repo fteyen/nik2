@@ -79,6 +79,12 @@ body.ohne-spielfeld #welt { width: 200px; pointer-events: none; }
   #welt .niki { transition: none; }
   #welt .niki-atmen { animation: none; }
 }
+.vorrat-box { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+#vorrat-anzeige { display: inline-grid; place-items: center; min-width: 28px; height: 28px; padding: 0 6px; border-radius: 14px; color: #fff; font-weight: 700;
+  background: radial-gradient(circle at 35% 30%, #5b97ff, #1d58c9); border: 1.5px solid #173f86; }
+#vorrat-anzeige.geaendert { animation: vorrat-huepfen 400ms ease-out; }
+@keyframes vorrat-huepfen { 40% { transform: scale(1.35); } }
+#konsole li.statistik { border-left-color: #337ab7; background: #eaf2fb; color: #1f4f80; font-weight: 600; }
 /* Konsole: neueste Meldung oben, Erfolge grün, Misserfolge rot; neue Einträge poppen auf */
 #konsole { list-style: none; margin: 10px 0 0; padding: 0; max-height: 11.5em; overflow-y: auto; overflow-x: hidden; display: flex; flex-direction: column; gap: 4px; }
 #konsole li { padding: 4px 10px; border-radius: 8px; border-left: 4px solid #b8c0cc; background: #f3f5f8; transform-origin: left center; animation: aufpoppen 380ms cubic-bezier(.2, 1.4, .4, 1); }
