@@ -3,7 +3,7 @@ import * as De from "blockly/msg/de";
 import { definiereBloecke, passeBlockTexteAn, werkzeugkasten } from "./blocks";
 import { Interpreter, NikiFehler, type Schritt } from "./interpreter";
 import { registriereKlappKnopf } from "./klappen";
-import { entsperreToene, setzeToene, tonAnstossen, tonHallo, tonAufnehmen, tonEntfernen, tonSetzen, tonZiel } from "./toene";
+import { entsperreToene, setzeToene, tonUngueltig, tonAnstossen, tonHallo, tonAufnehmen, tonEntfernen, tonSetzen, tonZiel } from "./toene";
 import { KurzschriftFehler, vonKurzschrift, zuKurzschriftMitStellen } from "./kurzschrift";
 import { ladeLevelText, zeigeLevelwahl } from "./levelwahl";
 import { registriereToolbox, setzeImmerAnzeigen, toolboxPlugins } from "./toolbox";
@@ -112,8 +112,6 @@ let lauf: Generator<Schritt, void, void> | null = null;
 /** Zähler für die Statistik am Programmende. */
 let schritte = 0;
 let aufgesammelt = 0;
-/** Zählt alle Spur-Schritte seit dem Laden; bestimmt den festen Zufall jeder Spur. */
-let spurZaehler = 0;
 let timer: number | undefined;
 let dateiname = "welt.xml";
 
@@ -233,7 +231,7 @@ function einSchritt(): boolean {
     }
     const vorher: [number, number] = [welt.niki.x, welt.niki.y];
     const r = lauf.next();
-    if (welt.niki.x !== vorher[0] || welt.niki.y !== vorher[1]) ansicht.spurSchritt(vorher, [welt.niki.x, welt.niki.y], ++spurZaehler);
+    if (welt.niki.x !== vorher[0] || welt.niki.y !== vorher[1]) ansicht.spurSchritt(vorher, [welt.niki.x, welt.niki.y]);
     zeichne(true);
     if (r.done) {
       stoppe();
@@ -396,19 +394,20 @@ function bearbeite(x: number, y: number): void {
   let altesZiel: [number, number] | null = null;
   switch (werkzeug) {
     case "niki":
-      if (f.mauer) return;
+      if (f.mauer) return ungueltig(x, y);
       // Klick auf Niki dreht ihn, sonst wird er versetzt.
       if (s.x === x && s.y === y) s.richtung = linksVon(s.richtung);
       else Object.assign(s, { x, y });
       break;
     case "mauer":
-      if (s.x === x && s.y === y) return;
+      if (s.x === x && s.y === y) return ungueltig(x, y);
       f.mauer = !f.mauer;
       if (f.mauer) Object.assign(f, { ziel: false, scheiben: 0 });
       break;
     case "scheibe":
-      // Auf dem Ziel liegen keine Münzen.
-      if (!f.mauer && !f.ziel) f.scheiben = Math.min(9, f.scheiben + 1);
+      // Auf Mauern und dem Ziel liegen keine Münzen.
+      if (f.mauer || f.ziel || f.scheiben >= 9) return ungueltig(x, y);
+      f.scheiben++;
       break;
     case "loeschen":
       f.scheiben = 0;
@@ -441,6 +440,12 @@ function bearbeite(x: number, y: number): void {
   // (im forEach gesetzt, deshalb hier ausdrücklich typisiert)
   const az = altesZiel as [number, number] | null;
   if (az) ansicht.entfernt("ziel", az[0], az[1]);
+}
+
+/** Hier geht das nicht: das Feld wackelt und blitzt rot, dazu ein dumpfer Ton. */
+function ungueltig(x: number, y: number): void {
+  ansicht.ungueltig(x, y);
+  tonUngueltig();
 }
 
 /** Animation und Ton für das, was sich auf dem Feld (x, y) durch den Editor geändert hat. */

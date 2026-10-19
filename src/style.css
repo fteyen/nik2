@@ -310,13 +310,24 @@ body.ohne-spielfeld #weltbereich { width: max-content; max-width: 340px; }
   60% { transform: translate(2px, 1px); }
   80% { transform: translate(-1px, 0); }
 }
-/* Nikis Fahrspur als einfache gepunktete Linie */
-#welt .spur path { fill: none; stroke: #3b3f9e; stroke-width: 3.2; stroke-linecap: round; stroke-dasharray: 0.1 6.5; opacity: 0.5; }
+/* Nikis Fahrspur: gerade Punktlinie, Breite/Abstand/Deckkraft wachsen mit jeder Fahrt (Werte in view.ts) */
+#welt .spur path { fill: none; stroke: #3b3f9e; stroke-linecap: round; }
 #welt.dunkel .spur path { stroke: #c9cfff; }
 /* Feld unter der Maus */
 #welt .feld-hover { fill: rgba(31, 95, 214, 0.1); stroke: rgba(31, 95, 214, 0.45); stroke-width: 1.5; opacity: 0; pointer-events: none; transition: opacity 0.15s, x 0.08s, y 0.08s; }
 #welt .feld-hover.sichtbar { opacity: 1; }
 #welt.dunkel .feld-hover { fill: rgba(255, 230, 140, 0.12); stroke: rgba(255, 230, 140, 0.5); }
+/* Ungültiger Klick: Feld blitzt rot und wackelt */
+#welt .ungueltig { fill: rgba(214, 40, 40, 0.35); stroke: #d62828; stroke-width: 2.5; pointer-events: none;
+  transform-box: fill-box; transform-origin: center; animation: ungueltig 500ms ease-out forwards; }
+@keyframes ungueltig {
+  0% { opacity: 1; transform: translateX(0); }
+  20% { transform: translateX(-4px); }
+  40% { transform: translateX(4px); }
+  60% { transform: translateX(-2px); }
+  80% { opacity: 0.8; transform: translateX(1px); }
+  100% { opacity: 0; transform: none; }
+}
 /* Welt-Editor: Setzen und Einreißen */
 #welt .teil.einsetzen { transform-box: fill-box; transform-origin: 50% 100%; animation: einsetzen 420ms cubic-bezier(.3, 1.6, .5, 1); }
 @keyframes einsetzen {
