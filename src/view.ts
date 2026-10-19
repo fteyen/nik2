@@ -32,6 +32,8 @@ const HELL = {
   mauerRand: "#8e2219",
   ziel: "#fdecea",
   zielErreicht: "#d9f5dd",
+  markiert: "#dff3e2",
+  startpfeil: "#1f5fd6",
   schatten: "#5a1010",
 };
 const DUNKEL: typeof HELL = {
@@ -44,6 +46,8 @@ const DUNKEL: typeof HELL = {
   mauerRand: "#5c1f1a",
   ziel: "#5a3a52",
   zielErreicht: "#2f5a43",
+  markiert: "#2f5a48",
+  startpfeil: "#9cc2ff",
   schatten: "#0b1020",
 };
 let farben = HELL;
@@ -178,6 +182,17 @@ function drehpfeil(x: number, y: number): string {
 }
 
 
+/** Markiertes Feld: vollflächig hellgrün, benachbarte Markierungen ergeben einen durchgehenden Weg. */
+function markierung(x: number, y: number): string {
+  return `<rect x="${X(x)}" y="${X(y)}" width="${ZELLE}" height="${ZELLE}" fill="${farben.markiert}"/>`;
+}
+
+/** Feiner Winkel auf Nikis Startfeld in Startrichtung (nur sichtbar, wenn Niki woanders steht). */
+function startpfeil(x: number, y: number, richtung: number): string {
+  return `<path d="M-4 -8 L5.6 0 L-4 8" transform="translate(${X(x) + ZELLE / 2} ${X(y) + ZELLE / 2}) rotate(${90 * richtung})"
+    fill="none" stroke="${farben.startpfeil}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity=".45"/>`;
+}
+
 function zielFlaeche(x: number, y: number, erreicht = false): string {
   const fill = erreicht ? farben.zielErreicht : farben.ziel;
   return `<rect x="${X(x) + 3}" y="${X(y) + 3}" width="34" height="34" rx="4" fill="${fill}"${erreicht ? ' class="ziel-erreicht"' : ""}/>`;
@@ -216,11 +231,13 @@ export function weltBild(w: Welt): SVGSVGElement {
   svg.setAttribute("viewBox", `0 0 ${BREITE} ${BREITE}`);
   svg.setAttribute("aria-hidden", "true");
   svg.classList.add("weltbild");
+  let markiert = "";
   let felder = "";
   let nadeln = "";
   for (let x = 0; x < GROESSE; x++) {
     for (let y = 0; y < GROESSE; y++) {
       const f = w.felder[x][y];
+      if (f.markiert) markiert += markierung(x, y);
       if (f.mauer) felder += mauer(x, y);
       if (f.ziel) felder += zielFlaeche(x, y);
       if (f.scheiben > 0) felder += muenze(x, y, f.scheiben);
@@ -229,7 +246,7 @@ export function weltBild(w: Welt): SVGSVGElement {
   }
   const { x, y, richtung } = w.start;
   const n = GROESSE * ZELLE;
-  svg.innerHTML = `<rect x="${RAND - 6}" y="${RAND - 6}" width="${n + 12}" height="${n + 12}" rx="12" class="boden"/>${gitter()}${felder}
+  svg.innerHTML = `<rect x="${RAND - 6}" y="${RAND - 6}" width="${n + 12}" height="${n + 12}" rx="12" class="boden"/>${markiert}${gitter()}${felder}
     <rect x="${RAND - 5}" y="${RAND - 5}" width="${n + 10}" height="${n + 10}" rx="10" class="rahmen"/>
     <g transform="translate(${X(x) + ZELLE / 2} ${X(y) + ZELLE / 2}) rotate(${90 * richtung})">${NIKI}</g>${nadeln}`;
   return svg;
@@ -253,6 +270,7 @@ export class WeltAnsicht {
   private defsEl: SVGElement;
   private hover: SVGElement;
   private vorschau: SVGElement;
+  private markierungen: SVGElement;
   private blase: SVGElement;
   private blasenTimer: number | undefined;
   private letzteRichtung = 0;
@@ -268,6 +286,7 @@ export class WeltAnsicht {
     this.blase.classList.add("sprechblase");
     this.hover = el("rect", { width: ZELLE - 4, height: ZELLE - 4, rx: 5, class: "feld-hover" });
     this.vorschau = el("g", { class: "vorschau" });
+    this.markierungen = el("g");
     this.figur = svgTeil(NIKI);
     this.figur.classList.add("niki-figur");
     this.niki = el("g", { class: "niki" });
@@ -278,7 +297,7 @@ export class WeltAnsicht {
       <rect x="${RAND - 1.5}" y="${RAND - 1.5}" width="${GROESSE * ZELLE + 3}" height="${GROESSE * ZELLE + 3}" rx="6" class="rahmen-innen"/>`;
     this.defsEl = el("defs");
     this.defsEl.innerHTML = defs();
-    svg.replaceChildren(this.defsEl, svgTeil(`<rect x="${RAND - 6}" y="${RAND - 6}" width="${GROESSE * ZELLE + 12}" height="${GROESSE * ZELLE + 12}" rx="12" class="boden" filter="url(#schatten)"/>${gitter()}`), this.felder, svgTeil(rahmen), this.hover, this.vorschau, this.niki, this.effekte, this.nadeln, this.blase);
+    svg.replaceChildren(this.defsEl, svgTeil(`<rect x="${RAND - 6}" y="${RAND - 6}" width="${GROESSE * ZELLE + 12}" height="${GROESSE * ZELLE + 12}" rx="12" class="boden" filter="url(#schatten)"/>`), this.markierungen, svgTeil(gitter()), this.felder, svgTeil(rahmen), this.hover, this.vorschau, this.niki, this.effekte, this.nadeln, this.blase);
   }
 
   /** Rechnet einen Klick in Feldkoordinaten um, oder null außerhalb der Welt. */
@@ -292,7 +311,11 @@ export class WeltAnsicht {
   /** dauer: Länge der Bewegungsanimation in ms; 0 springt sofort. */
   zeichne(w: Welt, dauer = 0): void {
     this.letzteWelt = w;
+    let m = "";
+    for (let x = 0; x < GROESSE; x++) for (let y = 0; y < GROESSE; y++) if (w.felder[x][y].markiert) m += markierung(x, y);
+    this.markierungen.innerHTML = m;
     let s = "";
+    if (w.niki.x !== w.start.x || w.niki.y !== w.start.y) s += startpfeil(w.start.x, w.start.y, w.start.richtung);
     for (let x = 0; x < GROESSE; x++) {
       for (let y = 0; y < GROESSE; y++) {
         const f = w.felder[x][y];
@@ -391,6 +414,9 @@ export class WeltAnsicht {
         break;
       case "ziel":
         if (!f.mauer) s = f.ziel ? weg("") : zielFlaeche(x, y) + nadel(x, y, f.scheiben > 0 || aufNiki);
+        break;
+      case "markieren":
+        if (!f.mauer) s = f.markiert ? weg("") : markierung(x, y);
         break;
       case "niki":
         if (!f.mauer && !aufNiki) {
