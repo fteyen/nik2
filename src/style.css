@@ -2,9 +2,9 @@
 :root {
   --hintergrund: #ffffff;
   --text: #333333;
-  --feld: #fbf8f2;
-  --gitter: #7a7266;
-  --rand: #7a1414;
+  --feld: #ffffff;
+  --gitter: #8a909a;
+  --rand: #8b1a1a;
   --knopf: #337ab7;
   --knopf-rand: #245580;
   --knopf-aktiv: #265a88;
@@ -43,8 +43,10 @@ button:hover, button:active { background: var(--knopf-aktiv); }
 .steuerung button:hover, .steuerung button:active { background: var(--steuern-aktiv); }
 input[type="range"] { accent-color: var(--regler); }
 main { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) auto; min-height: 0; }
-body.ohne-spielfeld #weltbereich > :not(.spielfeldleiste, #meldung), body.ohne-spielfeld #groesse-label { display: none; }
-body.ohne-spielfeld #weltbereich { width: auto; }
+/* Ausgeblendet: nur eine kleine Vorschau der Welt, ohne Werkzeuge und ohne Bearbeiten */
+body.ohne-spielfeld #weltbereich > :not(.spielfeldleiste, #meldung, #welt), body.ohne-spielfeld #groesse-label { display: none; }
+body.ohne-spielfeld #weltbereich { width: 232px; }
+body.ohne-spielfeld #welt { width: 200px; pointer-events: none; }
 .spielfeldleiste { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; margin-bottom: 8px; }
 #immer-label { display: flex; align-items: center; gap: 4px; padding: 6px 6px 8px; font-size: 12px; line-height: 1.2; border-bottom: 1px solid #c4c4c4; margin-bottom: 4px; cursor: pointer; }
 #programmbereich { display: flex; flex-direction: column; min-height: 300px; }
@@ -57,10 +59,16 @@ body.ohne-spielfeld #weltbereich { width: auto; }
 #weltbereich { width: calc(var(--spielfeld, 480px) + 32px); max-width: 60vw; }
 #welt { width: 100%; aspect-ratio: 1; display: block; touch-action: manipulation; }
 #welt .boden { fill: var(--feld); }
-#welt .gitter line { stroke: var(--gitter); stroke-width: 1.5; }
-#welt .rahmen { fill: none; stroke: var(--rand); stroke-width: 10; }
+#welt .gitter line { stroke: var(--gitter); stroke-width: 1.3; }
+#welt .rahmen { fill: none; stroke: var(--rand); stroke-width: 8; }
+#welt .rahmen-innen { fill: none; stroke: #b33a3a; stroke-width: 1; opacity: 0.6; }
 #welt .anzahl { fill: #fff; font-size: 14px; font-weight: 700; text-anchor: middle; }
 #welt .niki { pointer-events: none; transition-property: transform; transition-timing-function: ease-in-out; }
+#welt .niki-atmen { animation: atmen 1.6s ease-in-out infinite; }
+@keyframes atmen { 50% { transform: scale(1.035); } }
+#welt .niki-lachen { opacity: 0; }
+#welt .niki-figur.freuen .niki-lachen { opacity: 1; }
+#welt .niki-figur.freuen .niki-augen { opacity: 0; }
 #welt .niki-augen { transform-box: fill-box; transform-origin: center; animation: blinzeln 4s infinite var(--blinzel-versatz, 0s); }
 @keyframes blinzeln {
   0%, 92%, 100% { transform: scaleX(1); }
@@ -69,27 +77,38 @@ body.ohne-spielfeld #weltbereich { width: auto; }
 /* Bei „Animationen reduzieren“ fährt Niki ohne Übergang; das kurze Blinzeln bleibt. */
 @media (prefers-reduced-motion: reduce) {
   #welt .niki { transition: none; }
+  #welt .niki-atmen { animation: none; }
 }
 #meldung { min-height: 1.4em; }
 #meldung.fehler { color: var(--fehler); font-weight: 600; }
-@media (max-width: 800px) {
-  main { grid-template-columns: 1fr; grid-template-rows: 55vh auto; }
+/* Tablets und Touch-Geräte: alles groß genug zum Tippen (mindestens 44–48 px) */
+@media (pointer: coarse) {
+  button { min-height: 48px; min-width: 48px; padding: 0 16px; font-size: 16px; border-radius: 10px; }
+  header label, .werkzeuge label, .spielfeldleiste label { min-height: 44px; display: inline-flex; align-items: center; gap: 6px; }
+  input[type="checkbox"], input[type="radio"] { width: 22px; height: 22px; }
+  input[type="range"] { height: 32px; }
+  .werkzeuge input[type="number"] { min-height: 40px; font-size: 16px; }
+  #immer-label { min-height: 44px; }
+}
+@media (max-width: 900px) {
+  body { height: auto; min-height: 100vh; }
+  main { grid-template-columns: 1fr; grid-template-rows: 60vh auto; }
   #weltbereich { width: auto; max-width: none; }
-  #welt { max-width: var(--spielfeld, 480px); }
+  #welt { max-width: var(--spielfeld, 480px); margin: 0 auto; }
 }
 .nikiKlappKnopf { cursor: pointer; }
 .nikiKlappFlaeche { fill: #fff; fill-opacity: 0.85; stroke: rgba(0, 0, 0, 0.35); }
 .nikiKlappZeichen { stroke: #333; stroke-width: 2; stroke-linecap: round; fill: none; }
 .nikiKlappKnopf:hover .nikiKlappFlaeche { fill-opacity: 1; }
 /* Effekte beim Aufnehmen und wenn die Aufgabe gelöst ist */
-#welt .effekt-scheibe { fill: #2a6fdb; stroke: #173f86; stroke-width: 2; opacity: 0; }
+#welt .effekt-scheibe { fill: url(#gScheibe); stroke: #173f86; stroke-width: 2; opacity: 0; }
 #welt .effekt-scheibe.aufnehmen { animation: aufnehmen 450ms ease-in forwards; }
 @keyframes aufnehmen {
   0% { opacity: 1; transform: scale(1); }
   35% { opacity: 1; transform: translateY(-10px) scale(1.25); }
   100% { opacity: 0; transform: scale(0.1); }
 }
-#welt .effekt-plus { fill: #173f86; font-size: 14px; font-weight: 700; text-anchor: middle; opacity: 0; }
+#welt .effekt-plus { fill: #1f5fd6; stroke: #fff; stroke-width: 4; paint-order: stroke; font-size: 17px; font-weight: 700; text-anchor: middle; opacity: 0; }
 #welt .effekt-plus.aufsteigen { animation: aufsteigen 700ms ease-out forwards; }
 @keyframes aufsteigen {
   0% { opacity: 1; transform: translateY(0); }
