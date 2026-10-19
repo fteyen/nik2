@@ -31,7 +31,7 @@ const workspace = Blockly.inject($("programm"), {
 if (import.meta.env.DEV) Object.assign(window, { nikiWorkspace: workspace, Blockly });
 // Spielfeld verkleinern oder ausblenden; die Einstellung bleibt im Browser gespeichert.
 const groesseFeld = $<HTMLInputElement>("groesse");
-const spielfeldKnopf = $<HTMLButtonElement>("spielfeld");
+const ausblendenFeld = $<HTMLInputElement>("ausblenden");
 function lies(schluessel: string): string | null {
   try {
     return localStorage.getItem(schluessel);
@@ -48,8 +48,7 @@ function merke(schluessel: string, wert: string): void {
 }
 function zeigeSpielfeld(sichtbar: boolean): void {
   document.body.classList.toggle("ohne-spielfeld", !sichtbar);
-  spielfeldKnopf.textContent = sichtbar ? "Spielfeld ausblenden" : "Spielfeld einblenden";
-  spielfeldKnopf.setAttribute("aria-pressed", String(sichtbar));
+  ausblendenFeld.checked = !sichtbar;
   merke("niki.spielfeld", sichtbar ? "an" : "aus");
   Blockly.svgResize(workspace);
 }
@@ -62,7 +61,7 @@ groesseFeld.value = lies("niki.groesse") ?? groesseFeld.value;
 setzeGroesse(groesseFeld.value);
 groesseFeld.addEventListener("input", () => setzeGroesse(groesseFeld.value));
 zeigeSpielfeld(lies("niki.spielfeld") !== "aus");
-spielfeldKnopf.addEventListener("click", () => zeigeSpielfeld(document.body.classList.contains("ohne-spielfeld")));
+ausblendenFeld.addEventListener("change", () => zeigeSpielfeld(!ausblendenFeld.checked));
 
 const toeneFeld = $<HTMLInputElement>("toene");
 toeneFeld.checked = lies("niki.toene") !== "aus";
@@ -72,6 +71,11 @@ toeneFeld.addEventListener("change", () => {
   merke("niki.toene", toeneFeld.checked ? "an" : "aus");
 });
 
+// „immer anzeigen“ gehört zur Blockauswahl und steht deshalb oben in der Kategorienleiste.
+document.querySelector(".blocklyToolbox")?.prepend($("immer-label"));
+// Klicks auf das Häkchen sollen die Kategorienleiste nicht erreichen (sie würde sonst die Auswahl schließen).
+$("immer-label").addEventListener("pointerdown", (e) => e.stopPropagation());
+Blockly.svgResize(workspace);
 const immerFeld = $<HTMLInputElement>("immer");
 immerFeld.addEventListener("change", () => setzeImmerAnzeigen(workspace, immerFeld.checked));
 
