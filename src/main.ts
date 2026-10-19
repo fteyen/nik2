@@ -961,10 +961,10 @@ function bearbeite(x: number, y: number): void {
       f.scheiben++;
       break;
     case "loeschen":
-      // Entfernt Zahnräder und Mauern; auf leeren Feldern passiert nichts.
+      // Nimmt ein Zahnrad weg (bei Stapeln immer nur eines) oder eine Mauer; auf leeren Feldern passiert nichts.
       if (!f.scheiben && !f.mauer) return;
-      f.scheiben = 0;
-      f.mauer = false;
+      if (f.scheiben > 0) f.scheiben--;
+      else f.mauer = false;
       break;
     case "markieren":
       if (!f.mauer) f.markiert = !f.markiert;
