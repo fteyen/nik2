@@ -43,7 +43,12 @@
             <label><input type="radio" name="spielfeld" value="klein" /> klein</label>
             <label><input type="radio" name="spielfeld" value="aus" /> ausblenden</label>
           </div>
-          <span class="vorrat-box" title="So viele Markierungen hat Niki gerade dabei">Nikis Vorrat <span id="vorrat-anzeige">0</span></span>
+          <span class="vorrat-box">
+            Nikis Vorrat
+            <button id="vorrat-weniger" class="pfeil" type="button" aria-label="Startvorrat verringern" title="Startvorrat verringern">▼</button>
+            <span id="vorrat-anzeige" title="So viele Markierungen hat Niki gerade dabei">0</span>
+            <button id="vorrat-mehr" class="pfeil" type="button" aria-label="Startvorrat erhöhen" title="Startvorrat erhöhen">▲</button>
+          </span>
         </div>
         <div class="werkzeuge" role="radiogroup" aria-label="Werkzeug">
           <label><input type="radio" name="werkzeug" value="niki" checked /> Niki</label>
@@ -51,7 +56,6 @@
           <label><input type="radio" name="werkzeug" value="scheibe" /> Markierung</label>
           <label><input type="radio" name="werkzeug" value="loeschen" /> Markierung löschen</label>
           <label><input type="radio" name="werkzeug" value="ziel" /> Ziel</label>
-          <label>Vorrat <input id="vorrat" type="number" min="0" max="99" value="0" /></label>
         </div>
         <svg id="welt" aria-label="Welt"></svg>
         <ol id="konsole" aria-live="polite" aria-label="Konsole"></ol>
