@@ -27,11 +27,46 @@ function richtung(v: unknown): Richtung {
   return (((zahl(v) % 4) + 4) % 4) as Richtung;
 }
 
+/** Was für eine Datei ist das? welt: Programm plus Welt; anweisungen: nur eigene Anweisungen;
+ *  programm: Blöcke ohne Welt; unbekannt: keine Niki-Datei (grund sagt, warum). */
+export type DateiArt = { art: "welt" | "anweisungen" | "programm" | "unbekannt"; grund?: string; anzahlAnweisungen: number };
+export function erkenneDatei(text: string): DateiArt {
+  const unbekannt = (grund: string): DateiArt => ({ art: "unbekannt", grund, anzahlAnweisungen: 0 });
+  if (text.length > 2_000_000) return unbekannt("Die Datei ist zu groß für eine Niki-Datei.");
+  const ende = text.lastIndexOf("</xml>");
+  const anfang = text.search(/<xml[\s>]/);
+  if (ende < 0 || anfang < 0 || anfang > ende) return unbekannt("Sie enthält kein Niki-Programm.");
+  const xml = text.slice(anfang, ende + "</xml>".length);
+  const doc = new DOMParser().parseFromString(xml, "text/xml");
+  if (doc.getElementsByTagName("parsererror").length) return unbekannt("Ihr Programmteil ist beschädigt.");
+  const oben = [...doc.documentElement.children].filter((k) => k.tagName === "block");
+  const anzahlAnweisungen = oben.filter((b) => b.getAttribute("type") === "procedures_defnoreturn").length;
+  const rest = text.slice(ende + "</xml>".length).trim();
+  if (rest) {
+    let json: { felder?: unknown };
+    try {
+      json = JSON.parse(rest);
+    } catch {
+      return unbekannt("Ihr Weltteil ist beschädigt.");
+    }
+    if (!Array.isArray(json.felder)) return unbekannt("Ihr Weltteil enthält keine Felder.");
+    return { art: "welt", anzahlAnweisungen };
+  }
+  if (anzahlAnweisungen > 0 && anzahlAnweisungen === oben.length) return { art: "anweisungen", anzahlAnweisungen };
+  if (oben.some((b) => b.getAttribute("type") === "programm")) return { art: "programm", anzahlAnweisungen };
+  return unbekannt("Sie enthält weder eine Welt noch eigene Anweisungen.");
+}
+
 export function leseWeltDatei(text: string): WeltDatei {
   const ende = text.lastIndexOf("</xml>");
   if (ende < 0) throw new Error("Keine Niki-Datei: Programmteil (</xml>) fehlt.");
   const programmXml = text.slice(0, ende + "</xml>".length).trim();
-  const json = JSON.parse(text.slice(ende + "</xml>".length).trim());
+  let json;
+  try {
+    json = JSON.parse(text.slice(ende + "</xml>".length).trim());
+  } catch {
+    throw new Error("Der Weltteil der Datei fehlt oder ist beschädigt.");
+  }
 
   const welt = leereWelt();
   const felder: FeldJson[][] = Array.isArray(json.felder) ? json.felder : [];
