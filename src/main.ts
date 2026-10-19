@@ -661,32 +661,8 @@ function meldeStatistik(): void {
 }
 
 /** Am Programmende: gelöst (grün), nicht gelöst (rot) oder einfach beendet. */
-// Level-Infos: Ziel und empfohlene Bausteine laut Arbeitsblatt, als Karte über dem Spielfeld.
+// Level-Infos: Ziel und empfohlene Bausteine laut Arbeitsblatt; erscheinen nur in der Konsole.
 let levelInfo: LevelInfo | null = null;
-const BAUSTEIN_KLASSE: Record<Baustein, string> = {
-  Abfragen: "abfragen", Verzweigungen: "verzweigungen", Zählschleife: "schleifen", Wiederholschleife: "schleifen", "Eigene Anweisungen": "eigene",
-};
-function zeigeLevelInfo(): void {
-  const karte = $<HTMLDivElement>("level-info");
-  karte.hidden = !levelInfo;
-  if (!levelInfo) return;
-  $("level-info-aufgabe").textContent = `${levelInfo.aufgabe}:`;
-  $("level-info-ziel").textContent = levelInfo.ziel;
-  const chips = $("level-info-chips");
-  chips.replaceChildren();
-  const liste: [string, string][] = levelInfo.bausteine.length
-    ? levelInfo.bausteine.map((b) => [b, BAUSTEIN_KLASSE[b]])
-    : [["nur Anweisungen", "anweisungen"]];
-  for (const [text, klasse] of liste) {
-    const chip = document.createElement("span");
-    chip.className = `baustein-chip ${klasse}`;
-    chip.textContent = text;
-    chips.append(chip);
-  }
-  karte.title = levelInfo.idee ? `Lösungsidee: ${levelInfo.idee}` : "";
-}
-$("level-info-zu").addEventListener("click", () => ($<HTMLDivElement>("level-info").hidden = true));
-
 /** Welche Bausteinarten das Programm benutzt (nur aktive Blöcke im Programm und in eigenen Anweisungen). */
 function benutzteBausteine(): Set<Baustein> {
   const art: Record<string, Baustein> = {
@@ -1118,7 +1094,6 @@ neuKnopf.addEventListener("click", () => {
   dateiname = "welt.xml";
   setzeSperre(false);
   levelInfo = null;
-  zeigeLevelInfo();
   ladeProgramm(LEERES_PROGRAMM);
   zumAnfang();
   melde("Neue Welt angelegt.");
@@ -1262,11 +1237,9 @@ const TIPPS = [
 function oeffneWelt(text: string, name: string, pfad = ""): void {
   setzeSperre(/^AB\d/.test(pfad)); // AB-Level sind gesperrt, eigene Welten und Beispiele nicht
   levelInfo = null;
-  zeigeLevelInfo();
   if (pfad) {
     void ladeLevelInfo(pfad).then((info) => {
       levelInfo = info;
-      zeigeLevelInfo();
       if (info) melde(`Ziel: ${info.ziel} ${info.bausteine.length ? `Empfohlene Bausteine: ${info.bausteine.join(", ")}.` : "Dafür reichen die Anweisungen."}`, "info");
     });
   }
