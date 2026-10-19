@@ -41,10 +41,19 @@ function beschrifte(knopf: HTMLButtonElement, symbol: string, text: string, imme
 function passeLeistenAn(): void {
   const kopf = document.querySelector("header");
   if (kopf) {
-    kopf.classList.remove("kompakt");
-    const teile = [...kopf.children].filter((e) => (e as HTMLElement).offsetParent !== null) as HTMLElement[];
-    const oben = new Set(teile.map((e) => e.offsetTop));
-    if (oben.size > 1) kopf.classList.add("kompakt");
+    // Stufenweise kleiner: groß mit Text, kleiner mit Text, nur Symbole, kleine Symbole.
+    const passt = () => {
+      const teile = [...kopf.children].filter((e) => (e as HTMLElement).offsetParent !== null) as HTMLElement[];
+      // Eine Zeile, wenn sich alle Teile senkrecht überlappen (sie sind verschieden hoch).
+      const r = teile.map((e) => e.getBoundingClientRect());
+      return Math.max(...r.map((b) => b.top)) < Math.min(...r.map((b) => b.bottom));
+    };
+    // Dazwischen: Datei- und Einstellungsknöpfe nur als Symbol, die Steuerung behält ihre Beschriftung.
+    for (const stufe of [[], ["eng"], ["eng", "neben-kompakt"], ["kompakt"], ["kompakt", "eng"]]) {
+      kopf.classList.remove("eng", "kompakt", "neben-kompakt");
+      kopf.classList.add(...stufe);
+      if (passt()) break;
+    }
   }
   const werkzeuge = document.querySelector<HTMLElement>(".werkzeuge");
   if (werkzeuge) {
@@ -57,7 +66,7 @@ new ResizeObserver(() => passeLeistenAn()).observe(document.body);
 // Eigener, schneller Tooltip beim Darüberfahren (auf dem iPad bei langem Drücken). Der Text kommt aus title,
 // das in data-tipp umgezogen wird, damit nicht zusätzlich der langsame Browser-Tooltip erscheint.
 const tipp = document.createElement("div");
-tipp.className = "tipp";
+tipp.className = "tooltipp";
 tipp.setAttribute("role", "tooltip");
 document.body.append(tipp);
 let tippTimer: number | undefined;
