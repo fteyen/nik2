@@ -1,4 +1,4 @@
-// Freiwilliger Benutzer auf deine-domain: Anlegen, Anmelden (nur Benutzername, Sperre pro Gerät),
+// Freiwilliger Benutzer auf dem Server: Anlegen, Anmelden (nur Benutzername, Sperre pro Gerät),
 // Statistik, eigene Level und eigene Anweisungen. Ohne Anmeldung liegt alles nur im Browser.
 
 export interface Statistik {

@@ -25,7 +25,7 @@ npm run build   # statische Dateien in dist/
 - `richtung` zählt wie im Original im Uhrzeigersinn: 0 Osten, 1 Süden, 2 Westen, 3 Norden (alle vier Richtungen mit dem Original abgeglichen).
 - Bibliothek eigener Anweisungen, Speichern im Browser, PWA/Offline.
 
-## Auf dem Webhosting einrichten (deine-domain, Hetzner Webhosting)
+## Auf einem Webhosting einrichten
 
 Die App ist statisch, dazu kommt ein kleiner PHP-Teil in `api/` für die freiwillige Anmeldung
 (Benutzer, eigene Level, Anweisungen, Statistik). Ohne den PHP-Teil läuft alles ohne Anmeldung.
@@ -39,7 +39,7 @@ Die App ist statisch, dazu kommt ein kleiner PHP-Teil in `api/` für die freiwil
 5. Die Tabellen (`niki_benutzer`, `niki_level`, `niki_sperre`) legt der Server beim ersten Aufruf selbst an.
 6. In der Verwaltung des Webhostings einen täglichen Cronjob anlegen, der `api/aufraeumen.php` mit PHP ausführt.
    Er löscht Benutzer, die sich 6 Monate nicht angemeldet haben, samt ihrer Daten.
-7. Prüfen: `https://deine-domain/api/config.php` muss „Forbidden“ melden.
+7. Prüfen: `https://<deine-domain>/api/config.php` muss „Forbidden“ melden.
 
 Lokal mit PHP entwickeln: `php -S localhost:8000 -t public` starten (mit einer `public/api/config.php`
 für SQLite, siehe Vorlage) und `NIKI_API=http://localhost:8000 npm run dev`.

@@ -2,7 +2,7 @@
 // Vorlage für die Zugangsdaten. Kopie als config.php daneben anlegen und das Passwort eintragen.
 // config.php gehört nicht ins Git (steht in .gitignore) und ist per .htaccess vor Abruf geschützt.
 return [
-    // MariaDB bei Hetzner
+    // MariaDB/MySQL: Server, Datenbank und Benutzer aus der Verwaltung des Webhostings eintragen
     'dsn' => 'mysql:host=DATENBANK-SERVER;dbname=DATENBANK-NAME;charset=utf8mb4',
     'benutzer' => 'DATENBANK-BENUTZER',
     'passwort' => '',
