@@ -142,7 +142,9 @@ function merke(schluessel: string, wert: string): void {
 }
 function zeigeSpielfeld(art: Spielfeld): void {
   document.body.classList.toggle("ohne-spielfeld", art === "aus");
-  document.documentElement.style.setProperty("--spielfeld", art === "klein" ? "300px" : "524px");
+  // Auf dem iPad (Finger) 15 % kleiner, damit die Blöcke mehr Platz haben
+  const faktor = matchMedia("(pointer: coarse)").matches ? 0.85 : 1;
+  document.documentElement.style.setProperty("--spielfeld", `${Math.round((art === "klein" ? 300 : 524) * faktor)}px`);
   for (const feld of spielfeldWahl) feld.checked = feld.value === art;
   merke("niki.spielfeld", art);
   Blockly.svgResize(workspace);
@@ -305,6 +307,14 @@ toeneFeld.addEventListener("change", () => {
 
 // „immer anzeigen“ gehört zur Blockauswahl und steht deshalb oben in der Kategorienleiste.
 document.querySelector(".blocklyToolbox")?.prepend($("immer-label"));
+// Kurznamen für die schmale Kategorienspalte auf dem iPad (siehe style.css, pointer: coarse)
+const KURZNAMEN: Record<string, string> = { Anweisungen: "Anw.", Abfragen: "Abfr.", Verzweigungen: "Verzw.", Schleifen: "Schl.", "Eigene Anweisungen": "Eigene" };
+for (const label of document.querySelectorAll<HTMLElement>(".blocklyToolboxCategoryLabel")) {
+  const kurz = KURZNAMEN[label.textContent?.trim() ?? ""];
+  if (kurz) label.dataset.kurz = kurz;
+}
+$("immer-label").title = "Blöcke immer anzeigen";
+Blockly.svgResize(workspace); // Breite der Kategorienspalte neu messen
 // Klicks auf das Häkchen sollen die Kategorienleiste nicht erreichen (sie würde sonst die Auswahl schließen).
 $("immer-label").addEventListener("pointerdown", (e) => e.stopPropagation());
 Blockly.svgResize(workspace);
@@ -1497,7 +1507,8 @@ function aktiv(): void {
   }
 }
 for (const ereignis of ["pointerdown", "keydown", "wheel"]) document.addEventListener(ereignis, aktiv, { capture: true, passive: true });
-for (const ereignis of ["pointerdown", "keydown"]) document.addEventListener(ereignis, entsperreToene, { capture: true, passive: true });
+// Safari auf dem iPad zählt erst touchend bzw. click als Geste, die Töne freigeben darf.
+for (const ereignis of ["pointerdown", "touchend", "click", "keydown"]) document.addEventListener(ereignis, entsperreToene, { capture: true, passive: true });
 workspace.addChangeListener((e) => {
   if (!e.isUiEvent) aktiv();
 });

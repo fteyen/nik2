@@ -32,12 +32,23 @@ export function setzeToene(ein: boolean): void {
 export function entsperreToene(): void {
   try {
     if (!kontext) {
-      kontext = new AudioContext();
+      // iPad/iPhone: Töne auch bei eingeschaltetem Stummschalter abspielen (Safari ab iOS 17)
+      const sitzung = (navigator as Navigator & { audioSession?: { type: string } }).audioSession;
+      if (sitzung) sitzung.type = "playback";
+      const Kontext = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+      kontext = new Kontext();
       ausgang = kontext.createGain();
       ausgang.gain.value = GESAMT_LAUTSTAERKE;
       ausgang.connect(kontext.destination);
     }
-    if (kontext.state === "suspended") void kontext.resume();
+    if (kontext.state !== "running") {
+      void kontext.resume();
+      // Safari gibt die Ausgabe erst frei, wenn innerhalb der Geste wirklich etwas abgespielt wird: ein stiller Ton.
+      const leer = kontext.createBufferSource();
+      leer.buffer = kontext.createBuffer(1, 1, 22050);
+      leer.connect(kontext.destination);
+      leer.start(0);
+    }
   } catch {
     // Browser ohne Web Audio: einfach still
   }
