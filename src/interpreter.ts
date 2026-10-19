@@ -10,6 +10,8 @@ export class NikiFehler extends Error {
   ) {
     super(message);
   }
+  /** Der Block, bei dem der Fehler passiert ist (vom Interpreter gesetzt). */
+  blockId?: string;
 }
 
 /** Ein Ausführungsschritt: die ID des Blocks, der gerade ausgeführt wurde. */
@@ -73,6 +75,16 @@ export class Interpreter {
   }
 
   private *anweisung(block: Element, tiefe: number): Generator<Schritt, void, void> {
+    try {
+      yield* this.anweisungOhneFehlerort(block, tiefe);
+    } catch (e) {
+      // innerster Block gewinnt: nur setzen, wenn noch keiner eingetragen ist
+      if (e instanceof NikiFehler && !e.blockId) e.blockId = block.getAttribute("id") ?? undefined;
+      throw e;
+    }
+  }
+
+  private *anweisungOhneFehlerort(block: Element, tiefe: number): Generator<Schritt, void, void> {
     const w = this.welt;
     const n = w.niki;
     const id = block.getAttribute("id") ?? "";

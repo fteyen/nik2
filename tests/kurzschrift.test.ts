@@ -39,3 +39,14 @@ describe("Kurzschrift", () => {
     expect(w.niki).toMatchObject({ x: 3, vorrat: 2 });
   });
 });
+
+describe("Kurzschrift mit Stellen", () => {
+  it("kennt für jeden Block seinen Textbereich", async () => {
+    const { zuKurzschriftMitStellen } = await import("../src/kurzschrift");
+    const xml = '<xml><block type="programm"><next><block type="vorwaerts" id="a"><next><block type="controls_repeat_ext" id="w"><value name="TIMES"><shadow type="math_number"><field name="NUM">2</field></shadow></value><statement name="DO"><block type="nimmauf" id="n"></block></statement></block></next></block></next></block></xml>';
+    const { text, stellen } = zuKurzschriftMitStellen(xml);
+    expect(text).toBe("gv wh 2 [na]");
+    const teil = (id: string) => text.slice(...stellen.get(id)!);
+    expect([teil("a"), teil("w"), teil("n")]).toEqual(["gv", "wh 2 [na]", "na"]);
+  });
+});

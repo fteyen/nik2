@@ -4,7 +4,7 @@ import { definiereBloecke, passeBlockTexteAn, werkzeugkasten } from "./blocks";
 import { Interpreter, NikiFehler, type Schritt } from "./interpreter";
 import { registriereKlappKnopf } from "./klappen";
 import { entsperreToene, setzeToene, tonAnstossen, tonHallo, tonAufnehmen, tonEntfernen, tonSetzen, tonZiel } from "./toene";
-import { KurzschriftFehler, vonKurzschrift, zuKurzschrift } from "./kurzschrift";
+import { KurzschriftFehler, vonKurzschrift, zuKurzschriftMitStellen } from "./kurzschrift";
 import { ladeLevelText, zeigeLevelwahl } from "./levelwahl";
 import { registriereToolbox, setzeImmerAnzeigen, toolboxPlugins } from "./toolbox";
 import { WeltAnsicht } from "./view";
@@ -168,6 +168,12 @@ function stoppe(): void {
   timer = undefined;
   lauf = null;
   workspace.highlightBlock(null);
+  markiereKurz(null);
+}
+
+/** Entfernt Warnungen von früheren Fehlern an den Blöcken. */
+function loescheWarnungen(): void {
+  for (const b of workspace.getAllBlocks(false)) if (b.getIcon(Blockly.icons.IconType.WARNING)) b.setWarningText(null);
 }
 
 // Nach einem Unfall wird das Level nach 5 Sekunden von selbst zurückgesetzt. Solange ist „Zum Anfang“
@@ -208,6 +214,7 @@ function zumAnfang(dauer = 0): void {
   welt = kopiereWelt(entwurf);
   ansicht.heile();
   ansicht.loescheSpur();
+  loescheWarnungen();
   leereKonsole();
   ansicht.zeichne(welt, dauer);
   zeigeVorrat();
@@ -217,6 +224,7 @@ function zumAnfang(dauer = 0): void {
 function einSchritt(): boolean {
   try {
     if (!lauf) {
+      loescheWarnungen();
       lauf = new Interpreter(programmXml(), welt).lauf();
       schritte = 0;
       aufgesammelt = 0;
@@ -233,11 +241,18 @@ function einSchritt(): boolean {
       return false;
     }
     workspace.highlightBlock(r.value);
+    markiereKurz(r.value);
     meldeSchritt(workspace.getBlockById(r.value)?.type);
     return true;
   } catch (e) {
     stoppe();
     zeichne();
+    // Den verursachenden Block und seinen Kurzbefehl mit einer Warnung kenntlich machen
+    if (e instanceof NikiFehler && e.blockId) {
+      workspace.getBlockById(e.blockId)?.setWarningText(`⚠ ${e.message}`);
+      workspace.highlightBlock(e.blockId);
+      markiereKurz(e.blockId, true);
+    }
     if (e instanceof NikiFehler && e.anstoss) {
       ansicht.anstossen();
       ansicht.beschaedige(welt, e.mauer);
@@ -589,11 +604,35 @@ neuKnopf.addEventListener("click", () => {
 // ersetzt das Programm. Esc verwirft die Eingabe.
 const kurzFeld = $<HTMLInputElement>("kurz");
 const kurzFehler = $<HTMLParagraphElement>("kurz-fehler");
+const kurzSpiegel = $<HTMLDivElement>("kurz-spiegel");
 let kurzGeaendert = false;
+let kurzStellen = new Map<string, [number, number]>();
 function zeigeKurzschrift(): void {
   if (kurzGeaendert) return;
-  kurzFeld.value = zuKurzschrift(programmXml());
+  const { text, stellen } = zuKurzschriftMitStellen(programmXml());
+  kurzFeld.value = text;
+  kurzStellen = stellen;
   kurzFehler.textContent = "";
+  markiereKurz(null);
+}
+
+/** Hebt im Kurzschrift-Feld den Befehl des gerade ausgeführten Blocks hervor (warnung: rot). */
+function markiereKurz(blockId: string | null, warnung = false): void {
+  const text = kurzFeld.value;
+  const stelle = blockId && !kurzGeaendert ? kurzStellen.get(blockId) : undefined;
+  kurzSpiegel.replaceChildren();
+  if (!stelle) return;
+  const [von, bis] = stelle;
+  const mark = document.createElement("mark");
+  if (warnung) mark.className = "warnung";
+  mark.textContent = text.slice(von, bis);
+  kurzSpiegel.append(text.slice(0, von), mark, text.slice(bis));
+  // hervorgehobenen Befehl ins Sichtfeld scrollen
+  const links = mark.offsetLeft - 12;
+  const rechts = mark.offsetLeft + mark.offsetWidth + 12;
+  if (links < kurzFeld.scrollLeft) kurzFeld.scrollLeft = links;
+  else if (rechts > kurzFeld.scrollLeft + kurzFeld.clientWidth) kurzFeld.scrollLeft = rechts - kurzFeld.clientWidth;
+  kurzSpiegel.scrollLeft = kurzFeld.scrollLeft;
 }
 function uebernimmKurzschrift(): void {
   try {
@@ -611,8 +650,10 @@ function uebernimmKurzschrift(): void {
 workspace.addChangeListener((e) => {
   if (!e.isUiEvent) zeigeKurzschrift();
 });
+kurzFeld.addEventListener("scroll", () => (kurzSpiegel.scrollLeft = kurzFeld.scrollLeft));
 kurzFeld.addEventListener("input", () => {
   kurzGeaendert = true;
+  markiereKurz(null);
   kurzFehler.textContent = "";
 });
 kurzFeld.addEventListener("keydown", (e) => {
