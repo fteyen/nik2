@@ -78,8 +78,7 @@ const blocklyDunkel = Blockly.Theme.defineTheme("nikiDunkel", {
 });
 function setzeThema(dunkel: boolean): void {
   document.documentElement.dataset.thema = dunkel ? "dunkel" : "hell";
-  themaKnopf.textContent = dunkel ? "☀ Hell" : "☾ Dunkel";
-  themaKnopf.setAttribute("aria-pressed", String(dunkel));
+  themaKnopf.setAttribute("aria-checked", String(dunkel));
   ansicht.setzeThema(dunkel);
   workspace.setTheme(dunkel ? blocklyDunkel : Blockly.Themes.Classic);
   merke("niki.thema", dunkel ? "dunkel" : "hell");
