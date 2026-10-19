@@ -236,6 +236,7 @@ function zeigeWerkzeugName(): void {
   const name = $("werkzeug-name");
   name.textContent = aktivesWerkzeug?.getAttribute("aria-label") ?? "kein Werkzeug";
   name.classList.toggle("leer", !aktivesWerkzeug);
+  svg.classList.toggle("mauer-zug", aktivesWerkzeug?.value === "mauer"); // beim Ziehen nicht scrollen
   if (!aktivesWerkzeug) ansicht.zeigeVorschau(null, "", welt);
 }
 function waehleWerkzeugAb(): void {
@@ -866,7 +867,35 @@ svg.addEventListener("pointerleave", () => {
 });
 
 
+// Mauern lassen sich auch ziehen: Gedrückt halten und über die Felder fahren. Das erste Feld entscheidet,
+// ob gesetzt oder entfernt wird; danach werden nur Felder geändert, die noch nicht so sind.
+let mauerZug: { setzen: boolean; besucht: Set<string> } | null = null;
+let klickVerbraucht = false;
+const mauerWerkzeug = () => (document.querySelector('input[name="werkzeug"]:checked') as HTMLInputElement | null)?.value === "mauer";
+function ziehMauer(feld: [number, number] | null): void {
+  if (!mauerZug || !feld || mauerZug.besucht.has(`${feld}`)) return;
+  mauerZug.besucht.add(`${feld}`);
+  if (entwurf.felder[feld[0]][feld[1]].mauer !== mauerZug.setzen) bearbeite(...feld);
+}
+svg.addEventListener("pointerdown", (ev) => {
+  klickVerbraucht = false;
+  const feld = ansicht.feldBei(ev.clientX, ev.clientY);
+  if (!feld || !mauerWerkzeug() || sperreFeld.checked || ev.button !== 0) return;
+  mauerZug = { setzen: !entwurf.felder[feld[0]][feld[1]].mauer, besucht: new Set() };
+  svg.setPointerCapture(ev.pointerId);
+  ziehMauer(feld);
+  klickVerbraucht = true; // das erste Feld ist schon erledigt, der folgende Klick ändert nichts mehr
+});
+svg.addEventListener("pointermove", (ev) => {
+  if (mauerZug) ziehMauer(ansicht.feldBei(ev.clientX, ev.clientY));
+});
+for (const ende of ["pointerup", "pointercancel"]) svg.addEventListener(ende, () => (mauerZug = null));
+
 svg.addEventListener("click", (ev) => {
+  if (klickVerbraucht) {
+    klickVerbraucht = false;
+    return;
+  }
   const feld = ansicht.feldBei(ev.clientX, ev.clientY);
   if (feld) {
     bearbeite(...feld);
