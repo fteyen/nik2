@@ -20,7 +20,8 @@ Lernprogramm „Niki der Roboter“ als Web-App, angelehnt an das Original [niki
 npm install
 npm run dev     # Entwicklungsserver auf http://localhost:5173
 npm test        # Tests
-npm run build   # statische Dateien in dist/, zählt die Buildnummer (buildnummer.txt, Schema yy.name) hoch
+npm run build      # statische Dateien in dist/ (Buildnummer bleibt)
+npm run build:neu  # wie build, zählt aber die Buildnummer (buildnummer.txt, Schema yy.name) hoch
 ```
 
 ## Aufbau
