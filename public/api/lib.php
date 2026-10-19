@@ -195,7 +195,7 @@ function geraetSchluessel(mixed $geraet): string
 
 // ---------- Statistik ----------
 
-const STATISTIK_LEER = ['level' => [], 'sekunden' => 0, 'bloecke' => 0, 'zahnraeder' => 0, 'meter' => 0];
+const STATISTIK_LEER = ['level' => [], 'sekunden' => 0, 'bloecke' => 0, 'zahnraeder' => 0, 'meter' => 0, 'bestzeiten' => []];
 
 function leseStatistik(?string $json): array
 {
@@ -207,6 +207,15 @@ function leseStatistik(?string $json): array
 function addiereStatistik(array $alt, mixed $neu): array
 {
     if (!is_array($neu)) return $alt;
+    // Bestzeiten (ms je Level): nur übernehmen, wenn schneller als die gespeicherte
+    if (isset($neu['bestzeiten']) && is_array($neu['bestzeiten'])) {
+        $beste = is_array($alt['bestzeiten'] ?? null) ? $alt['bestzeiten'] : [];
+        foreach ($neu['bestzeiten'] as $level => $ms) {
+            if (!is_string($level) || strlen($level) > 120 || !is_int($ms) || $ms < 500 || $ms > 86_400_000) continue;
+            if (!isset($beste[$level]) || $ms < (int) $beste[$level]) $beste[$level] = $ms;
+        }
+        $alt['bestzeiten'] = array_slice($beste, 0, 500, true);
+    }
     $grenzen = ['sekunden' => 86_400, 'bloecke' => 100_000, 'zahnraeder' => 100_000, 'meter' => 1_000_000];
     foreach ($grenzen as $feld => $max) {
         $wert = $neu[$feld] ?? 0;

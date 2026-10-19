@@ -2,6 +2,11 @@
 
 Buildnummer: yy.name, die Namen gehen alphabetisch von adam bis zoi und beginnen jedes Jahr neu (2026.10.a war der erste Build, also „adam“). Sie steht in der App unter Einstellungen → Info.
 
+## 26.cleo
+- Neue Spielfeldgröße „groß“: nur Spielfeld und Steuerung, mit Stoppuhr für das Spiel gegen die Zeit (Countdown, Vergleich mit letzter Zeit und Bestzeit).
+- Größen-Umschalter mit Fenster-Symbolen und zweizeiligem Hinweis.
+- Drei neue Beispiel-Level: Zeit-Tunnel Knick, Zickzack und Haken.
+
 ## 26.ben
 - Menüs schließen sich gegenseitig; Kurzschrift als ausklappbare Lasche, Markierung genau und fett.
 - iPad: Blockspalte ohne Scrollbalken mit Bewegungs-Symbol, Zahlenauswahl bei „wiederhole“, Meldungen beim Laufen über dem Spielfeld.

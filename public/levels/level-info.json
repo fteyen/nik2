@@ -4,6 +4,9 @@
     "Spielwiese.xml": { "aufgabe": "Beispiel", "ziel": "Baue dir eine eigene Welt und probiere die Anweisungen aus.", "bausteine": [], "quelle": "belegt" },
     "Spielwiese-Loesung.xml": { "aufgabe": "Beispiel", "ziel": "Gehe um das Hindernis, sammle die Zahnräder ein und erreiche das Ziel.", "bausteine": [], "idee": "gv gv na gv dl …", "quelle": "belegt" },
     "Spielwiese-Schleife.xml": { "aufgabe": "Beispiel", "ziel": "Sammle im Gang alle Zahnräder ein, bis du am Ziel bist.", "bausteine": ["Abfragen", "Wiederholschleife"], "idee": "whs (nicht ze?) [na gv]", "quelle": "belegt" },
+    "Zeit-Tunnel-Knick.xml": { "aufgabe": "Spiel gegen die Zeit", "ziel": "Sammle im Tunnel alle 4 Zahnräder ein und erreiche das Ziel, so schnell du kannst.", "bausteine": [], "quelle": "belegt" },
+    "Zeit-Tunnel-Zickzack.xml": { "aufgabe": "Spiel gegen die Zeit", "ziel": "Folge dem Zickzack-Tunnel, sammle alle 4 Zahnräder ein und erreiche das Ziel.", "bausteine": [], "quelle": "belegt" },
+    "Zeit-Tunnel-Haken.xml": { "aufgabe": "Spiel gegen die Zeit", "ziel": "Folge dem Haken nach unten, rechts und hoch, sammle alle 5 Zahnräder ein und erreiche das Ziel.", "bausteine": [], "quelle": "belegt" },
 
     "AB2/niki1.xml": { "aufgabe": "Kap. 2, Aufg. 1–2", "ziel": "Sammle die drei Zahnräder direkt vor dir ein.", "bausteine": [], "idee": "gv, na", "quelle": "belegt" },
     "AB2/niki2.xml": { "aufgabe": "Kap. 2, Aufg. 1–2", "ziel": "Sammle die Zahnräder ein, sie liegen auf jedem zweiten Feld.", "bausteine": [], "quelle": "belegt" },

@@ -10,6 +10,7 @@ Lernprogramm „Niki der Roboter“ als Web-App, angelehnt an das Original [niki
 - **Direkte Steuerung:** Niki mit Knöpfen, Steuerkreuz (iPad) oder Tastatur (W, A, S, D, E, Q) bewegen.
 - **Rückmeldung:** Konsole mit Meldungen und Statistik, Animationen und Töne, Ziel und empfohlene Bausteine je Level, Hinweis, ob die vorgesehenen Bausteine benutzt wurden.
 - **Level:** Auswahl mit Vorschaubildern und Filter nach Bausteinen, eigene Level und eigene Anweisungen speichern.
+- **Spiel gegen die Zeit:** Spielfeld groß mit Steuerung, Countdown und Stoppuhr, persönliche Bestzeit je Level.
 - **Gestaltung:** Dunkelmodus mit Scheinwerfer und Schatten, sechs Figuren, für iPad und Maus gebaut.
 - **Freiwilliger Benutzer:** Level, Anweisungen und Statistik auf dem eigenen Server, nur mit Vornamen, automatische Löschung nach 6 Monaten. Ohne Anmeldung bleibt alles im Browser.
 
