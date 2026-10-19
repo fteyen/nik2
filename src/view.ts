@@ -150,6 +150,22 @@ function riss(x: number, y: number): string {
 
 /** Zielfeld: sehr helle rote Fläche ohne Rand (dunkel: gedämpftes Rot), bleibt auch mit Münze oder Niki darauf erkennbar. */
 
+/** Rotes Kreuz: hier würde etwas entfernt. */
+function kreuz(x: number, y: number): string {
+  const a = X(x) + 11;
+  const b = X(y) + 11;
+  return `<path d="M${a} ${b} l18 18 M${a + 18} ${b} l-18 18" stroke="#d62828" stroke-width="4" stroke-linecap="round"/>`;
+}
+
+/** Gebogener Pfeil gegen den Uhrzeigersinn: ein Klick dreht Niki nach links. */
+function drehpfeil(x: number, y: number): string {
+  const cx = X(x) + ZELLE / 2;
+  const cy = X(y) + ZELLE / 2;
+  return `<path d="M${cx + 15} ${cy + 4} A15 15 0 1 1 ${cx + 4} ${cy - 15}" fill="none" stroke="#1f5fd6" stroke-width="3" stroke-linecap="round"/>
+    <path d="M${cx + 4} ${cy - 21} L${cx + 11} ${cy - 15} L${cx + 3} ${cy - 9} Z" fill="#1f5fd6"/>`;
+}
+
+
 function zielFlaeche(x: number, y: number): string {
   return `<rect x="${X(x) + 3}" y="${X(y) + 3}" width="34" height="34" rx="4" fill="${farben.ziel}"/>`;
 }
@@ -198,7 +214,9 @@ export class WeltAnsicht {
   private letzteWelt: Welt | null = null;
   private defsEl: SVGElement;
   private hover: SVGElement;
+  private vorschau: SVGElement;
   private blase: SVGElement;
+  private blasenTimer: number | undefined;
   private letzteRichtung = 0;
 
   constructor(private svg: SVGSVGElement) {
@@ -211,6 +229,7 @@ export class WeltAnsicht {
       <text y="-16" class="blase-text">Klick mich, dann drehe ich mich!</text>`);
     this.blase.classList.add("sprechblase");
     this.hover = el("rect", { width: ZELLE - 4, height: ZELLE - 4, rx: 5, class: "feld-hover" });
+    this.vorschau = el("g", { class: "vorschau" });
     this.figur = svgTeil(NIKI);
     this.figur.classList.add("niki-figur");
     this.niki = el("g", { class: "niki" });
@@ -221,7 +240,7 @@ export class WeltAnsicht {
       <rect x="${RAND - 1.5}" y="${RAND - 1.5}" width="${GROESSE * ZELLE + 3}" height="${GROESSE * ZELLE + 3}" rx="6" class="rahmen-innen"/>`;
     this.defsEl = el("defs");
     this.defsEl.innerHTML = defs();
-    svg.replaceChildren(this.defsEl, svgTeil(`<rect x="${RAND - 6}" y="${RAND - 6}" width="${GROESSE * ZELLE + 12}" height="${GROESSE * ZELLE + 12}" rx="12" class="boden" filter="url(#schatten)"/>${gitter()}`), this.felder, svgTeil(rahmen), this.hover, this.effekte, this.niki, this.nadeln, this.blase);
+    svg.replaceChildren(this.defsEl, svgTeil(`<rect x="${RAND - 6}" y="${RAND - 6}" width="${GROESSE * ZELLE + 12}" height="${GROESSE * ZELLE + 12}" rx="12" class="boden" filter="url(#schatten)"/>${gitter()}`), this.felder, svgTeil(rahmen), this.hover, this.vorschau, this.effekte, this.niki, this.nadeln, this.blase);
   }
 
   /** Rechnet einen Klick in Feldkoordinaten um, oder null außerhalb der Welt. */
@@ -310,11 +329,49 @@ export class WeltAnsicht {
     }
   }
 
+  /** Durchsichtige Vorschau dessen, was ein Klick mit dem Werkzeug auf dem Feld bewirken würde. */
+  zeigeVorschau(feld: [number, number] | null, werkzeug: string, w: Welt): void {
+    if (!feld) {
+      this.vorschau.innerHTML = "";
+      return;
+    }
+    const [x, y] = feld;
+    const f = w.felder[x][y];
+    const aufNiki = w.niki.x === x && w.niki.y === y;
+    const weg = (inhalt: string) => `<g class="vorschau-weg">${inhalt}${kreuz(x, y)}</g>`;
+    let s = "";
+    switch (werkzeug) {
+      case "mauer":
+        if (!aufNiki) s = f.mauer ? weg("") : mauer(x, y);
+        break;
+      case "scheibe":
+        if (!f.mauer) s = f.scheiben < 9 ? muenze(x, y, f.scheiben + 1) : "";
+        break;
+      case "loeschen":
+        if (f.scheiben > 0) s = weg("");
+        break;
+      case "ziel":
+        if (!f.mauer) s = f.ziel ? weg("") : zielFlaeche(x, y) + nadel(x, y, f.scheiben > 0 || aufNiki);
+        break;
+      case "niki":
+        if (!f.mauer && !aufNiki) {
+          s = `<g transform="translate(${X(x) + ZELLE / 2} ${X(y) + ZELLE / 2}) rotate(${90 * w.niki.richtung})">${NIKI}</g>`;
+        } else if (aufNiki) {
+          s = drehpfeil(x, y);
+        }
+        break;
+    }
+    this.vorschau.innerHTML = s;
+  }
+
   /** Maus berührt Niki: er kichert (lacht und wackelt) und zeigt den Tipp zum Drehen. */
   nikiBeruehrt(an: boolean, w: Welt, tipp = "Klick mich, dann drehe ich mich!"): void {
     this.blase.querySelector("text")!.textContent = tipp;
     this.figur.classList.toggle("gekitzelt", an);
     this.blase.classList.toggle("sichtbar", an);
+    window.clearTimeout(this.blasenTimer);
+    // Der Tipp verschwindet nach einigen Sekunden von selbst (erneut über Niki fahren zeigt ihn wieder).
+    if (an) this.blasenTimer = window.setTimeout(() => this.blase.classList.remove("sichtbar"), 3500);
     if (an) {
       // Blase über Niki, am Rand nach innen verschoben, damit sie nicht abgeschnitten wird
       const cx = Math.min(Math.max(X(w.niki.x) + ZELLE / 2, 116), BREITE - 116);
