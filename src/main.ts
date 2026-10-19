@@ -210,6 +210,7 @@ function setzeFigur(nr: number): void {
   merke("niki-figur", String(nr));
   $("figur-name").textContent = `${(FIGUREN[nr] ?? FIGUREN[0]).name} ›`;
   aktualisiereFavicon();
+  document.dispatchEvent(new Event("niki-figur")); // Avatar im Benutzer-Knopf neu einfärben
 }
 $("figur").addEventListener("click", () => {
   zeigeEinstellungen(false);
@@ -1498,6 +1499,10 @@ richteKontoEin({
   sichereAnweisungen,
   tauscheAnweisungen,
   schliesseEinstellungen: () => zeigeEinstellungen(false),
+  figurFarben: () => {
+    const f = FIGUREN[Number(lies("niki-figur") ?? 0)] ?? FIGUREN[0];
+    return [f.c0, f.c1, f.linie];
+  },
   zeigeDatenschutz: () => {
     infoDialog.showModal();
     $("datenschutz").scrollIntoView({ block: "start" });
