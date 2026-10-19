@@ -1,5 +1,5 @@
 <?php
-// Täglicher Cronjob (der Verwaltung des Webhostings → Cronjobs): löscht Benutzer, die sich 6 Monate nicht angemeldet haben,
+// Täglicher Cronjob (in der Verwaltung des Webhostings anlegen): löscht Benutzer, die sich 6 Monate nicht angemeldet haben,
 // samt ihrer Level, und alte Einträge der Anmeldesperre. Nur auf der Kommandozeile ausführbar,
 // über das Web ist die Datei per .htaccess gesperrt.
 declare(strict_types=1);
