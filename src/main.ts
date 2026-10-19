@@ -86,13 +86,30 @@ function setzeThema(dunkel: boolean): void {
 themaKnopf.addEventListener("click", () => setzeThema(document.documentElement.dataset.thema !== "dunkel"));
 setzeThema(lies("niki.thema") === "dunkel");
 
+// Einstellungen (Töne, Dunkelmodus, Figur) in einem Aufklappmenü; ein Klick daneben schließt es.
+const einstellungenKnopf = $<HTMLButtonElement>("einstellungen");
+const einstellungenMenue = $<HTMLDivElement>("einstellungen-menue");
+function zeigeEinstellungen(offen: boolean): void {
+  einstellungenMenue.hidden = !offen;
+  einstellungenKnopf.setAttribute("aria-expanded", String(offen));
+}
+einstellungenKnopf.addEventListener("click", (e) => {
+  e.stopPropagation();
+  zeigeEinstellungen(einstellungenMenue.hidden);
+});
+einstellungenMenue.addEventListener("click", (e) => e.stopPropagation());
+document.addEventListener("click", () => zeigeEinstellungen(false));
+document.addEventListener("keydown", (e) => e.key === "Escape" && zeigeEinstellungen(false));
+
 // Figurenwahl: sechs Roboter, die Wahl bleibt im Browser (gehört nicht zur Welt-Datei).
 const figurDialog = $<HTMLDialogElement>("figurwahl");
 function setzeFigur(nr: number): void {
   ansicht.setzeFigur(nr);
   merke("niki-figur", String(nr));
+  $("figur-name").textContent = `${(FIGUREN[nr] ?? FIGUREN[0]).name} ›`;
 }
 $("figur").addEventListener("click", () => {
+  zeigeEinstellungen(false);
   const raster = figurDialog.querySelector(".figurraster")!;
   const aktuell = Number(lies("niki-figur") ?? 0);
   raster.replaceChildren(
@@ -117,7 +134,12 @@ $("figur").addEventListener("click", () => {
 });
 figurDialog.querySelector(".schliessen")!.addEventListener("click", () => figurDialog.close());
 figurDialog.addEventListener("click", (e) => e.target === figurDialog && figurDialog.close());
-ansicht.setzeFigur(Number(lies("niki-figur") ?? 0) || 0);
+{
+  const gespeichert = Number(lies("niki-figur") ?? 0);
+  const nr = FIGUREN[gespeichert] ? gespeichert : 0;
+  ansicht.setzeFigur(nr);
+  $("figur-name").textContent = `${FIGUREN[nr].name} ›`;
+}
 
 const toeneFeld = $<HTMLInputElement>("toene");
 toeneFeld.checked = lies("niki.toene") !== "aus";

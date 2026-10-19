@@ -172,6 +172,19 @@ body.ohne-spielfeld #weltbereich { width: max-content; max-width: 340px; }
 #konsole li.tipp { border-left-color: #7fb0ff; font-style: italic; }
 #konsole li.begruessung { border-left-color: #f0ad4e; background: #fff6e5; color: #7a4b00; font-weight: 600; }
 #konsole li.statistik { border-left-color: #337ab7; background: #eaf2fb; color: #1f4f80; font-weight: 600; }
+/* Einstellungen-Menü */
+.einstellungen-liste { position: absolute; top: calc(100% + 4px); right: 0; z-index: 50; display: flex; flex-direction: column; gap: 2px; padding: 6px;
+  background: #fff; color: var(--text); border: 1px solid #d6dce6; border-radius: 10px; box-shadow: 0 8px 24px rgba(20, 40, 80, 0.15); min-width: 230px; }
+.einstellungen-liste[hidden] { display: none; }
+.einstellungen-liste .zeile { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; padding: 4px 10px; border-radius: 8px; }
+.einstellungen-liste .zeile:hover { background: #eaf2fb; }
+.einstellungen-liste input[type="checkbox"] { width: 20px; height: 20px; }
+.einstellungen-liste .figur-zeile { background: transparent; color: var(--text); border: 0; font: inherit; text-align: left; }
+.einstellungen-liste .figur-zeile:hover { transform: none; box-shadow: none; }
+#figur-name { color: #5a6578; }
+[data-thema="dunkel"] .einstellungen-liste { background: #2c3750; border-color: #3d4a66; }
+[data-thema="dunkel"] .einstellungen-liste .zeile:hover { background: #3a4764; }
+[data-thema="dunkel"] #figur-name { color: #b4bfd4; }
 /* Öffnen-Menü */
 .menue { position: relative; }
 #oeffnen-menue { position: absolute; top: calc(100% + 4px); left: 0; z-index: 50; display: flex; flex-direction: column; gap: 2px; padding: 6px;
