@@ -54,8 +54,8 @@ class NikiFlyout extends ContinuousFlyout {
     return 1;
   }
 
-  /** Jede Kategorie-Überschrift wird zum farbigen Etikett mit dem Namen, rechts daneben läuft eine dünne Linie
-   *  in derselben Farbe bis zum Rand der Blockauswahl. */
+  /** Trenner zwischen den Kategorien (Variante B): der Name in Kategoriefarbe mittig zwischen zwei feinen Linien,
+   *  davor ein Farbpunkt. Die Großbuchstaben werden nach ihrer Versalhöhe mittig ausgerichtet. */
   override show(inhalt: Blockly.utils.toolbox.FlyoutDefinition | string): void {
     super.show(inhalt);
     const breite = this.getWidth();
@@ -68,33 +68,50 @@ class NikiFlyout extends ContinuousFlyout {
       const text = root.querySelector<SVGTextElement>(".blocklyFlyoutLabelText");
       if (!text) continue;
       text.textContent = kategorie.name.toUpperCase();
-      // Platz links für die Rundung des Etiketts
       text.setAttribute("text-anchor", "start");
-      text.setAttribute("x", "10");
-      // Lange Namen (z. B. EIGENE ANWEISUNGEN) werden kleiner, damit das Etikett in die Blockauswahl passt.
-      const platz = breite - 2 * label.getPosition().x - 32;
+      // Schriftfarbe: dunkler Ton der Kategorie im Hellen, heller Ton im Dunkelmodus (siehe style.css)
+      const [hell, dunkel] = TRENNER_FARBEN[kategorie.name] ?? [mische(kategorie.colour, "#000000", 0.3), mische(kategorie.colour, "#ffffff", 0.45)];
+      text.style.setProperty("--trenner-hell", hell);
+      text.style.setProperty("--trenner-dunkel", dunkel);
+      const x = label.getPosition().x;
+      const nutzbar = breite - 2 * x; // Breite innerhalb der Blockauswahl
+      let groesse = 11;
+      text.style.setProperty("font-size", `${groesse}px`, "important");
       let box = text.getBBox();
+      const platz = nutzbar - 60; // Punkt und kurze Linien müssen daneben passen
       if (box.width > platz) {
-        text.style.setProperty("font-size", `${Math.max(8, (11 * platz) / box.width)}px`, "important");
+        groesse = Math.max(8, (11 * platz) / box.width);
+        text.style.setProperty("font-size", `${groesse}px`, "important");
         box = text.getBBox();
       }
       const mitte = label.height / 2;
-      const pille = Blockly.utils.dom.createSvgElement(
-        "rect",
-        { x: box.x - 10, y: mitte - 9, width: box.width + 20, height: 18, rx: 9, fill: kategorie.colour, class: "nikiEtikett" },
-        root,
-      );
-      root.insertBefore(pille, text);
-      const x = label.getPosition().x;
-      const linieAb = box.x + box.width + 18;
-      const linieBis = Math.max(linieAb + 10, breite - 2 * x);
-      Blockly.utils.dom.createSvgElement(
-        "line",
-        { x1: linieAb, y1: mitte, x2: linieBis, y2: mitte, stroke: kategorie.colour, class: "nikiTrennlinie" },
-        root,
-      );
+      const gruppe = 16 + box.width; // Punkt (7) + Abstand (9) + Text
+      const x0 = (nutzbar - gruppe) / 2;
+      text.setAttribute("x", String(x0 + 16));
+      text.setAttribute("y", String(mitte + groesse * 0.36)); // Grundlinie = Mitte + halbe Versalhöhe
+      const linie = (x1: number, x2: number) =>
+        x2 > x1 + 2 &&
+        Blockly.utils.dom.createSvgElement("line", { x1, y1: mitte, x2, y2: mitte, stroke: kategorie.colour, class: "nikiTrennlinie" }, root);
+      linie(10, x0 - 7);
+      linie(x0 + gruppe + 7, nutzbar - 10);
+      Blockly.utils.dom.createSvgElement("circle", { cx: x0 + 3.5, cy: mitte, r: 3.5, fill: kategorie.colour, class: "nikiPunkt" }, root);
     }
   }
+}
+
+/** Schriftfarbe der Trenner [hell, dunkel] laut Entwurf; sonst aus der Kategoriefarbe gemischt. */
+const TRENNER_FARBEN: Record<string, [string, string]> = {
+  Anweisungen: ["#b86e0c", "#ffc06a"],
+  Abfragen: ["#3d5f82", "#a9c4e2"],
+  Verzweigungen: ["#3d5f82", "#a9c4e2"],
+  Schleifen: ["#3b7d3b", "#98d898"],
+};
+
+/** Mischt zwei Farben (#rrggbb); anteil = Anteil der zweiten Farbe. */
+function mische(a: string, b: string, anteil: number): string {
+  const teile = (f: string) => [1, 3, 5].map((i) => parseInt(f.slice(i, i + 2), 16));
+  const [x, y] = [teile(a), teile(b)];
+  return `#${x.map((v, i) => Math.round(v + (y[i] - v) * anteil).toString(16).padStart(2, "0")).join("")}`;
 }
 
 export function registriereToolbox(): void {
