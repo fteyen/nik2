@@ -11,28 +11,28 @@
     <header>
       <h1>Niki</h1>
       <div class="gruppe datei">
-        <button id="neu">Neue Welt</button>
+        <button id="neu" title="Neue Welt" aria-label="Neue Welt"><span class="sym" aria-hidden="true">✚</span><span class="btn-text">Neue Welt</span></button>
         <div class="menue">
-          <button id="oeffnen" aria-haspopup="menu" aria-expanded="false">Öffnen ▾</button>
+          <button id="oeffnen" aria-haspopup="menu" aria-expanded="false" title="Öffnen" aria-label="Öffnen"><span class="sym" aria-hidden="true">📂</span><span class="btn-text">Öffnen</span> ▾</button>
           <div id="oeffnen-menue" role="menu" hidden>
             <button id="oeffnen-level" role="menuitem">Level auswählen …</button>
             <button id="oeffnen-rechner" role="menuitem">Vom Rechner öffnen …</button>
           </div>
         </div>
-        <button id="sichern">Sichern</button>
+        <button id="sichern" title="Sichern" aria-label="Sichern"><span class="sym" aria-hidden="true">💾</span><span class="btn-text">Sichern</span></button>
         <input id="datei" type="file" accept=".xml,text/xml" hidden />
       </div>
       <div class="gruppe steuerung">
-        <button id="ausfuehren">▶ Ausführen</button>
-        <button id="schritt">Schritt</button>
-        <button id="stopp">■ Stopp</button>
-        <button id="anfang">Zum Anfang</button>
-        <button id="anfang-zurueck" class="anfang-zurueck" type="button" hidden>↶ Rückgängig</button>
-        <button id="bleiben" class="bleiben" type="button" hidden title="Nicht automatisch zurücksetzen, der Zustand bleibt">✕ Hier bleiben</button>
-        <label>Tempo <input id="tempo" type="range" min="0" max="10" value="3" /> <output id="tempo-wert" for="tempo">3</output></label>
+        <button id="ausfuehren" title="Ausführen" aria-label="Ausführen"><span class="sym" aria-hidden="true">▶</span><span class="btn-text">Ausführen</span></button>
+        <button id="schritt" title="Schritt" aria-label="Schritt"><span class="sym" aria-hidden="true">⏯</span><span class="btn-text">Schritt</span></button>
+        <button id="stopp" title="Stopp" aria-label="Stopp"><span class="sym" aria-hidden="true">■</span><span class="btn-text">Stopp</span></button>
+        <button id="anfang" title="Zum Anfang" aria-label="Zum Anfang"><span class="sym" aria-hidden="true">⏮</span><span class="btn-text">Zum Anfang</span></button>
+        <button id="anfang-zurueck" class="anfang-zurueck immer-text" type="button" hidden><span class="sym">↶</span><span class="btn-text">Rückgängig</span></button>
+        <button id="bleiben" class="bleiben immer-text" type="button" hidden title="Nicht automatisch zurücksetzen, der Zustand bleibt"><span class="sym">✕</span><span class="btn-text">Hier bleiben</span></button>
+        <label class="tempo" title="Tempo"><span class="sym" aria-hidden="true">🐢</span><input id="tempo" type="range" min="0" max="10" value="3" aria-label="Tempo" /><output id="tempo-wert" for="tempo">3</output></label>
       </div>
       <div class="gruppe einstellungen menue">
-        <button id="einstellungen" type="button" aria-haspopup="true" aria-expanded="false">⚙ Einstellungen ▾</button>
+        <button id="einstellungen" type="button" aria-haspopup="true" aria-expanded="false" title="Einstellungen" aria-label="Einstellungen"><span class="sym" aria-hidden="true">⚙</span><span class="btn-text">Einstellungen</span> ▾</button>
         <div id="einstellungen-menue" class="einstellungen-liste" hidden>
           <label class="zeile"><span>Töne</span><input id="toene" type="checkbox" checked /></label>
           <div class="zeile"><span>Dunkelmodus</span>
@@ -74,12 +74,13 @@
           </span>
         </div>
         <div class="werkzeuge" role="radiogroup" aria-label="Werkzeug">
-          <label><input type="radio" name="werkzeug" value="niki" checked /> Niki</label>
-          <label><input type="radio" name="werkzeug" value="mauer" /> Mauer</label>
-          <label><input type="radio" name="werkzeug" value="scheibe" /> Zahnrad</label>
-          <label><input type="radio" name="werkzeug" value="loeschen" /> Zahnrad löschen</label>
-          <label><input type="radio" name="werkzeug" value="ziel" /> Ziel</label>
-          <label><input type="radio" name="werkzeug" value="markieren" /> Feld markieren</label>
+          <label title="Niki"><input type="radio" name="werkzeug" value="niki" aria-label="Niki" checked /><span class="sym" aria-hidden="true">🤖</span></label>
+          <label title="Mauer"><input type="radio" name="werkzeug" value="mauer" aria-label="Mauer" /><span class="sym" aria-hidden="true">🧱</span></label>
+          <label title="Zahnrad"><input type="radio" name="werkzeug" value="scheibe" aria-label="Zahnrad" /><span class="sym" aria-hidden="true">⚙️</span></label>
+          <label title="Zahnrad löschen"><input type="radio" name="werkzeug" value="loeschen" aria-label="Zahnrad löschen" /><span class="sym" aria-hidden="true">🚫</span></label>
+          <label title="Ziel"><input type="radio" name="werkzeug" value="ziel" aria-label="Ziel" /><span class="sym" aria-hidden="true">📍</span></label>
+          <label title="Feld markieren"><input type="radio" name="werkzeug" value="markieren" aria-label="Feld markieren" /><span class="sym" aria-hidden="true">🟩</span></label>
+          <span id="werkzeug-name" class="werkzeug-name">Niki</span>
         </div>
         <svg id="welt" aria-label="Welt"></svg>
         <ol id="konsole" aria-live="polite" aria-label="Konsole"></ol>
