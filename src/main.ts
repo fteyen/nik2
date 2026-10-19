@@ -410,9 +410,11 @@ function bearbeite(x: number, y: number): void {
   const vorher = { ...f };
   const nikiVorher = { ...s };
   let altesZiel: [number, number] | null = null;
+  // Auf Nikis Startfeld steht nur Niki: keine Mauer, keine Münzen, kein Ziel.
+  const startfeld = s.x === x && s.y === y;
   switch (werkzeug) {
     case "niki":
-      if (f.mauer) return ungueltig(x, y);
+      if (!startfeld && (f.mauer || f.scheiben > 0 || f.ziel)) return ungueltig(x, y);
       // Klick auf Niki dreht ihn, sonst wird er versetzt.
       if (s.x === x && s.y === y) s.richtung = linksVon(s.richtung);
       else Object.assign(s, { x, y });
@@ -424,7 +426,7 @@ function bearbeite(x: number, y: number): void {
       break;
     case "scheibe":
       // Auf Mauern und dem Ziel liegen keine Münzen.
-      if (f.mauer || f.ziel || f.scheiben >= 9) return ungueltig(x, y);
+      if (f.mauer || f.ziel || startfeld || f.scheiben >= 9) return ungueltig(x, y);
       f.scheiben++;
       break;
     case "loeschen":
@@ -434,7 +436,7 @@ function bearbeite(x: number, y: number): void {
       if (!f.mauer) f.markiert = !f.markiert;
       break;
     case "ziel":
-      if (f.mauer) break;
+      if (f.mauer || (startfeld && !f.ziel)) return ungueltig(x, y);
       if (!f.ziel) {
         // Es gibt nur ein Ziel: ein neues ersetzt das alte.
         entwurf.felder.forEach((spalte, zx) =>
