@@ -255,6 +255,7 @@ figurDialog.querySelector(".schliessen")!.addEventListener("click", () => figurD
 // Info-Seite. Die E-Mail-Adresse steht nicht im Seitentext: Sie wird erst auf Klick aus Teilen
 // zusammengesetzt, damit Webcrawler sie nicht einsammeln.
 const infoDialog = $<HTMLDialogElement>("infoseite");
+$("buildnummer").textContent = __BUILDNUMMER__;
 $("info").addEventListener("click", () => {
   zeigeEinstellungen(false);
   infoDialog.showModal();
