@@ -58,13 +58,14 @@ export function richteKontoEin(u: KontoUmgebung): void {
   };
   knopf.addEventListener("click", (e) => {
     e.stopPropagation();
-    u.schliesseEinstellungen();
-    zeigeMenue(menue.hidden);
+    const auf = menue.hidden;
+    if (auf) document.dispatchEvent(new CustomEvent("menue-auf", { detail: "konto" }));
+    zeigeMenue(auf);
   });
+  document.addEventListener("menue-auf", (e) => (e as CustomEvent).detail !== "konto" && zeigeMenue(false));
   menue.addEventListener("click", (e) => e.stopPropagation());
   document.addEventListener("click", () => zeigeMenue(false));
   document.addEventListener("keydown", (e) => e.key === "Escape" && zeigeMenue(false));
-  $("einstellungen").addEventListener("click", () => zeigeMenue(false));
 
   /** Avatar: angemeldet der Anfangsbuchstabe auf den Farben der gewählten Figur, sonst ein allgemeiner Benutzer. */
   function zeigeAvatar(): void {
@@ -480,10 +481,11 @@ export function richteKontoEin(u: KontoUmgebung): void {
   };
   sichernKnopf.addEventListener("click", (e) => {
     e.stopPropagation();
-    const oeffnen = sichernMenue.hidden;
-    document.body.click(); // andere Menüs schließen
-    zeigeSichernMenue(oeffnen);
+    const auf = sichernMenue.hidden;
+    if (auf) document.dispatchEvent(new CustomEvent("menue-auf", { detail: "sichern" }));
+    zeigeSichernMenue(auf);
   });
+  document.addEventListener("menue-auf", (e) => (e as CustomEvent).detail !== "sichern" && zeigeSichernMenue(false));
   document.addEventListener("click", () => zeigeSichernMenue(false));
   document.addEventListener("keydown", (e) => e.key === "Escape" && zeigeSichernMenue(false));
   $("sichern-datei").addEventListener("click", () => u.herunterladen());

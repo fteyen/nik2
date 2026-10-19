@@ -197,10 +197,17 @@ function zeigeEinstellungen(offen: boolean): void {
   einstellungenMenue.hidden = !offen;
   einstellungenKnopf.setAttribute("aria-expanded", String(offen));
 }
+/** Öffnet sich ein Menü, schließen sich alle anderen (auch auf dem iPad, wo Klicks nicht durchgereicht werden). */
+function meldeMenueAuf(name: string): void {
+  document.dispatchEvent(new CustomEvent("menue-auf", { detail: name }));
+}
 einstellungenKnopf.addEventListener("click", (e) => {
   e.stopPropagation();
-  zeigeEinstellungen(einstellungenMenue.hidden);
+  const auf = einstellungenMenue.hidden;
+  if (auf) meldeMenueAuf("einstellungen");
+  zeigeEinstellungen(auf);
 });
+document.addEventListener("menue-auf", (e) => (e as CustomEvent).detail !== "einstellungen" && zeigeEinstellungen(false));
 einstellungenMenue.addEventListener("click", (e) => e.stopPropagation());
 document.addEventListener("click", () => zeigeEinstellungen(false));
 document.addEventListener("keydown", (e) => e.key === "Escape" && zeigeEinstellungen(false));
@@ -328,6 +335,124 @@ for (const label of document.querySelectorAll<HTMLElement>(".blocklyToolboxCateg
   if (kurz) label.dataset.kurz = kurz;
 }
 $("immer-label").title = "Blöcke immer anzeigen";
+
+// Kurzschrift-Lasche: klappt die Zeile auf und zu, gemerkt pro Gerät (Standard: eingeklappt)
+{
+  const zeile = $("kurzschrift");
+  const lasche = $<HTMLButtonElement>("kurz-lasche");
+  const setze = (offen: boolean) => {
+    zeile.classList.toggle("zu", !offen);
+    lasche.setAttribute("aria-expanded", String(offen));
+    lasche.querySelector(".kurz-pfeil")!.textContent = offen ? "▾" : "▴";
+    merke("niki.kurzschrift", offen ? "auf" : "zu");
+    Blockly.svgResize(workspace);
+  };
+  lasche.addEventListener("click", () => {
+    const offen = zeile.classList.contains("zu");
+    setze(offen);
+    if (offen) kurzFeld.focus();
+  });
+  setze(lies("niki.kurzschrift") === "auf");
+  // links neben der Blockauswahl, über der Programmfläche
+  const lageLasche = () => {
+    const tb = workspace.getToolbox() as unknown as { getWidth(): number; getFlyout(): { getWidth(): number } } | null;
+    const links = tb ? tb.getWidth() + tb.getFlyout().getWidth() + 8 : 8;
+    zeile.style.setProperty("--lasche-links", `${links}px`);
+  };
+  lageLasche();
+  window.addEventListener("resize", lageLasche);
+  window.setTimeout(lageLasche, 500);
+}
+
+// Touch: Tippen auf eine Zahl im Block öffnet eine Auswahl (1–12) und ein Feld mit Zahlentastatur statt der Buchstabentastatur.
+{
+  const feldNummer = Blockly.FieldNumber.prototype as unknown as { showEditor_: (e?: Event, leise?: boolean) => void };
+  const original = feldNummer.showEditor_;
+  feldNummer.showEditor_ = function (this: Blockly.FieldNumber, e?: Event, leise?: boolean) {
+    if (!matchMedia("(pointer: coarse)").matches) return original.call(this, e, leise);
+    zeigeZahlwahl(this);
+  };
+}
+function zeigeZahlwahl(feld: Blockly.FieldNumber): void {
+  document.querySelector(".zahlwahl")?.remove();
+  const wahl = document.createElement("div");
+  wahl.className = "zahlwahl";
+  const fertig = (wert: number) => {
+    if (Number.isFinite(wert) && wert >= 0) feld.setValue(Math.min(999, Math.round(wert)));
+    schliesse();
+  };
+  for (let n = 1; n <= 12; n++) {
+    const k = document.createElement("button");
+    k.type = "button";
+    k.textContent = String(n);
+    k.addEventListener("click", () => fertig(n));
+    wahl.append(k);
+  }
+  const zeile = document.createElement("div");
+  zeile.className = "zahl-eingabe";
+  const eingabe = document.createElement("input");
+  eingabe.type = "text";
+  eingabe.inputMode = "numeric";
+  eingabe.pattern = "[0-9]*";
+  eingabe.placeholder = String(feld.getValue() ?? "");
+  eingabe.setAttribute("aria-label", "Anzahl eingeben");
+  const ok = document.createElement("button");
+  ok.type = "button";
+  ok.className = "zahl-ok";
+  ok.textContent = "OK";
+  ok.addEventListener("click", () => fertig(Number(eingabe.value || feld.getValue())));
+  eingabe.addEventListener("keydown", (e) => e.key === "Enter" && fertig(Number(eingabe.value || feld.getValue())));
+  zeile.append(eingabe, ok);
+  wahl.append(zeile);
+  document.body.append(wahl);
+  const r = feld.getSvgRoot()?.getBoundingClientRect();
+  const b = wahl.getBoundingClientRect();
+  const links = Math.max(8, Math.min(innerWidth - b.width - 8, (r?.left ?? 100) - 8));
+  const oben = (r?.bottom ?? 100) + 8 + b.height > innerHeight ? Math.max(8, (r?.top ?? 100) - b.height - 8) : (r?.bottom ?? 100) + 8;
+  wahl.style.left = `${links}px`;
+  wahl.style.top = `${oben}px`;
+  const draussen = (e: PointerEvent) => !wahl.contains(e.target as Node) && schliesse();
+  const taste = (e: KeyboardEvent) => e.key === "Escape" && schliesse();
+  function schliesse(): void {
+    wahl.remove();
+    document.removeEventListener("pointerdown", draussen, true);
+    document.removeEventListener("keydown", taste);
+  }
+  window.setTimeout(() => {
+    document.addEventListener("pointerdown", draussen, true);
+    document.addEventListener("keydown", taste);
+  }, 0);
+}
+
+// Touch: Wischt man in der Blockspalte oder im Programm, zeigt ein Kreuz mit Pfeilen, dass sich der Inhalt bewegt.
+{
+  const hinweis = document.createElement("div");
+  hinweis.className = "bewegen-hinweis";
+  hinweis.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></svg>';
+  document.body.append(hinweis);
+  let start: { x: number; y: number; id: number } | null = null;
+  let aufBlock = false;
+  const programmFlaeche = $("programm");
+  programmFlaeche.addEventListener("pointerdown", (e) => {
+    if (e.pointerType !== "touch") return;
+    start = { x: e.clientX, y: e.clientY, id: e.pointerId };
+    // Wird ein Block gezogen, kein Hinweis (nur beim Verschieben des Inhalts)
+    aufBlock = !!(e.target as Element).closest(".blocklyDraggable");
+  }, true);
+  window.addEventListener("pointermove", (e) => {
+    if (!start || e.pointerId !== start.id || aufBlock) return;
+    if (Math.hypot(e.clientX - start.x, e.clientY - start.y) < 10) return;
+    hinweis.style.left = `${e.clientX}px`;
+    hinweis.style.top = `${e.clientY - 60}px`;
+    hinweis.classList.add("sichtbar");
+  }, true);
+  const ende = () => {
+    start = null;
+    hinweis.classList.remove("sichtbar");
+  };
+  window.addEventListener("pointerup", ende, true);
+  window.addEventListener("pointercancel", ende, true);
+}
 Blockly.svgResize(workspace); // Breite der Kategorienspalte neu messen
 // Klicks auf das Häkchen sollen die Kategorienleiste nicht erreichen (sie würde sonst die Auswahl schließen).
 $("immer-label").addEventListener("pointerdown", (e) => e.stopPropagation());
@@ -702,6 +827,7 @@ document.addEventListener("keydown", (e) => {
 
 function sperreDirekt(): void {
   const gesperrt = timer !== undefined || lauf !== null;
+  document.body.classList.toggle("programm-laeuft", gesperrt); // iPad: Meldungen über den Spielfeld-Knöpfen
   for (const k of document.querySelectorAll<HTMLButtonElement>(".direkt-knopf")) k.disabled = gesperrt;
 }
 
@@ -1335,8 +1461,10 @@ function zeigeKurzschrift(): void {
 function markiereKurz(blockId: string | null, warnung = false): void {
   const text = kurzFeld.value;
   const stelle = blockId && !kurzGeaendert ? kurzStellen.get(blockId) : undefined;
-  kurzSpiegel.replaceChildren();
+  kurzSpiegel.replaceChildren(text); // der Spiegel zeigt immer den ganzen Text
+  kurzSpiegel.scrollLeft = kurzFeld.scrollLeft;
   if (!stelle) return;
+  kurzSpiegel.replaceChildren();
   const [von, bis] = stelle;
   const mark = document.createElement("mark");
   if (warnung) mark.className = "warnung";
@@ -1421,8 +1549,11 @@ function zeigeMenue(offen: boolean): void {
 }
 oeffnenKnopf.addEventListener("click", (e) => {
   e.stopPropagation();
-  zeigeMenue(oeffnenMenue.hidden);
+  const auf = oeffnenMenue.hidden;
+  if (auf) meldeMenueAuf("oeffnen");
+  zeigeMenue(auf);
 });
+document.addEventListener("menue-auf", (e) => (e as CustomEvent).detail !== "oeffnen" && zeigeMenue(false));
 document.addEventListener("click", () => zeigeMenue(false));
 document.addEventListener("keydown", (e) => e.key === "Escape" && zeigeMenue(false));
 $("oeffnen-rechner").addEventListener("click", () => $("datei").click());
