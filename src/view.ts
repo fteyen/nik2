@@ -323,6 +323,21 @@ function gitter(): string {
 }
 
 /** Bild einer Figur für die Auswahl: groß nach Osten, darunter klein in alle vier Richtungen. */
+/** Favicon passend zur gewählten Figur und zum Modus: die Figur von oben, auf Gold (hell) oder Nachtblau (dunkel). */
+export function faviconSvg(nr: number, dunkel: boolean): string {
+  // Ohne die Zustände (Schlaf, Lachen, Schaden) und ohne Scheinwerfer, die sonst per CSS ausgeblendet sind.
+  const figur = figurMarkup(nr, "k")
+    .replace(/<path class="scheinwerfer"[^>]*\/>/, "")
+    .replace(/<path class="niki-schlaf"[^>]*\/>/, "")
+    .replace(/<g class="niki-lachen"[\s\S]*?<\/g>/, "")
+    .replace(/<g class="niki-schaden">[\s\S]*?<\/g>/, "");
+  // Hell: Gold hinter blauen Figuren, Hellblau hinter den warmen Farben; dunkel: Nachtblau mit goldenem Rand.
+  const [grund, rand] = dunkel ? ["#232c40", "#ffd45c"] : BLAUE_FIGUREN.includes(nr) ? ["#ffd45c", "#e09a10"] : ["#dbe8ff", "#3a7bf0"];
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs>${koerperVerlauf("k", nr)}</defs>
+<rect width="64" height="64" rx="14" fill="${grund}"/><rect x="2.5" y="2.5" width="59" height="59" rx="12" fill="none" stroke="${rand}" stroke-width="3"/>
+<g transform="translate(29 32) scale(1.4)">${figur}</g></svg>`;
+}
+
 export function figurBild(nr: number): SVGSVGElement {
   const svg = document.createElementNS(NS, "svg") as SVGSVGElement;
   svg.setAttribute("viewBox", "0 0 200 150");

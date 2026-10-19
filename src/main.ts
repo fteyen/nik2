@@ -7,7 +7,7 @@ import { entsperreToene, setzeToene, tonUngueltig, tonAnstossen, tonHallo, tonAu
 import { KurzschriftFehler, vonKurzschrift, zuKurzschriftMitStellen } from "./kurzschrift";
 import { ladeLevelText, zeigeLevelwahl, ladeLevelInfo, type Baustein, type LevelInfo } from "./levelwahl";
 import { registriereToolbox, setzeImmerAnzeigen, toolboxPlugins } from "./toolbox";
-import { figurBild, FIGUREN, WeltAnsicht } from "./view";
+import { figurBild, FIGUREN, WeltAnsicht, faviconSvg } from "./view";
 import { type Feld, GROESSE, kopiereWelt, leereWelt, linksVon, MAX_VORRAT, type NikiZustand, type Welt } from "./world";
 import { leseWeltDatei, schreibeWeltDatei } from "./worldFile";
 
@@ -169,6 +169,16 @@ function setzeThema(dunkel: boolean): void {
   ansicht.setzeThema(dunkel);
   workspace.setTheme(dunkel ? blocklyDunkel : Blockly.Themes.Classic);
   merke("niki.thema", dunkel ? "dunkel" : "hell");
+  aktualisiereFavicon();
+}
+
+/** Favicon und Logo zeigen die gewählte Figur im aktuellen Modus. */
+function aktualisiereFavicon(): void {
+  const nr = Number(lies("niki-figur") ?? 0) || 0;
+  const url = `data:image/svg+xml,${encodeURIComponent(faviconSvg(nr, document.documentElement.dataset.thema === "dunkel"))}`;
+  for (const link of document.querySelectorAll<HTMLLinkElement>('link[rel="icon"], link[rel="apple-touch-icon"]')) link.href = url;
+  const logo = document.querySelector<HTMLImageElement>("header h1.marke img");
+  if (logo) logo.src = url;
 }
 themaKnopf.addEventListener("click", () => setzeThema(document.documentElement.dataset.thema !== "dunkel"));
 setzeThema(lies("niki.thema") === "dunkel");
@@ -194,6 +204,7 @@ function setzeFigur(nr: number): void {
   ansicht.setzeFigur(nr);
   merke("niki-figur", String(nr));
   $("figur-name").textContent = `${(FIGUREN[nr] ?? FIGUREN[0]).name} ›`;
+  aktualisiereFavicon();
 }
 $("figur").addEventListener("click", () => {
   zeigeEinstellungen(false);
