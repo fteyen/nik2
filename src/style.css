@@ -343,5 +343,27 @@ body.ohne-spielfeld #weltbereich { width: max-content; max-width: 340px; }
 [data-thema="dunkel"] .levelkarte { background: #232c40; color: var(--text); border-color: #3d4a66; }
 [data-thema="dunkel"] .levelkarte:hover { background: #2f3b56; }
 [data-thema="dunkel"] .levelkopf .schliessen { color: var(--text); }
-.thema { background: #4a5670; border-color: #3a4560; }
-[data-thema="dunkel"] .thema { background: #f0c75e; border-color: #c9a03b; color: #232c40; }
+/* Hell/Dunkel-Schalter: der Knopf gleitet zur anderen Seite, dabei dreht sich die Sonne zum Mond */
+.thema-schalter { padding: 3px; border-radius: 999px; background: #cfe3ff; border: 1px solid #9dbfe8; }
+.thema-schalter:hover, .thema-schalter:active { background: #bcd6fb; }
+.thema-schalter .spur { display: block; position: relative; width: 52px; height: 26px; }
+.thema-schalter .schieber { position: absolute; top: 0; left: 0; width: 26px; height: 26px; border-radius: 50%; background: #ffd84d;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3); display: grid; place-items: center; transition: transform 0.45s cubic-bezier(.5, 1.6, .5, 1), background 0.45s; }
+.thema-schalter .sonne, .thema-schalter .mond { grid-area: 1 / 1; font-size: 16px; line-height: 1; color: #b36b00; transition: opacity 0.3s, transform 0.45s; }
+.thema-schalter .mond { opacity: 0; transform: rotate(-90deg) scale(0.5); color: #e8eefc; }
+[data-thema="dunkel"] .thema-schalter { background: #1b2234; border-color: #3d4a66; }
+[data-thema="dunkel"] .thema-schalter .schieber { transform: translateX(26px) rotate(360deg); background: #5a6b92; }
+[data-thema="dunkel"] .thema-schalter .sonne { opacity: 0; transform: rotate(90deg) scale(0.5); }
+[data-thema="dunkel"] .thema-schalter .mond { opacity: 1; transform: none; }
+
+/* Alle Knöpfe und Schalter reagieren beim Darüberfahren (Maus) bzw. beim Antippen (iPad) */
+button, .umschalter label, .werkzeuge label, header label, #immer-label, .levelkarte {
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease, filter 0.15s ease;
+}
+@media (hover: hover) {
+  button:hover { transform: translateY(-1px); box-shadow: 0 3px 8px rgba(20, 40, 80, 0.22); }
+  .umschalter label:hover, .werkzeuge label:hover, header label:hover, #immer-label:hover { filter: brightness(1.08); transform: translateY(-1px); }
+  .levelkarte:hover { transform: translateY(-3px); box-shadow: 0 8px 18px rgba(20, 40, 80, 0.18); }
+  .thema-schalter:hover .schieber { box-shadow: 0 0 0 4px rgba(255, 216, 77, 0.35), 0 1px 3px rgba(0, 0, 0, 0.3); }
+}
+button:active, .umschalter label:active, .levelkarte:active { transform: scale(0.96); box-shadow: none; }
