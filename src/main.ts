@@ -703,6 +703,7 @@ bleibenKnopf.addEventListener("click", () => {
 
 /** dauer: Niki bewegt sich in so vielen ms an den Start (0 = sofort). */
 function zumAnfang(dauer = 0): void {
+  geloestGemeldet = false;
   beendeRuecksetzCountdown();
   if (typeof beendeZurueck === "function") beendeZurueck();
   stoppe();
@@ -821,7 +822,9 @@ function direkt(typ: string): void {
     if (welt.niki.x !== vorher[0] || welt.niki.y !== vorher[1]) ansicht.spurSchritt(vorher, [welt.niki.x, welt.niki.y]);
     zeichne(true);
     meldeSchritt(typ);
-    if (aufgabeGeloest()) meldeEnde(false); // direkt gesteuert: keine Rückmeldung zu den Bausteinen
+    // direkt gesteuert: keine Rückmeldung zu den Bausteinen; „Geschafft“ nur einmal (nicht bei jeder Drehung auf dem Ziel)
+    if (!aufgabeGeloest()) geloestGemeldet = false;
+    else if (!geloestGemeldet) meldeEnde(false);
   } catch (e) {
     zeichne();
     if (e instanceof NikiFehler && e.anstoss) {
@@ -964,6 +967,7 @@ function meldeSchritt(typ: string | undefined): void {
   if (typ === "vorwaerts") {
     schritte++;
     konto.zaehle("meter"); // 1 Feld = 1 m
+    if (zeitspiel?.phase === "laeuft") zeitspiel.meter++;
   }
   if (typ === "nimmauf") konto.zaehle("zahnraeder");
   if (typ === "nimmauf") {
@@ -1033,10 +1037,10 @@ function meldeBausteine(): void {
 // Countdown 3, 2, 1, dann läuft die Uhr, bis alle Zahnräder eingesammelt sind und Niki am Ziel steht.
 // Verglichen wird mit der letzten Zeit (nur solange die Seite offen ist) und der Bestzeit (gespeichert).
 const letzteZeiten = new Map<string, number>();
-let zeitspiel: { phase: "countdown" | "laeuft"; start: number; uhr: number | undefined; anzeige: HTMLElement | null } | null = null;
+let zeitspiel: { phase: "countdown" | "laeuft"; start: number; uhr: number | undefined; anzeige: HTMLElement | null; meter: number } | null = null;
+/** Zeit als Sekunden mit Millisekunden, z. B. „12,345 s“. */
 function formatZeit(ms: number): string {
-  const s = ms / 1000;
-  return `${Math.floor(s / 60)}:${(s % 60).toFixed(1).padStart(4, "0")}`.replace(".", ",");
+  return `${(ms / 1000).toFixed(3).replace(".", ",")} s`;
 }
 function beendeZeitspiel(): void {
   if (!zeitspiel) return;
@@ -1060,7 +1064,7 @@ function starteZeitspiel(): void {
   const countdown = document.createElement("div");
   countdown.className = "zeit-anzeige zeit-countdown";
   huelle.append(countdown);
-  zeitspiel = { phase: "countdown", start: 0, uhr: undefined, anzeige: null };
+  zeitspiel = { phase: "countdown", start: 0, uhr: undefined, anzeige: null, meter: 0 };
   $("stoppuhr").classList.add("laeuft");
   let n = 3;
   const zeige = () => {
@@ -1077,7 +1081,7 @@ function starteZeitspiel(): void {
       zeitspiel.anzeige = uhr;
       const tick = () => zeitspiel && (uhr.textContent = formatZeit(performance.now() - zeitspiel.start));
       tick();
-      zeitspiel.uhr = window.setInterval(tick, 100);
+      zeitspiel.uhr = window.setInterval(tick, 47);
       return;
     }
     countdown.replaceChildren(Object.assign(document.createElement("span"), { textContent: String(n) }));
@@ -1091,15 +1095,18 @@ function starteZeitspiel(): void {
 function zeitspielGeschafft(): void {
   if (!zeitspiel || zeitspiel.phase !== "laeuft") return;
   const zeit = Math.round(performance.now() - zeitspiel.start);
+  const meter = zeitspiel.meter;
   beendeZeitspiel();
   const level = aktuellesLevel || dateiname;
   const letzte = letzteZeiten.get(level);
   const beste = konto.bestzeit(level);
   letzteZeiten.set(level, zeit);
-  const teile = [`Zeit: ${formatZeit(zeit)}.`];
+  // Geschwindigkeit: 1 Feld = 1 m, gerundet auf ganze km/h
+  const kmh = zeit > 0 ? Math.round((meter / (zeit / 1000)) * 3.6) : 0;
+  const teile = [`Zeit: ${formatZeit(zeit)}, ${meter} m mit ${kmh} km/h.`];
   if (letzte !== undefined) {
     const d = (letzte - zeit) / 1000;
-    teile.push(d > 0 ? `${d.toFixed(1).replace(".", ",")} s schneller als zuletzt.` : d < 0 ? `${(-d).toFixed(1).replace(".", ",")} s langsamer als zuletzt.` : "Genauso schnell wie zuletzt.");
+    teile.push(d > 0 ? `${d.toFixed(3).replace(".", ",")} s schneller als zuletzt.` : d < 0 ? `${(-d).toFixed(3).replace(".", ",")} s langsamer als zuletzt.` : "Genauso schnell wie zuletzt.");
   }
   if (beste === undefined || zeit < beste) {
     konto.setzeBestzeit(level, zeit);
@@ -1113,8 +1120,10 @@ $("stoppuhr").addEventListener("click", () => {
 });
 const TASTENHILFE = "Tasten: W vor, A links drehen, D rechts drehen, S umdrehen, E oder Leertaste nimm auf, Q lege ab.";
 
+let geloestGemeldet = false;
 function meldeEnde(mitBausteinen = true): void {
   if (aufgabeGeloest()) {
+    geloestGemeldet = true;
     zeitspielGeschafft();
     ansicht.freuen(welt.niki.x, welt.niki.y);
     tonZiel();
