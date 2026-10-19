@@ -538,7 +538,7 @@ function zeigeSteuerung(): void {
   steuerleiste.hidden = !an || touch.matches;
   steuerkreuz.hidden = !an || !touch.matches;
 }
-steuerungFeld.checked = lies("niki.steuerung") !== "aus";
+steuerungFeld.checked = lies("niki.steuerung") === "an"; // standardmäßig ausgeblendet
 steuerungFeld.addEventListener("change", () => {
   merke("niki.steuerung", steuerungFeld.checked ? "an" : "aus");
   zeigeSteuerung();
