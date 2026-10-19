@@ -236,7 +236,7 @@ function zeigeWerkzeugName(): void {
   const name = $("werkzeug-name");
   name.textContent = aktivesWerkzeug?.getAttribute("aria-label") ?? "kein Werkzeug";
   name.classList.toggle("leer", !aktivesWerkzeug);
-  svg.classList.toggle("mauer-zug", aktivesWerkzeug?.value === "mauer"); // beim Ziehen nicht scrollen
+  svg.classList.toggle("mauer-zug", aktivesWerkzeug?.value === "mauer" || aktivesWerkzeug?.value === "loeschen"); // beim Ziehen nicht scrollen
   if (!aktivesWerkzeug) ansicht.zeigeVorschau(null, "", welt);
 }
 function waehleWerkzeugAb(): void {
@@ -769,7 +769,10 @@ function bearbeite(x: number, y: number): void {
       f.scheiben++;
       break;
     case "loeschen":
+      // Entfernt Zahnräder und Mauern; auf leeren Feldern passiert nichts.
+      if (!f.scheiben && !f.mauer) return;
       f.scheiben = 0;
+      f.mauer = false;
       break;
     case "markieren":
       if (!f.mauer) f.markiert = !f.markiert;
@@ -869,19 +872,22 @@ svg.addEventListener("pointerleave", () => {
 
 // Mauern lassen sich auch ziehen: Gedrückt halten und über die Felder fahren. Das erste Feld entscheidet,
 // ob gesetzt oder entfernt wird; danach werden nur Felder geändert, die noch nicht so sind.
-let mauerZug: { setzen: boolean; besucht: Set<string> } | null = null;
+// Mit „Löschen“ wird beim Ziehen alles auf dem Weg entfernt.
+let mauerZug: { setzen: boolean; loeschen: boolean; besucht: Set<string> } | null = null;
 let klickVerbraucht = false;
-const mauerWerkzeug = () => (document.querySelector('input[name="werkzeug"]:checked') as HTMLInputElement | null)?.value === "mauer";
+const zugWerkzeug = () => (document.querySelector('input[name="werkzeug"]:checked') as HTMLInputElement | null)?.value;
 function ziehMauer(feld: [number, number] | null): void {
   if (!mauerZug || !feld || mauerZug.besucht.has(`${feld}`)) return;
   mauerZug.besucht.add(`${feld}`);
-  if (entwurf.felder[feld[0]][feld[1]].mauer !== mauerZug.setzen) bearbeite(...feld);
+  const f = entwurf.felder[feld[0]][feld[1]];
+  if (mauerZug.loeschen ? f.mauer || f.scheiben > 0 : f.mauer !== mauerZug.setzen) bearbeite(...feld);
 }
 svg.addEventListener("pointerdown", (ev) => {
   klickVerbraucht = false;
   const feld = ansicht.feldBei(ev.clientX, ev.clientY);
-  if (!feld || !mauerWerkzeug() || sperreFeld.checked || ev.button !== 0) return;
-  mauerZug = { setzen: !entwurf.felder[feld[0]][feld[1]].mauer, besucht: new Set() };
+  const werkzeug = zugWerkzeug();
+  if (!feld || (werkzeug !== "mauer" && werkzeug !== "loeschen") || sperreFeld.checked || ev.button !== 0) return;
+  mauerZug = { setzen: !entwurf.felder[feld[0]][feld[1]].mauer, loeschen: werkzeug === "loeschen", besucht: new Set() };
   svg.setPointerCapture(ev.pointerId);
   ziehMauer(feld);
   klickVerbraucht = true; // das erste Feld ist schon erledigt, der folgende Klick ändert nichts mehr

@@ -521,7 +521,7 @@ export class WeltAnsicht {
         if (!f.mauer && !f.ziel) s = f.scheiben < 9 ? muenze(x, y, f.scheiben + 1) : "";
         break;
       case "loeschen":
-        if (f.scheiben > 0) s = weg("");
+        if (f.scheiben > 0 || f.mauer) s = weg("");
         break;
       case "ziel":
         if (!f.mauer) s = f.ziel ? weg("") : zielFlaeche(x, y) + nadel(x, y, aufNiki);
