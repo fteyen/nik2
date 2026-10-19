@@ -3,12 +3,12 @@ import * as De from "blockly/msg/de";
 import { definiereBloecke, passeBlockTexteAn, werkzeugkasten } from "./blocks";
 import { Interpreter, NikiFehler, type Schritt } from "./interpreter";
 import { registriereKlappKnopf } from "./klappen";
-import { setzeToene, tonAnstossen, tonAufnehmen, tonZiel } from "./toene";
+import { setzeToene, tonAnstossen, tonAufnehmen, tonEntfernen, tonSetzen, tonZiel } from "./toene";
 import { KurzschriftFehler, vonKurzschrift, zuKurzschrift } from "./kurzschrift";
 import { ladeLevelText, zeigeLevelwahl } from "./levelwahl";
 import { registriereToolbox, setzeImmerAnzeigen, toolboxPlugins } from "./toolbox";
 import { WeltAnsicht } from "./view";
-import { kopiereWelt, leereWelt, linksVon, MAX_VORRAT, type Welt } from "./world";
+import { type Feld, kopiereWelt, leereWelt, linksVon, MAX_VORRAT, type NikiZustand, type Welt } from "./world";
 import { leseWeltDatei, schreibeWeltDatei } from "./worldFile";
 
 Blockly.setLocale(De as unknown as Record<string, string>);
@@ -139,11 +139,13 @@ function stoppe(): void {
   workspace.highlightBlock(null);
 }
 
-function zumAnfang(): void {
+/** dauer: Niki bewegt sich in so vielen ms an den Start (0 = sofort). */
+function zumAnfang(dauer = 0): void {
   stoppe();
   welt = kopiereWelt(entwurf);
   leereKonsole();
-  zeichne();
+  ansicht.zeichne(welt, dauer);
+  zeigeVorrat();
 }
 
 /** Führt einen Schritt aus; gibt false zurück, wenn das Programm beendet ist. */
@@ -257,6 +259,8 @@ function bearbeite(x: number, y: number): void {
   const werkzeug = (document.querySelector('input[name="werkzeug"]:checked') as HTMLInputElement).value;
   const f = entwurf.felder[x][y];
   const s = entwurf.start;
+  const vorher = { ...f };
+  const nikiVorher = { ...s };
   switch (werkzeug) {
     case "niki":
       if (f.mauer) return;
@@ -280,7 +284,43 @@ function bearbeite(x: number, y: number): void {
       break;
   }
   entwurf.niki = { ...s };
-  zumAnfang();
+  // Nur das Drehen per Klick auf Niki wird weich gezeigt, Versetzen landet direkt.
+  const gedreht = s.x === nikiVorher.x && s.y === nikiVorher.y && s.richtung !== nikiVorher.richtung;
+  zumAnfang(gedreht ? 200 : 0);
+  zeigeAenderung(x, y, vorher, nikiVorher);
+}
+
+/** Animation und Ton für das, was sich auf dem Feld (x, y) durch den Editor geändert hat. */
+function zeigeAenderung(x: number, y: number, vorher: Feld, nikiVorher: NikiZustand): void {
+  const f = entwurf.felder[x][y];
+  const s = entwurf.start;
+  if (s.x !== nikiVorher.x || s.y !== nikiVorher.y) {
+    ansicht.nikiGesetzt();
+    tonSetzen("niki");
+  } else if (s.richtung !== nikiVorher.richtung) {
+    tonSetzen("niki");
+  }
+  if (f.mauer && !vorher.mauer) {
+    ansicht.eingesetzt("mauer", x, y);
+    tonSetzen("mauer");
+  } else if (!f.mauer && vorher.mauer) {
+    ansicht.entfernt("mauer", x, y);
+    tonEntfernen("mauer");
+  }
+  if (f.ziel && !vorher.ziel) {
+    ansicht.eingesetzt("ziel", x, y);
+    tonSetzen("ziel");
+  } else if (!f.ziel && vorher.ziel) {
+    ansicht.entfernt("ziel", x, y);
+    tonEntfernen("ziel");
+  }
+  if (f.scheiben > vorher.scheiben) {
+    ansicht.eingesetzt("scheibe", x, y);
+    tonSetzen("scheibe");
+  } else if (f.scheiben < vorher.scheiben) {
+    ansicht.entfernt("scheibe", x, y, vorher.scheiben);
+    tonEntfernen("scheibe");
+  }
 }
 
 svg.addEventListener("click", (ev) => {
@@ -333,7 +373,7 @@ $("stopp").addEventListener("click", () => {
   stoppe();
   melde("Angehalten.");
 });
-$("anfang").addEventListener("click", zumAnfang);
+$("anfang").addEventListener("click", () => zumAnfang());
 
 $("neu").addEventListener("click", () => {
   entwurf = leereWelt();
