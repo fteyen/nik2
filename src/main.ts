@@ -46,15 +46,13 @@ function passeLeistenAn(): void {
   const kopf = document.querySelector("header");
   if (kopf) {
     // Stufenweise kleiner: groß mit Text, kleiner mit Text, nur Symbole, kleine Symbole.
-    const passt = () => {
-      const teile = [...kopf.children].filter((e) => (e as HTMLElement).offsetParent !== null) as HTMLElement[];
-      // Eine Zeile, wenn sich alle Teile senkrecht überlappen (sie sind verschieden hoch).
-      const r = teile.map((e) => e.getBoundingClientRect());
-      return Math.max(...r.map((b) => b.top)) < Math.min(...r.map((b) => b.bottom));
-    };
+    // Die Leiste bricht nie um; sie passt, wenn nichts über den rechten Rand hinausragt.
+    const passt = () => kopf.scrollWidth <= kopf.clientWidth + 1;
     // Dazwischen: Datei- und Einstellungsknöpfe nur als Symbol, die Steuerung behält ihre Beschriftung.
-    for (const stufe of [[], ["eng"], ["eng", "neben-kompakt"], ["kompakt"], ["kompakt", "eng"]]) {
-      kopf.classList.remove("eng", "kompakt", "neben-kompakt");
+    const touch = matchMedia("(pointer: coarse)").matches; // iPad: gleich nur Symbole
+    const stufen = touch ? [["kompakt"], ["kompakt", "eng"], ["kompakt", "eng", "mini"]] : [[], ["eng"], ["eng", "neben-kompakt"], ["kompakt"], ["kompakt", "eng"], ["kompakt", "eng", "mini"]];
+    for (const stufe of stufen) {
+      kopf.classList.remove("eng", "kompakt", "neben-kompakt", "mini");
       kopf.classList.add(...stufe);
       if (passt()) break;
     }
@@ -169,6 +167,7 @@ function betreteBau(): void {
     <div class="bau-feld" id="bau-feld"></div>
     <section class="bau-ausgabe" id="bau-ausgabe" aria-label="Ausgabe"><h2>Ausgabe</h2></section>`;
   document.body.append(bau);
+  faerbeBau();
   const dock = $("bau-dock");
   haenge(document.querySelector(".werkzeuge"), dock);
   const trenner = document.createElement("span");
@@ -193,6 +192,16 @@ function betreteBau(): void {
   haenge(document.querySelector("#konsole"), $("bau-ausgabe"));
   $("bau-verlassen").addEventListener("click", () => zeigeSpielfeld("normal"));
 }
+/** Hintergrund der Bau-Ansicht mit leichtem Farbstich der gewählten Figur [hell, dunkel]. */
+const BAU_FARBSTICH: [string, string][] = [["#e1e9f5", "#1d2942"], ["#e0eef1", "#1c303e"], ["#efe8ea", "#2f2834"], ["#efece9", "#2f2d34"], ["#eaeaf5", "#282b42"], ["#efeaf1", "#2f2b3e"]];
+function faerbeBau(): void {
+  const bau = document.getElementById("bau");
+  if (!bau) return;
+  const [hell, dunkel] = BAU_FARBSTICH[Number(lies("niki-figur") ?? 0)] ?? BAU_FARBSTICH[0];
+  bau.style.setProperty("--bau-stich-hell", hell);
+  bau.style.setProperty("--bau-stich-dunkel", dunkel);
+}
+document.addEventListener("niki-figur", faerbeBau);
 function verlasseBau(): void {
   const bau = document.getElementById("bau");
   if (!bau) return;
@@ -216,8 +225,7 @@ function zeigeSpielfeld(art: Spielfeld): void {
   const groesse = art === "max" ? maxGroesse() : Math.round((art === "klein" ? 300 : 524) * faktor);
   document.documentElement.style.setProperty("--spielfeld", `${groesse}px`);
   window.setTimeout(() => zeigeSteuerung(), 0); // nach dem Start, wenn die Steuerung angelegt ist
-  const uhr = document.getElementById("stoppuhr");
-  if (uhr) uhr.hidden = art !== "max";
+  window.setTimeout(zeigeStoppuhr, 0);
   // Beim Wechsel ins große Spielfeld die Tastenbelegung in der Konsole zeigen
   if (art === "max" && spielfeldWahl[0] && !document.body.dataset.tastenGezeigt) {
     document.body.dataset.tastenGezeigt = "1";
@@ -436,7 +444,10 @@ $("immer-label").title = "Blöcke immer anzeigen";
   lasche.addEventListener("click", () => {
     const offen = zeile.classList.contains("zu");
     setze(offen);
-    if (offen) kurzFeld.focus();
+    lageLasche();
+    // auf dem iPad nicht ins Feld springen, sonst kommt die Bildschirmtastatur
+    if (offen && !matchMedia("(pointer: coarse)").matches) kurzFeld.focus();
+    else lasche.blur();
   });
   setze(lies("niki.kurzschrift") === "auf");
   // links neben der Blockauswahl, über der Programmfläche
@@ -448,6 +459,10 @@ $("immer-label").title = "Blöcke immer anzeigen";
   lageLasche();
   window.addEventListener("resize", lageLasche);
   window.setTimeout(lageLasche, 500);
+  window.addEventListener("load", () => {
+    Blockly.svgResize(workspace);
+    lageLasche();
+  });
 }
 
 // Touch: Tippen auf eine Zahl im Block öffnet eine Auswahl (1–12) und ein Feld mit Zahlentastatur statt der Buchstabentastatur.
@@ -870,15 +885,29 @@ griff.title = "Steuerkreuz verschieben";
 steuerkreuz.append(griff);
 
 /** Eine Anweisung sofort ausführen, mit denselben Animationen, Tönen und Meldungen wie im Programm. */
+// Zeitspiel: Nach einem Anprall kommt die nächste Bewegung 0,5 s später (Strafe).
+let strafe = false;
+let strafeTimer: number | undefined;
 function direkt(typ: string): void {
   if (timer !== undefined || lauf) return; // während ein Programm läuft oder pausiert, gesperrt
   if (zeitspiel?.phase === "countdown") return; // erst nach dem Countdown
+  if (strafeTimer !== undefined) return; // eine verzögerte Bewegung wartet schon
+  if (strafe && zeitspiel?.phase === "laeuft") {
+    strafe = false;
+    strafeTimer = window.setTimeout(() => {
+      strafeTimer = undefined;
+      direkt(typ);
+    }, 500);
+    return;
+  }
+  strafe = false;
   beendeRuecksetzCountdown();
   try {
     const vorher: [number, number] = [welt.niki.x, welt.niki.y];
     const xml = `<xml><block type="programm"><next><block type="${typ}"></block></next></block></xml>`;
     for (const _ of new Interpreter(xml, welt).lauf());
     if (welt.niki.x !== vorher[0] || welt.niki.y !== vorher[1]) ansicht.spurSchritt(vorher, [welt.niki.x, welt.niki.y]);
+    ansicht.heile(); // nach einem Anprall: Schäden verschwinden mit der nächsten Bewegung
     zeichne(true);
     meldeSchritt(typ);
     // direkt gesteuert: keine Rückmeldung zu den Bausteinen; „Geschafft“ nur einmal (nicht bei jeder Drehung auf dem Ziel)
@@ -891,6 +920,9 @@ function direkt(typ: string): void {
       ansicht.beschaedige(welt, e.mauer);
       ansicht.beben();
       tonAnstossen();
+      if (zeitspiel?.phase === "laeuft") strafe = true;
+      // wie beim Ausführen verschwinden die Schäden wieder (hier schon nach kurzer Zeit)
+      window.setTimeout(() => ansicht.heile(), 2500);
     }
     melde(e instanceof NikiFehler ? e.message : `Fehler: ${(e as Error).message}`, "fehler");
   }
@@ -1179,6 +1211,15 @@ function zeitspielGeschafft(): void {
     teile.push(beste === undefined ? "Deine erste Bestzeit!" : `Neue Bestzeit! Vorher ${formatZeit(beste)}.`);
   } else teile.push(`Bestzeit: ${formatZeit(beste)}.`);
   melde(teile.join(" "), "statistik");
+  // Nach dem Jubel zurück an den Start, bereit für die nächste Runde
+  window.setTimeout(() => {
+    if (!zeitspiel) zumAnfang();
+  }, 2500);
+}
+/** „Gegen die Zeit“ nur im großen Spielfeld und nur, wenn die Welt ein Ziel hat. */
+function zeigeStoppuhr(): void {
+  const gross = document.body.classList.contains("max-spielfeld");
+  $("stoppuhr").hidden = !gross || !entwurf.felder.flat().some((f) => f.ziel);
 }
 $("stoppuhr").addEventListener("click", () => {
   $("stoppuhr").blur(); // sonst drückt die Leertaste den Knopf statt einzusammeln
@@ -1186,10 +1227,36 @@ $("stoppuhr").addEventListener("click", () => {
 });
 const TASTENHILFE = "Tasten: W vor, A links drehen, D rechts drehen, S umdrehen, E oder Leertaste nimm auf, Q lege ab.";
 
+// iPad: Nach „Geschafft“ bleibt die Konsole 5 s oben eingeblendet und gleitet dann nach unten.
+let konsoleTimer: number | undefined;
+function konsoleOben(dauer = 5000): void {
+  if (!matchMedia("(pointer: coarse)").matches) return;
+  window.clearTimeout(konsoleTimer);
+  document.body.classList.remove("konsole-runter");
+  document.body.classList.add("konsole-oben");
+  konsoleTimer = window.setTimeout(konsoleRunter, dauer);
+}
+function konsoleRunter(): void {
+  if (!document.body.classList.contains("konsole-oben") && !document.body.classList.contains("konsole-gross")) return;
+  document.body.classList.add("konsole-runter");
+  window.setTimeout(() => document.body.classList.remove("konsole-oben", "konsole-gross", "konsole-runter"), 420);
+}
+konsole.addEventListener("click", (e) => {
+  if (!matchMedia("(pointer: coarse)").matches) return;
+  e.stopPropagation();
+  window.clearTimeout(konsoleTimer);
+  document.body.classList.remove("konsole-runter");
+  document.body.classList.add("konsole-gross");
+});
+document.addEventListener("pointerdown", (e) => {
+  if (document.body.classList.contains("konsole-gross") && !konsole.contains(e.target as Node)) konsoleRunter();
+}, true);
+
 let geloestGemeldet = false;
 function meldeEnde(mitBausteinen = true): void {
   if (aufgabeGeloest()) {
     geloestGemeldet = true;
+    konsoleOben();
     zeitspielGeschafft();
     ansicht.freuen(welt.niki.x, welt.niki.y);
     tonZiel();
@@ -1259,6 +1326,7 @@ function ausfuehren(): void {
 const sperreFeld = $<HTMLInputElement>("sperre");
 function setzeSperre(an: boolean): void {
   sperreFeld.checked = an;
+  if (an) waehleWerkzeugAb(); // gesperrt: kein Werkzeug ausgewählt
   document.querySelector(".werkzeuge")?.classList.toggle("gesperrt", an);
   svg.classList.toggle("gesperrt", an); // nur noch ein schwacher grauer Rahmen beim Darüberfahren
   // Auch der Startvorrat (Inventar) lässt sich dann nicht ändern.
@@ -1283,12 +1351,14 @@ function macheRueckgaengig(): void {
   if (!alt) return void melde("Es gibt nichts zum Rückgängigmachen.");
   entwurf = alt;
   zumAnfang();
+  zeigeStoppuhr();
   melde("Letzte Änderung rückgängig gemacht.");
 }
 function bearbeite(x: number, y: number): void {
   const vorher = kopiereWelt(entwurf);
   bearbeiteFeld(x, y);
   merkeFuerRueckgaengig(vorher, entwurf);
+  zeigeStoppuhr();
 }
 function bearbeiteFeld(x: number, y: number): void {
   unberuehrt = false;
@@ -1600,6 +1670,7 @@ function beendeRueckgaengig(): void {
 /** Leere Welt: Niki unten links mit Blick nach Osten, leeres Programm. */
 function neueWelt(): void {
   if (typeof beendeZeitspiel === "function") beendeZeitspiel();
+  waehleWerkzeugAb();
   entwurf = leereWelt();
   entwurf.start = { x: 0, y: GROESSE - 1, richtung: 0, vorrat: 0 };
   entwurf.niki = { ...entwurf.start };
@@ -1734,6 +1805,13 @@ function zeigeBefehlAmCursor(): void {
   if (block) workspace.scrollBoundsIntoView((block as Blockly.BlockSvg).getBoundingRectangle());
 }
 for (const ereignis of ["keyup", "click", "focus", "select"]) kurzFeld.addEventListener(ereignis, zeigeBefehlAmCursor);
+// Wählt man einen Block aus, wird seine Stelle in der Kurzschrift markiert
+workspace.addChangeListener((e) => {
+  if (e.type !== Blockly.Events.SELECTED || lauf || timer !== undefined) return;
+  const id = (e as Blockly.Events.Selected).newElementId ?? null;
+  if (document.activeElement === kurzFeld) return; // dort entscheidet der Cursor
+  markiereKurz(id && kurzStellen.has(id) ? id : null);
+});
 document.addEventListener("selectionchange", () => document.activeElement === kurzFeld && zeigeBefehlAmCursor());
 kurzFeld.addEventListener("blur", () => {
   if (lauf || timer !== undefined || !cursorBlock) return;
@@ -1827,6 +1905,7 @@ const TIPPS = [
 let aktuellesLevel = "";
 function oeffneWelt(text: string, name: string, pfad = ""): void {
   beendeZeitspiel();
+  waehleWerkzeugAb(); // neues Level: kein Werkzeug ausgewählt
   aktuellesLevel = pfad || name;
   aktuellerPfad = pfad;
   unberuehrt = false;

@@ -8,6 +8,7 @@ Buildnummer: yy.name, die Namen gehen alphabetisch von adam bis zoi und beginnen
 - Drei neue Beispiel-Level: Zeit-Tunnel Knick, Zickzack und Haken.
 - Nachgebessert: Leertaste sammelt im Zeitspiel ein, Tastenbelegung in der Konsole.
 - Spielfeld groß als Bau-Ansicht: Werkzeug-Dock oben mit Vorrat und Rückgängig, Steuerung links, Ausgabe rechts; vier zufällige Ziel-Fanfaren.
+- Nachgebessert (20 Punkte): Kopfleiste immer einreihig (iPad nur Symbole, ohne Logo), Menüs ganz vorne, Zeitspiel nur mit Ziel, danach Zum Anfang, 0,5 s Strafe nach Anprall; iPad-Konsole nach „Geschafft“ oben, Steuerkreuz unten rechts, keine Scrollbalken; Farbstich im großen Spielfeld, Halogen-Flackern, nur vorderes Zahnrad im Licht, Werkzeug-Abwahl bei Sperre und Levelwechsel.
 - Nachgebessert: Zeit als s,SSS mit km/h, „Geschafft“ nur einmal, Fahrspur höchstens 3 Stufen, größere Kurzschrift-Lasche mit Hinweis.
 
 ## 26.ben

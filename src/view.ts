@@ -438,6 +438,7 @@ export class WeltAnsicht {
     this.figur.classList.add("niki-figur");
     this.niki = el("g", { class: "niki" });
     this.niki.append(this.figur);
+    this.starteHalogen();
     // Jeder Niki blinzelt in einem etwas anderen Takt.
     this.niki.style.setProperty("--blinzel-versatz", `${-Math.random() * 4}s`);
     const rahmen = `<rect x="${RAND - 5}" y="${RAND - 5}" width="${GROESSE * ZELLE + 10}" height="${GROESSE * ZELLE + 10}" rx="10" class="rahmen"/>
@@ -729,7 +730,12 @@ export class WeltAnsicht {
     for (let i = 0; i < 2 && feld; i++) {
       feld = nachbar(feld[0], feld[1], w.niki.richtung);
       if (!feld) break;
-      this.felder.querySelector(`[data-teil="scheibe-${feld[0]}-${feld[1]}"]`)?.classList.add("lit");
+      const zahnrad = this.felder.querySelector(`[data-teil="scheibe-${feld[0]}-${feld[1]}"]`);
+      if (zahnrad) {
+        // Nur das vordere Zahnrad liegt im Licht; dahinter bekommt kaum noch etwas ab.
+        zahnrad.classList.add("lit");
+        break;
+      }
       if (w.felder[feld[0]][feld[1]].mauer) {
         // Die Mauer leuchtet auf der Seite, die Niki zugewandt ist, und wird nach hinten dunkler.
         const nah = i === 0;
@@ -814,6 +820,24 @@ export class WeltAnsicht {
   /** Niki wurde im Editor versetzt: er landet federnd auf dem neuen Feld. */
   nikiGesetzt(): void {
     this.einmal(this.figur, "landen", false);
+  }
+
+  /** Halogen-Stimmung: selten und zufällig ein kurzes Flackern oder eine leichte Änderung der Helligkeit. */
+  private starteHalogen(): void {
+    const naechstes = () => {
+      window.setTimeout(() => {
+        if (farben.dunkel && !this.figur.classList.contains("schlaeft")) {
+          if (Math.random() < 0.45) {
+            this.figur.classList.remove("flackert");
+            void this.figur.getBoundingClientRect();
+            this.figur.classList.add("flackert");
+            window.setTimeout(() => this.figur.classList.remove("flackert"), 800);
+          } else this.niki.style.setProperty("--licht", (0.72 + Math.random() * 0.28).toFixed(2));
+        }
+        naechstes();
+      }, 7000 + Math.random() * 16000);
+    };
+    naechstes();
   }
 
   /** Scheinwerfer leuchtet kurz (Einsammeln) oder lang und stark (Ziel) heller auf; sichtbar nur im Dunkelmodus. */
