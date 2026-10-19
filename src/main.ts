@@ -240,6 +240,11 @@ $("info").addEventListener("click", () => {
   infoDialog.showModal();
 });
 infoDialog.querySelector(".schliessen")!.addEventListener("click", () => infoDialog.close());
+$("impressum-knopf").addEventListener("click", () => {
+  zeigeEinstellungen(false);
+  infoDialog.showModal();
+  $("impressum").scrollIntoView({ block: "start" });
+});
 $("info-mail-zeigen").addEventListener("click", () => {
   const teile = ["ed.sb-rhe", "neyet.f"].map((t) => [...t].reverse().join(""));
   const adresse = `${teile[1]}${String.fromCharCode(64)}${teile[0]}`;
