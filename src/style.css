@@ -90,6 +90,27 @@ body.ohne-spielfeld #weltbereich { width: max-content; max-width: 340px; }
 @keyframes atmen { 50% { transform: scale(1.035); } }
 #welt .niki-lachen { opacity: 0; }
 #welt .niki-schlaf { opacity: 0; }
+/* Demoliert nach dem Anprall: Dellen und Kratzer, leicht schief, Rauch steigt auf */
+#welt .niki-schaden { opacity: 0; transition: opacity 0.3s; }
+#welt .niki-figur.demoliert .niki-schaden { opacity: 1; }
+#welt .niki-figur.demoliert .niki-atmen { transform: rotate(-6deg); animation: wackelig 0.9s ease-in-out infinite; }
+@keyframes wackelig { 50% { transform: rotate(4deg) scale(0.97); } }
+#welt .rauchwolke { fill: #8a909a; opacity: 0; animation: rauch 1.6s ease-out infinite; }
+@keyframes rauch {
+  0% { opacity: 0.6; transform: translate(0, 0) scale(0.5); }
+  100% { opacity: 0; transform: translate(6px, -22px) scale(1.6); }
+}
+/* Die Stecknadel des Ziels wackelt alle paar Sekunden kurz */
+#welt .nadel-wackeln { transform-box: fill-box; transform-origin: 50% 100%; animation: nadel-wackeln 2.4s ease-in-out infinite; }
+@keyframes nadel-wackeln {
+  0%, 60%, 100% { transform: rotate(0deg); }
+  68% { transform: rotate(-10deg); }
+  76% { transform: rotate(8deg); }
+  84% { transform: rotate(-5deg); }
+  92% { transform: rotate(2deg); }
+}
+#welt .riss { animation: riss-auf 250ms ease-out; }
+@keyframes riss-auf { from { opacity: 0; } }
 /* Schlafen: Augen zu, ruhiges Atmen, aufsteigende „z“ */
 #welt .niki-figur.schlaeft .niki-schlaf { opacity: 1; }
 #welt .niki-figur.schlaeft .niki-augen { opacity: 0; animation: none; }

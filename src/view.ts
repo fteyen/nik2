@@ -44,6 +44,13 @@ const NIKI = `<g class="niki-atmen">
     <path d="M6 -8.5Q11 -5 6 -1.5"/><path d="M6 1.5Q11 5 6 8.5"/>
   </g>
   <path d="M14 -7 L22 0 L14 7 Z" fill="#ffcc00" stroke="#0f2f6e" stroke-width="1.5" stroke-linejoin="round"/>
+  <g class="niki-schaden">
+    <path d="M-13 -9l5 4-3 3 6 5" fill="none" stroke="#0b1f4a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <ellipse cx="-6" cy="8" rx="4" ry="2.6" fill="#0f2f6e" opacity=".55"/>
+    <ellipse cx="-11" cy="1" rx="2.2" ry="1.6" fill="#0f2f6e" opacity=".5"/>
+    <path d="M3 -4l6 2M4 3l5 3" stroke="#0f2f6e" stroke-width="1.3" stroke-linecap="round"/>
+    <path d="M14 -7 L20 -2 L15 6 Z" fill="#e0b000" stroke="#0f2f6e" stroke-width="1.2" stroke-linejoin="round"/>
+  </g>
 </g>`;
 
 const X = (x: number) => RAND + x * ZELLE;
@@ -103,19 +110,30 @@ function muenze(x: number, y: number, n: number): string {
       d="M${cx + 6} ${cy - 12}l1.4 3.6 3.6 1.4-3.6 1.4-1.4 3.6-1.4-3.6-3.6-1.4 3.6-1.4z"/>`;
 }
 
-/** Zielfeld: hellrote Fläche mit rotem Rand, bleibt auch mit Münze oder Niki darauf erkennbar. */
+/** Zielfeld: sehr helle rote Fläche ohne Rand, bleibt auch mit Münze oder Niki darauf erkennbar. */
+/** Risse über einer beschädigten Mauer. */
+function riss(x: number, y: number): string {
+  const a = X(x);
+  const b = X(y);
+  return `<g class="riss"><path d="M${a + 6} ${b + 4} l7 9 -4 6 8 7 -3 9 M${a + 13} ${b + 13} l9 -3 6 5 M${a + 21} ${b + 26} l8 2" fill="none" stroke="#3a0d08" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="${a + 24}" y="${b + 5}" width="10" height="7" rx="1.5" fill="#f1e2d6"/></g>`;
+}
+
 function zielFlaeche(x: number, y: number): string {
-  return `<rect x="${X(x) + 3}" y="${X(y) + 3}" width="34" height="34" rx="4" fill="#fde3e1" stroke="#d62828" stroke-width="3"/>`;
+  return `<rect x="${X(x) + 3}" y="${X(y) + 3}" width="34" height="34" rx="4" fill="#fdecea"/>`;
 }
 
 /** Stecknadel; klein oben rechts, wenn eine Münze oder Niki auf dem Ziel steht, sonst groß in der Mitte. */
 function nadel(x: number, y: number, klein: boolean): string {
   const lage = klein ? `translate(${X(x) + 32} ${X(y) + 9}) scale(0.6)` : `translate(${X(x) + 20} ${X(y) + 13})`;
+  // Die innere Gruppe wackelt (um die Nadelspitze), die äußere bestimmt Lage und Größe.
   return `<g transform="${lage}">
     <ellipse cx="1" cy="21" rx="6" ry="2" fill="#000" opacity=".15"/>
-    <path d="M0 21 L0 3" stroke="#6b7280" stroke-width="2.4" stroke-linecap="round"/>
-    <circle r="8.5" fill="url(#gNadel)" stroke="#9b1515" stroke-width="1.4"/>
-    <circle cx="-3" cy="-3" r="2.6" fill="#fff" opacity=".85"/></g>`;
+    <g class="nadel-wackeln">
+      <path d="M0 21 L0 3" stroke="#6b7280" stroke-width="2.4" stroke-linecap="round"/>
+      <circle r="8.5" fill="url(#gNadel)" stroke="#9b1515" stroke-width="1.4"/>
+      <circle cx="-3" cy="-3" r="2.6" fill="#fff" opacity=".85"/>
+    </g></g>`;
 }
 
 function ziel(x: number, y: number): string {
@@ -141,6 +159,11 @@ export class WeltAnsicht {
   private figur: SVGElement;
   private winkel = 0;
   private schnarchen: SVGElement | null = null;
+  /** Beschädigte Mauern ("x,y") und ob Niki demoliert ist; heilt nach 10 s oder bei „Zum Anfang“. */
+  private risse = new Set<string>();
+  private heilTimer: number | undefined;
+  private rauch: SVGElement | null = null;
+  private letzteWelt: Welt | null = null;
   private letzteRichtung = 0;
 
   constructor(private svg: SVGSVGElement) {
@@ -169,11 +192,12 @@ export class WeltAnsicht {
 
   /** dauer: Länge der Bewegungsanimation in ms; 0 springt sofort. */
   zeichne(w: Welt, dauer = 0): void {
+    this.letzteWelt = w;
     let s = "";
     for (let x = 0; x < GROESSE; x++) {
       for (let y = 0; y < GROESSE; y++) {
         const f = w.felder[x][y];
-        if (f.mauer) s += teil("mauer", x, y, mauer(x, y));
+        if (f.mauer) s += teil("mauer", x, y, mauer(x, y) + (this.risse.has(`${x},${y}`) ? riss(x, y) : ""));
         if (f.ziel) s += teil("ziel", x, y, zielFlaeche(x, y));
         if (f.scheiben > 0) s += teil("scheibe", x, y, muenze(x, y, f.scheiben));
       }
@@ -232,6 +256,38 @@ export class WeltAnsicht {
       g.classList.add("herausnehmen");
     }
     window.setTimeout(() => g.remove(), 900);
+  }
+
+  /** Niki prallt gegen eine Mauer (oder den Rand): Risse in der Mauer, Dellen an Niki, etwas Rauch. */
+  beschaedige(w: Welt, mauerFeld?: [number, number]): void {
+    if (mauerFeld) this.risse.add(mauerFeld.join(","));
+    this.figur.classList.add("demoliert");
+    this.rauch?.remove();
+    const g = el("g", { class: "rauch", transform: `translate(${X(w.niki.x) + ZELLE / 2} ${X(w.niki.y) + ZELLE / 2 - 10})` });
+    for (let i = 0; i < 3; i++) {
+      const wolke = el("circle", { r: 4 + i, class: "rauchwolke" });
+      wolke.style.animationDelay = `${i * 0.5}s`;
+      g.append(wolke);
+    }
+    this.effekte.append(g);
+    this.rauch = g;
+    this.zeichne(w);
+    window.clearTimeout(this.heilTimer);
+    this.heilTimer = window.setTimeout(() => this.heile(), 10_000);
+  }
+
+  /** Alle Schäden verschwinden wieder. */
+  heile(): void {
+    window.clearTimeout(this.heilTimer);
+    const warBeschaedigt = this.risse.size > 0 || this.figur.classList.contains("demoliert");
+    this.risse.clear();
+    this.figur.classList.remove("demoliert");
+    this.rauch?.remove();
+    this.rauch = null;
+    if (warBeschaedigt && this.letzteWelt) {
+      this.zeichne(this.letzteWelt);
+      this.einmal(this.figur, "landen", false);
+    }
   }
 
   /** Niki schläft (Augen zu, langsames Atmen, aufsteigende „Z“) oder wacht wieder auf. */
