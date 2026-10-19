@@ -197,6 +197,7 @@ export class WeltAnsicht {
   private rauch: SVGElement | null = null;
   private letzteWelt: Welt | null = null;
   private defsEl: SVGElement;
+  private hover: SVGElement;
   private letzteRichtung = 0;
 
   constructor(private svg: SVGSVGElement) {
@@ -204,6 +205,7 @@ export class WeltAnsicht {
     this.felder = el("g");
     this.effekte = el("g");
     this.nadeln = el("g");
+    this.hover = el("rect", { width: ZELLE - 4, height: ZELLE - 4, rx: 5, class: "feld-hover" });
     this.figur = svgTeil(NIKI);
     this.figur.classList.add("niki-figur");
     this.niki = el("g", { class: "niki" });
@@ -214,7 +216,7 @@ export class WeltAnsicht {
       <rect x="${RAND - 1.5}" y="${RAND - 1.5}" width="${GROESSE * ZELLE + 3}" height="${GROESSE * ZELLE + 3}" rx="6" class="rahmen-innen"/>`;
     this.defsEl = el("defs");
     this.defsEl.innerHTML = defs();
-    svg.replaceChildren(this.defsEl, svgTeil(`<rect x="${RAND - 6}" y="${RAND - 6}" width="${GROESSE * ZELLE + 12}" height="${GROESSE * ZELLE + 12}" rx="12" class="boden" filter="url(#schatten)"/>${gitter()}`), this.felder, svgTeil(rahmen), this.effekte, this.niki, this.nadeln);
+    svg.replaceChildren(this.defsEl, svgTeil(`<rect x="${RAND - 6}" y="${RAND - 6}" width="${GROESSE * ZELLE + 12}" height="${GROESSE * ZELLE + 12}" rx="12" class="boden" filter="url(#schatten)"/>${gitter()}`), this.felder, svgTeil(rahmen), this.hover, this.effekte, this.niki, this.nadeln);
   }
 
   /** Rechnet einen Klick in Feldkoordinaten um, oder null außerhalb der Welt. */
@@ -292,6 +294,15 @@ export class WeltAnsicht {
       g.classList.add("herausnehmen");
     }
     window.setTimeout(() => g.remove(), 900);
+  }
+
+  /** Markiert das Feld unter der Maus dezent (null: keine Markierung). */
+  zeigeHover(feld: [number, number] | null): void {
+    this.hover.classList.toggle("sichtbar", feld !== null);
+    if (feld) {
+      this.hover.setAttribute("x", String(X(feld[0]) + 2));
+      this.hover.setAttribute("y", String(X(feld[1]) + 2));
+    }
   }
 
   /** Hell oder dunkel; zeichnet die Welt sofort neu. */
