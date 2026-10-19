@@ -210,6 +210,7 @@ bleibenKnopf.addEventListener("click", () => {
 /** dauer: Niki bewegt sich in so vielen ms an den Start (0 = sofort). */
 function zumAnfang(dauer = 0): void {
   beendeRuecksetzCountdown();
+  if (typeof beendeZurueck === "function") beendeZurueck();
   stoppe();
   welt = kopiereWelt(entwurf);
   ansicht.heile();
@@ -557,7 +558,67 @@ $("stopp").addEventListener("click", () => {
   stoppe();
   melde("Angehalten.");
 });
-$("anfang").addEventListener("click", () => zumAnfang());
+// Selbst „Zum Anfang“ drücken: beim ersten Klick nachfragen, beim zweiten zurücksetzen; danach bietet
+// „Rückgängig“ 5 Sekunden lang an, den Zustand von vorher (Niki, Münzen, Vorrat, Spur) zurückzuholen.
+const zurueckKnopf = $<HTMLButtonElement>("anfang-zurueck");
+let nachfrageTimer: number | undefined;
+let zurueckTimer: number | undefined;
+let vorDemZuruecksetzen: { welt: Welt; spur: string } | null = null;
+function istAmAnfang(): boolean {
+  const n = welt.niki;
+  const s = entwurf.start;
+  if (n.x !== s.x || n.y !== s.y || n.richtung !== s.richtung || n.vorrat !== s.vorrat) return false;
+  return welt.felder.every((spalte, x) => spalte.every((f, y) => f.scheiben === entwurf.felder[x][y].scheiben));
+}
+function beendeNachfrage(): void {
+  window.clearTimeout(nachfrageTimer);
+  nachfrageTimer = undefined;
+  anfangKnopf.classList.remove("nachfragen");
+  if (ruecksetzTimer === undefined) anfangKnopf.textContent = "Zum Anfang";
+}
+function beendeZurueck(): void {
+  window.clearInterval(zurueckTimer);
+  zurueckKnopf.hidden = true;
+  vorDemZuruecksetzen = null;
+}
+anfangKnopf.addEventListener("click", () => {
+  if (ruecksetzTimer !== undefined || istAmAnfang()) {
+    beendeNachfrage();
+    zumAnfang();
+    return;
+  }
+  if (nachfrageTimer === undefined) {
+    anfangKnopf.classList.add("nachfragen");
+    anfangKnopf.textContent = "Wirklich zum Anfang?";
+    nachfrageTimer = window.setTimeout(beendeNachfrage, 3000);
+    return;
+  }
+  beendeNachfrage();
+  const gesichert = { welt: kopiereWelt(welt), spur: ansicht.spurSichern() };
+  zumAnfang();
+  vorDemZuruecksetzen = gesichert;
+  let rest = 5;
+  zurueckKnopf.hidden = false;
+  zurueckKnopf.textContent = `↶ Rückgängig (${rest})`;
+  window.clearInterval(zurueckTimer);
+  zurueckTimer = window.setInterval(() => {
+    rest--;
+    if (rest <= 0) beendeZurueck();
+    else zurueckKnopf.textContent = `↶ Rückgängig (${rest})`;
+  }, 1000);
+});
+zurueckKnopf.addEventListener("click", () => {
+  const alt = vorDemZuruecksetzen;
+  beendeZurueck();
+  if (!alt) return;
+  stoppe();
+  welt = alt.welt;
+  ansicht.spurWiederherstellen(alt.spur);
+  ansicht.zeichne(welt, 600); // Niki fährt sichtbar an die alte Stelle zurück
+  ansicht.wiederhergestellt();
+  zeigeVorrat();
+  melde("Zurücksetzen rückgängig gemacht.");
+});
 
 // „Neue Welt“: Niki startet unten links mit Blick nach Osten. Danach ist der Knopf 5 Sekunden lang
 // orange und macht das Anlegen rückgängig.
