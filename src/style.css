@@ -135,6 +135,7 @@ body.ohne-spielfeld #weltbereich { width: max-content; max-width: 340px; }
 .werkzeuge input[type="number"] { width: 4em; }
 #weltbereich { width: calc(var(--spielfeld, 524px) + 32px); max-width: 60vw; }
 #welt { width: 100%; aspect-ratio: 1; display: block; touch-action: manipulation; }
+#welt.mauer-zug { touch-action: none; }
 #welt .boden { fill: var(--feld); }
 #welt .gitter line { stroke: var(--gitter); stroke-width: 1.3; }
 #welt .rahmen { fill: none; stroke: var(--rand); stroke-width: 8; }
