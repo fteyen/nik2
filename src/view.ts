@@ -60,6 +60,7 @@ function defs(): string {
   const f = farben;
   return `${koerperVerlauf()}
 <radialGradient id="gMuenze" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="${f.muenze[0]}"/><stop offset="1" stop-color="${f.muenze[1]}"/></radialGradient>
+<radialGradient id="gMuenzeGold" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="${GOLD[f.dunkel ? 1 : 0].hi}"/><stop offset="1" stop-color="${GOLD[f.dunkel ? 1 : 0].lo}"/></radialGradient>
 <radialGradient id="gNadel" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ff6b6b"/><stop offset="1" stop-color="#c41e1e"/></radialGradient>
 <radialGradient id="gNadelGruen" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#7be08b"/><stop offset="1" stop-color="#1f8f3a"/></radialGradient>
 <radialGradient id="gLicht" cx="0" cy=".5" r="1" fx="0" fy=".5"><stop offset="0" stop-color="#fff3b0" stop-opacity=".55"/><stop offset=".6" stop-color="#ffe680" stop-opacity=".18"/><stop offset="1" stop-color="#ffe680" stop-opacity="0"/></radialGradient>
@@ -105,7 +106,7 @@ export function figurMarkup(nr = figurNr, verlauf = "gKoerper"): string {
     ? `<path d="M10.5 -7.5 l3 -2.2 M10.5 -4 l3.2 -.6 M10.5 7.5 l3 2.2 M10.5 4 l3.2 .6" stroke="${l}" stroke-width="1.1" stroke-linecap="round"/>` : "";
   const schnurrhaare = f.extra === "katze" ? `<path d="M14 -4 L21 -7 M14 4 L21 7 M14 0 L22 0" stroke="${l}" stroke-width="1" opacity=".7"/>` : "";
   return `<path class="scheinwerfer" d="M18 -6 L92 -38 Q104 0 92 38 L18 6 Z" fill="url(#gLicht)"/>
-<g class="niki-atmen">
+<g class="niki-blinken"><g class="niki-atmen">
   <g class="niki-koerper">
     <ellipse cx="1" cy="3" rx="18" ry="17" fill="${l}" opacity=".13"/>
     ${ketten}${ohren}${koerper}
@@ -127,7 +128,7 @@ export function figurMarkup(nr = figurNr, verlauf = "gKoerper"): string {
     <path d="M3 -4l6 2M4 3l5 3" stroke="${l}" stroke-width="1.3" stroke-linecap="round"/>
     <path d="M14 -7 L20 -2 L15 6 Z" fill="#e0b000" stroke="${l}" stroke-width="1.2" stroke-linejoin="round"/>
   </g>
-</g>`;
+</g></g>`;
 }
 
 /** Körperverlauf der Figur; Niki behält seine Farben je Modus. */
@@ -187,6 +188,13 @@ function mauer(x: number, y: number): string {
   return s + `<rect x="${a + 1}" y="${b + 1}" width="38" height="38" rx="4" fill="none" stroke="${farben.mauerRand}" stroke-width="1.2"/>`;
 }
 
+/** Goldene Zahnräder (hell, dunkel): unter blauen Figuren (Niki, Nova, Lilly) heben sie sich besser ab. */
+const GOLD = [
+  { hi: "#ffd45c", lo: "#e09a10", linie: "#7a5208", nabe: "#8f5b00", hinten: "#f3d791" },
+  { hi: "#ffe08a", lo: "#e8a417", linie: "#ffe7a8", nabe: "#9a6300", hinten: "#8a6a2a" },
+];
+const BLAUE_FIGUREN = [0, 1, 4];
+
 /** Zahnradform um den Ursprung: z Zähne, Außenradius ro, Innenradius ri. */
 function zahnradPfad(z: number, ro: number, ri: number): string {
   const st = (2 * Math.PI) / z;
@@ -202,7 +210,9 @@ function zahnradPfad(z: number, ro: number, ri: number): string {
 /** Zahnrad (Nikis Sammelstück) mit Anzahl auf der Nabe. Mehrere Zahnräder liegen als Stapel: hinter dem
  *  Hauptrad bis zu drei hellere Räder, je leicht versetzt und gedreht. Die Drehung hängt fest an der
  *  Feldposition. Maße wie in der Vorlage (60er-Zelle), auf unsere Zellgröße umgerechnet. */
-function muenze(x: number, y: number, n: number, ohneZahl = false): string {
+function muenze(x: number, y: number, n: number, ohneZahl = false, gold = false): string {
+  const g = GOLD[farben.dunkel ? 1 : 0];
+  const rand = gold ? g.linie : farben.muenzRand;
   const cx = X(x) + 20;
   const cy = X(y) + 20;
   const k = ZELLE / 60;
@@ -211,7 +221,7 @@ function muenze(x: number, y: number, n: number, ohneZahl = false): string {
   const hinten = Math.min(n - 1, 3);
   let stapel = "";
   for (let j = hinten; j >= 1; j--) {
-    stapel += `<path d="${rad}" transform="translate(${-3.5 * j} ${-3.5 * j}) rotate(${drehung + j * 12})" fill="${farben.hinterrad}" stroke="${farben.muenzRand}" stroke-width="1.3" stroke-linejoin="round"/>`;
+    stapel += `<path d="${rad}" transform="translate(${-3.5 * j} ${-3.5 * j}) rotate(${drehung + j * 12})" fill="${gold ? g.hinten : farben.hinterrad}" stroke="${rand}" stroke-width="1.3" stroke-linejoin="round"/>`;
   }
   const dauer = (6 + Math.random() * 6).toFixed(1);
   const versatz = (-Math.random() * 12).toFixed(1);
@@ -219,23 +229,28 @@ function muenze(x: number, y: number, n: number, ohneZahl = false): string {
   return `${glanz}<ellipse cx="${cx}" cy="${cy + 3}" rx="12" ry="10" fill="#0f2f6e" opacity=".12"/>
     <g transform="translate(${cx} ${cy}) scale(${k}) translate(${1.5 * hinten} ${1.5 * hinten})">
       ${stapel}
-      <path d="${rad}" transform="rotate(${drehung})" fill="url(#gMuenze)" stroke="${farben.muenzRand}" stroke-width="1.3" stroke-linejoin="round"/>
-      ${ohneZahl ? "" : zahnradNabe(n)}
+      <path d="${rad}" transform="rotate(${drehung})" fill="url(#${gold ? "gMuenzeGold" : "gMuenze"})" stroke="${rand}" stroke-width="1.3" stroke-linejoin="round"/>
+      ${ohneZahl ? "" : zahnradNabe(n, gold ? g.nabe : undefined)}
     </g>
     <path class="glanz" style="animation-duration:${dauer}s;animation-delay:${versatz}s"
       d="M${cx + 6} ${cy - 12}l1.4 3.6 3.6 1.4-3.6 1.4-1.4 3.6-1.4-3.6-3.6-1.4 3.6-1.4z"/>`;
 }
 
 /** Nabe mit Anzahl in der 60er-Vorlage, um den Ursprung. */
-function zahnradNabe(n: number): string {
-  return `<circle r="12" fill="${farben.nabe}" stroke="#fff" stroke-opacity=".35"/><text y="${(19 * 0.36).toFixed(2)}" class="zahnrad-zahl">${n}</text>`;
+function zahnradNabe(n: number, nabe = farben.nabe): string {
+  return `<circle r="12" fill="${nabe}" stroke="#fff" stroke-opacity=".35"/><text y="${(19 * 0.36).toFixed(2)}" class="zahnrad-zahl">${n}</text>`;
 }
 
 /** Steht Niki auf Zahnrädern, liegt deren Nabe mit der Zahl über ihm, aufrecht und am Stapel ausgerichtet. */
-function zahlObenauf(x: number, y: number, n: number): string {
+function zahlObenauf(x: number, y: number, n: number, nabe?: string): string {
   const k = ZELLE / 60;
   const hinten = Math.min(n - 1, 3);
-  return `<g transform="translate(${X(x) + 20} ${X(y) + 20}) scale(${k}) translate(${1.5 * hinten} ${1.5 * hinten})">${zahnradNabe(n)}</g>`;
+  return `<g transform="translate(${X(x) + 20} ${X(y) + 20}) scale(${k}) translate(${1.5 * hinten} ${1.5 * hinten})">${zahnradNabe(n, nabe)}</g>`;
+}
+
+/** Wünscht das System weniger Bewegung, gibt es keine Blink-Animation. */
+function ruhigeBewegung(): boolean {
+  return typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
 /** Risse über einer beschädigten Mauer. */
@@ -421,7 +436,8 @@ export class WeltAnsicht {
         if (f.mauer) s += teil("mauer", x, y, mauer(x, y) + (this.risse.has(`${x},${y}`) ? riss(x, y) : ""));
         // Steht Niki auf dem Ziel, wird es grün.
         if (f.ziel) s += teil("ziel", x, y, zielFlaeche(x, y, w.niki.x === x && w.niki.y === y));
-        if (f.scheiben > 0) s += teil("scheibe", x, y, muenze(x, y, f.scheiben, w.niki.x === x && w.niki.y === y));
+        const unterNiki = w.niki.x === x && w.niki.y === y;
+        if (f.scheiben > 0) s += teil("scheibe", x, y, muenze(x, y, f.scheiben, unterNiki && ruhigeBewegung(), unterNiki && BLAUE_FIGUREN.includes(figurNr)));
       }
     }
     this.felder.innerHTML = s;
@@ -446,16 +462,22 @@ export class WeltAnsicht {
     this.niki.style.transitionDuration = `${dauer}ms`;
     this.niki.style.transform = `translate(${X(x) + ZELLE / 2}px, ${X(y) + ZELLE / 2}px) rotate(${this.winkel}deg)`;
 
-    // Auf Zahnrädern wird die Figur durchsichtig und die Zahl liegt obenauf; beim Hinfahren erst bei der Ankunft.
+    // Auf Zahnrädern blendet die Figur langsam aus und wieder ein, sodass das Zahnrad darunter zu sehen ist.
+    // Während der Fahrt oder Drehung ruht das, im Stillstand beginnt es von vorn. Bei reduzierter Bewegung
+    // bleibt die Figur stattdessen durchsichtig und die Zahl liegt obenauf.
     const unten = w.felder[x][y].scheiben;
+    const ruhig = ruhigeBewegung();
+    const gold = BLAUE_FIGUREN.includes(figurNr);
     window.clearTimeout(this.aufZahnradTimer);
+    this.niki.classList.remove("blinkt");
     const setze = () => {
-      this.niki.classList.toggle("auf-zahnrad", unten > 0);
-      this.zahlen.innerHTML = unten > 0 ? zahlObenauf(x, y, unten) : "";
+      this.niki.classList.toggle("auf-zahnrad", unten > 0 && ruhig);
+      this.niki.classList.toggle("blinkt", unten > 0 && !ruhig);
+      this.zahlen.innerHTML = unten > 0 && ruhig ? zahlObenauf(x, y, unten, gold ? GOLD[farben.dunkel ? 1 : 0].nabe : undefined) : "";
     };
-    if (unten > 0 && dauer > 0 && !this.niki.classList.contains("auf-zahnrad")) {
-      this.zahlen.innerHTML = "";
-      this.aufZahnradTimer = window.setTimeout(setze, dauer * 0.7);
+    if (unten > 0 && dauer > 0) {
+      if (ruhig && !this.niki.classList.contains("auf-zahnrad")) this.zahlen.innerHTML = "";
+      this.aufZahnradTimer = window.setTimeout(setze, dauer);
     } else setze();
   }
 
