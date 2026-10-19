@@ -376,9 +376,10 @@ body.ohne-spielfeld #weltbereich { width: max-content; max-width: 340px; }
 #welt .spur path { fill: none; stroke: #3b3f9e; stroke-linecap: round; }
 #welt.dunkel .spur path { stroke: #c9cfff; }
 /* Feld unter der Maus */
-#welt .feld-hover { fill: rgba(31, 95, 214, 0.1); stroke: rgba(31, 95, 214, 0.45); stroke-width: 1.5; opacity: 0; pointer-events: none; transition: opacity 0.15s, x 0.08s, y 0.08s; }
+#welt .feld-hover { fill: rgba(31, 95, 214, 0.14); stroke: rgba(31, 95, 214, 0.75); stroke-width: 2.5; opacity: 0; pointer-events: none; transition: opacity 0.15s, x 0.08s, y 0.08s; }
 #welt .feld-hover.sichtbar { opacity: 1; }
-#welt.dunkel .feld-hover { fill: rgba(255, 230, 140, 0.12); stroke: rgba(255, 230, 140, 0.5); }
+#welt.dunkel .feld-hover { fill: rgba(255, 230, 140, 0.16); stroke: rgba(255, 230, 140, 0.8); }
+#welt.gesperrt .feld-hover { fill: none; stroke: rgba(120, 130, 145, 0.45); stroke-width: 1.5; }
 /* Ungültiger Klick: Feld blitzt rot und wackelt */
 #welt .ungueltig { fill: rgba(214, 40, 40, 0.35); stroke: #d62828; stroke-width: 2.5; pointer-events: none;
   transform-box: fill-box; transform-origin: center; animation: ungueltig 500ms ease-out forwards; }
