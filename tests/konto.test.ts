@@ -1,0 +1,97 @@
+// @vitest-environment jsdom
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+/** Nachgebauter Server (verhält sich wie public/api/niki.php, nur im Speicher). */
+function fakeServer() {
+  const benutzer = new Map<string, { vorname: string; statistik: Record<string, unknown>; anweisungen: Record<string, string>; level: Map<string, string> }>();
+  let angemeldet: string | null = null;
+  let fehler = 0;
+  benutzer.set("fab123456", { vorname: "Fabian", statistik: { level: ["AB2/niki1.xml"], sekunden: 0, bloecke: 2, zahnraeder: 5, meter: 200 }, anweisungen: { Ecke: "<block/>" }, level: new Map() });
+  const daten = (name: string) => ({ name, vorname: benutzer.get(name)!.vorname, statistik: benutzer.get(name)!.statistik, anweisungen: benutzer.get(name)!.anweisungen });
+  const fetchFake = vi.fn(async (_url: string, init: RequestInit) => {
+    const a = JSON.parse(String(init.body)) as Record<string, unknown>;
+    let r: Record<string, unknown>;
+    switch (a.aktion) {
+      case "anmelden":
+        if (benutzer.has(String(a.name))) {
+          fehler = 0;
+          angemeldet = String(a.name);
+          r = { ok: true, vorher: 1_760_000_000, ...daten(angemeldet) };
+        } else r = { ok: false, fehler: "Diesen Benutzernamen gibt es nicht.", gesperrt: ++fehler >= 3 ? 10 : 0 };
+        break;
+      case "level_liste":
+        r = { ok: true, level: [...benutzer.get(angemeldet!)!.level.keys()].map((name) => ({ name, geaendert: 1 })) };
+        break;
+      case "level_speichern":
+        benutzer.get(angemeldet!)!.level.set(String(a.name), String(a.inhalt));
+        r = { ok: true };
+        break;
+      case "speichern": {
+        const s = benutzer.get(angemeldet!)!.statistik as Record<string, number>;
+        const z = a.statistik as Record<string, number>;
+        for (const f of ["sekunden", "bloecke", "zahnraeder", "meter"]) s[f] += z[f];
+        if (a.anweisungen) benutzer.get(angemeldet!)!.anweisungen = a.anweisungen as Record<string, string>;
+        r = { ok: true };
+        break;
+      }
+      default:
+        r = { ok: true };
+    }
+    return new Response(JSON.stringify(r));
+  });
+  return { benutzer, fetchFake };
+}
+
+describe("Benutzer", () => {
+  beforeEach(() => {
+    localStorage.clear();
+    vi.resetModules();
+  });
+
+  it("bildet den Anfang des Benutzernamens wie der Server", async () => {
+    const k = await import("../src/konto");
+    expect(k.namensanfang("Fabian")).toBe("fab");
+    expect(k.namensanfang("Jörg")).toBe("joe");
+    expect(k.namensanfang("Al")).toBe("alx");
+    expect(k.namensanfang("Ömer-Ünal")).toBe("oem");
+  });
+
+  it("sperrt die Anmeldung auf dem Gerät nach drei Fehlversuchen", async () => {
+    const { fetchFake } = fakeServer();
+    vi.stubGlobal("fetch", fetchFake);
+    const k = await import("../src/konto");
+    for (let i = 0; i < 3; i++) expect((await k.anmelden("abc000000")).ok).toBe(false);
+    expect(k.sperreRest()).toBeGreaterThan(0);
+    const r = await k.anmelden("fab123456");
+    expect(r).toMatchObject({ ok: false, gesperrt: expect.any(Number) });
+    expect(fetchFake).toHaveBeenCalledTimes(3); // während der Sperre wird der Server gar nicht gefragt
+  });
+
+  it("übernimmt Level, Anweisungen und Statistik vom Gerät", async () => {
+    const { benutzer, fetchFake } = fakeServer();
+    vi.stubGlobal("fetch", fetchFake);
+    const k = await import("../src/konto");
+    k.zaehle("meter", 7);
+    k.geschafft("AB2/niki5.xml");
+    await k.levelSpeichern("Mein Gang", "<xml></xml>{}", false);
+    k.setzeAnweisungen({ Hin: "<block/>", Ecke: "<lokal/>" });
+    const r = await k.anmelden("fab123456");
+    expect(r.ok).toBe(true);
+    expect(k.lokaleDaten()).toEqual({ level: 1, anweisungen: 2, statistik: true });
+    const u = await k.uebernimmLokaleDaten();
+    expect(u.level).toBe(1);
+    const b = benutzer.get("fab123456")!;
+    expect([...b.level.keys()]).toEqual(["Mein Gang"]);
+    expect(b.statistik.meter).toBe(207);
+    expect(b.anweisungen).toEqual({ Hin: "<block/>", Ecke: "<block/>" }); // die des Benutzers gewinnen
+    expect(k.statistik().level).toContain("AB2/niki5.xml");
+    expect(k.lokaleDaten()).toEqual({ level: 0, anweisungen: 0, statistik: false });
+  });
+
+  it("begrüßt mit Datum und einem Fakt aus der eigenen Statistik", async () => {
+    const k = await import("../src/konto");
+    const konto = { name: "fab123456", vorname: "Fabian", statistik: { level: [], sekunden: 0, bloecke: 0, zahnraeder: 0, meter: 210 }, anweisungen: {} };
+    expect(k.begruessung(konto)).toBe("Willkommen bei Niki, Fabian! Niki ist für dich schon 210 m gefahren, das sind 2,0 Fußballfelder (je 105 m).");
+    expect(k.begruessung(konto, Date.UTC(2026, 9, 19, 12) / 1000)).toMatch(/^Hallo Fabian! Du warst zuletzt am Montag, 19\. Oktober 2026 hier\./);
+  });
+});

@@ -1,0 +1,23 @@
+<?php
+// Täglicher Cronjob (der Verwaltung des Webhostings → Cronjobs): löscht Benutzer, die sich 6 Monate nicht angemeldet haben,
+// samt ihrer Level, und alte Einträge der Anmeldesperre. Nur auf der Kommandozeile ausführbar,
+// über das Web ist die Datei per .htaccess gesperrt.
+declare(strict_types=1);
+if (PHP_SAPI !== 'cli') {
+    http_response_code(403);
+    exit;
+}
+require __DIR__ . '/lib.php';
+
+$pdo = db();
+$grenze = time() - SECHS_MONATE;
+$s = $pdo->prepare('SELECT id FROM niki_benutzer WHERE zuletzt < ?');
+$s->execute([$grenze]);
+$ids = $s->fetchAll(PDO::FETCH_COLUMN);
+foreach ($ids as $id) {
+    $pdo->prepare('DELETE FROM niki_level WHERE benutzer_id = ?')->execute([$id]);
+    $pdo->prepare('DELETE FROM niki_benutzer WHERE id = ?')->execute([$id]);
+}
+// Sperren und gehashte IP-Zähler sind nach einer Stunde nicht mehr nötig.
+$pdo->prepare('DELETE FROM niki_sperre WHERE zuletzt < ? AND bis < ?')->execute([time() - 3600, time()]);
+echo date('Y-m-d H:i') . ': ' . count($ids) . " Benutzer nach 6 Monaten ohne Anmeldung gelöscht.\n";

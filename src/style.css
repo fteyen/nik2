@@ -280,6 +280,42 @@ body.ohne-spielfeld #weltbereich { width: max-content; max-width: 340px; }
   .karte-bausteine .baustein-schild { font-size: 10px; padding: 0 6px; box-shadow: none; }
   .baustein-schild.filter { min-height: 44px; }
 }
+/* Benutzer, Statistik, Meine Level */
+.konto-zeilen { display: flex; flex-direction: column; gap: 2px; border-top: 1px solid #e3e7ee; border-bottom: 1px solid #e3e7ee; padding: 2px 0; }
+.konto-zeilen:empty { display: none; }
+.einstellungen-liste .konto-name strong { font-family: ui-monospace, monospace; letter-spacing: 0.05em; }
+.einstellungen-liste .gefahr span:first-child { color: #c0392b; }
+#konto { width: min(460px, calc(100vw - 32px)); max-height: calc(100vh - 48px); padding: 0; border: 0; border-radius: 16px; box-shadow: 0 20px 60px rgba(20, 40, 80, 0.3); overflow: hidden; }
+#konto[open] { display: flex; flex-direction: column; animation: dialog-auf 200ms ease-out; }
+#konto::backdrop { background: rgba(20, 30, 45, 0.45); }
+[data-thema="dunkel"] #konto { background: #2c3750; color: var(--text); }
+.konto-inhalt { padding: 10px 20px 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; line-height: 1.45; }
+.konto-inhalt p { margin: 0; }
+.konto-form { display: flex; flex-direction: column; gap: 10px; }
+.konto-form label { display: flex; flex-direction: column; gap: 4px; font-weight: 600; }
+.konto-eingabe { font: inherit; font-size: 18px; padding: 10px 12px; border: 1px solid #b9c3d3; border-radius: 10px; min-height: 48px; }
+[data-thema="dunkel"] .konto-eingabe { background: #232c40; color: var(--text); border-color: #4a5674; }
+.konto-haupt, .konto-zweit { min-height: 48px; font-size: 16px; border-radius: 10px; }
+.konto-zweit { background: #eef2f6; color: var(--text); border-color: #c9cfda; }
+[data-thema="dunkel"] .konto-zweit { background: #3a4764; border-color: #4a5674; }
+.konto-haupt.gefahr { background: #c0392b; border-color: #962d22; }
+.konto-link { background: transparent; border: 0; color: var(--knopf); padding: 4px 0; text-align: left; text-decoration: underline; }
+[data-thema="dunkel"] .konto-link { color: #8fb6ff; }
+.konto-meldung { color: var(--fehler); font-weight: 600; min-height: 1.2em; }
+.konto-meldung:empty { display: none; }
+.konto-klein { font-size: 14px; opacity: 0.8; }
+.konto-gross { font: 700 34px ui-monospace, monospace; letter-spacing: 0.08em; text-align: center; padding: 14px; border-radius: 12px; background: #fff6dc; color: #4a2a05; user-select: all; }
+.konto-knoepfe { display: flex; flex-direction: column; gap: 8px; }
+.konto-fakt { padding: 10px 12px; border-radius: 10px; background: #fff6e5; color: #7a4b00; font-weight: 600; }
+.statistik-reihe { display: flex; justify-content: space-between; gap: 12px; padding: 8px 2px; border-bottom: 1px solid #e3e7ee; }
+.konto-inhalt hr { border: 0; border-top: 1px solid #e3e7ee; width: 100%; margin: 4px 0; }
+.meine-level { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.meine-level li { display: flex; gap: 6px; }
+.meine-level-name { flex: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; background: #eef2f6; color: var(--text); border-color: #c9cfda; min-height: 48px; }
+.meine-level-name small { opacity: 0.7; font-size: 12px; }
+.meine-level-weg { min-width: 48px; background: #fdecea; border-color: #f2c4bf; color: #c0392b; }
+.meine-level-weg.nachfragen { background: #c0392b; color: #fff; }
+[data-thema="dunkel"] .meine-level-name { background: #3a4764; border-color: #4a5674; }
 /* Spielfeld sperren */
 .vorrat-box .pfeil:disabled { opacity: 0.35; cursor: not-allowed; filter: grayscale(0.6); transform: none; box-shadow: none; }
 .werkzeuge .sperre { margin-left: auto; }
@@ -319,6 +355,7 @@ body.ohne-spielfeld #weltbereich { width: max-content; max-width: 340px; }
 [data-thema="dunkel"] #infoseite { background: #2c3750; color: var(--text); }
 .info-inhalt { padding: 6px 20px 18px; overflow-y: auto; line-height: 1.5; }
 .info-inhalt h3 { margin: 16px 0 4px; font-size: 1rem; }
+.info-inhalt h4 { margin: 12px 0 2px; font-size: 0.95rem; }
 .info-inhalt p { margin: 4px 0; }
 .info-inhalt ul { margin: 6px 0; padding-left: 20px; }
 .info-inhalt li { margin: 3px 0; }
