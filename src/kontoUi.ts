@@ -322,7 +322,36 @@ export function richteKontoEin(u: KontoUmgebung): void {
       reihe("Eingesammelte Zahnräder", String(s.zahnraeder)),
       reihe("Gefahrene Strecke (1 Feld = 1 m)", km),
       ...(fakt ? [el("p", { klasse: "konto-fakt" }, fakt)] : []),
+      zuruecksetzenKnopf(),
     );
+  }
+
+  /** Wie „Zum Anfang“: erster Klick fragt nach (rot, pulsierend), erst der zweite setzt zurück. */
+  function zuruecksetzenKnopf(): HTMLButtonElement {
+    const k = el("button", { type: "button", klasse: "konto-zweit statistik-zurueck" }, "Statistik zurücksetzen");
+    let timer: number | undefined;
+    k.addEventListener("click", async () => {
+      if (!k.classList.contains("nachfragen")) {
+        k.classList.add("nachfragen");
+        k.textContent = "Wirklich alles auf 0? Noch einmal drücken";
+        timer = window.setTimeout(() => {
+          k.classList.remove("nachfragen");
+          k.textContent = "Statistik zurücksetzen";
+        }, 4000);
+        return;
+      }
+      window.clearTimeout(timer);
+      k.disabled = true;
+      try {
+        await konto.statistikZuruecksetzen();
+        u.melde("Deine Statistik steht wieder auf 0.", "info");
+        zeigeStatistik();
+      } catch (fehler) {
+        k.disabled = false;
+        u.melde(fehlerText(fehler), "fehler");
+      }
+    });
+    return k;
   }
 
   // ---------- Meine Level ----------

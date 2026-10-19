@@ -199,6 +199,16 @@ export function geschafft(level: string): void {
   if (konto) ausstehend.level.push(level);
   else speichereLokal(s);
 }
+/** Statistik auf 0 setzen (auf dem Server bzw. auf diesem Gerät). */
+export async function statistikZuruecksetzen(): Promise<void> {
+  if (konto) {
+    const a = await rufe("statistik_zuruecksetzen");
+    if (a.ok !== true) throw new ServerFehler(String(a.fehler ?? "Das Zurücksetzen hat nicht geklappt."));
+    konto.statistik = { ...LEER, level: [] };
+    ausstehend = { ...LEER, level: [] };
+  } else merke("niki.statistik", null);
+}
+
 /** Zuwachs und geänderte Anweisungen an den Server schicken (nur angemeldet). */
 export async function sende(beimVerlassen = false): Promise<void> {
   if (!konto) return;
