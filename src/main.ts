@@ -213,6 +213,18 @@ function setzeFigur(nr: number): void {
   $("figur-name").textContent = `${(FIGUREN[nr] ?? FIGUREN[0]).name} ›`;
   aktualisiereFavicon();
   document.dispatchEvent(new Event("niki-figur")); // Avatar im Benutzer-Knopf neu einfärben
+  const name = benenneFigurWerkzeug(nr);
+  if (aktivesWerkzeug?.value === "niki") $("werkzeug-name").textContent = name;
+}
+/** Das Werkzeug zum Setzen der Figur trägt ihren Namen (Niki, Nova, …). */
+function benenneFigurWerkzeug(nr: number): string {
+  const name = (FIGUREN[nr] ?? FIGUREN[0]).name;
+  const werkzeug = $("werkzeug-figur");
+  werkzeug.title = name;
+  werkzeug.removeAttribute("data-tipp");
+  werkzeug.querySelector("input")!.setAttribute("aria-label", name);
+  werkzeug.querySelector(".btn-text")!.textContent = name;
+  return name;
 }
 $("figur").addEventListener("click", () => {
   zeigeEinstellungen(false);
@@ -267,6 +279,7 @@ figurDialog.addEventListener("click", (e) => e.target === figurDialog && figurDi
   const nr = FIGUREN[gespeichert] ? gespeichert : 0;
   ansicht.setzeFigur(nr);
   $("figur-name").textContent = `${FIGUREN[nr].name} ›`;
+  benenneFigurWerkzeug(nr);
 }
 
 // Werkzeuge sind Symbol-Knöpfe in einer Zeile; daneben steht der Name des gewählten Werkzeugs.
