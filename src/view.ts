@@ -22,7 +22,7 @@ function svgTeil(markup: string): SVGElement {
 }
 
 const DEFS = `<linearGradient id="gKoerper" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a7bf0"/><stop offset="1" stop-color="#1a52c4"/></linearGradient>
-<radialGradient id="gScheibe" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#5b97ff"/><stop offset="1" stop-color="#1d58c9"/></radialGradient>
+<radialGradient id="gMuenze" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff0a0"/><stop offset=".45" stop-color="#f5c542"/><stop offset="1" stop-color="#c8900e"/></radialGradient>
 <radialGradient id="gNadel" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ff6b6b"/><stop offset="1" stop-color="#c41e1e"/></radialGradient>
 <filter id="schatten" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#5a1010" flood-opacity=".18"/></filter>`;
 
@@ -88,13 +88,18 @@ function mauer(x: number, y: number): string {
   return s + `<rect x="${a + 1}" y="${b + 1}" width="38" height="38" rx="4" fill="none" stroke="#8e2219" stroke-width="1.2"/>`;
 }
 
-function markierung(x: number, y: number, n: number): string {
+/** Goldmünze mit Anzahl. Ein kleiner Glanzstern blitzt selten auf, je Münze zu einer anderen Zeit. */
+function muenze(x: number, y: number, n: number): string {
   const cx = X(x) + 20;
   const cy = X(y) + 20;
-  return `<ellipse cx="${cx}" cy="${cy + 3}" rx="12" ry="10" fill="#0f2f6e" opacity=".12"/>
-    <circle cx="${cx}" cy="${cy}" r="12.5" fill="url(#gScheibe)" stroke="#173f86" stroke-width="1.6"/>
-    <circle cx="${cx}" cy="${cy}" r="8.5" fill="none" stroke="#fff" stroke-opacity=".35"/>
-    <text x="${cx}" y="${cy + 5}" class="anzahl">${n}</text>`;
+  const dauer = (6 + Math.random() * 6).toFixed(1);
+  const versatz = (-Math.random() * 12).toFixed(1);
+  return `<ellipse cx="${cx}" cy="${cy + 3}" rx="12" ry="10" fill="#5a3d00" opacity=".15"/>
+    <circle cx="${cx}" cy="${cy}" r="12.5" fill="url(#gMuenze)" stroke="#9a6b00" stroke-width="1.6"/>
+    <circle cx="${cx}" cy="${cy}" r="9" fill="none" stroke="#fff3b0" stroke-opacity=".7"/>
+    <text x="${cx}" y="${cy + 5}" class="anzahl">${n}</text>
+    <path class="glanz" style="animation-duration:${dauer}s;animation-delay:${versatz}s"
+      d="M${cx + 6} ${cy - 12}l1.4 3.6 3.6 1.4-3.6 1.4-1.4 3.6-1.4-3.6-3.6-1.4 3.6-1.4z"/>`;
 }
 
 function ziel(x: number, y: number): string {
@@ -155,7 +160,7 @@ export class WeltAnsicht {
         const f = w.felder[x][y];
         if (f.mauer) s += teil("mauer", x, y, mauer(x, y));
         if (f.ziel) s += teil("ziel", x, y, ziel(x, y));
-        if (f.scheiben > 0) s += teil("scheibe", x, y, markierung(x, y, f.scheiben));
+        if (f.scheiben > 0) s += teil("scheibe", x, y, muenze(x, y, f.scheiben));
       }
     }
     this.felder.innerHTML = s;
@@ -187,9 +192,9 @@ export class WeltAnsicht {
     if (g) this.einmal(g, "einsetzen", false);
   }
 
-  /** Im Editor entfernt: eine Mauer wird eingerissen (Ziegel fallen auseinander), Ziel und Scheiben springen heraus. */
+  /** Im Editor entfernt: eine Mauer wird eingerissen (Ziegel fallen auseinander), Ziel und Münzen springen heraus. */
   entfernt(art: Teil, x: number, y: number, anzahl = 1): void {
-    const g = svgTeil(art === "mauer" ? mauer(x, y) : art === "ziel" ? ziel(x, y) : markierung(x, y, anzahl));
+    const g = svgTeil(art === "mauer" ? mauer(x, y) : art === "ziel" ? ziel(x, y) : muenze(x, y, anzahl));
     this.effekte.append(g);
     if (art === "mauer") {
       for (const stein of Array.from(g.children) as SVGElement[]) {
@@ -210,7 +215,7 @@ export class WeltAnsicht {
     this.einmal(this.figur, "landen", false);
   }
 
-  /** Niki nimmt etwas auf: die Scheibe springt hoch und verschwindet in Niki, dazu „+1“. */
+  /** Niki nimmt etwas auf: die Münze springt hoch und verschwindet in Niki, dazu „+1“. */
   aufnehmen(x: number, y: number): void {
     const cx = X(x) + ZELLE / 2;
     const cy = X(y) + ZELLE / 2;

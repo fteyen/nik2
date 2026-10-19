@@ -14,7 +14,7 @@ interface LevelIndex {
 const BASIS = `${import.meta.env.BASE_URL}levels/`;
 const NS = "http://www.w3.org/2000/svg";
 
-/** Kleines Vorschaubild: Mauern, Markierungen, Ziel und Niki in Blickrichtung. */
+/** Kleines Vorschaubild: Mauern, Münzen, Ziel und Niki in Blickrichtung. */
 export function vorschauSvg(w: Welt): SVGSVGElement {
   const svg = document.createElementNS(NS, "svg");
   svg.setAttribute("viewBox", `-0.3 -0.3 ${GROESSE + 0.6} ${GROESSE + 0.6}`);
@@ -28,7 +28,7 @@ export function vorschauSvg(w: Welt): SVGSVGElement {
       const f = w.felder[x][y];
       if (f.mauer) s += `<rect x="${x + 0.04}" y="${y + 0.04}" width="0.92" height="0.92" rx="0.12" fill="#c0392b"/>`;
       if (f.ziel) s += `<circle cx="${x + 0.5}" cy="${y + 0.4}" r="0.28" fill="#d62828"/>`;
-      if (f.scheiben > 0) s += `<circle cx="${x + 0.5}" cy="${y + 0.5}" r="0.32" fill="#2a6fdb"/>`;
+      if (f.scheiben > 0) s += `<circle cx="${x + 0.5}" cy="${y + 0.5}" r="0.32" fill="#f5c542" stroke="#9a6b00" stroke-width="0.06"/>`;
     }
   }
   const { x, y, richtung } = w.start;
