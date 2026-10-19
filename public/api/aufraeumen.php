@@ -3,7 +3,8 @@
 // samt ihrer Level, und alte Einträge der Anmeldesperre. Nur auf der Kommandozeile ausführbar,
 // über das Web ist die Datei per .htaccess gesperrt.
 declare(strict_types=1);
-if (PHP_SAPI !== 'cli') {
+// Über das Web aufgerufen (dann gibt es eine Anfragemethode): ablehnen. Der Cronjob startet PHP ohne Webserver.
+if (isset($_SERVER['REQUEST_METHOD'])) {
     http_response_code(403);
     exit;
 }
