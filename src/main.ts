@@ -729,6 +729,9 @@ function setzeSperre(an: boolean): void {
   sperreFeld.checked = an;
   document.querySelector(".werkzeuge")?.classList.toggle("gesperrt", an);
   svg.classList.toggle("gesperrt", an); // nur noch ein schwacher grauer Rahmen beim Darüberfahren
+  // Auch der Startvorrat (Inventar) lässt sich dann nicht ändern.
+  for (const id of ["vorrat-weniger", "vorrat-mehr"]) $<HTMLButtonElement>(id).disabled = an;
+  document.querySelector(".vorrat-box")?.classList.toggle("gesperrt", an);
   if (an) ansicht.zeigeVorschau(null, "", welt);
 }
 sperreFeld.addEventListener("change", () => {
@@ -913,6 +916,7 @@ svg.addEventListener("click", (ev) => {
 /** Pfeile neben „Nikis Vorrat“ stellen den Startvorrat ein (0–99). Gedrückt halten (Maus oder Finger)
  *  zählt nach kurzer Pause weiter und wird dabei schneller. */
 function aendereStartvorrat(schritt: number): void {
+  if (sperreFeld.checked) return;
   const v = Math.max(0, Math.min(MAX_VORRAT, entwurf.start.vorrat + schritt));
   entwurf.start.vorrat = entwurf.niki.vorrat = v;
   zumAnfang();

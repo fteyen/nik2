@@ -249,6 +249,7 @@ body.ohne-spielfeld #weltbereich { width: max-content; max-width: 340px; }
   background: linear-gradient(#8a93a6, #8a93a6) center 13px / 14px 2px no-repeat, linear-gradient(#8a93a6, #8a93a6) center 18px / 14px 2px no-repeat, linear-gradient(#8a93a6, #8a93a6) center 23px / 14px 2px no-repeat; }
 .kreuz .griff:active { cursor: grabbing; }
 /* Spielfeld sperren */
+.vorrat-box .pfeil:disabled { opacity: 0.35; cursor: not-allowed; filter: grayscale(0.6); transform: none; box-shadow: none; }
 .werkzeuge .sperre { margin-left: auto; }
 .werkzeuge.gesperrt label:not(.sperre) { opacity: 0.4; filter: grayscale(0.6); }
 .werkzeuge .sperre:has(input:checked) { background: #d9534f; border-color: #b52b27; }
