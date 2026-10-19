@@ -8,7 +8,7 @@ import { KurzschriftFehler, vonKurzschrift, zuKurzschrift } from "./kurzschrift"
 import { ladeLevelText, zeigeLevelwahl } from "./levelwahl";
 import { registriereToolbox, setzeImmerAnzeigen, toolboxPlugins } from "./toolbox";
 import { WeltAnsicht } from "./view";
-import { type Feld, kopiereWelt, leereWelt, linksVon, MAX_VORRAT, type NikiZustand, type Welt } from "./world";
+import { type Feld, GROESSE, kopiereWelt, leereWelt, linksVon, MAX_VORRAT, type NikiZustand, type Welt } from "./world";
 import { leseWeltDatei, schreibeWeltDatei } from "./worldFile";
 
 Blockly.setLocale(De as unknown as Record<string, string>);
@@ -375,11 +375,44 @@ $("stopp").addEventListener("click", () => {
 });
 $("anfang").addEventListener("click", () => zumAnfang());
 
-$("neu").addEventListener("click", () => {
+// „Neue Welt“: Niki startet unten links mit Blick nach Osten. Danach ist der Knopf 5 Sekunden lang
+// orange und macht das Anlegen rückgängig.
+const neuKnopf = $<HTMLButtonElement>("neu");
+let rueckgaengig: { entwurf: Welt; programm: string; dateiname: string } | null = null;
+let rueckgaengigTimer: number | undefined;
+function beendeRueckgaengig(): void {
+  window.clearInterval(rueckgaengigTimer);
+  rueckgaengig = null;
+  neuKnopf.classList.remove("rueckgaengig");
+  neuKnopf.textContent = "Neue Welt";
+}
+neuKnopf.addEventListener("click", () => {
+  if (rueckgaengig) {
+    const alt = rueckgaengig;
+    beendeRueckgaengig();
+    entwurf = alt.entwurf;
+    dateiname = alt.dateiname;
+    ladeProgramm(alt.programm);
+    zumAnfang();
+    melde("Alte Welt wiederhergestellt.");
+    return;
+  }
+  rueckgaengig = { entwurf: kopiereWelt(entwurf), programm: programmXml(), dateiname };
   entwurf = leereWelt();
+  entwurf.start = { x: 0, y: GROESSE - 1, richtung: 0, vorrat: 0 };
+  entwurf.niki = { ...entwurf.start };
   dateiname = "welt.xml";
   ladeProgramm(LEERES_PROGRAMM);
   zumAnfang();
+  melde("Neue Welt angelegt.");
+  let rest = 5;
+  neuKnopf.classList.add("rueckgaengig");
+  neuKnopf.textContent = `↶ Rückgängig (${rest})`;
+  rueckgaengigTimer = window.setInterval(() => {
+    rest--;
+    if (rest <= 0) beendeRueckgaengig();
+    else neuKnopf.textContent = `↶ Rückgängig (${rest})`;
+  }, 1000);
 });
 
 // Kurzschrift unter den Blöcken: zeigt das Programm laufend an; Eintippen und „In Blöcke“ (oder Enter)

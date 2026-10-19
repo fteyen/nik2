@@ -12,6 +12,8 @@
   --steuern-rand: #2d6a30;
   --steuern-aktiv: #327535;
   --regler: #5cb85c;
+  --aktion: #f0ad4e;
+  --aktion-rand: #e38d13;
   --fehler: #b3261e;
 }
 * { box-sizing: border-box; }
@@ -38,6 +40,10 @@ button {
   cursor: pointer;
 }
 button:hover, button:active { background: var(--knopf-aktiv); }
+/* „Neue Welt“ bietet 5 Sekunden lang Rückgängig an */
+#neu.rueckgaengig { background: var(--aktion); border-color: var(--aktion-rand); animation: rueckgaengig-puls 1s ease-in-out infinite; }
+#neu.rueckgaengig:hover { background: #ec971f; }
+@keyframes rueckgaengig-puls { 50% { box-shadow: 0 0 0 4px rgba(240, 173, 78, 0.35); } }
 /* Steuerung des Programms in Grün, Laden und Sichern im Blau des Originals */
 .steuerung button { background: var(--steuern); border-color: var(--steuern-rand); }
 .steuerung button:hover, .steuerung button:active { background: var(--steuern-aktiv); }
