@@ -58,7 +58,7 @@ let farben = HELL;
 
 function defs(): string {
   const f = farben;
-  return `<linearGradient id="gKoerper" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${f.koerper[0]}"/><stop offset="1" stop-color="${f.koerper[1]}"/></linearGradient>
+  return `${koerperVerlauf()}
 <radialGradient id="gMuenze" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="${f.muenze[0]}"/><stop offset="1" stop-color="${f.muenze[1]}"/></radialGradient>
 <radialGradient id="gNadel" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ff6b6b"/><stop offset="1" stop-color="#c41e1e"/></radialGradient>
 <radialGradient id="gNadelGruen" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#7be08b"/><stop offset="1" stop-color="#1f8f3a"/></radialGradient>
@@ -68,32 +68,71 @@ function defs(): string {
 }
 
 /** Niki mit Blick nach Osten; gedreht wird die umgebende Gruppe. */
-const NIKI = `<path class="scheinwerfer" d="M18 -6 L92 -38 Q104 0 92 38 L18 6 Z" fill="url(#gLicht)"/>
+/** Die sechs Figuren zur Auswahl; alle schauen nach Osten und bewegen sich gleich. */
+export const FIGUREN = [
+  { name: "Niki", form: "box", c0: "#3a7bf0", c1: "#1a52c4", linie: "#0f2f6e", extra: "" },
+  { name: "Nova", form: "rund", c0: "#2cc4c0", c1: "#0f8a8f", linie: "#0b4f52", extra: "antenne" },
+  { name: "Flitz", form: "box", c0: "#ff6a55", c1: "#c9302a", linie: "#6e1712", extra: "streifen" },
+  { name: "Mimi", form: "rund", c0: "#ffab4d", c1: "#e07a12", linie: "#7a3d05", extra: "katze" },
+  { name: "Lilly", form: "rund", c0: "#b48cf0", c1: "#7c4fd0", linie: "#3d2275", extra: "bluete" },
+  { name: "Rosi", form: "box", c0: "#ff8cc0", c1: "#d9488a", linie: "#7a1d48", extra: "herz" },
+] as const;
+let figurNr = 0;
+
+/** Zeichnung der gewählten Figur (Blick nach Osten); verlauf: ID des Körperverlaufs. */
+export function figurMarkup(nr = figurNr, verlauf = "gKoerper"): string {
+  const f = FIGUREN[nr] ?? FIGUREN[0];
+  const l = f.linie;
+  const rund = f.form === "rund";
+  const ketten = rund
+    ? `<ellipse cx="-2" cy="-16.5" rx="7" ry="3.2" fill="#2b3340"/><ellipse cx="-2" cy="16.5" rx="7" ry="3.2" fill="#2b3340"/>`
+    : `<rect x="-13" y="-19" width="22" height="6" rx="3" fill="#2b3340"/><rect x="-13" y="13" width="22" height="6" rx="3" fill="#2b3340"/>
+       <path d="M-12 -16H8M-12 16H8" stroke="#8a93a3" stroke-width="4" stroke-dasharray="2 3"/>`;
+  const ohren = f.extra === "katze" ? `<path d="M0 -14 L-4 -22 L-9 -13 Z M0 14 L-4 22 L-9 13 Z" fill="url(#${verlauf})" stroke="${l}" stroke-width="1.6" stroke-linejoin="round"/>` : "";
+  const koerper = rund
+    ? `<circle cx="-1" r="16.5" fill="url(#${verlauf})" stroke="${l}" stroke-width="2"/>`
+    : `<rect x="-16" y="-15" width="29" height="30" rx="8" fill="url(#${verlauf})" stroke="${l}" stroke-width="2"/>`;
+  const bluete = [0, 72, 144, 216, 288].map((w) => `<circle cx="${(-7 + 4 * Math.cos((w * Math.PI) / 180)).toFixed(2)}" cy="${(4 * Math.sin((w * Math.PI) / 180)).toFixed(2)}" r="3" fill="#fff" opacity=".9"/>`).join("");
+  const extra: Record<string, string> = {
+    "": "",
+    antenne: `<circle cx="-7" r="5.5" fill="#fff" opacity=".35"/><circle cx="-7" r="3.5" fill="#ffe14d" stroke="${l}" stroke-width="1.2"/>`,
+    streifen: `<rect x="-15" y="-6" width="16" height="3.2" rx="1.6" fill="#fff" opacity=".85"/><rect x="-15" y="2.8" width="16" height="3.2" rx="1.6" fill="#fff" opacity=".85"/>`,
+    katze: "",
+    bluete: `${bluete}<circle cx="-7" r="2.4" fill="#ffd23f"/>`,
+    herz: `<path d="M0 3 C-6 -2 -5 -8 -1 -6 C0 -5.5 0 -5 0 -4.5 C0 -5 0 -5.5 1 -6 C5 -8 6 -2 0 3Z" transform="translate(-7 1) rotate(90) scale(1.1)" fill="#fff" opacity=".9"/>`,
+  };
+  const wimpern = f.extra === "bluete" || f.extra === "herz"
+    ? `<path d="M10.5 -7.5 l3 -2.2 M10.5 -4 l3.2 -.6 M10.5 7.5 l3 2.2 M10.5 4 l3.2 .6" stroke="${l}" stroke-width="1.1" stroke-linecap="round"/>` : "";
+  const schnurrhaare = f.extra === "katze" ? `<path d="M14 -4 L21 -7 M14 4 L21 7 M14 0 L22 0" stroke="${l}" stroke-width="1" opacity=".7"/>` : "";
+  return `<path class="scheinwerfer" d="M18 -6 L92 -38 Q104 0 92 38 L18 6 Z" fill="url(#gLicht)"/>
 <g class="niki-atmen">
-  <ellipse cx="1" cy="3" rx="18" ry="17" fill="#0f2f6e" opacity=".14"/>
-  <rect x="-13" y="-19" width="22" height="6" rx="3" fill="#2b3340"/>
-  <rect x="-13" y="13" width="22" height="6" rx="3" fill="#2b3340"/>
-  <path d="M-12 -16H8M-12 16H8" stroke="#8a93a3" stroke-width="4" stroke-dasharray="2 3"/>
-  <rect x="-16" y="-15" width="29" height="30" rx="8" fill="url(#gKoerper)" stroke="#0f2f6e" stroke-width="2"/>
-  <rect x="-12" y="-11" width="10" height="4" rx="2" fill="#fff" opacity=".4"/>
+  <ellipse cx="1" cy="3" rx="18" ry="17" fill="${l}" opacity=".13"/>
+  ${ketten}${ohren}${koerper}
+  <rect x="-12" y="-11" width="9" height="3.5" rx="1.7" fill="#fff" opacity=".35"/>
+  ${extra[f.extra]}
   <rect x="2" y="-11" width="9" height="22" rx="3.5" fill="#fff"/>
-  <g class="niki-augen">
-    <circle cx="8" cy="-5" r="2.8" fill="#0f2f6e"/>
-    <circle cx="8" cy="5" r="2.8" fill="#0f2f6e"/>
-  </g>
-  <path class="niki-schlaf" d="M8 -7.5V-2.5M8 2.5V7.5" stroke="#0f2f6e" stroke-width="2.2" stroke-linecap="round"/>
-  <g class="niki-lachen" stroke="#0f2f6e" stroke-width="2.2" fill="none" stroke-linecap="round">
-    <path d="M6 -8.5Q11 -5 6 -1.5"/><path d="M6 1.5Q11 5 6 8.5"/>
-  </g>
-  <path d="M14 -7 L22 0 L14 7 Z" fill="#ffcc00" stroke="#0f2f6e" stroke-width="1.5" stroke-linejoin="round"/>
+  <g class="niki-augen"><circle cx="8" cy="-5" r="2.8" fill="${l}"/><circle cx="8" cy="5" r="2.8" fill="${l}"/></g>
+  ${wimpern}
+  <path class="niki-schlaf" d="M8 -7.5V-2.5M8 2.5V7.5" stroke="${l}" stroke-width="2.2" stroke-linecap="round"/>
+  <g class="niki-lachen" stroke="${l}" stroke-width="2.2" fill="none" stroke-linecap="round"><path d="M6 -8.5Q11 -5 6 -1.5"/><path d="M6 1.5Q11 5 6 8.5"/></g>
+  <path d="M14 -7 L22 0 L14 7 Z" fill="#ffcc00" stroke="${l}" stroke-width="1.5" stroke-linejoin="round"/>
+  ${schnurrhaare}
   <g class="niki-schaden">
-    <path d="M-13 -9l5 4-3 3 6 5" fill="none" stroke="#0b1f4a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-    <ellipse cx="-6" cy="8" rx="4" ry="2.6" fill="#0f2f6e" opacity=".55"/>
-    <ellipse cx="-11" cy="1" rx="2.2" ry="1.6" fill="#0f2f6e" opacity=".5"/>
-    <path d="M3 -4l6 2M4 3l5 3" stroke="#0f2f6e" stroke-width="1.3" stroke-linecap="round"/>
-    <path d="M14 -7 L20 -2 L15 6 Z" fill="#e0b000" stroke="#0f2f6e" stroke-width="1.2" stroke-linejoin="round"/>
+    <path d="M-13 -9l5 4-3 3 6 5" fill="none" stroke="${l}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <ellipse cx="-6" cy="8" rx="4" ry="2.6" fill="${l}" opacity=".55"/>
+    <ellipse cx="-11" cy="1" rx="2.2" ry="1.6" fill="${l}" opacity=".5"/>
+    <path d="M3 -4l6 2M4 3l5 3" stroke="${l}" stroke-width="1.3" stroke-linecap="round"/>
+    <path d="M14 -7 L20 -2 L15 6 Z" fill="#e0b000" stroke="${l}" stroke-width="1.2" stroke-linejoin="round"/>
   </g>
 </g>`;
+}
+
+/** Körperverlauf der Figur; Niki behält seine Farben je Modus. */
+function koerperVerlauf(id = "gKoerper", nr = figurNr): string {
+  const f = FIGUREN[nr] ?? FIGUREN[0];
+  const [c0, c1] = nr === 0 ? farben.koerper : [f.c0, f.c1];
+  return `<linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c0}"/><stop offset="1" stop-color="${c1}"/></linearGradient>`;
+}
 
 const X = (x: number) => RAND + x * ZELLE;
 
@@ -254,6 +293,18 @@ function gitter(): string {
   return `<g class="gitter">${s}</g>`;
 }
 
+/** Bild einer Figur für die Auswahl: groß nach Osten, darunter klein in alle vier Richtungen. */
+export function figurBild(nr: number): SVGSVGElement {
+  const svg = document.createElementNS(NS, "svg") as SVGSVGElement;
+  svg.setAttribute("viewBox", "0 0 200 150");
+  svg.setAttribute("aria-hidden", "true");
+  svg.classList.add("weltbild", "figurbild");
+  const id = `gFigur${nr}`;
+  const klein = [-90, 0, 90, 180].map((w, i) => `<g transform="translate(${40 + i * 40} 125) rotate(${w}) scale(0.62)">${figurMarkup(nr, id)}</g>`).join("");
+  svg.innerHTML = `<defs>${koerperVerlauf(id, nr)}</defs><g transform="translate(100 55) scale(2)">${figurMarkup(nr, id)}</g>${klein}`;
+  return svg;
+}
+
 /** Standbild einer Welt im aktuellen Stil (hell oder dunkel), z. B. als Vorschaubild in der Level-Auswahl. */
 export function weltBild(w: Welt): SVGSVGElement {
   const svg = document.createElementNS(NS, "svg") as SVGSVGElement;
@@ -277,7 +328,7 @@ export function weltBild(w: Welt): SVGSVGElement {
   const n = GROESSE * ZELLE;
   svg.innerHTML = `<rect x="${RAND - 6}" y="${RAND - 6}" width="${n + 12}" height="${n + 12}" rx="12" class="boden"/>${markiert}${gitter()}${felder}
     <rect x="${RAND - 5}" y="${RAND - 5}" width="${n + 10}" height="${n + 10}" rx="10" class="rahmen"/>
-    <g transform="translate(${X(x) + ZELLE / 2} ${X(y) + ZELLE / 2}) rotate(${90 * richtung})">${NIKI}</g>${nadeln}`;
+    <g transform="translate(${X(x) + ZELLE / 2} ${X(y) + ZELLE / 2}) rotate(${90 * richtung})">${figurMarkup()}</g>${nadeln}`;
   return svg;
 }
 
@@ -318,7 +369,7 @@ export class WeltAnsicht {
     this.vorschau = el("g", { class: "vorschau" });
     this.markierungen = el("g");
     this.spur = el("g", { class: "spur" });
-    this.figur = svgTeil(NIKI);
+    this.figur = svgTeil(figurMarkup());
     this.figur.classList.add("niki-figur");
     this.niki = el("g", { class: "niki" });
     this.niki.append(this.figur);
@@ -451,7 +502,7 @@ export class WeltAnsicht {
         break;
       case "niki":
         if (!f.mauer && !aufNiki) {
-          s = `<g transform="translate(${X(x) + ZELLE / 2} ${X(y) + ZELLE / 2}) rotate(${90 * w.niki.richtung})">${NIKI}</g>`;
+          s = `<g transform="translate(${X(x) + ZELLE / 2} ${X(y) + ZELLE / 2}) rotate(${90 * w.niki.richtung})">${figurMarkup()}</g>`;
         } else if (aufNiki) {
           s = drehpfeil(x, y);
         }
@@ -523,6 +574,14 @@ export class WeltAnsicht {
   loescheSpur(): void {
     this.spurZaehler.clear();
     this.spur.replaceChildren();
+  }
+
+  /** Andere Figur wählen (nur Darstellung). */
+  setzeFigur(nr: number): void {
+    figurNr = FIGUREN[nr] ? nr : 0;
+    this.defsEl.innerHTML = defs();
+    this.figur.innerHTML = figurMarkup();
+    if (this.letzteWelt) this.zeichne(this.letzteWelt);
   }
 
   /** Hell oder dunkel; zeichnet die Welt sofort neu. */

@@ -33,6 +33,7 @@
       </div>
       <div class="gruppe einstellungen">
         <label><input id="toene" type="checkbox" checked /> Töne</label>
+        <button id="figur" type="button" title="Figur auswählen">🤖 Figur</button>
         <button id="thema" class="thema-schalter" type="button" role="switch" aria-checked="false" aria-label="Dunkler Modus" title="Hell / dunkel umschalten">
           <span class="spur"><span class="schieber"><span class="sonne">☀</span><span class="mond">☾</span></span></span>
         </button>
@@ -79,6 +80,13 @@
         <ol id="konsole" aria-live="polite" aria-label="Konsole"></ol>
       </section>
     </main>
+    <dialog id="figurwahl" aria-label="Figur auswählen">
+      <div class="levelkopf">
+        <h2>Figur auswählen</h2>
+        <button class="schliessen" type="button" aria-label="Schließen">✕</button>
+      </div>
+      <div class="figurraster"></div>
+    </dialog>
     <dialog id="levelwahl" aria-label="Level auswählen">
       <div class="levelkopf">
         <h2>Level auswählen</h2>
