@@ -241,6 +241,47 @@ function restScheiben(): number {
   return welt.felder.flat().reduce((summe, f) => summe + f.scheiben, 0);
 }
 
+/** Eine Münze fliegt im Bogen vom Feld (x, y) in „Nikis Vorrat“ (rein) oder von dort zurück aufs Feld (raus). */
+function fliegeMuenze(x: number, y: number, richtung: "rein" | "raus"): void {
+  const feld = svg.getBoundingClientRect();
+  const massstab = feld.width / 640;
+  const feldX = feld.left + (20 + (x + 0.5) * 40) * massstab;
+  const feldY = feld.top + (20 + (y + 0.5) * 40) * massstab;
+  const ziel = vorratAnzeige.getBoundingClientRect();
+  if (!ziel.width) return; // Anzeige nicht sichtbar
+  const vorratX = ziel.left + ziel.width / 2;
+  const vorratY = ziel.top + ziel.height / 2;
+  const [vonX, vonY, nachX, nachY] = richtung === "rein" ? [feldX, feldY, vorratX, vorratY] : [vorratX, vorratY, feldX, feldY];
+  const muenze = document.createElement("div");
+  muenze.className = "flug-muenze";
+  muenze.style.width = muenze.style.height = `${Math.max(14, 25 * massstab)}px`;
+  document.body.append(muenze);
+  const bogen = Math.min(vonY, nachY) - 60; // höchster Punkt der Flugbahn
+  const punkt = (t: number) => {
+    const px = vonX + (nachX - vonX) * t;
+    const py = (1 - t) * (1 - t) * vonY + 2 * (1 - t) * t * bogen + t * t * nachY;
+    return `translate(${px}px, ${py}px) translate(-50%, -50%)`;
+  };
+  const flug = muenze.animate(
+    [
+      { transform: `${punkt(0)} scale(1)`, opacity: 1 },
+      { transform: `${punkt(0.5)} scale(1.25) rotate(180deg)`, opacity: 1, offset: 0.5 },
+      { transform: `${punkt(1)} scale(0.7) rotate(360deg)`, opacity: 0.9 },
+    ],
+    { duration: 650, easing: "cubic-bezier(.4, 0, .6, 1)" },
+  );
+  const fertig = () => {
+    muenze.remove();
+    if (richtung === "rein") {
+      vorratAnzeige.classList.remove("geaendert");
+      void vorratAnzeige.offsetWidth;
+      vorratAnzeige.classList.add("geaendert");
+    }
+  };
+  flug.onfinish = fertig;
+  window.setTimeout(fertig, 1200); // falls die Animation ausbleibt
+}
+
 /** Ereignisse nach einer Anweisung: Aufnehmen, Ablegen, Ziel betreten. */
 function meldeSchritt(typ: string | undefined): void {
   const { x, y, vorrat } = welt.niki;
@@ -248,10 +289,12 @@ function meldeSchritt(typ: string | undefined): void {
   if (typ === "nimmauf") {
     aufgesammelt++;
     ansicht.aufnehmen(x, y);
+    fliegeMuenze(x, y, "rein");
     tonAufnehmen(aufgesammelt);
     melde(`Münze aufgesammelt (Vorrat: ${vorrat}).`, "erfolg");
     if (restScheiben() === 0) melde("Alle Münzen eingesammelt!", "erfolg");
   } else if (typ === "legeab") {
+    fliegeMuenze(x, y, "raus");
     tonSetzen("scheibe");
     melde(`Münze abgelegt (Vorrat: ${vorrat}).`);
   } else if (typ === "vorwaerts" && welt.felder[x][y].ziel) {
