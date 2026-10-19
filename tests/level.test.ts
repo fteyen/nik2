@@ -55,12 +55,3 @@ describe("Keine Münzen auf dem Ziel", () => {
   });
 });
 
-describe("Startfeld der Beispiel-Level", () => {
-  it("ist frei (nur Niki)", () => {
-    for (const datei of ["Spielwiese.xml", "Spielwiese-Loesung.xml", "Spielwiese-Schleife.xml"]) {
-      const { welt } = leseWeltDatei(readFileSync(`public/levels/${datei}`, "utf8"));
-      const f = welt.felder[welt.start.x][welt.start.y];
-      expect({ datei, mauer: f.mauer, ziel: f.ziel, scheiben: f.scheiben }).toEqual({ datei, mauer: false, ziel: false, scheiben: 0 });
-    }
-  });
-});

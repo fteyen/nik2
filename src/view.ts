@@ -429,7 +429,7 @@ export class WeltAnsicht {
         if (!aufNiki) s = f.mauer ? weg("") : mauer(x, y);
         break;
       case "scheibe":
-        if (!f.mauer && !f.ziel && !aufNiki) s = f.scheiben < 9 ? muenze(x, y, f.scheiben + 1) : "";
+        if (!f.mauer && !f.ziel) s = f.scheiben < 9 ? muenze(x, y, f.scheiben + 1) : "";
         break;
       case "loeschen":
         if (f.scheiben > 0) s = weg("");
@@ -441,7 +441,7 @@ export class WeltAnsicht {
         if (!f.mauer) s = f.markiert ? weg("") : markierung(x, y);
         break;
       case "niki":
-        if (!f.mauer && !aufNiki && f.scheiben === 0) {
+        if (!f.mauer && !aufNiki) {
           s = `<g transform="translate(${X(x) + ZELLE / 2} ${X(y) + ZELLE / 2}) rotate(${90 * w.niki.richtung})">${NIKI}</g>`;
         } else if (aufNiki) {
           s = drehpfeil(x, y);
