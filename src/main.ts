@@ -129,12 +129,13 @@ type Art = "info" | "erfolg" | "fehler" | "statistik" | "begruessung" | "tipp";
 const MAX_EINTRAEGE = 40;
 
 /** Schreibt ein Ereignis in die Konsole; der neueste Eintrag steht oben und poppt auf. */
-function melde(text: string, art: Art = "info"): void {
+function melde(text: string, art: Art = "info"): HTMLLIElement {
   const eintrag = document.createElement("li");
   eintrag.className = art;
   eintrag.textContent = text;
   konsole.prepend(eintrag);
   while (konsole.children.length > MAX_EINTRAEGE) konsole.lastElementChild!.remove();
+  return eintrag;
 }
 
 function leereKonsole(): void {
@@ -392,10 +393,13 @@ svg.addEventListener("pointermove", (ev) => {
   if (ev.pointerType !== "mouse") return;
   const feld = ansicht.feldBei(ev.clientX, ev.clientY);
   ansicht.zeigeHover(feld);
+  const werkzeug = (document.querySelector('input[name="werkzeug"]:checked') as HTMLInputElement | null)?.value ?? "";
+  ansicht.zeigeVorschau(timer === undefined && !lauf ? feld : null, werkzeug, welt);
   setzeBeruehrt(!!feld && feld[0] === welt.niki.x && feld[1] === welt.niki.y && timer === undefined && !lauf);
 });
 svg.addEventListener("pointerleave", () => {
   ansicht.zeigeHover(null);
+  ansicht.zeigeVorschau(null, "", welt);
   setzeBeruehrt(false);
 });
 
@@ -410,7 +414,11 @@ document.addEventListener("pointermove", (ev) => {
 
 svg.addEventListener("click", (ev) => {
   const feld = ansicht.feldBei(ev.clientX, ev.clientY);
-  if (feld) bearbeite(...feld);
+  if (feld) {
+    bearbeite(...feld);
+    const werkzeug = (document.querySelector('input[name="werkzeug"]:checked') as HTMLInputElement | null)?.value ?? "";
+    ansicht.zeigeVorschau(feld, werkzeug, welt);
+  }
 });
 
 /** Pfeile neben „Nikis Vorrat“ stellen den Startvorrat ein (0–99). Gedrückt halten (Maus oder Finger)
@@ -586,7 +594,11 @@ function begruesse(text: string): void {
   ansicht.winken();
   tonHallo();
   // Der Tipp zuerst, damit die Begrüßung (neueste Meldung) oben steht.
-  melde(TIPPS[Math.floor(Math.random() * TIPPS.length)], "tipp");
+  const tipp = melde(TIPPS[Math.floor(Math.random() * TIPPS.length)], "tipp");
+  window.setTimeout(() => {
+    tipp.classList.add("verblassen");
+    window.setTimeout(() => tipp.remove(), 600);
+  }, 8000);
   melde(`${GRUESSE[Math.floor(Math.random() * GRUESSE.length)]} ${text}`, "begruessung");
 }
 

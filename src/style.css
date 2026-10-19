@@ -263,6 +263,12 @@ body.ohne-spielfeld #weltbereich { width: max-content; max-width: 340px; }
 #welt .blase-text { font: 600 13px sans-serif; fill: #1f3a6e; text-anchor: middle; }
 #welt.dunkel .blase-flaeche { fill: #2c3750; stroke: #ffd84d; }
 #welt.dunkel .blase-text { fill: #ffe9a8; }
+/* Vorschau des Werkzeugs unter der Maus */
+#welt .vorschau { pointer-events: none; }
+#welt .vorschau > * { opacity: 0.45; }
+#welt .vorschau .glanz { display: none; }
+#welt .vorschau > .vorschau-weg { opacity: 0.85; }
+#konsole li.verblassen { opacity: 0 !important; transform: translateX(-8px); transition: opacity 0.5s, transform 0.5s; }
 /* Feld unter der Maus */
 #welt .feld-hover { fill: rgba(31, 95, 214, 0.1); stroke: rgba(31, 95, 214, 0.45); stroke-width: 1.5; opacity: 0; pointer-events: none; transition: opacity 0.15s, x 0.08s, y 0.08s; }
 #welt .feld-hover.sichtbar { opacity: 1; }
