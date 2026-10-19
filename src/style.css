@@ -3,7 +3,7 @@
   --hintergrund: #ffffff;
   --text: #333333;
   --feld: #fbf8f2;
-  --gitter: #cfc8bd;
+  --gitter: #7a7266;
   --rand: #7a1414;
   --knopf: #337ab7;
   --knopf-rand: #245580;
@@ -46,7 +46,7 @@ main { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1
 .werkzeuge input[type="number"] { width: 4em; }
 #welt { width: 100%; max-width: 620px; aspect-ratio: 1; display: block; touch-action: manipulation; }
 #welt .boden { fill: var(--feld); }
-#welt .gitter line { stroke: var(--gitter); }
+#welt .gitter line { stroke: var(--gitter); stroke-width: 1.5; }
 #welt .rahmen { fill: none; stroke: var(--rand); stroke-width: 10; }
 #welt .anzahl { fill: #fff; font-size: 14px; font-weight: 700; text-anchor: middle; }
 #welt .niki { pointer-events: none; transition-property: transform; transition-timing-function: ease-in-out; }
