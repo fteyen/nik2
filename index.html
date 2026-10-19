@@ -44,6 +44,7 @@
             </button>
           </div>
           <button id="figur" class="zeile figur-zeile" type="button"><span>Figur</span><span id="figur-name">Niki ›</span></button>
+          <button id="info" class="zeile figur-zeile" type="button"><span>Info</span><span>Über Niki Neo ›</span></button>
         </div>
       </div>
     </header>
@@ -100,6 +101,30 @@
         <button class="schliessen" type="button" aria-label="Schließen">✕</button>
       </div>
       <div class="figurraster"></div>
+    </dialog>
+    <dialog id="infoseite" aria-label="Über Niki Neo">
+      <div class="levelkopf">
+        <h2>Über Niki Neo</h2>
+        <button class="schliessen" type="button" aria-label="Schließen">✕</button>
+      </div>
+      <div class="info-inhalt">
+        <p>Niki Neo ist eine moderne Web-Fassung des Lernprogramms <strong>Niki der Roboter</strong>. Die Welt-Dateien sind mit dem Original austauschbar.</p>
+        <h3>Original</h3>
+        <p>Niki der Roboter im Netz-Schulbuch: <a href="https://niki.net-schulbuch.de" target="_blank" rel="noopener">niki.net-schulbuch.de</a>. Die Farben der Blöcke, die Anweisungen und das Dateiformat folgen dem Original.</p>
+        <h3>Arbeitsblätter und Unterrichtsmaterial</h3>
+        <p>Die Level in AB2, AB3 und AB4 gehören zu diesem Material. Die Rechte liegen bei den jeweiligen Verfasserinnen und Verfassern:</p>
+        <ul>
+          <li>Arbeitsheft „Programmieren mit Niki“, Kap. 4 Sensoren und Kap. 5 Wiederholschleife (PDF): ohne Angabe von Verfasser oder Rechteinhaber</li>
+          <li>AB 1 Zählschleife: Kai Schlesiger</li>
+          <li>AB Eigene Anweisungen programmieren: Dennis-Marc Spalek, bearbeitet von Patrick Poguntke</li>
+          <li>Unterrichtsvorhaben „Niki, der Roboter“ Jg. 6: Fachkonferenz Informatik, bearbeitet von Marcel Flörkemeier</li>
+          <li>Reihenverlauf Niki Jg. 7: bearbeitet von Britta Liekmeier</li>
+          <li>Arbeitsblätter „Anweisungen und Sequenzen“ (Klasse 6): mit Claude (KI) erstellt</li>
+        </ul>
+        <p class="info-klein">Die Namen stammen aus den Datei-Angaben der Arbeitsblätter (Word-Dokumente). Die PDF-Auszüge enthalten keine Angaben.</p>
+        <h3>Kontakt</h3>
+        <p>Fragen und Hinweise an: <span id="info-mail"><button id="info-mail-zeigen" type="button" class="info-mail-knopf">E-Mail-Adresse anzeigen</button></span></p>
+      </div>
     </dialog>
     <dialog id="levelwahl" aria-label="Level auswählen">
       <div class="levelkopf">

@@ -313,6 +313,19 @@ body.ohne-spielfeld #weltbereich { width: max-content; max-width: 340px; }
 #figurwahl { width: min(720px, calc(100vw - 32px)); max-height: calc(100vh - 48px); padding: 0; border: 0; border-radius: 16px; box-shadow: 0 20px 60px rgba(20, 40, 80, 0.3); overflow: hidden; }
 #figurwahl[open] { display: flex; flex-direction: column; animation: dialog-auf 200ms ease-out; }
 #figurwahl::backdrop { background: rgba(20, 30, 45, 0.45); }
+#infoseite { width: min(640px, calc(100vw - 32px)); max-height: calc(100vh - 48px); padding: 0; border: 0; border-radius: 16px; box-shadow: 0 20px 60px rgba(20, 40, 80, 0.3); overflow: hidden; }
+#infoseite[open] { display: flex; flex-direction: column; animation: dialog-auf 200ms ease-out; }
+#infoseite::backdrop { background: rgba(20, 30, 45, 0.45); }
+[data-thema="dunkel"] #infoseite { background: #2c3750; color: var(--text); }
+.info-inhalt { padding: 6px 20px 18px; overflow-y: auto; line-height: 1.5; }
+.info-inhalt h3 { margin: 16px 0 4px; font-size: 1rem; }
+.info-inhalt p { margin: 4px 0; }
+.info-inhalt ul { margin: 6px 0; padding-left: 20px; }
+.info-inhalt li { margin: 3px 0; }
+.info-inhalt a { color: var(--knopf); }
+[data-thema="dunkel"] .info-inhalt a { color: #8fb6ff; }
+.info-klein { font-size: 13px; opacity: 0.75; }
+.info-mail-knopf { padding: 3px 10px; font-size: 14px; }
 .figurraster { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; padding: 16px; overflow-y: auto; }
 .figurkarte { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px; min-height: 48px; background: #fff; color: var(--text); border: 2px solid #d6dce6; border-radius: 14px; font-weight: 700; }
 .figurkarte[aria-pressed="true"] { border-color: var(--knopf); box-shadow: 0 0 0 3px rgba(51, 122, 183, 0.25); }
