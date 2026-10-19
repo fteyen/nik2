@@ -1110,7 +1110,7 @@ oeffnenKnopf.addEventListener("click", (e) => {
 document.addEventListener("click", () => zeigeMenue(false));
 document.addEventListener("keydown", (e) => e.key === "Escape" && zeigeMenue(false));
 $("oeffnen-rechner").addEventListener("click", () => $("datei").click());
-$("oeffnen-level").addEventListener("click", () => void zeigeLevelwahl((text, name, pfad) => oeffneWelt(text, name, /^ABd/.test(pfad))));
+$("oeffnen-level").addEventListener("click", () => void zeigeLevelwahl((text, name, pfad) => oeffneWelt(text, name, /^AB\d/.test(pfad))));
 const levelDialog = $<HTMLDialogElement>("levelwahl");
 levelDialog.querySelector(".schliessen")!.addEventListener("click", () => levelDialog.close());
 levelDialog.addEventListener("click", (e) => e.target === levelDialog && levelDialog.close());
