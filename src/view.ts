@@ -40,6 +40,16 @@ const NIKI = `<ellipse cx="1" cy="2" rx="18" ry="17" fill="#000" opacity=".15"/>
 
 const X = (x: number) => RAND + x * ZELLE;
 
+/** CSS-Klassen der einmaligen Animationen (siehe style.css). */
+const EFFEKTE = ["aufnehmen", "aufsteigen", "schlucken", "freuen", "funkeln"];
+
+/** Fünfzackiger Stern um den Ursprung. */
+const STERN = Array.from({ length: 10 }, (_, i) => {
+  const r = i % 2 ? 3 : 7;
+  const w = -Math.PI / 2 + (i * Math.PI) / 5;
+  return `${(r * Math.cos(w)).toFixed(1)},${(r * Math.sin(w)).toFixed(1)}`;
+}).join(" ");
+
 function mauer(x: number, y: number): string {
   return `<rect x="${X(x) + 1}" y="${X(y) + 1}" width="38" height="38" fill="url(#ziegel)" stroke="#7d1d17"/>`;
 }
@@ -67,19 +77,24 @@ function gitter(): string {
 /** Zeichnet die Welt. Niki bleibt dasselbe Element, damit Fahren und Drehen weich animiert werden. */
 export class WeltAnsicht {
   private felder: SVGElement;
+  private effekte: SVGElement;
   private niki: SVGElement;
+  private figur: SVGElement;
   private winkel = 0;
   private letzteRichtung = 0;
 
   constructor(private svg: SVGSVGElement) {
     svg.setAttribute("viewBox", `0 0 ${BREITE} ${BREITE}`);
     this.felder = el("g");
-    this.niki = svgTeil(NIKI);
-    this.niki.classList.add("niki");
+    this.effekte = el("g");
+    this.figur = svgTeil(NIKI);
+    this.figur.classList.add("niki-figur");
+    this.niki = el("g", { class: "niki" });
+    this.niki.append(this.figur);
     // Jeder Niki blinzelt in einem etwas anderen Takt.
     this.niki.style.setProperty("--blinzel-versatz", `${-Math.random() * 4}s`);
     const rahmen = `<rect x="${RAND - 5}" y="${RAND - 5}" width="${GROESSE * ZELLE + 10}" height="${GROESSE * ZELLE + 10}" rx="4" class="rahmen"/>`;
-    svg.replaceChildren(svgTeil(`<defs>${DEFS}</defs><rect x="${RAND}" y="${RAND}" width="${GROESSE * ZELLE}" height="${GROESSE * ZELLE}" class="boden"/>${gitter()}`), this.felder, svgTeil(rahmen), this.niki);
+    svg.replaceChildren(svgTeil(`<defs>${DEFS}</defs><rect x="${RAND}" y="${RAND}" width="${GROESSE * ZELLE}" height="${GROESSE * ZELLE}" class="boden"/>${gitter()}`), this.felder, svgTeil(rahmen), this.effekte, this.niki);
   }
 
   /** Rechnet einen Klick in Feldkoordinaten um, oder null außerhalb der Welt. */
@@ -111,5 +126,48 @@ export class WeltAnsicht {
     this.letzteRichtung = richtung;
     this.niki.style.transitionDuration = `${dauer}ms`;
     this.niki.style.transform = `translate(${X(x) + ZELLE / 2}px, ${X(y) + ZELLE / 2}px) rotate(${this.winkel}deg)`;
+  }
+
+  /** Spielt eine CSS-Animation an einem Element einmal ab und entfernt danach die Klasse bzw. das Element. */
+  private einmal(e: SVGElement, klasse: string, entfernen: boolean): void {
+    e.classList.remove(...EFFEKTE);
+    void e.getBoundingClientRect(); // Neustart der Animation erzwingen
+    e.classList.add(klasse);
+    const fertig = () => (entfernen ? e.remove() : e.classList.remove(klasse));
+    e.addEventListener("animationend", fertig, { once: true });
+    // Falls animationend ausbleibt (z. B. im Hintergrund-Tab), trotzdem aufräumen.
+    window.setTimeout(fertig, 2000);
+  }
+
+  /** Niki nimmt etwas auf: die Scheibe springt hoch und verschwindet in Niki, dazu „+1“. */
+  aufnehmen(x: number, y: number): void {
+    const cx = X(x) + ZELLE / 2;
+    const cy = X(y) + ZELLE / 2;
+    const g = el("g", { transform: `translate(${cx} ${cy})` });
+    const scheibe = el("circle", { r: 12, class: "effekt-scheibe" });
+    const text = el("text", { y: -16, class: "effekt-plus" }, "+1");
+    g.append(scheibe, text);
+    this.effekte.append(g);
+    this.einmal(scheibe, "aufnehmen", false);
+    this.einmal(text, "aufsteigen", true);
+    window.setTimeout(() => g.remove(), 1000);
+    this.einmal(this.figur, "schlucken", false);
+  }
+
+  /** Aufgabe gelöst: Niki hüpft und wackelt, Sterne fliegen heraus. */
+  freuen(x: number, y: number): void {
+    const cx = X(x) + ZELLE / 2;
+    const cy = X(y) + ZELLE / 2;
+    this.einmal(this.figur, "freuen", false);
+    for (let i = 0; i < 8; i++) {
+      const w = (i / 8) * 2 * Math.PI;
+      const stern = el("polygon", { points: STERN, class: "effekt-stern" });
+      stern.style.setProperty("--dx", `${Math.cos(w) * 46}px`);
+      stern.style.setProperty("--dy", `${Math.sin(w) * 46}px`);
+      stern.style.setProperty("--start", `translate(${cx}px, ${cy}px)`);
+      stern.style.animationDelay = `${(i % 2) * 120}ms`;
+      this.effekte.append(stern);
+      this.einmal(stern, "funkeln", true);
+    }
   }
 }

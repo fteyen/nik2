@@ -64,3 +64,41 @@ main { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1
 @media (max-width: 800px) {
   main { grid-template-columns: 1fr; grid-template-rows: 55vh auto; }
 }
+.nikiKlappKnopf { cursor: pointer; }
+.nikiKlappFlaeche { fill: #fff; fill-opacity: 0.85; stroke: rgba(0, 0, 0, 0.35); }
+.nikiKlappZeichen { stroke: #333; stroke-width: 2; stroke-linecap: round; fill: none; }
+.nikiKlappKnopf:hover .nikiKlappFlaeche { fill-opacity: 1; }
+/* Effekte beim Aufnehmen und wenn die Aufgabe gelöst ist */
+#welt .effekt-scheibe { fill: #2a6fdb; stroke: #173f86; stroke-width: 2; opacity: 0; }
+#welt .effekt-scheibe.aufnehmen { animation: aufnehmen 450ms ease-in forwards; }
+@keyframes aufnehmen {
+  0% { opacity: 1; transform: scale(1); }
+  35% { opacity: 1; transform: translateY(-10px) scale(1.25); }
+  100% { opacity: 0; transform: scale(0.1); }
+}
+#welt .effekt-plus { fill: #173f86; font-size: 14px; font-weight: 700; text-anchor: middle; opacity: 0; }
+#welt .effekt-plus.aufsteigen { animation: aufsteigen 700ms ease-out forwards; }
+@keyframes aufsteigen {
+  0% { opacity: 1; transform: translateY(0); }
+  100% { opacity: 0; transform: translateY(-22px); }
+}
+#welt .niki-figur.schlucken { animation: schlucken 300ms ease-in-out 200ms; }
+@keyframes schlucken {
+  50% { transform: scale(1.15); }
+}
+#welt .niki-figur.freuen { animation: freuen 1400ms ease-in-out; }
+@keyframes freuen {
+  0%, 100% { transform: scale(1) rotate(0); }
+  15% { transform: scale(1.3) rotate(-12deg); }
+  30% { transform: scale(1) rotate(12deg); }
+  45% { transform: scale(1.3) rotate(-12deg); }
+  60% { transform: scale(1) rotate(12deg); }
+  75% { transform: scale(1.25) rotate(0); }
+}
+#welt .effekt-stern { fill: #ffcc00; stroke: #b07900; stroke-width: 1; opacity: 0; transform: var(--start); }
+#welt .effekt-stern.funkeln { animation: funkeln 900ms ease-out forwards; }
+@keyframes funkeln {
+  0% { opacity: 1; transform: var(--start) scale(0.4); }
+  70% { opacity: 1; }
+  100% { opacity: 0; transform: var(--start) translate(var(--dx), var(--dy)) scale(1.2) rotate(90deg); }
+}

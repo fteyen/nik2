@@ -91,3 +91,18 @@ describe("Interpreter", () => {
     expect(w.niki.richtung).toBe(1);
   });
 });
+
+describe("Deaktivierte Bausteine", () => {
+  it("werden samt Inhalt übersprungen, die folgenden laufen weiter", () => {
+    for (const attr of ['disabled-reasons="MANUALLY_DISABLED"', 'disabled="true"']) {
+      const w = leereWelt();
+      const xml = programm(
+        `<block type="controls_repeat_ext" ${attr}><value name="TIMES"><shadow type="math_number"><field name="NUM">3</field></shadow></value>` +
+          '<statement name="DO"><block type="vorwaerts"></block></statement>' +
+          '<next><block type="drehelinks"></block></next></block>',
+      );
+      fuehreAus(xml, w);
+      expect(w.niki).toMatchObject({ x: 0, richtung: 1 });
+    }
+  });
+});
