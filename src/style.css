@@ -299,6 +299,9 @@ body.ohne-spielfeld #weltbereich { width: max-content; max-width: 340px; }
   60% { transform: translate(2px, 1px); }
   80% { transform: translate(-1px, 0); }
 }
+/* Nikis Fahrspur als einfache gepunktete Linie */
+#welt .spur path { fill: none; stroke: #3b3f9e; stroke-width: 3.2; stroke-linecap: round; stroke-dasharray: 0.1 6.5; opacity: 0.5; }
+#welt.dunkel .spur path { stroke: #c9cfff; }
 /* Feld unter der Maus */
 #welt .feld-hover { fill: rgba(31, 95, 214, 0.1); stroke: rgba(31, 95, 214, 0.45); stroke-width: 1.5; opacity: 0; pointer-events: none; transition: opacity 0.15s, x 0.08s, y 0.08s; }
 #welt .feld-hover.sichtbar { opacity: 1; }
