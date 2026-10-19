@@ -160,6 +160,11 @@ function zeigeSpielfeld(art: Spielfeld): void {
   window.setTimeout(() => zeigeSteuerung(), 0); // nach dem Start, wenn die Steuerung angelegt ist
   const uhr = document.getElementById("stoppuhr");
   if (uhr) uhr.hidden = art !== "max";
+  // Beim Wechsel ins große Spielfeld die Tastenbelegung in der Konsole zeigen
+  if (art === "max" && spielfeldWahl[0] && !document.body.dataset.tastenGezeigt) {
+    document.body.dataset.tastenGezeigt = "1";
+    window.setTimeout(() => melde(TASTENHILFE, "info"), 0);
+  }
   for (const feld of spielfeldWahl) feld.checked = feld.value === art;
   merke("niki.spielfeld", art);
   Blockly.svgResize(workspace);
@@ -839,7 +844,8 @@ document.addEventListener("keydown", (e) => {
   if ((!steuerungFeld.checked && !document.body.classList.contains("max-spielfeld")) || timer !== undefined || lauf) return;
   const ziel = e.target as HTMLElement | null;
   if (ziel?.closest("input, textarea, select, [contenteditable], .blocklyWidgetDiv, #programm, dialog")) return;
-  if (ziel instanceof HTMLButtonElement && e.key === " ") return; // Leertaste auf Knöpfen löst den Knopf aus
+  // Leertaste auf Knöpfen löst sonst den Knopf aus; im großen Spielfeld (Zeitspiel) sammelt sie immer ein
+  if (ziel instanceof HTMLButtonElement && e.key === " " && !document.body.classList.contains("max-spielfeld")) return;
   e.preventDefault();
   const knopf = (steuerleiste.hidden ? steuerkreuz : steuerleiste).querySelector<HTMLElement>(`.d-${folge[0]}`);
   knopf?.classList.add("gedrueckt");
@@ -1049,6 +1055,7 @@ function starteZeitspiel(): void {
   const gibtWas = entwurf.felder.flat().some((f) => f.scheiben > 0 || f.ziel);
   if (!gibtWas) return void melde("Für das Zeitspiel braucht die Welt Zahnräder oder ein Ziel.", "fehler");
   zumAnfang();
+  melde(TASTENHILFE, "info");
   const huelle = svg.parentElement!;
   const countdown = document.createElement("div");
   countdown.className = "zeit-anzeige zeit-countdown";
@@ -1100,7 +1107,11 @@ function zeitspielGeschafft(): void {
   } else teile.push(`Bestzeit: ${formatZeit(beste)}.`);
   melde(teile.join(" "), "statistik");
 }
-$("stoppuhr").addEventListener("click", starteZeitspiel);
+$("stoppuhr").addEventListener("click", () => {
+  $("stoppuhr").blur(); // sonst drückt die Leertaste den Knopf statt einzusammeln
+  starteZeitspiel();
+});
+const TASTENHILFE = "Tasten: W vor, A links drehen, D rechts drehen, S umdrehen, E oder Leertaste nimm auf, Q lege ab.";
 
 function meldeEnde(mitBausteinen = true): void {
   if (aufgabeGeloest()) {
