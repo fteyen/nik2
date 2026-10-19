@@ -231,6 +231,23 @@ $("figur").addEventListener("click", () => {
   figurDialog.showModal();
 });
 figurDialog.querySelector(".schliessen")!.addEventListener("click", () => figurDialog.close());
+
+// Info-Seite. Die E-Mail-Adresse steht nicht im Seitentext: Sie wird erst auf Klick aus Teilen
+// zusammengesetzt, damit Webcrawler sie nicht einsammeln.
+const infoDialog = $<HTMLDialogElement>("infoseite");
+$("info").addEventListener("click", () => {
+  zeigeEinstellungen(false);
+  infoDialog.showModal();
+});
+infoDialog.querySelector(".schliessen")!.addEventListener("click", () => infoDialog.close());
+$("info-mail-zeigen").addEventListener("click", () => {
+  const teile = ["ed.sb-rhe", "neyet.f"].map((t) => [...t].reverse().join(""));
+  const adresse = `${teile[1]}${String.fromCharCode(64)}${teile[0]}`;
+  const link = document.createElement("a");
+  link.href = `mailto:${adresse}`;
+  link.textContent = adresse;
+  $("info-mail").replaceChildren(link);
+});
 figurDialog.addEventListener("click", (e) => e.target === figurDialog && figurDialog.close());
 {
   const gespeichert = Number(lies("niki-figur") ?? 0);
