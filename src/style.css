@@ -1,44 +1,62 @@
+/* Farben wie in der Programmierumgebung auf niki.net-schulbuch.de. */
 :root {
-  --hintergrund: #f4f6f8;
-  --text: #1d2733;
+  --hintergrund: #ffffff;
+  --text: #333333;
   --feld: #ffffff;
-  --gitter: #c9d2dc;
-  --mauer: #8a5a3c;
-  --ziel: #f7d95c;
-  --scheibe: #3b7dd8;
-  --niki: #d64541;
+  --gitter: #999999;
+  --rand: #880000;
+  --mauer: #c03020;
+  --fuge: #708080;
+  --ziel: #e01020;
+  --scheibe: #0000f0;
+  --niki: #6090e0;
+  --niki-dunkel: #000000;
+  --knopf: #337ab7;
+  --knopf-rand: #245580;
+  --knopf-aktiv: #265a88;
+  --regler: #5cb85c;
   --fehler: #b3261e;
 }
 * { box-sizing: border-box; }
 body {
   margin: 0;
-  font-family: system-ui, sans-serif;
+  font-family: sans-serif;
+  font-size: 14px;
   background: var(--hintergrund);
   color: var(--text);
   height: 100vh;
   display: flex;
   flex-direction: column;
 }
-header { display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: center; padding: 8px 16px; background: #fff; border-bottom: 1px solid var(--gitter); }
-header h1 { font-size: 1.3rem; margin: 0; }
+header { display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: center; padding: 8px 16px; border-bottom: 1px solid #ddd; }
+header h1 { font-size: 1.3rem; font-weight: normal; margin: 0; }
 .gruppe { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-button { font: inherit; padding: 6px 12px; border: 1px solid var(--gitter); border-radius: 6px; background: #fff; cursor: pointer; }
-button:hover { background: #eef2f6; }
+button {
+  font: inherit;
+  padding: 6px 12px;
+  border: 1px solid var(--knopf-rand);
+  border-radius: 4px;
+  background: var(--knopf);
+  color: #fff;
+  cursor: pointer;
+}
+button:hover, button:active { background: var(--knopf-aktiv); }
+input[type="range"] { accent-color: var(--regler); }
 main { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-height: 0; }
 #programm { min-height: 300px; }
 #weltbereich { padding: 12px 16px; overflow: auto; }
 .werkzeuge { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-bottom: 8px; }
 .werkzeuge input[type="number"] { width: 4em; }
-#welt { width: 100%; max-width: 600px; aspect-ratio: 1; display: block; background: var(--feld); touch-action: manipulation; }
-#welt .feld { fill: var(--feld); stroke: var(--gitter); }
-#welt .mauer { fill: var(--mauer); stroke: var(--gitter); }
+#welt { width: 100%; max-width: 600px; aspect-ratio: 1; display: block; background: var(--feld); border: 5px solid var(--rand); touch-action: manipulation; }
+#welt .feld { fill: var(--feld); stroke: var(--gitter); stroke-width: 1; }
+#welt .mauer { fill: url(#ziegel); stroke: var(--gitter); stroke-width: 1; }
 #welt .ziel { fill: var(--ziel); }
 #welt .scheibe { fill: var(--scheibe); }
 #welt .anzahl { fill: #fff; font-size: 14px; font-weight: 600; text-anchor: middle; dominant-baseline: central; }
 #welt .niki { pointer-events: none; }
-#welt .niki-koerper { fill: var(--niki); }
-#welt .niki-nase { fill: var(--text); }
-#welt .niki-auge { fill: #fff; }
+#welt .niki-koerper { fill: var(--niki); stroke: var(--niki-dunkel); stroke-width: 1.5; }
+#welt .niki-nase { fill: var(--niki-dunkel); }
+#welt .niki-auge { fill: #fff; stroke: var(--niki-dunkel); }
 #meldung { min-height: 1.4em; }
 #meldung.fehler { color: var(--fehler); font-weight: 600; }
 @media (max-width: 800px) {

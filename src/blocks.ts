@@ -1,9 +1,13 @@
 // Blockdefinitionen mit den Blocktypen des Originals, damit Dateien austauschbar bleiben.
 import * as Blockly from "blockly/core";
 
-const ANWEISUNG = 210;
-const ABFRAGE = 120;
-const STEUERUNG = 30;
+// Farben wie in der Programmierumgebung auf niki.net-schulbuch.de.
+const ANWEISUNG = "#f0ad4e";
+const ABFRAGE = "#5b80a5";
+const STEUERUNG = "#5b80a5";
+const SCHLEIFE = "#5ba55b";
+const EIGENE = "#995ba5";
+const PROGRAMM = "#5ba574";
 
 const anweisung = (type: string, text: string) => ({
   type,
@@ -17,7 +21,7 @@ const abfrage = (type: string, text: string) => ({ type, message0: text, output:
 
 export function definiereBloecke(): void {
   Blockly.common.defineBlocksWithJsonArray([
-    { type: "programm", message0: "Programm", nextStatement: null, colour: 0 },
+    { type: "programm", message0: "Programm", nextStatement: null, colour: PROGRAMM },
     anweisung("vorwaerts", "gehe vor"),
     anweisung("drehelinks", "drehe links"),
     anweisung("dreherechts", "drehe rechts"),
@@ -61,7 +65,7 @@ export function definiereBloecke(): void {
       ],
       previousStatement: null,
       nextStatement: null,
-      colour: STEUERUNG,
+      colour: SCHLEIFE,
     },
   ]);
 }
@@ -74,31 +78,31 @@ export const werkzeugkasten = {
     {
       kind: "category",
       name: "Anweisungen",
-      colour: String(ANWEISUNG),
+      colour: ANWEISUNG,
       contents: ["vorwaerts", "drehelinks", "dreherechts", "nimmauf", "legeab"].map((t) => block(t)),
     },
     {
       kind: "category",
       name: "Abfragen",
-      colour: String(ABFRAGE),
+      colour: ABFRAGE,
       contents: ["vornefrei", "linksfrei", "rechtsfrei", "feldbelegt", "hatvorrat", "zielerreicht"].map((t) => block(t)),
     },
     {
       kind: "category",
       name: "Logik",
-      categorystyle: "logic_category",
+      colour: ABFRAGE,
       contents: [block("logic_negate"), block("logic_operation", { fields: { OP: "AND" } }), block("logic_operation", { fields: { OP: "OR" } })],
     },
-    { kind: "category", name: "Verzweigungen", colour: String(STEUERUNG), contents: [block("if"), block("ifelse")] },
+    { kind: "category", name: "Verzweigungen", colour: STEUERUNG, contents: [block("if"), block("ifelse")] },
     {
       kind: "category",
       name: "Schleifen",
-      categorystyle: "loop_category",
+      colour: SCHLEIFE,
       contents: [
         block("controls_repeat_ext", { inputs: { TIMES: { shadow: { type: "math_number", fields: { NUM: 2 } } } } }),
         block("schleife"),
       ],
     },
-    { kind: "category", name: "Eigene Anweisungen", categorystyle: "procedure_category", custom: "PROCEDURE" },
+    { kind: "category", name: "Eigene Anweisungen", colour: EIGENE, custom: "PROCEDURE" },
   ],
 };
