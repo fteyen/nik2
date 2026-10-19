@@ -6,6 +6,7 @@ Buildnummer: yy.name, die Namen gehen alphabetisch von adam bis zoi und beginnen
 - Neue Spielfeldgröße „groß“: nur Spielfeld und Steuerung, mit Stoppuhr für das Spiel gegen die Zeit (Countdown, Vergleich mit letzter Zeit und Bestzeit).
 - Größen-Umschalter mit Fenster-Symbolen und zweizeiligem Hinweis.
 - Drei neue Beispiel-Level: Zeit-Tunnel Knick, Zickzack und Haken.
+- Nachgebessert: Leertaste sammelt im Zeitspiel ein, Tastenbelegung in der Konsole.
 
 ## 26.ben
 - Menüs schließen sich gegenseitig; Kurzschrift als ausklappbare Lasche, Markierung genau und fett.
