@@ -3,7 +3,7 @@ import * as De from "blockly/msg/de";
 import { definiereBloecke, passeBlockTexteAn, werkzeugkasten } from "./blocks";
 import { Interpreter, NikiFehler, type Schritt } from "./interpreter";
 import { registriereKlappKnopf } from "./klappen";
-import { setzeToene, tonAnstossen, tonHallo, tonAufnehmen, tonEntfernen, tonSetzen, tonZiel } from "./toene";
+import { entsperreToene, setzeToene, tonAnstossen, tonHallo, tonAufnehmen, tonEntfernen, tonSetzen, tonZiel } from "./toene";
 import { KurzschriftFehler, vonKurzschrift, zuKurzschrift } from "./kurzschrift";
 import { ladeLevelText, zeigeLevelwahl } from "./levelwahl";
 import { registriereToolbox, setzeImmerAnzeigen, toolboxPlugins } from "./toolbox";
@@ -140,8 +140,31 @@ function stoppe(): void {
   workspace.highlightBlock(null);
 }
 
+// Nach einem Unfall wird das Level nach 5 Sekunden von selbst zurückgesetzt. Solange ist „Zum Anfang“
+// orange, pulsiert und zählt herunter (ohne Ton).
+const anfangKnopf = $<HTMLButtonElement>("anfang");
+let ruecksetzTimer: number | undefined;
+function beendeRuecksetzCountdown(): void {
+  window.clearInterval(ruecksetzTimer);
+  ruecksetzTimer = undefined;
+  anfangKnopf.classList.remove("countdown");
+  anfangKnopf.textContent = "Zum Anfang";
+}
+function starteRuecksetzCountdown(): void {
+  beendeRuecksetzCountdown();
+  let rest = 5;
+  anfangKnopf.classList.add("countdown");
+  anfangKnopf.textContent = `Zum Anfang (${rest})`;
+  ruecksetzTimer = window.setInterval(() => {
+    rest--;
+    if (rest > 0) anfangKnopf.textContent = `Zum Anfang (${rest})`;
+    else zumAnfang();
+  }, 1000);
+}
+
 /** dauer: Niki bewegt sich in so vielen ms an den Start (0 = sofort). */
 function zumAnfang(dauer = 0): void {
+  beendeRuecksetzCountdown();
   stoppe();
   welt = kopiereWelt(entwurf);
   ansicht.heile();
@@ -177,6 +200,7 @@ function einSchritt(): boolean {
       ansicht.anstossen();
       ansicht.beschaedige(welt, e.mauer);
       tonAnstossen();
+      starteRuecksetzCountdown();
     }
     melde(e instanceof NikiFehler ? e.message : `Fehler: ${(e as Error).message}`, "fehler");
     meldeStatistik();
@@ -253,6 +277,7 @@ function pause(): number {
 
 function ausfuehren(): void {
   if (timer !== undefined) return;
+  beendeRuecksetzCountdown();
   const weiter = () => {
     timer = einSchritt() ? window.setTimeout(weiter, pause()) : undefined;
   };
@@ -369,6 +394,7 @@ for (const [id, schritt] of [["vorrat-weniger", -1], ["vorrat-mehr", 1]] as cons
 
 $("ausfuehren").addEventListener("click", ausfuehren);
 $("schritt").addEventListener("click", () => {
+  beendeRuecksetzCountdown();
   window.clearTimeout(timer);
   timer = undefined;
   einSchritt();
@@ -547,6 +573,7 @@ function aktiv(): void {
   }
 }
 for (const ereignis of ["pointerdown", "keydown", "wheel"]) document.addEventListener(ereignis, aktiv, { capture: true, passive: true });
+for (const ereignis of ["pointerdown", "keydown"]) document.addEventListener(ereignis, entsperreToene, { capture: true, passive: true });
 workspace.addChangeListener((e) => {
   if (!e.isUiEvent) aktiv();
 });
