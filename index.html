@@ -42,7 +42,10 @@
         <div id="programm"></div>
         <div class="kurzschrift">
           <label for="kurz">Kurzschrift</label>
-          <input id="kurz" type="text" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="z. B. wh 4 [na gv] dr whs(vf?) [gv]" />
+          <div class="kurz-feld">
+            <div id="kurz-spiegel" aria-hidden="true"></div>
+            <input id="kurz" type="text" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="z. B. wh 4 [na gv] dr whs(vf?) [gv]" />
+          </div>
           <button id="kurz-umwandeln" type="button">In Blöcke</button>
           <p id="kurz-fehler" role="alert"></p>
         </div>

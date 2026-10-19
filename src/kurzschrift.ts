@@ -45,9 +45,17 @@ function deaktiviert(b: Element): boolean {
   return b.hasAttribute("disabled-reasons") || b.getAttribute("disabled") === "true";
 }
 
+// Jede Anweisung wird beim Erzeugen in Steuerzeichen mit ihrer Block-ID eingefasst; zuKurzschriftMitStellen
+// entfernt sie wieder und merkt sich dabei, welcher Textbereich zu welchem Block gehört.
+const AUF = "";
+const ID_ENDE = "";
+const ZU = "";
+
 function folgeText(b: Element | undefined): string {
   const teile: string[] = [];
-  for (; b; b = erster(kinder(b, "next")[0])) if (!deaktiviert(b)) teile.push(anweisungText(b));
+  for (; b; b = erster(kinder(b, "next")[0])) {
+    if (!deaktiviert(b)) teile.push(`${AUF}${b.getAttribute("id") ?? ""}${ID_ENDE}${anweisungText(b)}${ZU}`);
+  }
   return teile.join(" ");
 }
 
@@ -93,6 +101,32 @@ function anweisungText(b: Element): string {
 
 /** Das Programm (und die eigenen Anweisungen) eines Blockly-XML in Kurzschrift. */
 export function zuKurzschrift(programmXml: string): string {
+  return zuKurzschriftMitStellen(programmXml).text;
+}
+
+/** Wie zuKurzschrift, zusätzlich für jede Block-ID der Bereich [von, bis) im Text. */
+export function zuKurzschriftMitStellen(programmXml: string): { text: string; stellen: Map<string, [number, number]> } {
+  const roh = kurzschriftRoh(programmXml);
+  const stellen = new Map<string, [number, number]>();
+  const offen: [string, number][] = [];
+  let text = "";
+  for (let i = 0; i < roh.length; i++) {
+    const c = roh[i];
+    if (c === AUF) {
+      const ende = roh.indexOf(ID_ENDE, i);
+      offen.push([roh.slice(i + 1, ende), text.length]);
+      i = ende;
+    } else if (c === ZU) {
+      const [id, von] = offen.pop()!;
+      if (id) stellen.set(id, [von, text.length]);
+    } else {
+      text += c;
+    }
+  }
+  return { text, stellen };
+}
+
+function kurzschriftRoh(programmXml: string): string {
   const doc = new DOMParser().parseFromString(programmXml, "text/xml");
   const bloecke = kinder(doc.documentElement, "block");
   const teile: string[] = [];

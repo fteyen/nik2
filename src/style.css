@@ -73,7 +73,13 @@ body.ohne-spielfeld #weltbereich { width: max-content; max-width: 340px; }
 #programm { flex: 1; min-height: 0; }
 .kurzschrift { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; padding: 8px; border-top: 1px solid #d6dce6; background: #f7f9fc; }
 .kurzschrift label { font-weight: 600; }
-#kurz { flex: 1; min-width: 200px; font: 15px ui-monospace, Consolas, monospace; padding: 6px 8px; border: 1px solid #b8c0cc; border-radius: 6px; }
+/* Das Eingabefeld liegt durchsichtig über einem Spiegel, der den gerade ausgeführten Befehl hervorhebt */
+.kurz-feld { position: relative; flex: 1; min-width: 200px; background: #fff; border-radius: 6px; }
+#kurz, #kurz-spiegel { font: 15px ui-monospace, Consolas, monospace; padding: 6px 8px; border: 1px solid #b8c0cc; border-radius: 6px; letter-spacing: normal; }
+#kurz { position: relative; width: 100%; background: transparent; }
+#kurz-spiegel { position: absolute; inset: 0; white-space: pre; overflow: hidden; color: transparent; border-color: transparent; pointer-events: none; }
+#kurz-spiegel mark { color: transparent; background: #ffe680; border-radius: 3px; box-shadow: 0 0 0 2px #ffe680; }
+#kurz-spiegel mark.warnung { background: #ffb3ab; box-shadow: 0 0 0 2px #d62828; }
 #kurz:focus { outline: 2px solid var(--knopf); outline-offset: 0; }
 #kurz-fehler { flex-basis: 100%; margin: 0; color: var(--fehler); font-weight: 600; }
 #kurz-fehler:empty { display: none; }
@@ -380,7 +386,10 @@ body.ohne-spielfeld #weltbereich { width: max-content; max-width: 340px; }
 [data-thema="dunkel"] header { border-bottom-color: #3d4a66; }
 [data-thema="dunkel"] #welt .rahmen-innen { stroke: #c4504f; }
 [data-thema="dunkel"] .kurzschrift { background: #2c3750; border-top-color: #3d4a66; }
-[data-thema="dunkel"] #kurz, [data-thema="dunkel"] input[type="number"] { background: #232c40; color: var(--text); border-color: #56658a; }
+[data-thema="dunkel"] .kurz-feld { background: #232c40; }
+[data-thema="dunkel"] #kurz { color: var(--text); border-color: #56658a; }
+[data-thema="dunkel"] #kurz-spiegel mark { background: #6b5a1e; box-shadow: 0 0 0 2px #6b5a1e; }
+[data-thema="dunkel"] #kurz-spiegel mark.warnung { background: #7a2b2b; box-shadow: 0 0 0 2px #ff8a80; }
 [data-thema="dunkel"] .umschalter label { background: #2c3750; color: #b4bfd4; }
 [data-thema="dunkel"] .umschalter label:has(input:checked) { background: var(--knopf); color: #fff; }
 [data-thema="dunkel"] #immer-label { border-bottom-color: #3d4a66; color: var(--text); }
