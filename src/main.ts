@@ -125,7 +125,7 @@ function zeigeVorrat(): void {
   vorratAnzeige.classList.add("geaendert");
 }
 
-type Art = "info" | "erfolg" | "fehler" | "statistik" | "begruessung";
+type Art = "info" | "erfolg" | "fehler" | "statistik" | "begruessung" | "tipp";
 const MAX_EINTRAEGE = 40;
 
 /** Schreibt ein Ereignis in die Konsole; der neueste Eintrag steht oben und poppt auf. */
@@ -380,10 +380,24 @@ function zeigeAenderung(x: number, y: number, vorher: Feld, nikiVorher: NikiZust
 }
 
 // Feld unter der Maus dezent markieren
+// Berührt die Maus Niki (und läuft gerade kein Programm), kichert er und zeigt den Tipp zum Drehen.
+let nikiBeruehrt = false;
+function setzeBeruehrt(an: boolean): void {
+  if (an === nikiBeruehrt) return;
+  nikiBeruehrt = an;
+  const nikiWerkzeug = (document.querySelector('input[name="werkzeug"]:checked') as HTMLInputElement | null)?.value === "niki";
+  ansicht.nikiBeruehrt(an, welt, nikiWerkzeug ? "Klick mich, dann drehe ich mich!" : "Wähle „Niki“ und klick mich!");
+}
 svg.addEventListener("pointermove", (ev) => {
-  if (ev.pointerType === "mouse") ansicht.zeigeHover(ansicht.feldBei(ev.clientX, ev.clientY));
+  if (ev.pointerType !== "mouse") return;
+  const feld = ansicht.feldBei(ev.clientX, ev.clientY);
+  ansicht.zeigeHover(feld);
+  setzeBeruehrt(!!feld && feld[0] === welt.niki.x && feld[1] === welt.niki.y && timer === undefined && !lauf);
 });
-svg.addEventListener("pointerleave", () => ansicht.zeigeHover(null));
+svg.addEventListener("pointerleave", () => {
+  ansicht.zeigeHover(null);
+  setzeBeruehrt(false);
+});
 
 // Die Maus wirft ein Licht auf Knöpfe und Schalter: Position des Lichtflecks als CSS-Variablen
 document.addEventListener("pointermove", (ev) => {
@@ -571,8 +585,16 @@ const GRUESSE = ["Hallo! Ich bin Niki.", "Hi, schön dass du da bist!", "Hallo! 
 function begruesse(text: string): void {
   ansicht.winken();
   tonHallo();
+  // Der Tipp zuerst, damit die Begrüßung (neueste Meldung) oben steht.
+  melde(TIPPS[Math.floor(Math.random() * TIPPS.length)], "tipp");
   melde(`${GRUESSE[Math.floor(Math.random() * GRUESSE.length)]} ${text}`, "begruessung");
 }
+
+const TIPPS = [
+  "Tipp: Wähle das Werkzeug „Niki“ und klicke auf Niki, dann dreht er sich.",
+  "Tipp: Mit dem Werkzeug „Niki“ setzt du Niki auf ein anderes Feld. Ein Klick auf ihn dreht ihn.",
+  "Tipp: Unten im Feld „Kurzschrift“ kannst du Programme auch eintippen, z. B. wh 3 [gv].",
+];
 
 /** Lädt eine Welt-Datei im Original-Format samt Programm. */
 function oeffneWelt(text: string, name: string): void {

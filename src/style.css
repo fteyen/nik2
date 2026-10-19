@@ -148,6 +148,7 @@ body.ohne-spielfeld #weltbereich { width: max-content; max-width: 340px; }
   background: radial-gradient(circle at 35% 30%, #5b97ff, #1d58c9); border: 1.5px solid #173f86; }
 #vorrat-anzeige.geaendert { animation: vorrat-huepfen 400ms ease-out; }
 @keyframes vorrat-huepfen { 40% { transform: scale(1.35); } }
+#konsole li.tipp { border-left-color: #7fb0ff; font-style: italic; }
 #konsole li.begruessung { border-left-color: #f0ad4e; background: #fff6e5; color: #7a4b00; font-weight: 600; }
 #konsole li.statistik { border-left-color: #337ab7; background: #eaf2fb; color: #1f4f80; font-weight: 600; }
 /* Öffnen-Menü */
@@ -251,6 +252,17 @@ body.ohne-spielfeld #weltbereich { width: max-content; max-width: 340px; }
   95% { opacity: 1; transform: scale(1.3) rotate(45deg); }
   97% { opacity: 0.8; transform: scale(0.9) rotate(80deg); }
 }
+/* Niki wird von der Maus berührt: er kichert, darüber ein Tipp */
+#welt .niki-figur:is(.gekitzelt) .niki-lachen { opacity: 1; }
+#welt .niki-figur:is(.gekitzelt) .niki-augen { opacity: 0; }
+#welt .niki-figur.gekitzelt .niki-atmen { animation: kichern 0.35s ease-in-out infinite; }
+@keyframes kichern { 0%, 100% { transform: rotate(-4deg) scale(1.04); } 50% { transform: rotate(4deg) scale(1.08); } }
+#welt .sprechblase { opacity: 0; pointer-events: none; transition: opacity 0.2s; }
+#welt .sprechblase.sichtbar { opacity: 1; }
+#welt .blase-flaeche { fill: #fff; stroke: #1f5fd6; stroke-width: 1.5; }
+#welt .blase-text { font: 600 13px sans-serif; fill: #1f3a6e; text-anchor: middle; }
+#welt.dunkel .blase-flaeche { fill: #2c3750; stroke: #ffd84d; }
+#welt.dunkel .blase-text { fill: #ffe9a8; }
 /* Feld unter der Maus */
 #welt .feld-hover { fill: rgba(31, 95, 214, 0.1); stroke: rgba(31, 95, 214, 0.45); stroke-width: 1.5; opacity: 0; pointer-events: none; transition: opacity 0.15s, x 0.08s, y 0.08s; }
 #welt .feld-hover.sichtbar { opacity: 1; }

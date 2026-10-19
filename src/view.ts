@@ -198,6 +198,7 @@ export class WeltAnsicht {
   private letzteWelt: Welt | null = null;
   private defsEl: SVGElement;
   private hover: SVGElement;
+  private blase: SVGElement;
   private letzteRichtung = 0;
 
   constructor(private svg: SVGSVGElement) {
@@ -205,6 +206,10 @@ export class WeltAnsicht {
     this.felder = el("g");
     this.effekte = el("g");
     this.nadeln = el("g");
+    this.blase = svgTeil(`<rect x="-112" y="-34" width="224" height="26" rx="13" class="blase-flaeche"/>
+      <path d="M-6 -9 L0 -2 L6 -9 Z" class="blase-flaeche"/>
+      <text y="-16" class="blase-text">Klick mich, dann drehe ich mich!</text>`);
+    this.blase.classList.add("sprechblase");
     this.hover = el("rect", { width: ZELLE - 4, height: ZELLE - 4, rx: 5, class: "feld-hover" });
     this.figur = svgTeil(NIKI);
     this.figur.classList.add("niki-figur");
@@ -216,7 +221,7 @@ export class WeltAnsicht {
       <rect x="${RAND - 1.5}" y="${RAND - 1.5}" width="${GROESSE * ZELLE + 3}" height="${GROESSE * ZELLE + 3}" rx="6" class="rahmen-innen"/>`;
     this.defsEl = el("defs");
     this.defsEl.innerHTML = defs();
-    svg.replaceChildren(this.defsEl, svgTeil(`<rect x="${RAND - 6}" y="${RAND - 6}" width="${GROESSE * ZELLE + 12}" height="${GROESSE * ZELLE + 12}" rx="12" class="boden" filter="url(#schatten)"/>${gitter()}`), this.felder, svgTeil(rahmen), this.hover, this.effekte, this.niki, this.nadeln);
+    svg.replaceChildren(this.defsEl, svgTeil(`<rect x="${RAND - 6}" y="${RAND - 6}" width="${GROESSE * ZELLE + 12}" height="${GROESSE * ZELLE + 12}" rx="12" class="boden" filter="url(#schatten)"/>${gitter()}`), this.felder, svgTeil(rahmen), this.hover, this.effekte, this.niki, this.nadeln, this.blase);
   }
 
   /** Rechnet einen Klick in Feldkoordinaten um, oder null außerhalb der Welt. */
@@ -302,6 +307,20 @@ export class WeltAnsicht {
     if (feld) {
       this.hover.setAttribute("x", String(X(feld[0]) + 2));
       this.hover.setAttribute("y", String(X(feld[1]) + 2));
+    }
+  }
+
+  /** Maus berührt Niki: er kichert (lacht und wackelt) und zeigt den Tipp zum Drehen. */
+  nikiBeruehrt(an: boolean, w: Welt, tipp = "Klick mich, dann drehe ich mich!"): void {
+    this.blase.querySelector("text")!.textContent = tipp;
+    this.figur.classList.toggle("gekitzelt", an);
+    this.blase.classList.toggle("sichtbar", an);
+    if (an) {
+      // Blase über Niki, am Rand nach innen verschoben, damit sie nicht abgeschnitten wird
+      const cx = Math.min(Math.max(X(w.niki.x) + ZELLE / 2, 116), BREITE - 116);
+      const cy = X(w.niki.y) + (w.niki.y === 0 ? ZELLE + 36 : 0);
+      this.blase.setAttribute("transform", `translate(${cx} ${cy})${w.niki.y === 0 ? " scale(1 -1)" : ""}`);
+      this.blase.querySelector("text")!.setAttribute("transform", w.niki.y === 0 ? "scale(1 -1) translate(0 32)" : "");
     }
   }
 
