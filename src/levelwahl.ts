@@ -1,5 +1,7 @@
 // Auswahlbildschirm für die mitgelieferten Level (public/levels), mit Vorschaubild je Level.
 import { weltBild } from "./view";
+import { bestzeit } from "./konto";
+import { langerDruck, zeigeBlase } from "./druck";
 import { leseWeltDatei } from "./worldFile";
 
 interface LevelEintrag {
@@ -133,6 +135,14 @@ export async function zeigeLevelwahl(gewaehlt: (text: string, name: string, pfad
       ladeLevelText(level.pfad)
         .then((text) => bild.append(weltBild(leseWeltDatei(text).welt)))
         .catch(() => (bild.textContent = "?"));
+      langerDruck(karte, {
+        aktion: () => {
+          const i = info[level.pfad];
+          const zeit = bestzeit(level.pfad);
+          const teile = [level.titel, i?.ziel ? `Ziel: ${i.ziel}` : "", zeit !== undefined ? `Deine Bestzeit: ${(zeit / 1000).toFixed(3).replace(".", ",")} s` : ""];
+          zeigeBlase(karte, teile.filter(Boolean).join("\n"), 4000);
+        },
+      });
       karte.addEventListener("click", async () => {
         const name = level.pfad.split("/").pop()!;
         gewaehlt(await ladeLevelText(level.pfad), name, level.pfad);

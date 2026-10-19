@@ -600,7 +600,10 @@ export class WeltAnsicht {
         }
         break;
     }
-    this.vorschau.innerHTML = s;
+    // etwas größer um die Feldmitte (als Hülle, damit die eigene Lage der Teile erhalten bleibt)
+    const mx = X(x) + ZELLE / 2;
+    const my = X(y) + ZELLE / 2;
+    this.vorschau.innerHTML = s ? `<g transform="translate(${mx} ${my}) scale(1.08) translate(${-mx} ${-my})">${s}</g>` : "";
   }
 
   /** Maus berührt Niki: er kichert (lacht und wackelt) und zeigt den Tipp zum Drehen. */
