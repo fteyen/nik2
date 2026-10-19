@@ -19,7 +19,6 @@ const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as 
 const svg = document.getElementById("welt") as unknown as SVGSVGElement;
 const ansicht = new WeltAnsicht(svg);
 const konsole = $<HTMLOListElement>("konsole");
-const vorratFeld = $<HTMLInputElement>("vorrat");
 
 registriereToolbox();
 const workspace = Blockly.inject($("programm"), {
@@ -286,12 +285,40 @@ svg.addEventListener("click", (ev) => {
   if (feld) bearbeite(...feld);
 });
 
-vorratFeld.addEventListener("change", () => {
-  const v = Math.max(0, Math.min(MAX_VORRAT, Math.floor(Number(vorratFeld.value) || 0)));
-  vorratFeld.value = String(v);
+/** Pfeile neben „Nikis Vorrat“ stellen den Startvorrat ein (0–99). Gedrückt halten (Maus oder Finger)
+ *  zählt nach kurzer Pause weiter und wird dabei schneller. */
+function aendereStartvorrat(schritt: number): void {
+  const v = Math.max(0, Math.min(MAX_VORRAT, entwurf.start.vorrat + schritt));
   entwurf.start.vorrat = entwurf.niki.vorrat = v;
   zumAnfang();
-});
+}
+for (const [id, schritt] of [["vorrat-weniger", -1], ["vorrat-mehr", 1]] as const) {
+  const knopf = $<HTMLButtonElement>(id);
+  let wiederholung: number | undefined;
+  const halt = () => window.clearTimeout(wiederholung);
+  knopf.addEventListener("pointerdown", (e) => {
+    e.preventDefault();
+    try {
+      knopf.setPointerCapture(e.pointerId);
+    } catch {
+      // ohne Zeiger-Bindung geht es auch
+    }
+    aendereStartvorrat(schritt);
+    let anzahl = 0;
+    const weiter = () => {
+      aendereStartvorrat(schritt);
+      anzahl++;
+      wiederholung = window.setTimeout(weiter, anzahl < 8 ? 150 : 50);
+    };
+    wiederholung = window.setTimeout(weiter, 450);
+  });
+  knopf.addEventListener("contextmenu", (e) => e.preventDefault()); // kein Kontextmenü beim langen Drücken
+  for (const ende of ["pointerup", "pointerleave", "pointercancel"]) knopf.addEventListener(ende, halt);
+  // Tastatur (Enter/Leertaste) ohne Zeiger
+  knopf.addEventListener("click", (e) => {
+    if (e.detail === 0) aendereStartvorrat(schritt);
+  });
+}
 
 $("ausfuehren").addEventListener("click", ausfuehren);
 $("schritt").addEventListener("click", () => {
@@ -307,7 +334,6 @@ $("anfang").addEventListener("click", zumAnfang);
 
 $("neu").addEventListener("click", () => {
   entwurf = leereWelt();
-  vorratFeld.value = "0";
   dateiname = "welt.xml";
   ladeProgramm(LEERES_PROGRAMM);
   zumAnfang();
@@ -346,7 +372,6 @@ function oeffneWelt(text: string, name: string): void {
     // Geöffnet wird im Startzustand der Welt.
     geladen.niki = { ...geladen.start };
     entwurf = geladen;
-    vorratFeld.value = String(entwurf.start.vorrat);
     dateiname = name;
     ladeProgramm(programmXml);
     zumAnfang();
