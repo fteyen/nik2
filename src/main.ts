@@ -382,6 +382,9 @@ function bearbeite(x: number, y: number): void {
     case "loeschen":
       f.scheiben = 0;
       break;
+    case "markieren":
+      if (!f.mauer) f.markiert = !f.markiert;
+      break;
     case "ziel":
       if (f.mauer) break;
       if (!f.ziel) {

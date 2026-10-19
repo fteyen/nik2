@@ -106,3 +106,14 @@ describe("Deaktivierte Bausteine", () => {
     }
   });
 });
+
+describe("Markierte Felder", () => {
+  it("werden gespeichert und gelesen, unmarkierte Felder bekommen kein Zusatzfeld", () => {
+    const w = leereWelt();
+    w.felder[4][5].markiert = true;
+    const text = schreibeWeltDatei({ programmXml: programm(""), welt: w });
+    expect(text.match(/"markiert"/g)?.length).toBe(1);
+    expect(leseWeltDatei(text).welt.felder[4][5].markiert).toBe(true);
+    expect(schreibeWeltDatei({ programmXml: programm(""), welt: leereWelt() })).not.toContain("markiert");
+  });
+});

@@ -14,6 +14,8 @@ interface FeldJson {
   mauer: number;
   ziel: number;
   scheiben: number;
+  /** Zusatz der Neuentwicklung; fehlt im Original und wird nur geschrieben, wenn ein Feld markiert ist. */
+  markiert?: number;
 }
 
 function zahl(v: unknown, standard = 0): number {
@@ -38,7 +40,7 @@ export function leseWeltDatei(text: string): WeltDatei {
       const x = zahl(f.xp, -1);
       const y = zahl(f.yp, -1);
       if (x < 0 || y < 0 || x >= GROESSE || y >= GROESSE) continue;
-      welt.felder[x][y] = { mauer: zahl(f.mauer) === 1, ziel: zahl(f.ziel) === 1, scheiben: zahl(f.scheiben) };
+      welt.felder[x][y] = { mauer: zahl(f.mauer) === 1, ziel: zahl(f.ziel) === 1, scheiben: zahl(f.scheiben), markiert: zahl(f.markiert) === 1 };
     }
   }
   const vorrat = zahl(json.anzahl);
@@ -63,6 +65,7 @@ export function schreibeWeltDatei({ programmXml, welt }: WeltDatei): string {
       mauer: f.mauer ? 1 : 0,
       ziel: f.ziel ? 1 : 0,
       scheiben: f.scheiben,
+      ...(f.markiert ? { markiert: 1 } : {}),
     })),
   );
   const json = {
