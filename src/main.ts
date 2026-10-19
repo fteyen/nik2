@@ -1068,7 +1068,7 @@ window.setInterval(() => {
 if (import.meta.env.DEV) Object.assign(window, { nikiSchlaf: () => ({ schlaeft, untaetig: Date.now() - letzteAktivitaet, timer }) });
 
 // Zum Start immer das Beispiel-Level mit fertiger Lösung laden.
-const START_LEVEL = "Spielwiese-Loesung.xml";
+const START_LEVEL = "Spielwiese-Schleife.xml";
 ladeLevelText(START_LEVEL)
   .then((text) => oeffneWelt(text, START_LEVEL))
   .catch(() => melde("Start-Level konnte nicht geladen werden, es geht mit einer leeren Welt los."));
