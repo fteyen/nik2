@@ -141,6 +141,10 @@ body.ohne-spielfeld #weltbereich { width: max-content; max-width: 340px; }
 #welt .rahmen-innen { fill: none; stroke: #b33a3a; stroke-width: 1; opacity: 0.6; }
 #welt .anzahl { fill: #fff; font-size: 14px; font-weight: 700; text-anchor: middle; }
 #welt .niki { pointer-events: none; transition-property: transform; transition-timing-function: ease-in-out; }
+/* Steht die Figur auf Zahnrädern, wird sie durchsichtig; Umriss, Visier, Augen und Pfeil bleiben voll deckend. */
+#welt .niki-koerper { transition: opacity 150ms ease-out; }
+#welt .niki.auf-zahnrad .niki-koerper { opacity: 0.45; }
+#welt .zahl-obenauf { pointer-events: none; }
 #welt .niki-atmen { animation: atmen 1.6s ease-in-out infinite; }
 @keyframes atmen { 50% { transform: scale(1.035); } }
 #welt .niki-lachen { opacity: 0; }
@@ -222,7 +226,7 @@ body.ohne-spielfeld #weltbereich { width: max-content; max-width: 340px; }
 .direkt-knopf { background: var(--direkt); border: none; border-radius: 8px; color: #fff; box-shadow: 0 2px 0 var(--direkt-kante);
   display: inline-flex; flex-direction: column; align-items: center; justify-content: center; padding: 0; margin-bottom: 2px; }
 .direkt-knopf:hover, .direkt-knopf:active { background: var(--direkt); filter: brightness(1.08); }
-.direkt-knopf:active { transform: translateY(2px); box-shadow: none; }
+.direkt-knopf:active, .direkt-knopf.gedrueckt { transform: translateY(2px); box-shadow: none; }
 .direkt-knopf:disabled { opacity: 0.45; cursor: not-allowed; filter: grayscale(0.4); transform: none; box-shadow: 0 2px 0 var(--direkt-kante); }
 .direkt-knopf svg { width: 24px; height: 24px; display: block; }
 .direkt-knopf .rad-nabe { fill: var(--direkt); }
