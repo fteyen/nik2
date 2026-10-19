@@ -2,6 +2,8 @@
 // Statistik, eigene Level und eigene Anweisungen. Ohne Anmeldung liegt alles nur im Browser.
 
 export interface Statistik {
+  /** Bestzeit je Level in Millisekunden (Spiel gegen die Zeit) */
+  bestzeiten?: Record<string, number>;
   level: string[];
   sekunden: number;
   bloecke: number;
@@ -227,11 +229,34 @@ export async function statistikZuruecksetzen(): Promise<void> {
   } else merke("niki.statistik", null);
 }
 
+/** Bestzeit des Levels (ms) oder undefined. */
+export function bestzeit(level: string): number | undefined {
+  const b = statistik().bestzeiten;
+  return b && !Array.isArray(b) ? b[level] : undefined;
+}
+/** Neue Bestzeit merken: angemeldet beim Benutzer (mit dem nächsten Speichern), sonst im Browser. */
+export function setzeBestzeit(level: string, ms: number): void {
+  if (konto) {
+    const b = konto.statistik.bestzeiten && !Array.isArray(konto.statistik.bestzeiten) ? konto.statistik.bestzeiten : {};
+    b[level] = ms;
+    konto.statistik.bestzeiten = b;
+    neueBestzeiten[level] = ms;
+  } else {
+    const s = statistik();
+    s.bestzeiten = { ...(s.bestzeiten && !Array.isArray(s.bestzeiten) ? s.bestzeiten : {}), [level]: ms };
+    speichereLokal(s);
+  }
+}
+let neueBestzeiten: Record<string, number> = {};
+
 /** Zuwachs und geänderte Anweisungen an den Server schicken (nur angemeldet). */
 export async function sende(beimVerlassen = false): Promise<void> {
   if (!konto) return;
   const zuwachs = ausstehend;
-  const etwas = ZAEHLER.some((f) => zuwachs[f] > 0) || zuwachs.level.length > 0 || anweisungenGeaendert || zuletztNeu;
+  const bestzeiten = neueBestzeiten;
+  neueBestzeiten = {};
+  if (Object.keys(bestzeiten).length) zuwachs.bestzeiten = bestzeiten;
+  const etwas = ZAEHLER.some((f) => zuwachs[f] > 0) || zuwachs.level.length > 0 || anweisungenGeaendert || zuletztNeu || Object.keys(bestzeiten).length > 0;
   if (!etwas) return;
   ausstehend = { ...LEER, level: [] };
   const mitAnweisungen = anweisungenGeaendert;
@@ -251,6 +276,7 @@ export async function sende(beimVerlassen = false): Promise<void> {
     ausstehend.level.push(...zuwachs.level);
     anweisungenGeaendert ||= mitAnweisungen;
     zuletztNeu ??= zuletzt;
+    neueBestzeiten = { ...bestzeiten, ...neueBestzeiten };
     throw e;
   }
 }
@@ -381,6 +407,10 @@ export async function uebernimmLokaleDaten(): Promise<{ level: number; fehler: s
   const s = liesJson<Partial<Statistik>>("niki.statistik", {});
   for (const f of ZAEHLER) zaehle(f, Math.max(0, Math.floor(s[f] ?? 0)));
   for (const l of s.level ?? []) geschafft(l);
+  for (const [l, ms] of Object.entries(s.bestzeiten && !Array.isArray(s.bestzeiten) ? s.bestzeiten : {})) {
+    const jetzt = bestzeit(l);
+    if (jetzt === undefined || ms < jetzt) setzeBestzeit(l, ms);
+  }
   merke("niki.statistik", null);
   await sende().catch(() => fehler.push("Die Statistik wird später übertragen."));
   return { level: anzahl, fehler };

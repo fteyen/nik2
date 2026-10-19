@@ -83,9 +83,19 @@ function tippZiel(e: Event): HTMLElement | null {
   return el?.dataset.tipp ? el : null;
 }
 function zeigeTipp(el: HTMLElement): void {
-  tipp.textContent = el.dataset.tipp ?? "";
+  // „Name – kurzer Satz“ wird zweizeilig: Name fett, Satz darunter
+  const [name, ...satz] = (el.dataset.tipp ?? "").split(" – ");
+  if (satz.length) {
+    const kopf = document.createElement("strong");
+    kopf.textContent = name;
+    const zeile = document.createElement("span");
+    zeile.textContent = satz.join(" – ");
+    tipp.replaceChildren(kopf, zeile);
+  } else tipp.textContent = name;
   const r = el.getBoundingClientRect();
-  tipp.style.left = `${Math.max(8, Math.min(innerWidth - 8 - 220, r.left + r.width / 2 - 110))}px`;
+  const links = Math.max(8, Math.min(innerWidth - 8 - 230, r.left + r.width / 2 - 115));
+  tipp.style.left = `${links}px`;
+  tipp.style.setProperty("--tipp-pfeil", `${Math.max(10, Math.min(220, r.left + r.width / 2 - links))}px`);
   tipp.style.top = `${r.bottom + 6}px`;
   tipp.classList.add("sichtbar");
 }
@@ -124,7 +134,7 @@ const workspace = Blockly.inject($("programm"), {
 // Zum Untersuchen im Entwicklungsserver.
 if (import.meta.env.DEV) Object.assign(window, { nikiWorkspace: workspace, Blockly });
 // Spielfeld normal (so groß wie im Original), klein oder ausgeblendet; die Wahl bleibt im Browser gespeichert.
-type Spielfeld = "normal" | "klein" | "aus";
+type Spielfeld = "max" | "normal" | "klein" | "aus";
 const spielfeldWahl = document.querySelectorAll<HTMLInputElement>('input[name="spielfeld"]');
 function lies(schluessel: string): string | null {
   try {
@@ -142,15 +152,27 @@ function merke(schluessel: string, wert: string): void {
 }
 function zeigeSpielfeld(art: Spielfeld): void {
   document.body.classList.toggle("ohne-spielfeld", art === "aus");
+  document.body.classList.toggle("max-spielfeld", art === "max"); // nur Spielfeld und Steuerung, fast Vollbild
   // Auf dem iPad (Finger) 15 % kleiner, damit die Blöcke mehr Platz haben
   const faktor = matchMedia("(pointer: coarse)").matches ? 0.85 : 1;
-  document.documentElement.style.setProperty("--spielfeld", `${Math.round((art === "klein" ? 300 : 524) * faktor)}px`);
+  const groesse = art === "max" ? maxGroesse() : Math.round((art === "klein" ? 300 : 524) * faktor);
+  document.documentElement.style.setProperty("--spielfeld", `${groesse}px`);
+  window.setTimeout(() => zeigeSteuerung(), 0); // nach dem Start, wenn die Steuerung angelegt ist
+  const uhr = document.getElementById("stoppuhr");
+  if (uhr) uhr.hidden = art !== "max";
   for (const feld of spielfeldWahl) feld.checked = feld.value === art;
   merke("niki.spielfeld", art);
   Blockly.svgResize(workspace);
 }
+/** Größe des Spielfelds im Modus „max“: so groß, wie Breite und Höhe es zulassen. */
+function maxGroesse(): number {
+  return Math.max(300, Math.min(innerHeight - 260, innerWidth - 80, 900));
+}
+window.addEventListener("resize", () => {
+  if (document.body.classList.contains("max-spielfeld")) document.documentElement.style.setProperty("--spielfeld", `${maxGroesse()}px`);
+});
 const gemerkt = lies("niki.spielfeld");
-zeigeSpielfeld(gemerkt === "klein" || gemerkt === "aus" ? gemerkt : "normal");
+zeigeSpielfeld(gemerkt === "klein" || gemerkt === "aus" || gemerkt === "max" ? gemerkt : "normal");
 for (const feld of spielfeldWahl) feld.addEventListener("change", () => zeigeSpielfeld(feld.value as Spielfeld));
 
 // Hell / dunkel; die Wahl bleibt im Browser gespeichert.
@@ -785,6 +807,7 @@ steuerkreuz.append(griff);
 /** Eine Anweisung sofort ausführen, mit denselben Animationen, Tönen und Meldungen wie im Programm. */
 function direkt(typ: string): void {
   if (timer !== undefined || lauf) return; // während ein Programm läuft oder pausiert, gesperrt
+  if (zeitspiel?.phase === "countdown") return; // erst nach dem Countdown
   beendeRuecksetzCountdown();
   try {
     const vorher: [number, number] = [welt.niki.x, welt.niki.y];
@@ -813,7 +836,7 @@ const TASTEN: Record<string, string[]> = {
 document.addEventListener("keydown", (e) => {
   const folge = TASTEN[e.key.toLowerCase()];
   if (!folge || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
-  if (!steuerungFeld.checked || timer !== undefined || lauf) return;
+  if ((!steuerungFeld.checked && !document.body.classList.contains("max-spielfeld")) || timer !== undefined || lauf) return;
   const ziel = e.target as HTMLElement | null;
   if (ziel?.closest("input, textarea, select, [contenteditable], .blocklyWidgetDiv, #programm, dialog")) return;
   if (ziel instanceof HTMLButtonElement && e.key === " ") return; // Leertaste auf Knöpfen löst den Knopf aus
@@ -834,7 +857,7 @@ function sperreDirekt(): void {
 const steuerungFeld = $<HTMLInputElement>("steuerung-zeigen");
 const touch = matchMedia("(pointer: coarse)");
 function zeigeSteuerung(): void {
-  const an = steuerungFeld.checked;
+  const an = steuerungFeld.checked || document.body.classList.contains("max-spielfeld"); // in „max“ immer
   steuerleiste.hidden = !an || touch.matches;
   steuerkreuz.hidden = !an || !touch.matches;
 }
@@ -1000,8 +1023,88 @@ function meldeBausteine(): void {
   }
 }
 
+// ---------- Spiel gegen die Zeit (nur in „max“) ----------
+// Countdown 3, 2, 1, dann läuft die Uhr, bis alle Zahnräder eingesammelt sind und Niki am Ziel steht.
+// Verglichen wird mit der letzten Zeit (nur solange die Seite offen ist) und der Bestzeit (gespeichert).
+const letzteZeiten = new Map<string, number>();
+let zeitspiel: { phase: "countdown" | "laeuft"; start: number; uhr: number | undefined; anzeige: HTMLElement | null } | null = null;
+function formatZeit(ms: number): string {
+  const s = ms / 1000;
+  return `${Math.floor(s / 60)}:${(s % 60).toFixed(1).padStart(4, "0")}`.replace(".", ",");
+}
+function beendeZeitspiel(): void {
+  if (!zeitspiel) return;
+  window.clearInterval(zeitspiel.uhr);
+  zeitspiel.anzeige?.remove();
+  document.querySelector(".zeit-countdown")?.remove();
+  zeitspiel = null;
+  $("stoppuhr").classList.remove("laeuft");
+}
+function starteZeitspiel(): void {
+  if (zeitspiel) {
+    beendeZeitspiel();
+    melde("Zeitspiel abgebrochen.");
+    return;
+  }
+  const gibtWas = entwurf.felder.flat().some((f) => f.scheiben > 0 || f.ziel);
+  if (!gibtWas) return void melde("Für das Zeitspiel braucht die Welt Zahnräder oder ein Ziel.", "fehler");
+  zumAnfang();
+  const huelle = svg.parentElement!;
+  const countdown = document.createElement("div");
+  countdown.className = "zeit-anzeige zeit-countdown";
+  huelle.append(countdown);
+  zeitspiel = { phase: "countdown", start: 0, uhr: undefined, anzeige: null };
+  $("stoppuhr").classList.add("laeuft");
+  let n = 3;
+  const zeige = () => {
+    if (!zeitspiel) return;
+    if (n === 0) {
+      countdown.replaceChildren(Object.assign(document.createElement("span"), { textContent: "Los!" }));
+      tonHallo();
+      window.setTimeout(() => countdown.remove(), 600);
+      zeitspiel.phase = "laeuft";
+      zeitspiel.start = performance.now();
+      const uhr = document.createElement("div");
+      uhr.className = "zeit-anzeige zeit-uhr";
+      huelle.append(uhr);
+      zeitspiel.anzeige = uhr;
+      const tick = () => zeitspiel && (uhr.textContent = formatZeit(performance.now() - zeitspiel.start));
+      tick();
+      zeitspiel.uhr = window.setInterval(tick, 100);
+      return;
+    }
+    countdown.replaceChildren(Object.assign(document.createElement("span"), { textContent: String(n) }));
+    tonSetzen("niki");
+    n--;
+    window.setTimeout(zeige, 900);
+  };
+  zeige();
+}
+/** Aufgabe gelöst: Zeit stoppen, mit letzter und bester Zeit vergleichen, nur die Bestzeit speichern. */
+function zeitspielGeschafft(): void {
+  if (!zeitspiel || zeitspiel.phase !== "laeuft") return;
+  const zeit = Math.round(performance.now() - zeitspiel.start);
+  beendeZeitspiel();
+  const level = aktuellesLevel || dateiname;
+  const letzte = letzteZeiten.get(level);
+  const beste = konto.bestzeit(level);
+  letzteZeiten.set(level, zeit);
+  const teile = [`Zeit: ${formatZeit(zeit)}.`];
+  if (letzte !== undefined) {
+    const d = (letzte - zeit) / 1000;
+    teile.push(d > 0 ? `${d.toFixed(1).replace(".", ",")} s schneller als zuletzt.` : d < 0 ? `${(-d).toFixed(1).replace(".", ",")} s langsamer als zuletzt.` : "Genauso schnell wie zuletzt.");
+  }
+  if (beste === undefined || zeit < beste) {
+    konto.setzeBestzeit(level, zeit);
+    teile.push(beste === undefined ? "Deine erste Bestzeit!" : `Neue Bestzeit! Vorher ${formatZeit(beste)}.`);
+  } else teile.push(`Bestzeit: ${formatZeit(beste)}.`);
+  melde(teile.join(" "), "statistik");
+}
+$("stoppuhr").addEventListener("click", starteZeitspiel);
+
 function meldeEnde(mitBausteinen = true): void {
   if (aufgabeGeloest()) {
+    zeitspielGeschafft();
     ansicht.freuen(welt.niki.x, welt.niki.y);
     tonZiel();
     melde("Geschafft! Niki freut sich.", "erfolg");
@@ -1390,6 +1493,7 @@ function beendeRueckgaengig(): void {
 }
 /** Leere Welt: Niki unten links mit Blick nach Osten, leeres Programm. */
 function neueWelt(): void {
+  if (typeof beendeZeitspiel === "function") beendeZeitspiel();
   entwurf = leereWelt();
   entwurf.start = { x: 0, y: GROESSE - 1, richtung: 0, vorrat: 0 };
   entwurf.niki = { ...entwurf.start };
@@ -1616,6 +1720,7 @@ const TIPPS = [
 /** pfad: Pfad des mitgelieferten Levels (für Sperre und Level-Infos); fehlt bei Dateien vom Rechner. */
 let aktuellesLevel = "";
 function oeffneWelt(text: string, name: string, pfad = ""): void {
+  beendeZeitspiel();
   aktuellesLevel = pfad || name;
   aktuellerPfad = pfad;
   unberuehrt = false;

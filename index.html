@@ -85,12 +85,15 @@
       </section>
       <section id="weltbereich">
         <div class="spielfeldleiste">
-          <div class="umschalter" role="radiogroup" aria-label="Spielfeld">
-            <span>Spielfeld</span>
-            <label><input type="radio" name="spielfeld" value="normal" checked /> normal</label>
-            <label><input type="radio" name="spielfeld" value="klein" /> klein</label>
-            <label><input type="radio" name="spielfeld" value="aus" /> ausblenden</label>
+          <div class="umschalter fenster" role="radiogroup" aria-label="Spielfeldgröße">
+            <label title="Groß – Nur Spielfeld und Steuerung"><input type="radio" name="spielfeld" value="max" aria-label="Spielfeld groß (Vollbild)" /><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="1" y="3" width="18" height="14" rx="2" class="fs-voll"/><path d="M4 8V6h2M16 12v2h-2" class="fs-winkel"/></svg></label>
+            <label title="Mittel – Blöcke und Spielfeld halb und halb"><input type="radio" name="spielfeld" value="normal" checked aria-label="Spielfeld mittel" /><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="1" y="3" width="18" height="14" rx="2" class="fs-rahmen"/><rect x="10" y="3" width="9" height="14" rx="2" class="fs-fuell"/></svg></label>
+            <label title="Klein – Mehr Platz für die Blöcke"><input type="radio" name="spielfeld" value="klein" aria-label="Spielfeld klein" /><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="1" y="3" width="18" height="14" rx="2" class="fs-rahmen"/><rect x="13.5" y="3" width="5.5" height="7" rx="1.5" class="fs-fuell"/></svg></label>
+            <label title="Ausblenden – Nur die Blöcke"><input type="radio" name="spielfeld" value="aus" aria-label="Spielfeld ausblenden" /><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="1" y="3" width="18" height="14" rx="2" class="fs-rahmen"/><path d="M3 5v10" class="fs-strich"/><path d="M8 10h6M12 8l2 2-2 2" class="fs-pfeil"/></svg></label>
           </div>
+          <button id="stoppuhr" class="stoppuhr" type="button" title="Gegen die Zeit – Countdown, dann alle Zahnräder einsammeln und zum Ziel" aria-label="Spiel gegen die Zeit starten" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.5M10 2.5h4M12 2.5v3.5M18 6.5l1.5-1.5"/></svg><span class="btn-text">Gegen die Zeit</span>
+          </button>
           <span class="vorrat-box">
             Nikis Vorrat
             <button id="vorrat-weniger" class="pfeil" type="button" aria-label="Startvorrat verringern" title="Startvorrat verringern">▼</button>

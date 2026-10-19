@@ -20,6 +20,9 @@ const BEISPIELE = [
   ["Spielwiese.xml", "Spielwiese"],
   ["Spielwiese-Loesung.xml", "Spielwiese mit Lösung"],
   ["Spielwiese-Schleife.xml", "Spielwiese mit Schleifen"],
+  ["Zeit-Tunnel-Knick.xml", "Zeit-Tunnel: Knick"],
+  ["Zeit-Tunnel-Zickzack.xml", "Zeit-Tunnel: Zickzack"],
+  ["Zeit-Tunnel-Haken.xml", "Zeit-Tunnel: Haken"],
 ];
 
 function levels(ordner) {
