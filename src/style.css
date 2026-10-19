@@ -283,6 +283,16 @@ body.ohne-spielfeld #weltbereich { width: max-content; max-width: 340px; }
 #welt .vorschau .glanz { display: none; }
 #welt .vorschau > .vorschau-weg { opacity: 0.85; }
 #konsole li.verblassen { opacity: 0 !important; transform: translateX(-8px); transition: opacity 0.5s, transform 0.5s; }
+/* Anprall: das Spielfeld bebt kurz */
+#welt.beben { animation: beben 420ms ease-out; }
+@keyframes beben {
+  0%, 100% { transform: none; }
+  15% { transform: translate(-4px, 1px) rotate(-0.4deg); }
+  30% { transform: translate(4px, -1px) rotate(0.4deg); }
+  45% { transform: translate(-3px, 0) rotate(-0.25deg); }
+  60% { transform: translate(2px, 1px); }
+  80% { transform: translate(-1px, 0); }
+}
 /* Feld unter der Maus */
 #welt .feld-hover { fill: rgba(31, 95, 214, 0.1); stroke: rgba(31, 95, 214, 0.45); stroke-width: 1.5; opacity: 0; pointer-events: none; transition: opacity 0.15s, x 0.08s, y 0.08s; }
 #welt .feld-hover.sichtbar { opacity: 1; }
@@ -396,16 +406,9 @@ body.ohne-spielfeld #weltbereich { width: max-content; max-width: 340px; }
 button, .umschalter label, .werkzeuge label, header label, #immer-label, .levelkarte {
   transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease, filter 0.15s ease;
 }
-/* Lichtfleck, der der Maus folgt (Position aus main.ts) */
-button, .umschalter label, .levelkarte { position: relative; overflow: hidden; }
-button::after, .umschalter label::after, .levelkarte::after {
-  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 0.2s;
-  background: radial-gradient(circle 60px at var(--licht-x, 50%) var(--licht-y, 50%), rgba(255, 255, 255, 0.45), rgba(255, 255, 255, 0) 70%);
-}
 @media (hover: hover) {
-  button:hover::after, .umschalter label:hover::after, .levelkarte:hover::after { opacity: 1; }
-  button:hover { transform: translateY(-2px) scale(1.04); box-shadow: 0 6px 14px rgba(20, 40, 80, 0.3); filter: brightness(1.06); }
-  .umschalter label:hover, .werkzeuge label:hover, header label:hover, #immer-label:hover { filter: brightness(1.08); transform: translateY(-1px); }
+  button:hover { transform: translateY(-3px) scale(1.08); box-shadow: 0 8px 18px rgba(20, 40, 80, 0.35); filter: brightness(1.1); }
+  .umschalter label:hover, .werkzeuge label:hover, header label:hover, #immer-label:hover { filter: brightness(1.12); transform: translateY(-2px) scale(1.05); }
   .levelkarte:hover { transform: translateY(-4px) scale(1.02); box-shadow: 0 10px 22px rgba(20, 40, 80, 0.25); }
   .thema-schalter:hover .schieber { box-shadow: 0 0 0 4px rgba(255, 216, 77, 0.35), 0 1px 3px rgba(0, 0, 0, 0.3); }
 }
