@@ -435,13 +435,13 @@ export class WeltAnsicht {
         if (f.scheiben > 0) s = weg("");
         break;
       case "ziel":
-        if (!f.mauer && (f.ziel || !aufNiki)) s = f.ziel ? weg("") : zielFlaeche(x, y) + nadel(x, y, false);
+        if (!f.mauer) s = f.ziel ? weg("") : zielFlaeche(x, y) + nadel(x, y, aufNiki);
         break;
       case "markieren":
         if (!f.mauer) s = f.markiert ? weg("") : markierung(x, y);
         break;
       case "niki":
-        if (!f.mauer && !aufNiki && !f.ziel && f.scheiben === 0) {
+        if (!f.mauer && !aufNiki && f.scheiben === 0) {
           s = `<g transform="translate(${X(x) + ZELLE / 2} ${X(y) + ZELLE / 2}) rotate(${90 * w.niki.richtung})">${NIKI}</g>`;
         } else if (aufNiki) {
           s = drehpfeil(x, y);
