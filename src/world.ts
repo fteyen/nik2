@@ -2,8 +2,8 @@
 
 export const GROESSE = 15;
 
-/** Blickrichtung gegen den Uhrzeigersinn: 0 Osten (wie im Original), 1 Norden, 2 Westen, 3 Süden.
- *  Die Werte 1 bis 3 sind noch nicht mit dem Original abgeglichen. */
+/** Blickrichtung im Uhrzeigersinn wie im Original: 0 Osten, 1 Süden, 2 Westen, 3 Norden
+ *  (bestätigt an AB2/niki10.xml, dort schaut Niki mit richtung 1 nach Süden). */
 export type Richtung = 0 | 1 | 2 | 3;
 
 export interface Feld {
@@ -30,9 +30,9 @@ export const MAX_VORRAT = 99;
 
 const SCHRITT: Record<Richtung, [number, number]> = {
   0: [1, 0],
-  1: [0, -1],
+  1: [0, 1],
   2: [-1, 0],
-  3: [0, 1],
+  3: [0, -1],
 };
 
 export function leereWelt(): Welt {
@@ -54,11 +54,11 @@ export function kopiereWelt(w: Welt): Welt {
 }
 
 export function linksVon(r: Richtung): Richtung {
-  return ((r + 1) % 4) as Richtung;
+  return ((r + 3) % 4) as Richtung;
 }
 
 export function rechtsVon(r: Richtung): Richtung {
-  return ((r + 3) % 4) as Richtung;
+  return ((r + 1) % 4) as Richtung;
 }
 
 /** Feld in Richtung r neben (x, y), oder null außerhalb der Welt. */

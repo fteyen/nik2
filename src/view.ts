@@ -159,7 +159,7 @@ export class WeltAnsicht {
     const { x, y, richtung } = w.niki;
     let delta = ((richtung - this.letzteRichtung) % 4 + 4) % 4;
     if (delta === 3) delta = -1;
-    this.winkel -= 90 * delta;
+    this.winkel += 90 * delta; // im Uhrzeigersinn wie die Richtungswerte
     this.letzteRichtung = richtung;
     this.niki.style.transitionDuration = `${dauer}ms`;
     this.niki.style.transform = `translate(${X(x) + ZELLE / 2}px, ${X(y) + ZELLE / 2}px) rotate(${this.winkel}deg)`;
