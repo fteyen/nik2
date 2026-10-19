@@ -363,7 +363,7 @@ body.max-spielfeld #weltbereich > .spielfeldleiste, body.max-spielfeld .werkzeug
 .leiste { display: flex; justify-content: center; gap: 6px; margin: 10px auto 4px; max-width: var(--spielfeld, 524px); }
 .leiste .direkt-knopf { width: 58px; height: 52px; gap: 1px; }
 .leiste .direkt-knopf span { font-size: 11px; font-weight: 700; color: var(--direkt-text); line-height: 1.1; white-space: nowrap; }
-.kreuz { position: fixed; right: max(12px, env(safe-area-inset-right, 0px)); bottom: max(12px, env(safe-area-inset-bottom, 0px)); z-index: 35; display: grid; grid-template-columns: repeat(3, 48px); grid-template-rows: repeat(3, 48px);
+.kreuz { position: fixed; right: max(22px, env(safe-area-inset-right, 0px)); bottom: max(12px, env(safe-area-inset-bottom, 0px)); z-index: 35; display: grid; grid-template-columns: repeat(3, 48px); grid-template-rows: repeat(3, 48px);
   gap: 4px; padding: 12px 8px 8px; background: rgba(255, 255, 255, 0.88); border: 1px solid #c9cfda; border-radius: 14px;
   box-shadow: 0 4px 14px rgba(20, 40, 80, 0.18); touch-action: none; }
 [data-thema="dunkel"] .kreuz { background: rgba(37, 46, 68, 0.9); border-color: #4a5674; }
@@ -374,7 +374,7 @@ body.max-spielfeld #weltbereich > .spielfeldleiste, body.max-spielfeld .werkzeug
 .kreuz .d-nimmauf, .kreuz .d-legeab { border-radius: 24px; width: 74px; }
 .kreuz .d-nimmauf { grid-area: 3 / 1 / 4 / 3; justify-self: start; }
 .kreuz .d-legeab { grid-area: 3 / 2 / 4 / 4; justify-self: end; }
-.kreuz .griff { position: absolute; top: 0; right: 0; width: 40px; height: 40px; cursor: grab; touch-action: none;
+.kreuz .griff { position: absolute; top: -10px; right: -10px; width: 40px; height: 40px; border-radius: 50%; cursor: grab; touch-action: none; background-color: var(--hintergrund, #fff) !important; border: 1px solid #c9d1de; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
   background: linear-gradient(#8a93a6, #8a93a6) center 13px / 14px 2px no-repeat, linear-gradient(#8a93a6, #8a93a6) center 18px / 14px 2px no-repeat, linear-gradient(#8a93a6, #8a93a6) center 23px / 14px 2px no-repeat; }
 .kreuz .griff:active { cursor: grabbing; }
 /* Levelwahl: Filter und empfohlene Bausteine in den Farben der Blockly-Kategorien */
@@ -470,6 +470,34 @@ header.kompakt .konto-knopf { min-width: 46px; }
 .blocklyToolboxCategory.erreicht { animation: kategorie-zeile 0.55s ease-out; }
 @keyframes kategorie-erreicht { 0% { transform: scale(1); } 40% { transform: scale(1.45); filter: brightness(1.25) drop-shadow(0 0 6px rgba(255, 255, 255, 0.9)); } 100% { transform: scale(1); } }
 @keyframes kategorie-zeile { 0% { background-color: transparent; } 35% { background-color: rgba(255, 214, 92, 0.45); } 100% { background-color: transparent; } }
+/* Werkzeug-Knöpfe: nicht stauchen, Schrift bleibt im Knopf; bei wenig Platz bricht die Leiste um */
+.werkzeuge { flex-wrap: wrap; }
+.werkzeuge label { flex-shrink: 0; white-space: nowrap; }
+/* Tempo-Regler: Kröte links, Hase rechts */
+.tempo-regler { display: inline-flex; align-items: center; gap: 4px; }
+.tempo-tier { display: inline-grid; place-items: center; color: color-mix(in srgb, var(--akzent) 65%, #000); --sym-fuell: var(--akzent); }
+[data-thema="dunkel"] .tempo-tier { color: color-mix(in srgb, var(--akzent-d) 40%, #fff); --sym-fuell: var(--akzent-d); }
+[data-thema="dunkel"] .tempo-tier .sym-f { fill-opacity: 0.45; }
+/* Keine Textauswahl in Spielfeld, Spalten und Steuerung (iPad: keine ungewollten Markierungen, keine Lupe) */
+body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+input, textarea, [contenteditable], #konsole, #konsole *, dialog p, dialog li, .impressum, #impressum, #impressum * { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
+/* Langer Druck: Ring an der Fingerstelle füllt sich */
+.druck-ring { position: fixed; z-index: 400; width: 56px; height: 56px; margin: -28px 0 0 -28px; border-radius: 50%; pointer-events: none; opacity: 0;
+  background: conic-gradient(var(--akzent-druck, #3a7bf0) calc(var(--p, 0) * 1%), transparent 0); -webkit-mask: radial-gradient(circle, transparent 20px, #000 21px); mask: radial-gradient(circle, transparent 20px, #000 21px); }
+@property --p { syntax: "<number>"; inherits: false; initial-value: 0; }
+.druck-ring.fuellt { opacity: 0.85; animation: druckFuellen var(--dauer, 500ms) linear forwards; }
+.druck-ring.fertig { --p: 100; opacity: 1; animation: druckPlopp 0.3s ease-out forwards; }
+@keyframes druckFuellen { from { --p: 0; transform: scale(0.7); } to { --p: 100; transform: scale(1); } }
+@keyframes druckPlopp { to { transform: scale(1.5); opacity: 0; } }
+.druck-blase { position: fixed; z-index: 410; max-width: min(280px, calc(100vw - 16px)); padding: 7px 11px; border-radius: 10px; background: #1f2a44; color: #fff; font-size: 14px; line-height: 1.35;
+  white-space: pre-line; pointer-events: none; opacity: 0; transform: translateY(-4px); transition: opacity 0.15s, transform 0.15s; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25); }
+.druck-blase.sichtbar { opacity: 1; transform: none; }
+.druck-menue { position: fixed; z-index: 405; display: flex; flex-direction: column; padding: 6px; border-radius: 12px; background: var(--hintergrund, #fff); border: 1px solid #d6dce6; box-shadow: 0 10px 28px rgba(20, 40, 80, 0.28); }
+[data-thema="dunkel"] .druck-menue { background: #252e44; border-color: #3d4a66; }
+.druck-menue button { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 4px 14px 4px 8px; border: 0; background: transparent; color: var(--text); font: inherit; text-align: left; border-radius: 8px; }
+.druck-menue button:active { background: rgba(58, 123, 240, 0.14); }
+.dm-sym { display: grid; place-items: center; width: 28px; height: 28px; }
+@media (prefers-reduced-motion: reduce) { .druck-ring.fuellt { animation-duration: 1ms; } .druck-ring.fertig { animation: none; } }
 /* Symbole „Linie mit Farbfläche“ */
 .sym-svg { display: block; overflow: visible; }
 .sym-svg .sym-l { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; }
@@ -479,7 +507,7 @@ header .sym { display: inline-grid; place-items: center; }
 .chevron-feld { display: inline-grid; place-items: center; margin-left: 2px; }
 .chevron path { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 /* Menüeinträge mit Symbol auf Farbfeld */
-.mit-symbol { display: flex !important; align-items: center; gap: 10px; }
+.mit-symbol { display: flex !important; align-items: center; justify-content: flex-start !important; text-align: left !important; gap: 10px; }
 .zeile.mit-symbol > span:first-child, .figur-zeile.mit-symbol > span:first-child { display: inline-flex; align-items: center; gap: 10px; }
 .m-sym { flex: none; width: 28px; height: 28px; border-radius: 7px; display: grid; place-items: center;
   background: color-mix(in srgb, var(--akzent) 16%, transparent); color: color-mix(in srgb, var(--akzent) 65%, #000); --sym-fuell: var(--akzent); transition: background 0.15s, box-shadow 0.15s; }
@@ -500,7 +528,6 @@ header .sym { display: inline-grid; place-items: center; }
   filter: drop-shadow(0 0 3.5px var(--wf, #2f6fd6)); }
 #welt.dunkel .feld-hover { stroke: color-mix(in srgb, var(--wf, #8fb6ff) 55%, #fff) !important; filter: drop-shadow(0 0 5px var(--wf, #8fb6ff)); }
 #welt.gesperrt .feld-hover { fill: none !important; stroke: rgba(120, 130, 145, 0.45) !important; stroke-width: 1.5 !important; filter: none; }
-#welt .vorschau > * { transform-box: fill-box; transform-origin: center; transform: scale(1.08); opacity: 0.7; }
 /* Werkzeug am Mauszeiger */
 .zeiger-werkzeug { position: fixed; left: 0; top: 0; z-index: 150; width: 26px; height: 26px; border-radius: 6px; background: #fff; border: 2.5px solid var(--wf);
   display: grid; place-items: center; pointer-events: none; opacity: 0; transition: opacity 0.1s; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25); }
@@ -686,9 +713,9 @@ header .sym { display: inline-grid; place-items: center; }
 #welt.dunkel .blase-text { fill: #ffe9a8; }
 /* Vorschau des Werkzeugs unter der Maus */
 #welt .vorschau { pointer-events: none; }
-#welt .vorschau > * { opacity: 0.45; }
+#welt .vorschau > g > * { opacity: 0.7; }
 #welt .vorschau .glanz { display: none; }
-#welt .vorschau > .vorschau-weg { opacity: 0.85; }
+#welt .vorschau > g > .vorschau-weg { opacity: 0.85; }
 #konsole li.verblassen { opacity: 0 !important; transform: translateX(-8px); transition: opacity 0.5s, transform 0.5s; }
 /* Anprall: das Spielfeld bebt kurz */
 #welt.beben { animation: beben 420ms ease-out; }
@@ -851,23 +878,26 @@ header .sym { display: inline-grid; place-items: center; }
 button, .umschalter label, .werkzeuge label, header label, #immer-label, .levelkarte {
   transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease, filter 0.15s ease;
 }
-/* Darüberfahren C3: Ring, Glühen und Anheben (nur mit Maus) */
+/* Darüberfahren L3 „Pulsieren“: Ring und Leuchten pulsieren, das Symbol hüpft (nur mit Maus) */
 header button, .bau-oben-rechts button, .stoppuhr { --kf: var(--knopf); --ring: color-mix(in srgb, var(--kf) 55%, #fff); transition: transform 0.15s, box-shadow 0.15s, filter 0.15s, background 0.15s; }
 header .steuerung button, .bau-anfang { --kf: var(--steuern); }
 .konto-knopf, .bau-verlassen { --kf: #8fb3f5; }
 .stoppuhr { --kf: #e0a800; }
 [data-thema="dunkel"] header button, [data-thema="dunkel"] .bau-oben-rechts button { --ring: color-mix(in srgb, var(--kf) 45%, #fff); }
 header .sym-svg, .bau-oben-rechts .sym-svg { transition: transform 0.18s cubic-bezier(0.3, 1.6, 0.5, 1); }
+@keyframes puls { 0%, 100% { box-shadow: 0 0 0 3px var(--ring), 0 0 10px 2px color-mix(in srgb, var(--ring) 60%, transparent); } 50% { box-shadow: 0 0 0 5px var(--ring), 0 0 30px 10px color-mix(in srgb, var(--ring) 80%, transparent); } }
+@keyframes pulsD { 0%, 100% { box-shadow: 0 0 0 3px var(--ring), 0 0 16px 4px color-mix(in srgb, var(--ring) 70%, transparent); } 50% { box-shadow: 0 0 0 5px #fff, 0 0 44px 16px color-mix(in srgb, var(--ring) 90%, transparent); } }
+@keyframes huepf { from { transform: scale(1); } to { transform: scale(1.22) translateY(-1px); } }
 .einstellungen-liste .zeile, #oeffnen-menue button, #sichern-menue button { transition: background 0.15s, transform 0.15s; }
 @media (hover: hover) {
-  header button:hover, .bau-oben-rechts button:hover { transform: translateY(-3px); box-shadow: 0 0 0 3px var(--ring), 0 8px 18px -2px color-mix(in srgb, var(--kf) 70%, transparent); filter: brightness(1.1); }
-  [data-thema="dunkel"] header button:hover, [data-thema="dunkel"] .bau-oben-rechts button:hover { box-shadow: 0 0 0 3px var(--ring), 0 0 26px 6px color-mix(in srgb, var(--ring) 55%, transparent); filter: brightness(1.2); }
-  header button:hover .sym-svg, .bau-oben-rechts button:hover .sym-svg { transform: scale(1.15); }
-  .mit-symbol:hover { background: color-mix(in srgb, var(--akzent) 16%, transparent) !important; transform: translateX(4px) !important; box-shadow: none !important; }
-  [data-thema="dunkel"] .mit-symbol:hover { background: color-mix(in srgb, var(--akzent-d) 30%, transparent) !important; }
-  .mit-symbol:hover .m-sym { background: var(--akzent); box-shadow: 0 0 12px var(--akzent); color: #fff; }
-  [data-thema="dunkel"] .mit-symbol:hover .m-sym { background: var(--akzent-d); box-shadow: 0 0 12px var(--akzent-d); color: #fff; }
-  .mit-symbol:hover .m-sym .sym-f { fill: #fff; fill-opacity: 0.4; }
+  header button:hover, .bau-oben-rechts button:hover { transform: translateY(-3px) scale(1.04); filter: brightness(1.15); animation: puls 1.1s ease-in-out infinite; }
+  [data-thema="dunkel"] header button:hover, [data-thema="dunkel"] .bau-oben-rechts button:hover { filter: brightness(1.25); animation-name: pulsD; }
+  header button:hover .sym-svg, .bau-oben-rechts button:hover .sym-svg { animation: huepf 0.55s cubic-bezier(0.3, 1.6, 0.5, 1) infinite alternate; }
+  .mit-symbol:not(:disabled):hover { background: color-mix(in srgb, var(--akzent) 24%, transparent) !important; font-weight: 700; transform: translateX(4px) !important; box-shadow: none !important; }
+  [data-thema="dunkel"] .mit-symbol:not(:disabled):hover { background: color-mix(in srgb, var(--akzent-d) 40%, transparent) !important; color: #fff; }
+  .mit-symbol:not(:disabled):hover .m-sym { background: var(--akzent); box-shadow: 0 0 16px 2px var(--akzent); color: #fff; }
+  [data-thema="dunkel"] .mit-symbol:not(:disabled):hover .m-sym { background: var(--akzent-d); box-shadow: 0 0 22px 4px var(--akzent-d); color: #fff; }
+  .mit-symbol:not(:disabled):hover .m-sym .sym-f { fill: #fff; fill-opacity: 0.4; }
   button:hover { filter: brightness(1.08); }
   .umschalter label:hover, .werkzeuge label:hover, header label:hover, #immer-label:hover { filter: brightness(1.12); transform: translateY(-2px) scale(1.05); }
   .levelkarte:hover { transform: translateY(-4px) scale(1.02); box-shadow: 0 10px 22px rgba(20, 40, 80, 0.25); }
@@ -875,8 +905,8 @@ header .sym-svg, .bau-oben-rechts .sym-svg { transition: transform 0.18s cubic-b
 }
 button:active, .umschalter label:active, .levelkarte:active { transform: scale(0.96); box-shadow: none; }
 @media (prefers-reduced-motion: reduce) {
-  header button:hover, .bau-oben-rechts button:hover, .mit-symbol:hover { transform: none !important; }
-  header .sym-svg, .bau-oben-rechts .sym-svg { transition: none; }
+  header button:hover, .bau-oben-rechts button:hover, .mit-symbol:hover { transform: none !important; animation: none !important; }
+  header .sym-svg, .bau-oben-rechts .sym-svg, header button:hover .sym-svg, .bau-oben-rechts button:hover .sym-svg { transition: none; animation: none !important; }
 }
 
 /* Viel Platz: größere Knöpfe in der Kopfleiste und bei den Werkzeugen */

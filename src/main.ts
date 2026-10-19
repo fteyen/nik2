@@ -5,6 +5,7 @@ import * as konto from "./konto";
 import { richteKontoEin } from "./kontoUi";
 import { AKZENT, CHEVRON, symbol, ZEICHEN } from "./symbole";
 import { pixelSymbol, werkzeugFarbe, WERKZEUG_SYMBOL } from "./pixel";
+import { langerDruck, schwung, zeigeBlase, zeigeDruckMenue } from "./druck";
 import * as De from "blockly/msg/de";
 import { definiereBloecke, passeBlockTexteAn, werkzeugkasten } from "./blocks";
 import { Interpreter, NikiFehler, type Schritt } from "./interpreter";
@@ -30,6 +31,9 @@ const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as 
 const SYMBOL_FUELLUNG: Record<string, string> = {
   neu: "#ffe09a", ordner: "#ffe09a", sichern: "#ffe09a", pause: "#ffe09a", regler: "#cfe0ff",
   start: "#bff0c9", schritt: "#bff0c9", stopp: "#ffc7bd", anfang: "#cfe0ff", zurueck: "#fff0c2", bleiben: "#d5d9e0",
+  ordnerHoch: "#ffe09a", download: "#ffe09a", fuesse: "#bff0c9", flagge: "#cfe0ff",
+  // Weltkugel und Stoppschild: Knopfton 30 % dunkler, damit die weißen Linien sichtbar bleiben
+  globus: "color-mix(in srgb, var(--kf, var(--knopf)) 70%, #000)", schild: "color-mix(in srgb, var(--kf, var(--steuern)) 70%, #000)",
 };
 /** Setzt in einem .sym-Feld das gezeichnete Symbol statt des alten Zeichens. */
 function setzeSymbol(sym: HTMLElement, zeichen: string): void {
@@ -180,7 +184,7 @@ function betreteBau(): void {
   const bau = document.createElement("div");
   bau.id = "bau";
   bau.innerHTML = `<div class="bau-dock" id="bau-dock" role="toolbar" aria-label="Werkzeuge"></div>
-    <div class="bau-oben-rechts" id="bau-rechts"><button id="bau-anfang" class="bau-anfang" type="button" title="Zum Anfang – Welt zurücksetzen" aria-label="Zum Anfang"><span class="sym" data-sym="anfang" style="--sym-fuell:#cfe0ff">${symbol("anfang", 20)}</span></button><button id="bau-verlassen" class="bau-verlassen" type="button" title="Verlassen – Zurück zu Blöcken und Spielfeld" aria-label="Großes Spielfeld verlassen">✕</button></div>
+    <div class="bau-oben-rechts" id="bau-rechts"><button id="bau-anfang" class="bau-anfang" type="button" title="Zum Anfang – Welt zurücksetzen" aria-label="Zum Anfang"><span class="sym" data-sym="flagge" style="--sym-fuell:#cfe0ff">${symbol("flagge", 20)}</span></button><button id="bau-verlassen" class="bau-verlassen" type="button" title="Verlassen – Zurück zu Blöcken und Spielfeld" aria-label="Großes Spielfeld verlassen">✕</button></div>
     <div class="bau-steuer" id="bau-steuer"></div>
     <div class="bau-feld" id="bau-feld"></div>
     <section class="bau-ausgabe" id="bau-ausgabe" aria-label="Ausgabe"><h2>Ausgabe</h2></section>`;
@@ -241,6 +245,7 @@ function verlasseBau(): void {
 function zeigeSpielfeld(art: Spielfeld): void {
   if (art === "max") betreteBau();
   else verlasseBau();
+  document.dispatchEvent(new Event("niki-bau"));
   document.body.classList.toggle("ohne-spielfeld", art === "aus");
   document.body.classList.toggle("max-spielfeld", art === "max"); // nur Spielfeld und Steuerung, fast Vollbild
   // Auf dem iPad (Finger) 15 % kleiner, damit die Blöcke mehr Platz haben
@@ -489,7 +494,8 @@ for (const label of document.querySelectorAll<HTMLElement>(".blocklyToolboxCateg
 $("immer-label").title = "Blöcke immer anzeigen";
 
 // Symbole im Stil „Linie mit Farbfläche“: alte Zeichen in Kopfleiste ersetzen, ▾ wird ein Chevron
-for (const sym of document.querySelectorAll<HTMLElement>("header .sym, #steuerung .sym")) setzeSymbol(sym, sym.textContent ?? "");
+for (const sym of document.querySelectorAll<HTMLElement>("header .sym, #steuerung .sym, #stoppuhr .sym")) setzeSymbol(sym, sym.textContent ?? "");
+$("stoppuhr").querySelector<HTMLElement>(".sym")?.style.setProperty("--sym-fuell", "#8fb3f5");
 for (const knopf of document.querySelectorAll<HTMLButtonElement>("header button")) {
   for (const knoten of [...knopf.childNodes]) {
     if (knoten.nodeType === Node.TEXT_NODE && knoten.textContent?.includes("▾")) {
@@ -513,7 +519,7 @@ function menueSymbol(el: Element | null, name: string, vorne?: Element | null): 
   feld.innerHTML = symbol(name, 19);
   (vorne ?? el).prepend(feld);
 }
-menueSymbol($("oeffnen-level"), "level");
+menueSymbol($("oeffnen-level"), "globusLevel");
 menueSymbol($("oeffnen-rechner"), "rechner");
 menueSymbol($("oeffnen-anweisungen"), "dateiHoch");
 menueSymbol($("oeffnen-meine"), "stern");
@@ -521,13 +527,32 @@ menueSymbol($("sichern-datei"), "download");
 menueSymbol($("sichern-anweisungen"), "dateiRunter");
 menueSymbol($("sichern-online"), "wolke");
 const einstellZeile = (sel: string) => document.querySelector(`#einstellungen-menue ${sel}`);
-menueSymbol(einstellZeile(".tempo"), "tempo", einstellZeile(".tempo > span"));
+menueSymbol(einstellZeile(".tempo"), "hase", einstellZeile(".tempo > span"));
+// Am Tempo-Regler: links langsam (Kröte), rechts schnell (Hase)
+{
+  const regler = document.querySelector(".tempo-regler");
+  const tier = (name: string, wo: "prepend" | "append") => {
+    const t = document.createElement("span");
+    t.className = `tempo-tier tier-${name}`;
+    t.setAttribute("aria-hidden", "true");
+    const [hell, dunkel] = AKZENT[name];
+    t.style.setProperty("--akzent", hell);
+    t.style.setProperty("--akzent-d", dunkel);
+    t.innerHTML = symbol(name, 15);
+    regler?.[wo](t);
+  };
+  tier("kroete", "prepend");
+  tier("hase", "append");
+  // der Hase gehört vor die Zahl
+  const wert = regler?.querySelector("output");
+  if (wert) regler?.append(wert);
+}
 menueSymbol($("toene").closest(".zeile"), "ton", $("toene").closest(".zeile")?.querySelector("span"));
-menueSymbol($("steuerung-zeigen").closest(".zeile"), "kreuz", $("steuerung-zeigen").closest(".zeile")?.querySelector("span"));
+menueSymbol($("steuerung-zeigen").closest(".zeile"), "konsole", $("steuerung-zeigen").closest(".zeile")?.querySelector("span"));
 menueSymbol($("thema").closest(".zeile"), "mond", $("thema").closest(".zeile")?.querySelector("span"));
 menueSymbol($("figur"), "figur", $("figur").querySelector("span"));
-menueSymbol($("info"), "info", $("info").querySelector("span"));
-menueSymbol($("impressum-knopf"), "impressum", $("impressum-knopf").querySelector("span"));
+menueSymbol($("info"), "blase", $("info").querySelector("span"));
+menueSymbol($("impressum-knopf"), "buch", $("impressum-knopf").querySelector("span"));
 
 // Kurzschrift-Lasche: klappt die Zeile auf und zu, gemerkt pro Gerät (Standard: eingeklappt)
 {
@@ -990,6 +1015,9 @@ function direktSymbol(typ: string): string {
 }
 const steuerleiste = $<HTMLDivElement>("steuerleiste");
 const steuerkreuz = $<HTMLDivElement>("steuerkreuz");
+// Am Fenster statt im Spielfeld-Bereich: position fixed bezieht sich so immer auf das sichtbare Bild,
+// auch im großen Spielfeld, wo der Spielfeld-Bereich umgehängt wird.
+document.body.append(steuerkreuz);
 for (const ziel of [steuerleiste, steuerkreuz]) {
   for (const { typ, name, tipp: hinweis } of DIREKT) {
     const knopf = document.createElement("button");
@@ -1106,7 +1134,7 @@ function kreuzSpielraum(): { huelle: DOMRect; maxL: number; maxO: number } {
 }
 function setzeKreuzLage(links: number, oben: number): void {
   // Lage als Anteil des sichtbaren Bildes: Das Kreuz bleibt immer ganz im Bild, auch beim Drehen des iPads.
-  const rand = 8;
+  const rand = 16; // Platz für den Griff, der etwas übersteht
   const maxL = Math.max(rand, innerWidth - steuerkreuz.offsetWidth - rand);
   const maxO = Math.max(rand, innerHeight - steuerkreuz.offsetHeight - rand);
   steuerkreuz.style.left = `${rand + Math.min(1, Math.max(0, links)) * (maxL - rand)}px`;
@@ -1115,6 +1143,7 @@ function setzeKreuzLage(links: number, oben: number): void {
 }
 let kreuzLage: [number, number] | null = null;
 window.addEventListener("resize", () => kreuzLage && setzeKreuzLage(...kreuzLage));
+document.addEventListener("niki-bau", () => requestAnimationFrame(() => kreuzLage && setzeKreuzLage(...kreuzLage)));
 try {
   const lage = JSON.parse(lies("niki.kreuz") ?? "null") as [number, number] | null;
   if (lage) {
@@ -1126,12 +1155,16 @@ try {
 }
 griff.addEventListener("pointerdown", (ev) => {
   ev.preventDefault();
-  griff.setPointerCapture(ev.pointerId);
+  try {
+    griff.setPointerCapture(ev.pointerId);
+  } catch {
+    // ohne Zeiger-Bindung geht es auch
+  }
   const start = steuerkreuz.getBoundingClientRect();
   const dx = ev.clientX - start.left;
   const dy = ev.clientY - start.top;
   const bewege = (e: PointerEvent) => {
-    const rand = 8;
+    const rand = 16; // Platz für den Griff, der etwas übersteht
     const breit = Math.max(1, innerWidth - steuerkreuz.offsetWidth - 2 * rand);
     const hoch = Math.max(1, innerHeight - steuerkreuz.offsetHeight - 2 * rand);
     kreuzLage = [(e.clientX - dx - rand) / breit, (e.clientY - dy - rand) / hoch];
@@ -2178,3 +2211,125 @@ richteKontoEin({
     $("datenschutz").scrollIntoView({ block: "start" });
   },
 });
+
+// ---------- iPad: Seiten-Zoom aus, langer Druck, Schwung ----------
+// Safari zoomt trotz Viewport-Angabe mit zwei Fingern; das löst ungewollte Auswahlen aus. Der Zoom im Programmbereich bleibt (Blockly).
+for (const art of ["gesturestart", "gesturechange"]) document.addEventListener(art, (e) => e.preventDefault(), { passive: false } as AddEventListenerOptions);
+document.addEventListener(
+  "touchmove",
+  (e) => {
+    if (e.touches.length > 1 && !(e.target as Element).closest?.(".blocklySvg")) e.preventDefault();
+  },
+  { passive: false },
+);
+
+// Langer Druck auf Block oder Programmfläche: dasselbe Menü wie beim Rechtsklick
+langerDruck($("programm"), {
+  passt: (ziel) => !!ziel.closest(".blocklyMainBackground") || !!blockAn(ziel),
+  aktion: (e, ziel) => {
+    (Blockly as unknown as { Touch?: { longStop?: () => void } }).Touch?.longStop?.();
+    const block = blockAn(ziel);
+    if (block) block.showContextMenu(e);
+    else workspace.showContextMenu(e);
+  },
+  klickSchlucken: false,
+});
+function blockAn(ziel: Element): Blockly.BlockSvg | null {
+  const id = ziel.closest("[data-id]")?.getAttribute("data-id");
+  return id ? (workspace.getBlockById(id) as Blockly.BlockSvg | null) : null;
+}
+
+// Kopfleiste: langer Druck zeigt den Namen (auf dem iPad stehen dort nur Symbole)
+const knopfName = (el: Element) => (el.getAttribute("title") || el.getAttribute("aria-label") || el.textContent || "").trim();
+for (const el of document.querySelectorAll("header button, header label, #bau-rechts button")) langerDruck(el, { aktion: () => zeigeBlase(el, knopfName(el)) });
+// Werkzeug-Kacheln: kurze Erklärung
+for (const el of document.querySelectorAll(".werkzeuge label")) langerDruck(el, { aktion: () => zeigeBlase(el, knopfName(el)) });
+// Kategorien links: voller Name statt Kurzname
+{
+  const toolbox = document.querySelector(".blocklyToolbox");
+  if (toolbox)
+    langerDruck(toolbox, {
+      passt: (ziel) => !!ziel.closest(".blocklyToolboxCategory"),
+      aktion: (_e, ziel) => {
+        const kat = ziel.closest(".blocklyToolboxCategory")!;
+        zeigeBlase(kat, kat.querySelector(".blocklyToolboxCategoryLabel")?.textContent?.trim() ?? "");
+      },
+    });
+}
+
+// Spielfeld: langer Druck auf ein Feld öffnet ein kleines Menü zum Setzen, ohne das Werkzeug zu wechseln
+function mitWerkzeug(wert: string, x: number, y: number): void {
+  const vorher = document.querySelector<HTMLInputElement>('input[name="werkzeug"]:checked');
+  const feld = document.querySelector<HTMLInputElement>(`input[name="werkzeug"][value="${wert}"]`);
+  if (!feld) return;
+  feld.checked = true;
+  try {
+    bearbeite(x, y);
+  } finally {
+    feld.checked = false;
+    if (vorher) vorher.checked = true;
+  }
+}
+langerDruck(svg, {
+  passt: (_z, e) => !sperreFeld.checked && !!ansicht.feldBei(e.clientX, e.clientY) && !["mauer", "loeschen", "markieren"].includes(zugWerkzeug() ?? ""),
+  aktion: (e) => {
+    const feld = ansicht.feldBei(e.clientX, e.clientY);
+    if (!feld) return false;
+    const [x, y] = feld;
+    const dunkel = document.documentElement.dataset.thema === "dunkel";
+    const figur = Number(lies("niki-figur") ?? 0) || 0;
+    const f = entwurf.felder[x][y];
+    const eintrag = (wert: string, text: string) => ({ html: pixelSymbol(WERKZEUG_SYMBOL[wert] ?? "", dunkel, figur, 20), text, aktion: () => mitWerkzeug(wert, x, y) });
+    const liste = [
+      eintrag("mauer", f.mauer ? "Mauer weg" : "Mauer"),
+      eintrag("scheibe", "Zahnrad dazu"),
+      eintrag("ziel", f.ziel ? "Ziel weg" : "Ziel"),
+      eintrag("markieren", f.markiert ? "Markierung weg" : "Markieren"),
+      eintrag("niki", `${(FIGUREN[figur] ?? FIGUREN[0]).name} hierher`),
+    ];
+    if (f.scheiben > 0 || f.mauer) liste.push(eintrag("loeschen", f.scheiben > 0 ? "Ein Zahnrad weg" : "Löschen"));
+    zeigeDruckMenue(e.clientX, e.clientY, liste);
+  },
+});
+
+// Steuerung: „vor“ gedrückt halten, dann läuft Niki weiter (nicht im Spiel gegen die Zeit)
+for (const knopf of document.querySelectorAll<HTMLButtonElement>(".d-vorwaerts")) {
+  let lauf: number | undefined;
+  const halt = () => {
+    window.clearTimeout(lauf);
+    lauf = undefined;
+  };
+  langerDruck(knopf, {
+    ring: false,
+    aktion: () => {
+      if (zeitspiel) return false;
+      const takt = Math.max(90, 380 - Number($<HTMLInputElement>("tempo").value) * 28);
+      const weiter = () => {
+        const vorher = `${welt.niki.x},${welt.niki.y}`;
+        direkt("vorwaerts");
+        if (`${welt.niki.x},${welt.niki.y}` === vorher) return halt(); // Mauer oder Rand
+        lauf = window.setTimeout(weiter, takt);
+      };
+      weiter();
+    },
+  });
+  for (const ende of ["pointerup", "pointercancel", "pointerleave"]) knopf.addEventListener(ende, halt);
+}
+
+// Schwung: Blockauswahl und Programmfläche laufen nach dem Wischen aus
+{
+  type Rollbar = { scrollX: number; scrollY: number; scroll(x: number, y: number): void };
+  const rolle = (ws: Rollbar | null | undefined) => (dx: number, dy: number) => {
+    if (!ws) return false;
+    const [x, y] = [ws.scrollX, ws.scrollY];
+    ws.scroll(x + dx, y + dy);
+    return Math.abs(ws.scrollX - x) + Math.abs(ws.scrollY - y) > 0.1;
+  };
+  const flyoutWs = () => workspace.getFlyout()?.getWorkspace() as unknown as Rollbar | undefined;
+  const flyoutEl = document.querySelector(".blocklyFlyout");
+  if (flyoutEl) schwung(flyoutEl, (dx, dy) => rolle(flyoutWs())(dx, dy), { nurSenkrecht: true });
+  // Programmfläche: nur beim Wischen auf der leeren Fläche, nicht beim Ziehen eines Blocks
+  schwung(document.querySelector("#programm .blocklySvg")!, (dx, dy) => rolle(workspace as unknown as Rollbar)(dx, dy), {
+    darf: (e) => !!(e.target as Element).closest(".blocklyMainBackground"),
+  });
+}

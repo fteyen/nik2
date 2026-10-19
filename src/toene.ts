@@ -240,3 +240,10 @@ export function tonUngueltig(): void {
   ton(ctx, t, 200, 0.1, "square", 140);
   ton(ctx, t + 0.11, 150, 0.14, "square", 100);
 }
+
+/** Leiser, kurzer Klick: langer Druck hat ausgelöst. */
+export function tonKlick(): void {
+  const ctx = audio();
+  if (!ctx) return;
+  alsMuenze(() => ton(ctx, ctx.currentTime, 1400, 0.04, "sine", 900));
+}

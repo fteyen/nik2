@@ -38,6 +38,23 @@ const FORMEN: Record<string, Form> = {
  bleiben:{d:'M0 -9a9 9 0 1 1 0 18a9 9 0 1 1 0-18zM-3.5 -3.5l7 7M3.5 -3.5l-7 7',f:'M0 -9a9 9 0 1 1 0 18a9 9 0 1 1 0-18z'},
  person:{d:'M0 -1.5a4 4 0 1 0 0-8a4 4 0 1 0 0 8zM-7.5 9a7.5 7.5 0 0 1 15 0',f:'M0 -1.5a4 4 0 1 0 0-8a4 4 0 1 0 0 8zM-7.5 9a7.5 7.5 0 0 1 15 0z'}};
 
+// Bildhafte Symbole (Knöpfe und Menüs für Kinder)
+const OKT = ((): string => {let s = "";for(let i=0;i<8;i++){const a=Math.PI/8+i*Math.PI/4;s+=(i?'L':'M')+(9.5*Math.cos(a)).toFixed(2)+' '+(9.5*Math.sin(a)).toFixed(2)}return s+'Z'})();
+Object.assign(FORMEN, {
+ ordnerHoch:{d:'M-9.5 7.5V-6.5a1.5 1.5 0 0 1 1.5-1.5h4.5l2 2.5h9.5a1.5 1.5 0 0 1 1.5 1.5v10.5a1.5 1.5 0 0 1-1.5 1.5h-16a1.5 1.5 0 0 1-1.5-1.5zM0 5.5v-7M-3 1.5l3-3l3 3',f:'M-9.5 7.5V-6.5a1.5 1.5 0 0 1 1.5-1.5h4.5l2 2.5h9.5a1.5 1.5 0 0 1 1.5 1.5v10.5a1.5 1.5 0 0 1-1.5 1.5h-16a1.5 1.5 0 0 1-1.5-1.5z'},
+ globus:{d:'M-1.5 -6a7.5 7.5 0 1 1 0 15a7.5 7.5 0 1 1 0-15zM-9 1.5h15M-1.5 -6c-3.2 4-3.2 11 0 15c3.2-4 3.2-11 0-15M7.5 -10.5v6M4.5 -7.5h6',f:'M-1.5 -6a7.5 7.5 0 1 1 0 15a7.5 7.5 0 1 1 0-15z'},
+ globusLevel:{d:'M0 -9a9 9 0 1 1 0 18a9 9 0 1 1 0-18zM-9 0h18M0 -9c-3.8 5-3.8 13 0 18c3.8-5 3.8-13 0-18M-7.8 -4.5h15.6M-7.8 4.5h15.6',f:'M0 -9a9 9 0 1 1 0 18a9 9 0 1 1 0-18z'},
+ fuesse:{d:'M-4.5 -9.5c-2.4 0-3.4 3-3 5.7s1.4 3.8 3 3.8s2.5-1.4 2.5-3.8s-.4-5.7-2.5-5.7zM-6.8 2.5h4.4v2a2.2 2.2 0 0 1-4.4 0zM4.5 -5c2.4 0 3.4 3 3 5.7s-1.4 3.8-3 3.8s-2.5-1.4-2.5-3.8s.4-5.7 2.5-5.7zM2.3 7h4.4v.3a2.2 2.2 0 0 1-4.4 0z',f:'M-4.5 -9.5c-2.4 0-3.4 3-3 5.7s1.4 3.8 3 3.8s2.5-1.4 2.5-3.8s-.4-5.7-2.5-5.7zM-6.8 2.5h4.4v2a2.2 2.2 0 0 1-4.4 0zM4.5 -5c2.4 0 3.4 3 3 5.7s-1.4 3.8-3 3.8s-2.5-1.4-2.5-3.8s.4-5.7 2.5-5.7zM2.3 7h4.4v.3a2.2 2.2 0 0 1-4.4 0z'},
+ schild:{d:OKT+'M-4.5 0h9',f:OKT,w:1.9},
+ flagge:{d:'M-6.5 9.5v-19M-6.5 -8.5h13l-3 4.5l3 4.5h-13',f:'M-6.5 -8.5h13l-3 4.5l3 4.5h-13z'},
+ hase:{d:'M0 -0.5a6.5 5.5 0 1 1 0 11a6.5 5.5 0 1 1 0-11zM-2.5 0c-2.2-4-2.6-9-.9-10.2s3.2 4 2.9 9.6M2.5 0c2.2-4 2.6-9 .9-10.2s-3.2 4-2.9 9.6M-2.3 4.3h.01M2.3 4.3h.01M-.8 6.6h1.6',f:'M0 -0.5a6.5 5.5 0 1 1 0 11a6.5 5.5 0 1 1 0-11zM-2.5 0c-2.2-4-2.6-9-.9-10.2s3.2 4 2.9 9.6zM2.5 0c2.2-4 2.6-9 .9-10.2s-3.2 4-2.9 9.6z'},
+ kroete:{d:'M-8.5 4a7.5 7.5 0 0 1 15 0zM-3.5 4l1.5-6.5M2.5 4l-1-6.5M-7.5 0h13.5M6.5 2.5a2.5 2.5 0 1 1 2.5 1.5h-2M-5.5 4v3M3.5 4v3',f:'M-8.5 4a7.5 7.5 0 0 1 15 0z'},
+ konsole:{d:'M-6 -5h12a5 5 0 0 1 4.8 3.6l1.5 6.4a2.8 2.8 0 0 1-4.8 2.5l-2.5-3h-10l-2.5 3a2.8 2.8 0 0 1-4.8-2.5l1.5-6.4A5 5 0 0 1-6 -5zM-6 -2v4M-8 0h4M5 -1.5h.01M7.5 1h.01',f:'M-6 -5h12a5 5 0 0 1 4.8 3.6l1.5 6.4a2.8 2.8 0 0 1-4.8 2.5l-2.5-3h-10l-2.5 3a2.8 2.8 0 0 1-4.8-2.5l1.5-6.4A5 5 0 0 1-6 -5z'},
+ blase:{d:'M-7.5 -8.5h15a1.5 1.5 0 0 1 1.5 1.5v10a1.5 1.5 0 0 1-1.5 1.5h-8l-4.5 4v-4h-2.5a1.5 1.5 0 0 1-1.5-1.5v-10a1.5 1.5 0 0 1 1.5-1.5zM0 -2v4.5M0 -5h.01',f:'M-7.5 -8.5h15a1.5 1.5 0 0 1 1.5 1.5v10a1.5 1.5 0 0 1-1.5 1.5h-8l-4.5 4v-4h-2.5a1.5 1.5 0 0 1-1.5-1.5v-10a1.5 1.5 0 0 1 1.5-1.5z'},
+ buch:{d:'M0 -6c-2.5-2-6-2.5-9-2v15c3-.5 6.5 0 9 2c2.5-2 6-2.5 9-2v-15c-3-.5-6.5 0-9 2zM0 -6v15',f:'M0 -6c-2.5-2-6-2.5-9-2v15c3-.5 6.5 0 9 2c2.5-2 6-2.5 9-2v-15c-3-.5-6.5 0-9 2z'},
+});
+Object.assign(AKZENT, {ordnerHoch:['#e0a020','#f2bd4d'],globus:['#3a7bf0','#6c9cf5'],schild:['#e8705d','#f08a79'],globusLevel:['#2cc4c0','#4fd6d2'],fuesse:['#4cc06c','#6fd98c'],flagge:['#8fb3f5','#a9c4f7'],hase:['#ff6a55','#ff8a79'],kroete:['#4cc06c','#6fd98c'],konsole:['#f2a33a','#ffbf66'],blase:['#2cc4c0','#4fd6d2'],buch:['#8a94a8','#a9b1c2']});
+
 /** SVG-Symbol: Linie in currentColor, Fläche in var(--sym-fuell). */
 export function symbol(name: string, groesse = 20): string {
   const I = FORMEN[name];
@@ -51,4 +68,4 @@ export function symbol(name: string, groesse = 20): string {
 export const CHEVRON = `<svg class="chevron" viewBox="-6 -4 12 8" width="10" height="8" aria-hidden="true"><path d="M-4 -2l4 4l4-4"/></svg>`;
 
 /** Bisherige Zeichen → Symbolname */
-export const ZEICHEN: Record<string, string> = { "✚": "neu", "📂": "ordner", "💾": "sichern", "▶": "start", "❚❚": "pause", "⏯": "schritt", "■": "stopp", "⏮": "anfang", "↶": "zurueck", "✕": "bleiben", "⚙": "regler" };
+export const ZEICHEN: Record<string, string> = { "✚": "globus", "📂": "ordnerHoch", "💾": "download", "▶": "start", "❚❚": "pause", "⏯": "fuesse", "■": "schild", "⏮": "flagge", "↶": "zurueck", "✕": "bleiben", "⚙": "regler" };

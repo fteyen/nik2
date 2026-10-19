@@ -14,6 +14,20 @@ Lernprogramm „Niki der Roboter“ als Web-App, angelehnt an das Original [niki
 - **Gestaltung:** Dunkelmodus mit Scheinwerfer und Schatten, sechs Figuren, für iPad und Maus gebaut.
 - **Freiwilliger Benutzer:** Level, Anweisungen und Statistik auf dem eigenen Server, nur mit Vornamen, automatische Löschung nach 6 Monaten. Ohne Anmeldung bleibt alles im Browser.
 
+## Anpassungen für das iPad
+
+Auf Geräten mit Finger-Bedienung (`pointer: coarse`) stellt sich die Oberfläche selbst um, am Rechner bleibt alles wie gewohnt.
+
+- **Kopfleiste:** immer einreihig, nur Symbole ohne Logo; ein langer Druck auf einen Knopf zeigt seinen Namen.
+- **Blockspalten:** schmale Kategorienspalte mit Kurznamen (langer Druck zeigt den vollen Namen), unsichtbare Scrollbalken, Wischen mit Schwung, das nach dem Loslassen ausläuft (auch in der Programmfläche).
+- **Kontextmenü:** langer Druck auf einen Block oder die Programmfläche öffnet dasselbe Menü wie der Rechtsklick; ein Ring an der Fingerstelle füllt sich, dazu ein leiser Klick.
+- **Kurzschrift:** große Lasche zum Ein- und Ausklappen, ohne dass die Tastatur aufspringt.
+- **Spielfeld:** Werkzeuge groß genug für den Finger; langer Druck auf ein Feld öffnet ein kleines Menü (Mauer, Zahnrad, Ziel, Markieren, Figur hierher, Löschen), ohne das Werkzeug zu wechseln; langer Druck auf eine Werkzeug-Kachel erklärt sie.
+- **Steuerkreuz:** statt der Knopfleiste, am Griff verschiebbar und immer ganz im Bild, auch beim Drehen und im großen Spielfeld; „vor“ gedrückt halten lässt Niki weiterlaufen (nicht im Spiel gegen die Zeit).
+- **Levelwahl:** langer Druck auf eine Levelkarte zeigt Ziel und eigene Bestzeit.
+- **Ruhe beim Tippen:** kein Seiten-Zoom mit zwei Fingern (der Zoom in der Programmfläche bleibt), keine Textauswahl in Spielfeld und Spalten, Konsole und Eingabefelder bleiben markierbar; Dialoge rutschen über die Bildschirmtastatur.
+- **Töne:** werden beim ersten Antippen freigeschaltet (Safari spielt sonst nichts ab). Vibration gibt es auf dem iPad nicht, deshalb Rückmeldung über Bild und Ton.
+
 ## Entwickeln
 
 ```

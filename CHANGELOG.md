@@ -11,6 +11,7 @@ Buildnummer: yy.name, die Namen gehen alphabetisch von adam bis zoi und beginnen
 - Nachgebessert (20 Punkte): Kopfleiste immer einreihig (iPad nur Symbole, ohne Logo), Menüs ganz vorne, Zeitspiel nur mit Ziel, danach Zum Anfang, 0,5 s Strafe nach Anprall; iPad-Konsole nach „Geschafft“ oben, Steuerkreuz unten rechts, keine Scrollbalken; Farbstich im großen Spielfeld, Halogen-Flackern, nur vorderes Zahnrad im Licht, Werkzeug-Abwahl bei Sperre und Levelwechsel.
 - Nachgebessert: Zeit als s,SSS mit km/h, „Geschafft“ nur einmal, Fahrspur höchstens 3 Stufen, größere Kurzschrift-Lasche mit Hinweis.
 - Neue Symbole „Linie mit Farbfläche“ in Kopfleiste und Menüs, Darüberfahren mit Ring und Glühen; Werkzeuge als Pixelbilder, Feld glüht in Werkzeugfarbe, Werkzeug am Mauszeiger; Steuerkreuz auf dem iPad verschiebbar (auch im großen Spielfeld), „Zum Anfang“ im großen Spielfeld, schmalere Blockspalten am kleinen Fenster, Konsole blendet kurze Meldungen aus und zählt Zahnräder in einer Zeile; iPad-Scrollen in der Blockauswahl repariert.
+- iPad: langer Druck (Kontextmenü, Namen, Feld-Menü, Level-Info, „vor“ halten) mit Ring, Schwung beim Wischen, Steuerkreuz immer im Bild mit Griff, kein Seiten-Zoom, keine Textauswahl; bildhafte Symbole (Weltkugel, Fußspuren, Stoppschild, Startflagge, Hase, Kröte …), Hover „Pulsieren“; Menüs linksbündig, Werkzeug-Schrift passt, Vorschau für Zahnrad und Ziel repariert; README mit iPad-Abschnitt.
 
 ## 26.ben
 - Menüs schließen sich gegenseitig; Kurzschrift als ausklappbare Lasche, Markierung genau und fett.
