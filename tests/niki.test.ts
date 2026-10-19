@@ -117,3 +117,12 @@ describe("Markierte Felder", () => {
     expect(schreibeWeltDatei({ programmXml: programm(""), welt: leereWelt() })).not.toContain("markiert");
   });
 });
+
+describe("Ziel ohne Münzen", () => {
+  it("lege ab auf dem Ziel ist ein Fehler", () => {
+    const w = leereWelt();
+    w.felder[0][0].ziel = true;
+    w.niki.vorrat = 1;
+    expect(() => fuehreAus(programm('<block type="legeab"></block>'), w)).toThrow(/Ziel/);
+  });
+});

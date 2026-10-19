@@ -409,7 +409,7 @@ export class WeltAnsicht {
         if (!aufNiki) s = f.mauer ? weg("") : mauer(x, y);
         break;
       case "scheibe":
-        if (!f.mauer) s = f.scheiben < 9 ? muenze(x, y, f.scheiben + 1) : "";
+        if (!f.mauer && !f.ziel) s = f.scheiben < 9 ? muenze(x, y, f.scheiben + 1) : "";
         break;
       case "loeschen":
         if (f.scheiben > 0) s = weg("");
