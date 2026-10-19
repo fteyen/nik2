@@ -177,13 +177,14 @@ const MUENZ_KLAENGE: ((ctx: AudioContext, t: number, h: number) => void)[] = [
   },
 ];
 
-/** Beim Aufnehmen: einer von drei metallischen Münz-Klängen mit Roboter-Ton. Mit jeder weiteren
- *  Münze im selben Lauf klingt es etwas höher (bis zur 12. Münze, dann bleibt die Tonhöhe). */
+/** Beim Aufnehmen: zufällig einer von drei ähnlichen metallischen Klängen mit Roboter-Ton, immer in gleicher Tonhöhe.
+ */
 export function tonAufnehmen(anzahl = 1): void {
   const ctx = audio();
   if (!ctx) return;
   const t = ctx.currentTime;
-  const h = Math.pow(2, Math.min(anzahl - 1, 12) / 24); // je Münze ein Viertelton höher
+  void anzahl; // gleiche Tonhöhe, nur der Klang wechselt zufällig
+  const h = 1;
   alsMuenze(() => MUENZ_KLAENGE[Math.floor(Math.random() * MUENZ_KLAENGE.length)](ctx, t, h));
 }
 

@@ -153,7 +153,8 @@ body.ohne-spielfeld #weltbereich { width: max-content; max-width: 340px; }
 #welt .zahl-obenauf { pointer-events: none; }
 /* Steht die Figur auf Zahnrädern, blendet sie langsam aus und wieder ein (Scheinwerfer ausgenommen). */
 #welt .niki.blinkt .niki-blinken { animation: zahnrad-blinken 3.6s ease-in-out infinite; }
-@keyframes zahnrad-blinken { 0%, 38% { opacity: 1; } 50%, 88% { opacity: 0.07; } 100% { opacity: 1; } }
+/* Wechsel zwischen voll sichtbar und halb durchsichtig: Figur und Zahnrad sind immer beide zu erkennen. */
+@keyframes zahnrad-blinken { 0%, 38% { opacity: 1; } 50%, 88% { opacity: 0.45; } 100% { opacity: 1; } }
 #welt .niki-atmen { animation: atmen 1.6s ease-in-out infinite; }
 @keyframes atmen { 50% { transform: scale(1.035); } }
 #welt .niki-lachen { opacity: 0; }

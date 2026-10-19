@@ -1316,6 +1316,38 @@ kurzFeld.addEventListener("input", () => {
   markiereKurz(null);
   kurzFehler.textContent = "";
 });
+// Steht der Cursor in der Kurzschrift auf einem Befehl, wird er dort und als Block hervorgehoben
+// (nur solange die Kurzschrift zu den Blöcken passt und kein Programm läuft).
+let cursorBlock: string | null = null;
+function zeigeBefehlAmCursor(): void {
+  if (lauf || timer !== undefined) return;
+  let gefunden: string | null = null;
+  if (!kurzGeaendert && document.activeElement === kurzFeld) {
+    const pos = kurzFeld.selectionStart ?? 0;
+    let laenge = Infinity;
+    // der kleinste Bereich, der den Cursor enthält (der innerste Befehl)
+    for (const [id, [von, bis]] of kurzStellen) {
+      if (pos >= von && pos <= bis && bis - von < laenge) {
+        gefunden = id;
+        laenge = bis - von;
+      }
+    }
+  }
+  if (gefunden === cursorBlock) return;
+  cursorBlock = gefunden;
+  markiereKurz(gefunden);
+  workspace.highlightBlock(gefunden);
+  const block = gefunden ? workspace.getBlockById(gefunden) : null;
+  if (block) workspace.scrollBoundsIntoView((block as Blockly.BlockSvg).getBoundingRectangle());
+}
+for (const ereignis of ["keyup", "click", "focus", "select"]) kurzFeld.addEventListener(ereignis, zeigeBefehlAmCursor);
+document.addEventListener("selectionchange", () => document.activeElement === kurzFeld && zeigeBefehlAmCursor());
+kurzFeld.addEventListener("blur", () => {
+  if (lauf || timer !== undefined || !cursorBlock) return;
+  cursorBlock = null;
+  markiereKurz(null);
+  workspace.highlightBlock(null);
+});
 kurzFeld.addEventListener("keydown", (e) => {
   if (e.key === "Enter") uebernimmKurzschrift();
   if (e.key === "Escape") {
