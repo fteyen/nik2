@@ -38,6 +38,8 @@ Die App ist statisch, dazu kommt ein kleiner PHP-Teil in `api/` für die freiwil
    `config.php` gehört nicht ins Git und ist per `api/.htaccess` vor Abruf geschützt.
 5. Die Tabellen (`niki_benutzer`, `niki_level`, `niki_sperre`) legt der Server beim ersten Aufruf selbst an.
 6. In der Verwaltung des Webhostings einen täglichen Cronjob anlegen, der `api/aufraeumen.php` mit PHP ausführt.
+   Den Pfad absolut angeben und PHP als Interpreter wählen, zum Beispiel
+   `/usr/bin/php /<absoluter-pfad-zum-webverzeichnis>/api/aufraeumen.php`.
    Er löscht Benutzer, die sich 6 Monate nicht angemeldet haben, samt ihrer Daten.
 7. Prüfen: `https://<deine-domain>/api/config.php` muss „Forbidden“ melden.
 
