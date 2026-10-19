@@ -1,6 +1,6 @@
 import * as Blockly from "blockly";
 import * as De from "blockly/msg/de";
-import { definiereBloecke, werkzeugkasten } from "./blocks";
+import { definiereBloecke, passeBlockTexteAn, werkzeugkasten } from "./blocks";
 import { Interpreter, NikiFehler, type Schritt } from "./interpreter";
 import { registriereKlappKnopf } from "./klappen";
 import { registriereToolbox, setzeImmerAnzeigen, toolboxPlugins } from "./toolbox";
@@ -10,6 +10,7 @@ import { leseWeltDatei, schreibeWeltDatei } from "./worldFile";
 
 Blockly.setLocale(De as unknown as Record<string, string>);
 definiereBloecke();
+passeBlockTexteAn();
 registriereKlappKnopf();
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -27,6 +28,41 @@ const workspace = Blockly.inject($("programm"), {
 });
 // Zum Untersuchen im Entwicklungsserver.
 if (import.meta.env.DEV) Object.assign(window, { nikiWorkspace: workspace, Blockly });
+// Spielfeld verkleinern oder ausblenden; die Einstellung bleibt im Browser gespeichert.
+const groesseFeld = $<HTMLInputElement>("groesse");
+const spielfeldKnopf = $<HTMLButtonElement>("spielfeld");
+function lies(schluessel: string): string | null {
+  try {
+    return localStorage.getItem(schluessel);
+  } catch {
+    return null;
+  }
+}
+function merke(schluessel: string, wert: string): void {
+  try {
+    localStorage.setItem(schluessel, wert);
+  } catch {
+    // ohne Speicher geht es auch
+  }
+}
+function zeigeSpielfeld(sichtbar: boolean): void {
+  document.body.classList.toggle("ohne-spielfeld", !sichtbar);
+  spielfeldKnopf.textContent = sichtbar ? "Spielfeld ausblenden" : "Spielfeld einblenden";
+  spielfeldKnopf.setAttribute("aria-pressed", String(sichtbar));
+  merke("niki.spielfeld", sichtbar ? "an" : "aus");
+  Blockly.svgResize(workspace);
+}
+function setzeGroesse(px: string): void {
+  document.documentElement.style.setProperty("--spielfeld", `${px}px`);
+  merke("niki.groesse", px);
+  Blockly.svgResize(workspace);
+}
+groesseFeld.value = lies("niki.groesse") ?? groesseFeld.value;
+setzeGroesse(groesseFeld.value);
+groesseFeld.addEventListener("input", () => setzeGroesse(groesseFeld.value));
+zeigeSpielfeld(lies("niki.spielfeld") !== "aus");
+spielfeldKnopf.addEventListener("click", () => zeigeSpielfeld(document.body.classList.contains("ohne-spielfeld")));
+
 const immerFeld = $<HTMLInputElement>("immer");
 immerFeld.addEventListener("change", () => setzeImmerAnzeigen(workspace, immerFeld.checked));
 
