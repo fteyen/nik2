@@ -220,9 +220,31 @@ figurDialog.addEventListener("click", (e) => e.target === figurDialog && figurDi
 }
 
 // Werkzeuge sind Symbol-Knöpfe in einer Zeile; daneben steht der Name des gewählten Werkzeugs.
-for (const feld of document.querySelectorAll<HTMLInputElement>('input[name="werkzeug"]')) {
-  feld.addEventListener("change", () => ($("werkzeug-name").textContent = feld.getAttribute("aria-label") ?? ""));
+// Ein zweiter Klick auf das aktive Werkzeug (oder Escape) wählt es ab; ohne Werkzeug bewirkt ein Klick aufs Feld nichts.
+const werkzeugFelder = [...document.querySelectorAll<HTMLInputElement>('input[name="werkzeug"]')];
+let aktivesWerkzeug: HTMLInputElement | null = null;
+function zeigeWerkzeugName(): void {
+  const name = $("werkzeug-name");
+  name.textContent = aktivesWerkzeug?.getAttribute("aria-label") ?? "kein Werkzeug";
+  name.classList.toggle("leer", !aktivesWerkzeug);
+  if (!aktivesWerkzeug) ansicht.zeigeVorschau(null, "", welt);
 }
+function waehleWerkzeugAb(): void {
+  for (const f of werkzeugFelder) f.checked = false;
+  aktivesWerkzeug = null;
+  zeigeWerkzeugName();
+}
+for (const feld of werkzeugFelder) {
+  feld.addEventListener("click", () => {
+    if (aktivesWerkzeug === feld) return waehleWerkzeugAb();
+    aktivesWerkzeug = feld;
+    zeigeWerkzeugName();
+  });
+}
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Escape" || !aktivesWerkzeug || document.querySelector("dialog[open]")) return;
+  waehleWerkzeugAb();
+});
 
 const toeneFeld = $<HTMLInputElement>("toene");
 toeneFeld.checked = lies("niki.toene") !== "aus";
@@ -561,7 +583,8 @@ function bearbeite(x: number, y: number): void {
     melde("Das Spielfeld ist gesperrt. Zum Bearbeiten das Schloss 🔒 lösen.", "fehler");
     return;
   }
-  const werkzeug = (document.querySelector('input[name="werkzeug"]:checked') as HTMLInputElement).value;
+  const werkzeug = (document.querySelector('input[name="werkzeug"]:checked') as HTMLInputElement | null)?.value;
+  if (!werkzeug) return; // kein Werkzeug gewählt
   const f = entwurf.felder[x][y];
   const s = entwurf.start;
   const vorher = { ...f };
