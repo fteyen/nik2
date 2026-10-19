@@ -8,6 +8,10 @@
           "pfad": "Spielwiese-Loesung.xml"
         },
         {
+          "titel": "Spielwiese (Lösung mit Schleifen)",
+          "pfad": "Spielwiese-Schleife.xml"
+        },
+        {
           "titel": "Spielwiese",
           "pfad": "Spielwiese.xml"
         }
