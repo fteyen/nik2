@@ -35,12 +35,22 @@ describe("Richtungen wie im Original", () => {
 });
 
 describe("Spielwiese mit Wiederholschleifen", () => {
-  it("wird mit einer kurzen solange-Schleife gelöst", () => {
+  it("wird mit einer kurzen solange-Schleife gelöst, auf dem Ziel liegt keine Münze", () => {
     const text = readFileSync("public/levels/Spielwiese-Schleife.xml", "utf8");
     const { programmXml, welt } = leseWeltDatei(text);
     expect(programmXml).toContain('type="schleife"');
     for (const _ of new Interpreter(programmXml, welt).lauf());
     expect(welt.felder.flat().every((f) => f.scheiben === 0)).toBe(true);
     expect(welt.felder[welt.niki.x][welt.niki.y].ziel).toBe(true);
+  });
+});
+
+describe("Keine Münzen auf dem Ziel", () => {
+  it("in keinem Level", () => {
+    const index = JSON.parse(readFileSync("public/levels/index.json", "utf8"));
+    for (const g of index.gruppen) for (const l of g.levels) {
+      const { welt } = leseWeltDatei(readFileSync(`public/levels/${l.pfad}`, "utf8"));
+      expect(welt.felder.flat().some((f) => f.ziel && f.scheiben > 0), l.pfad).toBe(false);
+    }
   });
 });

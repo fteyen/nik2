@@ -391,7 +391,8 @@ function bearbeite(x: number, y: number): void {
       if (f.mauer) Object.assign(f, { ziel: false, scheiben: 0 });
       break;
     case "scheibe":
-      if (!f.mauer) f.scheiben = Math.min(9, f.scheiben + 1);
+      // Auf dem Ziel liegen keine Münzen.
+      if (!f.mauer && !f.ziel) f.scheiben = Math.min(9, f.scheiben + 1);
       break;
     case "loeschen":
       f.scheiben = 0;
@@ -413,6 +414,7 @@ function bearbeite(x: number, y: number): void {
         );
       }
       f.ziel = !f.ziel;
+      if (f.ziel) f.scheiben = 0; // ein Ziel ist nur Ziel: Münzen auf dem Feld verschwinden
       break;
   }
   entwurf.niki = { ...s };
@@ -689,10 +691,15 @@ function oeffneWelt(text: string, name: string): void {
     geladen.niki = { ...geladen.start };
     // Es gibt nur ein Ziel; hat eine Datei mehrere, bleibt das erste (von links oben gezählt).
     let ziele = 0;
+    let muenzenAufZiel = 0;
     for (let zy = 0; zy < geladen.felder.length; zy++) {
       for (let zx = 0; zx < geladen.felder.length; zx++) {
         const z = geladen.felder[zx][zy];
         if (z.ziel && ++ziele > 1) z.ziel = false;
+        if (z.ziel && z.scheiben > 0) {
+          muenzenAufZiel += z.scheiben;
+          z.scheiben = 0;
+        }
       }
     }
     entwurf = geladen;
@@ -700,6 +707,7 @@ function oeffneWelt(text: string, name: string): void {
     ladeProgramm(programmXml);
     zumAnfang();
     melde(`„${name}“ geöffnet.`);
+    if (muenzenAufZiel > 0) melde(`Auf dem Ziel lagen ${muenzenAufZiel === 1 ? "1 Münze" : `${muenzenAufZiel} Münzen`}. Das Ziel ist nur Ziel, sie wurden entfernt.`, "fehler");
     if (ziele > 1) melde(`Die Datei hatte ${ziele} Ziele. Es gibt nur ein Ziel, das erste (oben links) bleibt.`, "fehler");
     begruesse(`Willkommen im Level „${levelName(name)}“.`);
   } catch (e) {
