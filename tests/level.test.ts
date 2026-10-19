@@ -11,3 +11,12 @@ describe("Beispiel-Level", () => {
     expect(welt.felder[welt.niki.x][welt.niki.y].ziel).toBe(true);
   });
 });
+
+describe("Levelliste", () => {
+  it("alle Level aus index.json lassen sich lesen", () => {
+    const index = JSON.parse(readFileSync("public/levels/index.json", "utf8"));
+    const pfade: string[] = index.gruppen.flatMap((g: { levels: { pfad: string }[] }) => g.levels.map((l) => l.pfad));
+    expect(pfade.length).toBe(47);
+    for (const pfad of pfade) expect(() => leseWeltDatei(readFileSync(`public/levels/${pfad}`, "utf8"))).not.toThrow();
+  });
+});
