@@ -29,13 +29,25 @@ body {
   display: flex;
   flex-direction: column;
 }
-header { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; padding: 6px 12px; border-bottom: 1px solid #ddd; }
+header { display: flex; flex-wrap: nowrap; gap: 6px 14px; align-items: center; padding: 6px 12px; border-bottom: 1px solid #ddd; position: relative; z-index: 100; }
 header h1 { font-size: 1.3rem; font-weight: normal; margin: 0; }
 /* Schriftzug „Niki Neo“ mit dem Favicon davor */
 header h1.marke { display: inline-flex; align-items: center; gap: 7px; font-family: "Atkinson Hyperlegible", system-ui, sans-serif; font-weight: 700; font-size: 1.4rem; letter-spacing: -0.01em; white-space: nowrap; }
 header h1.marke img { display: block; border-radius: 7px; box-shadow: 0 2px 6px rgba(20, 40, 80, 0.25); }
 header h1.marke .neo { color: #fff; background: linear-gradient(135deg, #3a7bf0, #1a52c4); padding: 0 8px 1px; border-radius: 7px; font-size: 0.9em; }
 header.kompakt.eng h1.marke span:not(.neo) { display: none; }
+header > * { flex-shrink: 0; } /* nichts zusammenquetschen: passt es nicht, greift die nächste Stufe */
+/* letzte Stufe: noch kleiner, Logo nur als Symbol */
+header.mini { gap: 4px 8px; padding: 6px 8px; }
+header.mini .gruppe { gap: 4px; }
+header.mini button { min-width: 36px !important; min-height: 36px !important; padding: 4px 6px !important; }
+header.mini h1.marke span { display: none; }
+/* iPad: oben nur Symbole, kein Logo */
+@media (pointer: coarse) {
+  header h1.marke { display: none; }
+  header button:not(.immer-text) .btn-text { display: none !important; }
+  header button { min-width: 44px; padding-inline: 10px !important; }
+}
 .gruppe { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
 /* Kopfleiste: Symbol plus Text; wird es eng, bleibt nur das Symbol (der Text steht als Tooltip) */
 /* Groß und im Fokus; main.ts verkleinert stufenweise („eng“, „kompakt“), nur wenn der Platz nicht reicht. */
@@ -93,14 +105,15 @@ input[type="range"] { accent-color: var(--regler); }
 main { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) auto; min-height: 0; }
 /* Ausgeblendet: nur Umschalter, Vorrat und Konsole bleiben stehen, so schmal wie der Umschalter */
 body.ohne-spielfeld #weltbereich > :not(.spielfeldleiste, #konsole) { display: none; }
-body.ohne-spielfeld #weltbereich { width: max-content; max-width: 340px; }
+body.ohne-spielfeld #weltbereich { width: max-content; max-width: 272px; } /* 20 % schmaler als zuvor (340 px) */
 /* Bau-Ansicht („Spielfeld groß“): Dock oben, Steuerung links, Feld mittig, Ausgabe rechts */
 :root { --bau-grund: #eef1f5; --bau-flaeche: #fff; --bau-rand: #d3d9e3; --bau-wahl: #e3ecfb; --bau-akzent: #2f6fd6; }
 [data-thema="dunkel"] { --bau-grund: #1a2131; --bau-flaeche: #252e44; --bau-rand: #3a4560; --bau-wahl: #34405c; --bau-akzent: #8fb6ff; }
 body.max-spielfeld > header, body.max-spielfeld > main { display: none !important; }
-#bau { position: fixed; inset: 0; z-index: 30; background: var(--bau-grund); display: grid; gap: 14px 18px;
+#bau { position: fixed; inset: 0; z-index: 30; background: var(--bau-stich-hell, var(--bau-grund)); transition: background-color 0.3s; display: grid; gap: 14px 18px;
   grid-template-columns: auto 1fr auto; grid-template-rows: auto 1fr; grid-template-areas: "dock dock rechts" "steuer feld ausgabe";
   padding: max(12px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(14px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
+[data-thema="dunkel"] #bau { background: var(--bau-stich-dunkel, var(--bau-grund)); }
 .bau-dock { grid-area: dock; justify-self: center; display: flex; align-items: center; gap: 8px; padding: 6px 10px; background: var(--bau-flaeche);
   border: 1px solid var(--bau-rand); border-radius: 18px; box-shadow: 0 6px 20px rgba(20, 40, 80, 0.12); max-width: 100%; overflow-x: auto; }
 #bau .werkzeuge { display: flex; gap: 6px; margin: 0; padding: 0; border: 0; background: none; flex-wrap: nowrap; }
@@ -196,7 +209,10 @@ body.max-spielfeld #weltbereich > .spielfeldleiste, body.max-spielfeld .werkzeug
 .kurzschrift.zu > :not(.kurz-lasche) { display: none !important; }
 .kurz-lasche { position: absolute; left: var(--lasche-links, 8px); top: -28px; z-index: 40; width: 128px; height: 28px; padding: 0 9px; display: flex; align-items: center; gap: 6px; font-size: 13px !important;
   border: 1px solid #d9dee6; border-bottom: 0; border-radius: 5px 5px 0 0; background: #f3f5f8; color: #2a3140; font: 700 11px "Atkinson Hyperlegible", system-ui, sans-serif; }
-.kurz-lasche:hover, .kurz-lasche:active { background: #e8edf4; transform: none !important; box-shadow: none !important; }
+.kurz-lasche:hover, .kurz-lasche:active { background: #e8edf4; }
+/* keine Knopf-Effekte (Schatten, Heben, Fokusring, Tipp-Hervorhebung) an der Lasche */
+.kurz-lasche, .kurz-lasche:hover, .kurz-lasche:active, .kurz-lasche:focus { transform: none !important; box-shadow: none !important; outline: none; -webkit-tap-highlight-color: transparent; -webkit-appearance: none; appearance: none; }
+.kurz-lasche:focus-visible { outline: 2px solid var(--knopf); outline-offset: 1px; }
 .kurzschrift:not(.zu) .kurz-lasche { background: #f7f9fc; border-color: #d6dce6; }
 .kurz-lasche svg { width: 18px; height: 15px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; opacity: 0.7; }
 .kurz-lasche .kurz-pfeil { margin-left: auto; font-size: 10px; }
@@ -347,7 +363,7 @@ body.max-spielfeld #weltbereich > .spielfeldleiste, body.max-spielfeld .werkzeug
 .leiste { display: flex; justify-content: center; gap: 6px; margin: 10px auto 4px; max-width: var(--spielfeld, 524px); }
 .leiste .direkt-knopf { width: 58px; height: 52px; gap: 1px; }
 .leiste .direkt-knopf span { font-size: 11px; font-weight: 700; color: var(--direkt-text); line-height: 1.1; white-space: nowrap; }
-.kreuz { position: absolute; right: 10px; bottom: 10px; z-index: 5; display: grid; grid-template-columns: repeat(3, 48px); grid-template-rows: repeat(3, 48px);
+.kreuz { position: fixed !important; left: auto !important; top: auto !important; right: max(12px, env(safe-area-inset-right, 0px)) !important; bottom: max(12px, env(safe-area-inset-bottom, 0px)) !important; z-index: 25; display: grid; grid-template-columns: repeat(3, 48px); grid-template-rows: repeat(3, 48px);
   gap: 4px; padding: 12px 8px 8px; background: rgba(255, 255, 255, 0.88); border: 1px solid #c9cfda; border-radius: 14px;
   box-shadow: 0 4px 14px rgba(20, 40, 80, 0.18); touch-action: none; }
 [data-thema="dunkel"] .kreuz { background: rgba(37, 46, 68, 0.9); border-color: #4a5674; }
@@ -358,7 +374,7 @@ body.max-spielfeld #weltbereich > .spielfeldleiste, body.max-spielfeld .werkzeug
 .kreuz .d-nimmauf, .kreuz .d-legeab { border-radius: 24px; width: 74px; }
 .kreuz .d-nimmauf { grid-area: 3 / 1 / 4 / 3; justify-self: start; }
 .kreuz .d-legeab { grid-area: 3 / 2 / 4 / 4; justify-self: end; }
-.kreuz .griff { position: absolute; top: 0; right: 0; width: 40px; height: 40px; cursor: grab; touch-action: none;
+.kreuz .griff { display: none !important; position: absolute; top: 0; right: 0; width: 40px; height: 40px; cursor: grab; touch-action: none;
   background: linear-gradient(#8a93a6, #8a93a6) center 13px / 14px 2px no-repeat, linear-gradient(#8a93a6, #8a93a6) center 18px / 14px 2px no-repeat, linear-gradient(#8a93a6, #8a93a6) center 23px / 14px 2px no-repeat; }
 .kreuz .griff:active { cursor: grabbing; }
 /* Levelwahl: Filter und empfohlene Bausteine in den Farben der Blockly-Kategorien */
@@ -458,12 +474,13 @@ header.kompakt .konto-knopf { min-width: 46px; }
 .vorrat-box .pfeil:disabled { opacity: 0.35; cursor: not-allowed; filter: grayscale(0.6); transform: none; box-shadow: none; }
 .werkzeuge .sperre { margin-left: auto; }
 .werkzeuge.gesperrt label:not(.sperre) { opacity: 0.4; filter: grayscale(0.6); }
+.werkzeuge.gesperrt .werkzeug-name { visibility: hidden; }
 .werkzeuge .sperre:has(input:checked) { background: #d9534f; border-color: #b52b27; }
 .werkzeuge .sperre:has(input:checked) .btn-text { color: #fff; }
 .tempo-regler { display: inline-flex; align-items: center; gap: 6px; }
 .tempo-regler input[type="range"] { width: 110px; }
 /* Einstellungen-Menü */
-.einstellungen-liste { position: absolute; top: calc(100% + 4px); right: 0; z-index: 50; display: flex; flex-direction: column; gap: 2px; padding: 6px;
+.einstellungen-liste { position: absolute; top: calc(100% + 4px); right: 0; z-index: 200; display: flex; flex-direction: column; gap: 2px; padding: 6px;
   background: #fff; color: var(--text); border: 1px solid #d6dce6; border-radius: 10px; box-shadow: 0 8px 24px rgba(20, 40, 80, 0.15); min-width: 230px; }
 .einstellungen-liste[hidden] { display: none; }
 .einstellungen-liste .zeile { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; padding: 4px 10px; border-radius: 8px; }
@@ -477,7 +494,7 @@ header.kompakt .konto-knopf { min-width: 46px; }
 [data-thema="dunkel"] #figur-name { color: #b4bfd4; }
 /* Öffnen-Menü */
 .menue { position: relative; }
-#oeffnen-menue, #sichern-menue { position: absolute; top: calc(100% + 4px); left: 0; z-index: 50; display: flex; flex-direction: column; gap: 2px; padding: 6px;
+#oeffnen-menue, #sichern-menue { position: absolute; top: calc(100% + 4px); left: 0; z-index: 200; display: flex; flex-direction: column; gap: 2px; padding: 6px;
   background: #fff; border: 1px solid #d6dce6; border-radius: 10px; box-shadow: 0 8px 24px rgba(20, 40, 80, 0.15); min-width: 200px; }
 #oeffnen-menue[hidden], #sichern-menue[hidden] { display: none; }
 #oeffnen-menue button, #sichern-menue button { background: transparent; color: var(--text); border: 0; text-align: left; padding: 8px 12px; }
@@ -698,7 +715,14 @@ header.kompakt .konto-knopf { min-width: 46px; }
 .blocklyToolbox { overflow-x: hidden; }
 
 /* ---------- Scheinwerfer, Abschlussbild ---------- */
-#welt .scheinwerfer { display: none; mix-blend-mode: screen; pointer-events: none; animation: flackern 3s ease-in-out infinite; }
+#welt .scheinwerfer { display: none; mix-blend-mode: screen; pointer-events: none; opacity: var(--licht, 0.92); transition: opacity 1.2s ease-in-out; }
+/* wie ein alter Halogenscheinwerfer: selten kurzes Flackern (Klasse von view.ts gesetzt) */
+#welt .niki-figur.flackert .scheinwerfer { animation: halogen 0.7s steps(1, end); }
+@keyframes halogen { 0% { opacity: 0.9; } 12% { opacity: 0.35; } 22% { opacity: 0.95; } 34% { opacity: 0.5; } 46% { opacity: 1; } 70% { opacity: 0.7; } 100% { opacity: var(--licht, 0.92); } }
+/* schläft Niki: gedimmt und ruhig pulsierend */
+#welt .niki-figur.schlaeft .scheinwerfer { animation: licht-schlaf 4.5s ease-in-out infinite; }
+@keyframes licht-schlaf { 0%, 100% { opacity: 0.18; } 50% { opacity: 0.38; } }
+@media (prefers-reduced-motion: reduce) { #welt .niki-figur.flackert .scheinwerfer { animation: none; } #welt .niki-figur.schlaeft .scheinwerfer { animation: none; opacity: 0.3; } }
 #welt.dunkel .scheinwerfer { display: inline; }
 @keyframes flackern { 0%, 100% { opacity: 0.85; } 50% { opacity: 1; } }
 /* Der Scheinwerfer reagiert: kurz heller beim Einsammeln, lang und stark am Ziel */
@@ -809,8 +833,15 @@ button:active, .umschalter label:active, .levelkarte:active { transform: scale(0
     padding: 6px; border-radius: 12px; background: rgba(255, 255, 255, 0.96); box-shadow: 0 6px 20px rgba(20, 40, 80, 0.25); overflow: hidden; }
   body.programm-laeuft #konsole li:nth-child(n + 4) { display: none; }
   [data-thema="dunkel"] body.programm-laeuft #konsole { background: rgba(37, 46, 68, 0.96); }
+  /* nach „Geschafft“ 5 s oben, dann nach unten ausblenden; Tippen auf die Konsole vergrößert sie */
+  body.konsole-oben #konsole, body.konsole-gross #konsole { position: absolute; top: 8px; left: 12px; right: 12px; z-index: 20; margin: 0; height: auto; max-height: 132px; resize: none;
+    padding: 6px; border-radius: 12px; background: rgba(255, 255, 255, 0.96); box-shadow: 0 6px 20px rgba(20, 40, 80, 0.25); overflow: hidden; transition: transform 0.4s, opacity 0.4s; }
+  body.konsole-oben #konsole li:nth-child(n + 4) { display: none; }
+  body.konsole-gross #konsole { max-height: 60vh; overflow-y: auto; }
+  body.konsole-runter #konsole { transform: translateY(40px); opacity: 0; }
+  [data-thema="dunkel"] body.konsole-oben #konsole, [data-thema="dunkel"] body.konsole-gross #konsole { background: rgba(37, 46, 68, 0.96); }
   /* Blockspalte: Wischen statt Scrollbalken */
-  #programm .blocklyFlyoutScrollbar, #programm .blocklyScrollbarVertical.blocklyFlyoutScrollbar { display: none !important; }
+  #programm .blocklyFlyoutScrollbar, #programm .blocklyScrollbarVertical, #programm .blocklyScrollbarHorizontal { display: none !important; }
   /* schmale Kategorienspalte mit Kurznamen, damit die Blockspalte mehr Platz hat */
   .blocklyToolbox .blocklyToolboxCategoryLabel[data-kurz] { width: 52px; font-size: 0 !important; }
   .blocklyToolbox .blocklyToolboxCategoryLabel[data-kurz]::after { content: attr(data-kurz); font-size: 11px; }
