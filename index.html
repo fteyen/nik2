@@ -31,12 +31,17 @@
         <button id="bleiben" class="bleiben" type="button" hidden title="Nicht automatisch zurücksetzen, der Zustand bleibt">✕ Hier bleiben</button>
         <label>Tempo <input id="tempo" type="range" min="0" max="10" value="3" /> <output id="tempo-wert" for="tempo">3</output></label>
       </div>
-      <div class="gruppe einstellungen">
-        <label><input id="toene" type="checkbox" checked /> Töne</label>
-        <button id="figur" type="button" title="Figur auswählen">🤖 Figur</button>
-        <button id="thema" class="thema-schalter" type="button" role="switch" aria-checked="false" aria-label="Dunkler Modus" title="Hell / dunkel umschalten">
-          <span class="spur"><span class="schieber"><span class="sonne">☀</span><span class="mond">☾</span></span></span>
-        </button>
+      <div class="gruppe einstellungen menue">
+        <button id="einstellungen" type="button" aria-haspopup="true" aria-expanded="false">⚙ Einstellungen ▾</button>
+        <div id="einstellungen-menue" class="einstellungen-liste" hidden>
+          <label class="zeile"><span>Töne</span><input id="toene" type="checkbox" checked /></label>
+          <div class="zeile"><span>Dunkelmodus</span>
+            <button id="thema" class="thema-schalter" type="button" role="switch" aria-checked="false" aria-label="Dunkler Modus" title="Hell / dunkel umschalten">
+              <span class="spur"><span class="schieber"><span class="sonne">☀</span><span class="mond">☾</span></span></span>
+            </button>
+          </div>
+          <button id="figur" class="zeile figur-zeile" type="button"><span>Figur</span><span id="figur-name">Niki ›</span></button>
+        </div>
       </div>
     </header>
     <main>
