@@ -87,6 +87,12 @@ switch ($aktion) {
         antworte(['ok' => true, 'statistik' => $statistik]);
     }
 
+    case 'statistik_zuruecksetzen': {
+        $b = brauchtAnmeldung();
+        $pdo->prepare('UPDATE niki_benutzer SET statistik = ? WHERE id = ?')->execute([json_encode(STATISTIK_LEER), $b['id']]);
+        antworte(['ok' => true]);
+    }
+
     case 'level_liste': {
         $b = brauchtAnmeldung();
         $s = $pdo->prepare('SELECT name, geaendert FROM niki_level WHERE benutzer_id = ? ORDER BY geaendert DESC');
