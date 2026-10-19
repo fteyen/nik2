@@ -143,6 +143,10 @@ body.ohne-spielfeld #weltbereich { width: max-content; max-width: 340px; }
   #welt .niki-atmen { animation: none; }
 }
 .vorrat-box { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+/* Münze auf dem Flug zwischen Spielfeld und „Nikis Vorrat“ */
+.flug-muenze { position: fixed; left: 0; top: 0; z-index: 100; pointer-events: none; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #5b97ff, #1d58c9); border: 1.5px solid #173f86; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3); }
+[data-thema="dunkel"] .flug-muenze { background: radial-gradient(circle at 35% 30%, #8fbcff, #2f6ff0); border-color: #a9ccff; box-shadow: 0 0 10px rgba(90, 160, 255, 0.7); }
 .vorrat-box .pfeil { min-width: 32px; padding: 2px 6px; font-size: 12px; line-height: 1.4; touch-action: manipulation;
   user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 #vorrat-anzeige { display: inline-grid; place-items: center; min-width: 28px; height: 28px; padding: 0 6px; border-radius: 14px; color: #fff; font-weight: 700;
