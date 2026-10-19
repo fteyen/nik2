@@ -71,7 +71,13 @@ class NikiFlyout extends ContinuousFlyout {
       // Platz links für die Rundung des Etiketts
       text.setAttribute("text-anchor", "start");
       text.setAttribute("x", "10");
-      const box = text.getBBox();
+      // Lange Namen (z. B. EIGENE ANWEISUNGEN) werden kleiner, damit das Etikett in die Blockauswahl passt.
+      const platz = breite - 2 * label.getPosition().x - 32;
+      let box = text.getBBox();
+      if (box.width > platz) {
+        text.style.setProperty("font-size", `${Math.max(8, (11 * platz) / box.width)}px`, "important");
+        box = text.getBBox();
+      }
       const mitte = label.height / 2;
       const pille = Blockly.utils.dom.createSvgElement(
         "rect",
