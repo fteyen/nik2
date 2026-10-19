@@ -111,12 +111,30 @@ body.ohne-spielfeld #weltbereich { width: max-content; max-width: 340px; }
 #programm { flex: 1; min-height: 0; }
 .kurzschrift { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; padding: 8px; border-top: 1px solid #d6dce6; background: #f7f9fc; }
 .kurzschrift label { font-weight: 600; }
+/* Ein- und ausklappbar über eine Lasche am unteren Rand des Programmbereichs (Standard: eingeklappt) */
+.kurzschrift { position: relative; }
+.kurzschrift.zu { padding: 0; gap: 0; }
+.kurzschrift.zu > :not(.kurz-lasche) { display: none !important; }
+.kurz-lasche { position: absolute; left: var(--lasche-links, 8px); top: -21px; z-index: 40; width: 96px; height: 21px; padding: 0 6px; display: flex; align-items: center; gap: 4px;
+  border: 1px solid #d9dee6; border-bottom: 0; border-radius: 5px 5px 0 0; background: #f3f5f8; color: #2a3140; font: 700 11px "Atkinson Hyperlegible", system-ui, sans-serif; }
+.kurz-lasche:hover, .kurz-lasche:active { background: #e8edf4; transform: none !important; box-shadow: none !important; }
+.kurzschrift:not(.zu) .kurz-lasche { background: #f7f9fc; border-color: #d6dce6; }
+.kurz-lasche svg { width: 14px; height: 12px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; opacity: 0.7; }
+.kurz-lasche .kurz-pfeil { margin-left: auto; font-size: 10px; }
+[data-thema="dunkel"] .kurz-lasche { background: #252e44; border-color: #3a4560; color: #e6eaf2; }
+[data-thema="dunkel"] .kurzschrift:not(.zu) .kurz-lasche { background: #2c3750; border-color: #3d4a66; }
+@media (pointer: coarse) { .kurz-lasche { height: 28px; top: -28px; width: 120px; font-size: 13px; } }
 /* Das Eingabefeld liegt durchsichtig über einem Spiegel, der den gerade ausgeführten Befehl hervorhebt */
 .kurz-feld { position: relative; flex: 1; min-width: 200px; background: #fff; border-radius: 6px; }
-#kurz, #kurz-spiegel { font: 15px ui-monospace, Consolas, monospace; padding: 6px 8px; border: 1px solid #b8c0cc; border-radius: 6px; letter-spacing: normal; }
-#kurz { position: relative; width: 100%; background: transparent; }
-#kurz-spiegel { position: absolute; inset: 0; white-space: pre; overflow: hidden; color: transparent; border-color: transparent; pointer-events: none; }
-#kurz-spiegel mark { color: transparent; background: #ffe680; border-radius: 3px; box-shadow: 0 0 0 2px #ffe680; }
+/* Eingabe und Spiegel haben exakt dieselben Maße; der Spiegel zeigt den Text (Markierung fett, bei Monospace
+   gleich breit), die Eingabe darüber ist durchsichtig und zeigt nur den Cursor. */
+#kurz, #kurz-spiegel { box-sizing: border-box; height: var(--kurz-hoehe, 34px);
+  font: 15px ui-monospace, Consolas, monospace; font-size: var(--kurz-schrift, 15px); line-height: calc(var(--kurz-hoehe, 34px) - 2px); padding: 0 8px; border: 1px solid #b8c0cc; border-radius: 6px; letter-spacing: normal; margin: 0; }
+#kurz { position: relative; width: 100%; background: transparent; color: transparent; caret-color: var(--text); }
+#kurz::placeholder { color: #8a93a3; }
+#kurz::selection { background: rgba(31, 95, 214, 0.25); color: transparent; }
+#kurz-spiegel { position: absolute; inset: 0; white-space: pre; overflow: hidden; color: var(--text); border-color: transparent; pointer-events: none; }
+#kurz-spiegel mark { color: inherit; font-weight: 700; background: #ffe680; border-radius: 3px; box-shadow: 0 0 0 2px #ffe680; }
 #kurz-spiegel mark.warnung { background: #ffb3ab; box-shadow: 0 0 0 2px #d62828; }
 #kurz:focus { outline: 2px solid var(--knopf); outline-offset: 0; }
 #kurz-fehler { flex-basis: 100%; margin: 0; color: var(--fehler); font-weight: 600; }
@@ -333,6 +351,26 @@ header.kompakt .konto-knopf { min-width: 46px; }
 .statistik-zurueck { margin-top: 6px; }
 .statistik-zurueck.nachfragen { background: #d9534f; border-color: #b52b27; color: #fff; animation: rueckgaengig-puls 0.8s ease-in-out infinite; }
 [data-thema="dunkel"] .meine-level-name { background: #3a4764; border-color: #4a5674; }
+/* Beim Wischen in den Blöcken (Touch) erscheint ein Bewegungs-Symbol unter dem Finger */
+.bewegen-hinweis { position: fixed; z-index: 30; width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%; pointer-events: none;
+  display: grid; place-items: center; background: rgba(31, 95, 214, 0.85); color: #fff; box-shadow: 0 4px 14px rgba(20, 40, 80, 0.3);
+  opacity: 0; transform: scale(0.6); transition: opacity 0.15s, transform 0.15s; }
+.bewegen-hinweis.sichtbar { opacity: 1; transform: none; }
+.bewegen-hinweis svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+/* Auswahl der Anzahl (Touch): Zahlen zum Antippen und ein Feld mit Zahlentastatur */
+.zahlwahl { position: fixed; z-index: 60; padding: 8px; border-radius: 12px; background: #fff; border: 1px solid #d6dce6; box-shadow: 0 10px 30px rgba(20, 40, 80, 0.25);
+  display: grid; grid-template-columns: repeat(4, 48px); gap: 6px; }
+.zahlwahl button { min-height: 44px; font-size: 18px; font-weight: 700; border-radius: 8px; background: #5ba55b; border-color: #3b7d3b; }
+.zahlwahl .zahl-eingabe { grid-column: 1 / -1; display: flex; gap: 6px; }
+.zahlwahl input { flex: 1; min-width: 0; min-height: 44px; font-size: 18px; text-align: center; border: 1px solid #b9c3d3; border-radius: 8px; }
+.zahlwahl .zahl-ok { background: var(--knopf); border-color: var(--knopf-rand); min-width: 56px; }
+[data-thema="dunkel"] .zahlwahl { background: #2c3750; border-color: #3d4a66; }
+[data-thema="dunkel"] .zahlwahl input { background: #232c40; color: var(--text); border-color: #4a5674; }
+/* Kategorie in der linken Spalte leuchtet auf, wenn beim Scrollen die nächste erreicht wird */
+.blocklyToolboxCategory.erreicht .blocklyToolboxCategoryIcon, .blocklyToolboxCategory.erreicht .categoryBubble { animation: kategorie-erreicht 0.55s ease-out; }
+.blocklyToolboxCategory.erreicht { animation: kategorie-zeile 0.55s ease-out; }
+@keyframes kategorie-erreicht { 0% { transform: scale(1); } 40% { transform: scale(1.45); filter: brightness(1.25) drop-shadow(0 0 6px rgba(255, 255, 255, 0.9)); } 100% { transform: scale(1); } }
+@keyframes kategorie-zeile { 0% { background-color: transparent; } 35% { background-color: rgba(255, 214, 92, 0.45); } 100% { background-color: transparent; } }
 /* Spielfeld sperren */
 .vorrat-box .pfeil:disabled { opacity: 0.35; cursor: not-allowed; filter: grayscale(0.6); transform: none; box-shadow: none; }
 .werkzeuge .sperre { margin-left: auto; }
@@ -432,7 +470,7 @@ header.kompakt .konto-knopf { min-width: 46px; }
   input[type="range"] { height: 32px; }
   .werkzeuge input[type="number"] { min-height: 40px; font-size: 16px; }
   #immer-label { min-height: 44px; }
-  #kurz { min-height: 44px; font-size: 16px; }
+  .kurz-feld { --kurz-hoehe: 44px; --kurz-schrift: 16px; }
   body .vorrat-box .pfeil { min-width: 48px; min-height: 48px; font-size: 18px; }
 }
 @media (max-width: 900px) {
@@ -592,6 +630,7 @@ header.kompakt .konto-knopf { min-width: 46px; }
   20%, 70% { opacity: 1; filter: brightness(2.4) saturate(1.3); transform: scale(1.3); }
   45% { filter: brightness(2.8) saturate(1.4); transform: scale(1.4); }
 }
+#welt .mauer-licht { mix-blend-mode: screen; pointer-events: none; }
 #welt .teil.lit { filter: brightness(1.55) saturate(1.15) drop-shadow(0 0 4px rgba(255, 230, 140, 0.75)); }
 #welt .ziel-gluehen { transform-box: fill-box; transform-origin: center; animation: gluehen 2.2s ease-in-out infinite; }
 @keyframes gluehen { 0%, 100% { opacity: 0.45; transform: scale(0.9); } 50% { opacity: 0.9; transform: scale(1.12); } }
@@ -681,6 +720,14 @@ button:active, .umschalter label:active, .levelkarte:active { transform: scale(0
 
 /* Touch-Geräte (iPad): Werkzeuge und Regler groß genug für den Finger */
 @media (pointer: coarse) {
+  /* Läuft ein Programm, liegen die neuesten Meldungen über den Knöpfen des Spielfelds (sonst außerhalb des Bildes) */
+  #weltbereich { position: relative; }
+  body.programm-laeuft #konsole { position: absolute; top: 8px; left: 12px; right: 12px; z-index: 20; margin: 0; height: auto; max-height: 132px; resize: none;
+    padding: 6px; border-radius: 12px; background: rgba(255, 255, 255, 0.96); box-shadow: 0 6px 20px rgba(20, 40, 80, 0.25); overflow: hidden; }
+  body.programm-laeuft #konsole li:nth-child(n + 4) { display: none; }
+  [data-thema="dunkel"] body.programm-laeuft #konsole { background: rgba(37, 46, 68, 0.96); }
+  /* Blockspalte: Wischen statt Scrollbalken */
+  #programm .blocklyFlyoutScrollbar, #programm .blocklyScrollbarVertical.blocklyFlyoutScrollbar { display: none !important; }
   /* schmale Kategorienspalte mit Kurznamen, damit die Blockspalte mehr Platz hat */
   .blocklyToolbox .blocklyToolboxCategoryLabel[data-kurz] { width: 52px; font-size: 0 !important; }
   .blocklyToolbox .blocklyToolboxCategoryLabel[data-kurz]::after { content: attr(data-kurz); font-size: 11px; }

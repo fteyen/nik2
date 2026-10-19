@@ -122,7 +122,7 @@ export function registriereEigeneAnweisungen(workspace: Blockly.WorkspaceSvg): v
 
 /** Kürzere Texte, damit die Blockauswahl schmal bleibt. Nach Blockly.setLocale aufrufen. */
 export function passeBlockTexteAn(): void {
-  Blockly.Msg["CONTROLS_REPEAT_TITLE"] = "wiederhole %1 mal";
+  Blockly.Msg["CONTROLS_REPEAT_TITLE"] = "wiederhole %1×"; // kurz, damit die Blockspalte schmal bleibt
   Blockly.Msg["CONTROLS_REPEAT_INPUT_DO"] = "";
   Blockly.Msg["PROCEDURES_DEFNORETURN_TITLE"] = "Anweisung";
   Blockly.Msg["PROCEDURES_DEFNORETURN_PROCEDURE"] = "neu";

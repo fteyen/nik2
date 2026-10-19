@@ -60,6 +60,7 @@ function defs(): string {
   const f = farben;
   return `${koerperVerlauf()}
 <radialGradient id="gMuenze" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="${f.muenze[0]}"/><stop offset="1" stop-color="${f.muenze[1]}"/></radialGradient>
+${[[0, 0, 1, 0], [0, 0, 0, 1], [1, 0, 0, 0], [0, 1, 0, 0]].map(([x1, y1, x2, y2], r) => `<linearGradient id="mauerLicht${r}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"><stop offset="0" stop-color="#fff1a8" stop-opacity=".8"/><stop offset=".35" stop-color="#ffe680" stop-opacity=".3"/><stop offset="1" stop-color="#ffe680" stop-opacity="0"/></linearGradient>`).join("")}
 <radialGradient id="gMuenzeGold" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="${GOLD[f.dunkel ? 1 : 0].hi}"/><stop offset="1" stop-color="${GOLD[f.dunkel ? 1 : 0].lo}"/></radialGradient>
 <radialGradient id="gNadel" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ff6b6b"/><stop offset="1" stop-color="#c41e1e"/></radialGradient>
 <radialGradient id="gNadelGruen" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#7be08b"/><stop offset="1" stop-color="#1f8f3a"/></radialGradient>
@@ -727,8 +728,15 @@ export class WeltAnsicht {
     for (let i = 0; i < 2 && feld; i++) {
       feld = nachbar(feld[0], feld[1], w.niki.richtung);
       if (!feld) break;
-      for (const art of ["mauer", "scheibe"]) this.felder.querySelector(`[data-teil="${art}-${feld[0]}-${feld[1]}"]`)?.classList.add("lit");
-      if (w.felder[feld[0]][feld[1]].mauer) break; // hinter einer Mauer bleibt es dunkel
+      this.felder.querySelector(`[data-teil="scheibe-${feld[0]}-${feld[1]}"]`)?.classList.add("lit");
+      if (w.felder[feld[0]][feld[1]].mauer) {
+        // Die Mauer leuchtet auf der Seite, die Niki zugewandt ist, und wird nach hinten dunkler.
+        const nah = i === 0;
+        this.felder.querySelector(`[data-teil="mauer-${feld[0]}-${feld[1]}"]`)?.append(
+          svgTeil(`<rect x="${X(feld[0])}" y="${X(feld[1])}" width="${ZELLE}" height="${ZELLE}" fill="url(#mauerLicht${w.niki.richtung})" opacity="${nah ? 1 : 0.6}" class="mauer-licht"/>`),
+        );
+        break; // hinter einer Mauer bleibt es dunkel
+      }
     }
   }
 

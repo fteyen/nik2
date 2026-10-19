@@ -2,6 +2,11 @@
 
 Buildnummer: yy.name, die Namen gehen alphabetisch von adam bis zoi und beginnen jedes Jahr neu (2026.10.a war der erste Build, also „adam“). Sie steht in der App unter Einstellungen → Info.
 
+## 26.ben
+- Menüs schließen sich gegenseitig; Kurzschrift als ausklappbare Lasche, Markierung genau und fett.
+- iPad: Blockspalte ohne Scrollbalken mit Bewegungs-Symbol, Zahlenauswahl bei „wiederhole“, Meldungen beim Laufen über dem Spielfeld.
+- „wiederhole n×“ kürzer, Kategorie leuchtet beim Scrollen auf, Mauern im Dunkeln von der Lichtseite beleuchtet.
+
 ## 2026.10.a
 - Erste veröffentlichte Fassung von Niki Neo: Blöcke wie im Original, Welt-Dateien austauschbar, AB2–AB4-Level mit Zielen und empfohlenen Bausteinen.
 - Freiwilliger Benutzer mit Statistik, „Meine Level“, eigenen Anweisungen und zuletzt geöffneter Welt; Start sonst mit neuer Welt.

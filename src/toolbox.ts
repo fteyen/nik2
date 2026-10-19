@@ -13,6 +13,22 @@ function betrifftEigeneAnweisung(workspace: Blockly.WorkspaceSvg, e: Blockly.Eve
 }
 
 class NikiToolbox extends ContinuousToolbox {
+  /** Beim Scrollen durch die Blöcke: Wird eine neue Kategorie erreicht, leuchtet sie links kurz auf. */
+  override setSelectedItem(neu: Blockly.ISelectableToolboxItem | null): void {
+    const vorher = this.getSelectedItem();
+    super.setSelectedItem(neu);
+    if (!neu || neu === vorher) return;
+    const div = (neu as unknown as { getDiv?: () => HTMLElement | null }).getDiv?.();
+    if (div) {
+      div.classList.remove("erreicht");
+      void div.offsetWidth;
+      div.classList.add("erreicht");
+      window.setTimeout(() => div.classList.remove("erreicht"), 600);
+    }
+    // Vibration nur, wo der Browser sie anbietet (nicht auf iPad/iPhone)
+    if (vorher && "vibrate" in navigator) navigator.vibrate(12);
+  }
+
   constructor(workspace: Blockly.WorkspaceSvg) {
     super(workspace);
     // Muss vor dem ersten Anzeigen der Blockleiste registriert sein.
