@@ -59,7 +59,7 @@ describe("Interpreter", () => {
 
   it("meldet einen Fehler an der Mauer", () => {
     const w = leereWelt();
-    w.niki.richtung = 1; // Norden, dort ist der Rand
+    w.niki.richtung = 3; // Norden, dort ist der Rand
     expect(() => fuehreAus(programm('<block type="vorwaerts"></block>'), w)).toThrow(NikiFehler);
   });
 
@@ -88,7 +88,7 @@ describe("Interpreter", () => {
   it("dreht links und rechts", () => {
     const w = leereWelt();
     fuehreAus(programm('<block type="drehelinks"><next><block type="drehelinks"><next><block type="dreherechts"></block></next></block></next></block>'), w);
-    expect(w.niki.richtung).toBe(1);
+    expect(w.niki.richtung).toBe(3); // einmal links = Norden
   });
 });
 
@@ -102,7 +102,7 @@ describe("Deaktivierte Bausteine", () => {
           '<next><block type="drehelinks"></block></next></block>',
       );
       fuehreAus(xml, w);
-      expect(w.niki).toMatchObject({ x: 0, richtung: 1 });
+      expect(w.niki).toMatchObject({ x: 0, richtung: 3 });
     }
   });
 });

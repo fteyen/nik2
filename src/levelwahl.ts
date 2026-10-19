@@ -32,7 +32,7 @@ export function vorschauSvg(w: Welt): SVGSVGElement {
     }
   }
   const { x, y, richtung } = w.start;
-  s += `<g transform="translate(${x + 0.5} ${y + 0.5}) rotate(${-90 * richtung})">
+  s += `<g transform="translate(${x + 0.5} ${y + 0.5}) rotate(${90 * richtung})">
     <rect x="-0.4" y="-0.38" width="0.76" height="0.76" rx="0.18" fill="#1f5fd6"/>
     <path d="M0.36 -0.2 L0.55 0 L0.36 0.2 Z" fill="#ffcc00"/></g>`;
   svg.innerHTML = s;

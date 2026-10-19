@@ -20,3 +20,16 @@ describe("Levelliste", () => {
     for (const pfad of pfade) expect(() => leseWeltDatei(readFileSync(`public/levels/${pfad}`, "utf8"))).not.toThrow();
   });
 });
+
+describe("Richtungen wie im Original", () => {
+  it("in AB2/niki10 schaut Niki nach Süden (zur Mauer), links von ihm ist Osten", () => {
+    const { welt } = leseWeltDatei(readFileSync("public/levels/AB2/niki10.xml", "utf8"));
+    welt.niki = { ...welt.start };
+    const { x, y } = welt.niki;
+    const xml = '<xml><block type="programm"><next><block type="drehelinks"><next><block type="vorwaerts"></block></next></block></next></block></xml>';
+    for (const _ of new Interpreter(xml, welt).lauf());
+    expect(welt.start.richtung).toBe(1);
+    expect(welt.felder[x][y + 1].mauer).toBe(true);
+    expect(welt.niki).toMatchObject({ x: x + 1, y, richtung: 0 });
+  });
+});
