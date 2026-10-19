@@ -63,7 +63,8 @@ export function registriereKlappKnopf(): void {
     const init = def.init;
     def.init = function (this: Blockly.Block) {
       init.call(this);
-      if (!this.hasIcon(TYP)) this.addIcon(new KlappKnopf(this));
+      // In der Blockauswahl wäre der Knopf nutzlos und macht sie nur breiter.
+      if (!this.isInFlyout && !this.hasIcon(TYP)) this.addIcon(new KlappKnopf(this));
     };
   }
 }

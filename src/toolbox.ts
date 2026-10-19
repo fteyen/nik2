@@ -1,9 +1,7 @@
-// Durchgehende Blockleiste: alle Kategorien untereinander, getrennt durch eine Linie.
+// Durchgehende Blockleiste: alle Kategorien untereinander, getrennt durch eine farbige Linie.
 import * as Blockly from "blockly";
 import { ContinuousFlyout, ContinuousToolbox, registerContinuousToolbox } from "@blockly/continuous-toolbox";
 import { registriereEigeneAnweisungen, werkzeugkasten } from "./blocks";
-
-const TRENNER = "─".repeat(18);
 
 const DEFINITION = "procedures_defnoreturn";
 
@@ -28,13 +26,12 @@ class NikiToolbox extends ContinuousToolbox {
   protected override convertToolboxItemToFlyoutItems(
     item: Blockly.IToolboxItem,
   ): Blockly.utils.toolbox.FlyoutItemInfoArray {
-    // Das Plugin ruft diese Methode ohne „this“ auf, daher wird die erste Kategorie am Namen erkannt.
-    const inhalt = super.convertToolboxItemToFlyoutItems(item);
-    const erste = item instanceof Blockly.ToolboxCategory && item.getName() === werkzeugkasten.contents[0].name;
-    if (erste || inhalt.length === 0) return inhalt;
+    // Die Überschrift der Kategorie bleibt erhalten, weil das Plugin daran die Sprungziele erkennt.
+    // Sie wird unsichtbar und von NikiFlyout als Trennlinie gezeichnet.
     // "web-class" wertet Blockly aus, die Typdefinition kennt es aber nicht.
-    const trenner = { kind: "LABEL", text: TRENNER, id: undefined, "web-class": "nikiTrenner" };
-    return [trenner as Blockly.utils.toolbox.LabelInfo, ...inhalt];
+    return super.convertToolboxItemToFlyoutItems(item).map((eintrag) =>
+      eintrag.kind === "LABEL" ? ({ ...eintrag, "web-class": "nikiKategorie" } as unknown as Blockly.utils.toolbox.LabelInfo) : eintrag,
+    );
   }
 
   /** Öffnet die Blockleiste wieder, wenn sie nach dem Ziehen eines Blocks geschlossen wurde. */
@@ -50,6 +47,24 @@ class NikiFlyout extends ContinuousFlyout {
   constructor(options: Blockly.Options) {
     super(options);
     this.setRecyclingEnabled(false);
+  }
+
+  /** Zeichnet an jeder (unsichtbaren) Kategorie-Überschrift außer der ersten eine Linie in der Kategoriefarbe. */
+  override show(inhalt: Blockly.utils.toolbox.FlyoutDefinition | string): void {
+    super.show(inhalt);
+    const breite = this.getWidth();
+    for (const eintrag of this.getContents()) {
+      const label = eintrag.getElement();
+      if (!(label instanceof Blockly.FlyoutButton) || !label.isLabel()) continue;
+      const kategorie = werkzeugkasten.contents.find((k) => k.name === label.getButtonText());
+      if (!kategorie || kategorie === werkzeugkasten.contents[0]) continue;
+      const x = label.getPosition().x;
+      Blockly.utils.dom.createSvgElement(
+        "line",
+        { x1: 0, y1: label.height / 2, x2: Math.max(40, breite - 2 * x), y2: label.height / 2, stroke: kategorie.colour, class: "nikiTrennlinie" },
+        label.getSvgRoot(),
+      );
+    }
   }
 }
 

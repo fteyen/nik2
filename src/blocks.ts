@@ -111,8 +111,26 @@ export function registriereEigeneAnweisungen(workspace: Blockly.WorkspaceSvg): v
   workspace.registerToolboxCategoryCallback("NIKI_ANWEISUNGEN", (ws) => {
     const [ohneRueckgabe] = Blockly.Procedures.allProcedures(ws);
     return [
-      block("procedures_defnoreturn", { fields: { NAME: "neue Anweisung" } }),
+      block("procedures_defnoreturn", { fields: { NAME: "neu" } }),
       ...ohneRueckgabe.map(([name]) => block("procedures_callnoreturn", { extraState: { name } })),
     ];
   });
+}
+
+/** Kürzere Texte, damit die Blockauswahl schmal bleibt. Nach Blockly.setLocale aufrufen. */
+export function passeBlockTexteAn(): void {
+  Blockly.Msg["CONTROLS_REPEAT_TITLE"] = "wiederhole %1 mal";
+  Blockly.Msg["CONTROLS_REPEAT_INPUT_DO"] = "";
+  Blockly.Msg["PROCEDURES_DEFNORETURN_TITLE"] = "Anweisung";
+  Blockly.Msg["PROCEDURES_DEFNORETURN_PROCEDURE"] = "neu";
+  // Ohne Kommentar-Symbol am Definieren-Block.
+  Blockly.Msg["PROCEDURES_DEFNORETURN_COMMENT"] = "";
+
+  // Niki-Anweisungen haben keine Parameter, daher ohne Zahnrad zum Hinzufügen.
+  const def = Blockly.Blocks["procedures_defnoreturn"];
+  const init = def.init;
+  def.init = function (this: Blockly.Block) {
+    init.call(this);
+    if (this.hasIcon(Blockly.icons.IconType.MUTATOR)) this.removeIcon(Blockly.icons.IconType.MUTATOR);
+  };
 }
