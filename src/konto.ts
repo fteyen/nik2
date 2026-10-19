@@ -8,9 +8,16 @@ export interface Statistik {
   zahnraeder: number;
   meter: number;
 }
+export interface ZuletztWelt {
+  name: string;
+  pfad: string;
+  inhalt: string;
+}
 export interface Konto {
   name: string;
   vorname: string;
+  /** zuletzt geöffnete Welt mit ihrem letzten Stand */
+  zuletzt: ZuletztWelt | null;
   statistik: Statistik;
   anweisungen: Record<string, string>;
 }
@@ -81,6 +88,14 @@ let serverVerfuegbar = false;
 /** Zuwachs der Statistik, der noch nicht auf dem Server ist. */
 let ausstehend: Statistik = { ...LEER, level: [] };
 let anweisungenGeaendert = false;
+let zuletztNeu: ZuletztWelt | null = null;
+
+/** Merkt sich die aktuelle Welt als zuletzt geöffnete (nur angemeldet; wird mit dem nächsten Speichern übertragen). */
+export function setzeZuletzt(z: ZuletztWelt): void {
+  if (!konto) return;
+  konto.zuletzt = z;
+  zuletztNeu = z;
+}
 let beimAbmelden: (() => void) | null = null;
 
 export const angemeldet = () => konto;
@@ -109,7 +124,9 @@ export async function pruefeServer(): Promise<Konto | null> {
 function alsKonto(a: Record<string, unknown>): Konto {
   const s = (a.statistik ?? {}) as Partial<Statistik>;
   const anweisungen = a.anweisungen && typeof a.anweisungen === "object" && !Array.isArray(a.anweisungen) ? (a.anweisungen as Record<string, string>) : {};
-  return { name: String(a.name), vorname: String(a.vorname), statistik: { ...LEER, ...s, level: s.level ?? [] }, anweisungen };
+  const z = a.zuletzt as Partial<ZuletztWelt> | null | undefined;
+  const zuletzt = z && typeof z.inhalt === "string" ? { name: String(z.name ?? "welt.xml"), pfad: String(z.pfad ?? ""), inhalt: z.inhalt } : null;
+  return { name: String(a.name), vorname: String(a.vorname), zuletzt, statistik: { ...LEER, ...s, level: s.level ?? [] }, anweisungen };
 }
 
 // ---------- Sperre pro Gerät ----------
@@ -153,6 +170,7 @@ export async function anlegen(vorname: string): Promise<Ergebnis> {
 
 export async function abmelden(): Promise<void> {
   await sende().catch(() => undefined);
+  zuletztNeu = null;
   konto = null;
   await rufe("abmelden").catch(() => undefined);
 }
@@ -213,19 +231,26 @@ export async function statistikZuruecksetzen(): Promise<void> {
 export async function sende(beimVerlassen = false): Promise<void> {
   if (!konto) return;
   const zuwachs = ausstehend;
-  const etwas = ZAEHLER.some((f) => zuwachs[f] > 0) || zuwachs.level.length > 0 || anweisungenGeaendert;
+  const etwas = ZAEHLER.some((f) => zuwachs[f] > 0) || zuwachs.level.length > 0 || anweisungenGeaendert || zuletztNeu;
   if (!etwas) return;
   ausstehend = { ...LEER, level: [] };
   const mitAnweisungen = anweisungenGeaendert;
   anweisungenGeaendert = false;
+  const zuletzt = zuletztNeu;
+  zuletztNeu = null;
   try {
-    const a = await rufe("speichern", { statistik: zuwachs, ...(mitAnweisungen ? { anweisungen: konto.anweisungen } : {}) }, beimVerlassen);
+    const a = await rufe(
+      "speichern",
+      { statistik: zuwachs, ...(mitAnweisungen ? { anweisungen: konto.anweisungen } : {}), ...(zuletzt ? { zuletzt } : {}) },
+      beimVerlassen,
+    );
     if (a.ok !== true) throw new ServerFehler(String(a.fehler));
   } catch (e) {
     // Später noch einmal versuchen
     for (const f of ZAEHLER) ausstehend[f] += zuwachs[f];
     ausstehend.level.push(...zuwachs.level);
     anweisungenGeaendert ||= mitAnweisungen;
+    zuletztNeu ??= zuletzt;
     throw e;
   }
 }

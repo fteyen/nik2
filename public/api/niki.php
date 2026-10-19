@@ -84,6 +84,14 @@ switch ($aktion) {
         }
         $pdo->prepare('UPDATE niki_benutzer SET statistik = ?, anweisungen = ? WHERE id = ?')
             ->execute([json_encode($statistik, JSON_UNESCAPED_UNICODE), $anweisungen, $b['id']]);
+        // zuletzt geöffnete Welt (mit aktuellem Stand), damit sie beim nächsten Start wieder da ist
+        $z = $a['zuletzt'] ?? null;
+        if (is_array($z) && is_string($z['inhalt'] ?? null) && strlen($z['inhalt']) <= MAX_GROESSE && str_contains($z['inhalt'], '</xml>')) {
+            $pdo->prepare('DELETE FROM niki_zuletzt WHERE benutzer_id = ?')->execute([$b['id']]);
+            $pdo->prepare('INSERT INTO niki_zuletzt (benutzer_id, name, pfad, inhalt, geaendert) VALUES (?, ?, ?, ?, ?)')->execute([
+                $b['id'], mb_substr((string) ($z['name'] ?? 'welt.xml'), 0, 120, 'UTF-8'), mb_substr((string) ($z['pfad'] ?? ''), 0, 120, 'UTF-8'), $z['inhalt'], time(),
+            ]);
+        }
         antworte(['ok' => true, 'statistik' => $statistik]);
     }
 
@@ -155,7 +163,10 @@ switch ($aktion) {
 /** Was die App nach dem Anmelden braucht. */
 function daten(array $b): array
 {
+    $s = db()->prepare('SELECT name, pfad, inhalt FROM niki_zuletzt WHERE benutzer_id = ?');
+    $s->execute([$b['id']]);
     return [
+        'zuletzt' => $s->fetch() ?: null,
         'name' => $b['name'],
         'vorname' => $b['vorname'],
         'statistik' => leseStatistik($b['statistik']),
@@ -167,5 +178,6 @@ function loescheBenutzer(int $id): void
 {
     $pdo = db();
     $pdo->prepare('DELETE FROM niki_level WHERE benutzer_id = ?')->execute([$id]);
+    $pdo->prepare('DELETE FROM niki_zuletzt WHERE benutzer_id = ?')->execute([$id]);
     $pdo->prepare('DELETE FROM niki_benutzer WHERE id = ?')->execute([$id]);
 }

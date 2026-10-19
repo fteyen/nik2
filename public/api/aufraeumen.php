@@ -17,6 +17,7 @@ $s->execute([$grenze]);
 $ids = $s->fetchAll(PDO::FETCH_COLUMN);
 foreach ($ids as $id) {
     $pdo->prepare('DELETE FROM niki_level WHERE benutzer_id = ?')->execute([$id]);
+    $pdo->prepare('DELETE FROM niki_zuletzt WHERE benutzer_id = ?')->execute([$id]);
     $pdo->prepare('DELETE FROM niki_benutzer WHERE id = ?')->execute([$id]);
 }
 // Sperren und gehashte IP-Zähler sind nach einer Stunde nicht mehr nötig.

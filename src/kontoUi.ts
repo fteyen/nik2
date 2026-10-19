@@ -20,6 +20,9 @@ export interface KontoUmgebung {
   /** Farben der gewählten Figur: [hell, dunkel, Linie] */
   figurFarben(): [string, string, string];
   zeigeDatenschutz(): void;
+  /** Ist die Welt noch die unveränderte neue Welt vom Start? Dann darf die zuletzt geöffnete sie ersetzen. */
+  istUnberuehrt(): boolean;
+  oeffneZuletzt(z: konto.ZuletztWelt): void;
 }
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -231,6 +234,8 @@ export function richteKontoEin(u: KontoUmgebung): void {
       u.tauscheAnweisungen();
       zeigeZeilen();
       u.begruesse(konto.begruessung(k, vorher));
+      // Die zuletzt geöffnete Welt kommt wieder, solange hier noch nichts verändert wurde.
+      if (k.zuletzt && u.istUnberuehrt()) u.oeffneZuletzt(k.zuletzt);
     };
     const lokal = konto.lokaleDaten();
     if (!lokal.level && !lokal.anweisungen && !lokal.statistik) return fertig();
@@ -492,6 +497,7 @@ export function richteKontoEin(u: KontoUmgebung): void {
     if (k) {
       u.tauscheAnweisungen();
       u.melde(`Angemeldet als ${k.name}.`, "info");
+      if (k.zuletzt && u.istUnberuehrt()) u.oeffneZuletzt(k.zuletzt);
     }
   });
 }
