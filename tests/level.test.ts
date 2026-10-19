@@ -16,7 +16,7 @@ describe("Levelliste", () => {
   it("alle Level aus index.json lassen sich lesen", () => {
     const index = JSON.parse(readFileSync("public/levels/index.json", "utf8"));
     const pfade: string[] = index.gruppen.flatMap((g: { levels: { pfad: string }[] }) => g.levels.map((l) => l.pfad));
-    expect(pfade.length).toBe(47);
+    expect(pfade.length).toBe(48);
     for (const pfad of pfade) expect(() => leseWeltDatei(readFileSync(`public/levels/${pfad}`, "utf8"))).not.toThrow();
   });
 });
@@ -31,5 +31,16 @@ describe("Richtungen wie im Original", () => {
     expect(welt.start.richtung).toBe(1);
     expect(welt.felder[x][y + 1].mauer).toBe(true);
     expect(welt.niki).toMatchObject({ x: x + 1, y, richtung: 0 });
+  });
+});
+
+describe("Spielwiese mit Wiederholschleifen", () => {
+  it("löst die Spielwiese und nutzt solange-Schleifen", () => {
+    const text = readFileSync("public/levels/Spielwiese-Schleife.xml", "utf8");
+    const { programmXml, welt } = leseWeltDatei(text);
+    expect(programmXml).toContain('type="schleife"');
+    for (const _ of new Interpreter(programmXml, welt).lauf());
+    expect(welt.felder.flat().every((f) => f.scheiben === 0)).toBe(true);
+    expect(welt.felder[welt.niki.x][welt.niki.y].ziel).toBe(true);
   });
 });

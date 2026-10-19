@@ -13,7 +13,8 @@ function titel(datei) {
     .replace(/^A_(\d+)_/, "A$1 ")
     .replace(/^niki(\d+)$/i, "Niki $1")
     .replace(/[_-]+/g, " ")
-    .replace(/ Loesung$/, " (Lösung)");
+    .replace(/ Loesung$/, " (Lösung)")
+    .replace(/ Schleife$/, " (Lösung mit Schleifen)");
 }
 
 function levels(ordner) {
