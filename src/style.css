@@ -351,11 +351,12 @@ header.kompakt .konto-knopf { min-width: 46px; }
 [data-thema="dunkel"] #figur-name { color: #b4bfd4; }
 /* Öffnen-Menü */
 .menue { position: relative; }
-#oeffnen-menue { position: absolute; top: calc(100% + 4px); left: 0; z-index: 50; display: flex; flex-direction: column; gap: 2px; padding: 6px;
+#oeffnen-menue, #sichern-menue { position: absolute; top: calc(100% + 4px); left: 0; z-index: 50; display: flex; flex-direction: column; gap: 2px; padding: 6px;
   background: #fff; border: 1px solid #d6dce6; border-radius: 10px; box-shadow: 0 8px 24px rgba(20, 40, 80, 0.15); min-width: 200px; }
-#oeffnen-menue[hidden] { display: none; }
-#oeffnen-menue button { background: transparent; color: var(--text); border: 0; text-align: left; padding: 8px 12px; }
-#oeffnen-menue button:hover, #oeffnen-menue button:focus-visible { background: #eaf2fb; }
+#oeffnen-menue[hidden], #sichern-menue[hidden] { display: none; }
+#oeffnen-menue button, #sichern-menue button { background: transparent; color: var(--text); border: 0; text-align: left; padding: 8px 12px; }
+#oeffnen-menue button:hover, #oeffnen-menue button:focus-visible, #sichern-menue button:hover, #sichern-menue button:focus-visible { background: #eaf2fb; }
+#sichern-menue button:disabled { opacity: 0.45; cursor: not-allowed; background: transparent; }
 
 /* Figurenwahl */
 #figurwahl { width: min(720px, calc(100vw - 32px)); max-height: calc(100vh - 48px); padding: 0; border: 0; border-radius: 16px; box-shadow: 0 20px 60px rgba(20, 40, 80, 0.3); overflow: hidden; }
@@ -634,8 +635,8 @@ header.kompakt .konto-knopf { min-width: 46px; }
 [data-thema="dunkel"] #konsole li.fehler { background: #43262e; border-left-color: #ff8a80; color: #ffb3ab; }
 [data-thema="dunkel"] #konsole li.statistik { background: #24344f; border-left-color: #7fb0ff; color: #bcd6ff; }
 [data-thema="dunkel"] #konsole li.begruessung { background: #3f3524; border-left-color: #f0ad4e; color: #ffd38a; }
-[data-thema="dunkel"] #oeffnen-menue, [data-thema="dunkel"] #levelwahl { background: #2c3750; color: var(--text); border-color: #3d4a66; }
-[data-thema="dunkel"] #oeffnen-menue button:hover { background: #3a4764; }
+[data-thema="dunkel"] #oeffnen-menue, [data-thema="dunkel"] #sichern-menue, [data-thema="dunkel"] #levelwahl { background: #2c3750; color: var(--text); border-color: #3d4a66; }
+[data-thema="dunkel"] #oeffnen-menue button:hover, [data-thema="dunkel"] #sichern-menue button:hover { background: #3a4764; }
 [data-thema="dunkel"] .levelkopf { border-bottom-color: #3d4a66; }
 [data-thema="dunkel"] .reiter button { background: #3a4764; color: var(--text); }
 [data-thema="dunkel"] .reiter button[aria-selected="true"] { background: var(--knopf); }

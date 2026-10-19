@@ -385,19 +385,6 @@ export function richteKontoEin(u: KontoUmgebung): void {
   function zeigeSichern(): void {
     const { name } = u.aktuellerStand();
     const k = konto.angemeldet();
-    const datei = el("button", { type: "button", klasse: "konto-zweit" }, "💾 Als Datei herunterladen");
-    datei.addEventListener("click", () => {
-      dialog.close();
-      u.herunterladen();
-    });
-    const n = u.anzahlAnweisungen();
-    const anweisungen = el("button", { type: "button", klasse: "konto-zweit" }, n ? `🧩 ${n === 1 ? "Eigene Anweisung" : `${n} eigene Anweisungen`} als Datei sichern` : "🧩 Eigene Anweisungen als Datei sichern");
-    anweisungen.disabled = !n;
-    if (!n) anweisungen.title = "Es gibt noch keine eigene Anweisung.";
-    anweisungen.addEventListener("click", () => {
-      dialog.close();
-      u.sichereAnweisungen();
-    });
     const feld = el("input", { type: "text", value: name.replace(/\.xml$/i, ""), maxLength: 80, klasse: "konto-eingabe" });
     const meldung = el("p", { klasse: "konto-meldung" });
     const knopf = el("button", { type: "submit", klasse: "konto-haupt" }, "In Meine Level speichern");
@@ -439,9 +426,35 @@ export function richteKontoEin(u: KontoUmgebung): void {
         meldung.textContent = `${fehlerText(fehler)} Lade das Level zur Sicherheit als Datei herunter.`;
       }
     });
-    zeige("Sichern", datei, anweisungen, el("hr"), form);
+    zeige(k ? "Eigenes Level online speichern" : "Eigenes Level speichern", form);
   }
-  $("sichern").addEventListener("click", zeigeSichern);
+
+  // „Sichern“ ist ein Aufklappmenü wie „Öffnen“
+  const sichernKnopf = $<HTMLButtonElement>("sichern");
+  const sichernMenue = $("sichern-menue");
+  const zeigeSichernMenue = (offen: boolean) => {
+    if (offen) {
+      const n = u.anzahlAnweisungen();
+      const anw = $<HTMLButtonElement>("sichern-anweisungen");
+      anw.disabled = !n;
+      anw.textContent = n > 1 ? `${n} eigene Anweisungen als Datei herunterladen` : "Eigene Anweisung als Datei herunterladen";
+      anw.title = n ? "" : "Es gibt noch keine eigene Anweisung.";
+      $("sichern-online").textContent = konto.angemeldet() ? "Eigenes Level online speichern …" : "Eigenes Level speichern (nur auf diesem Gerät) …";
+    }
+    sichernMenue.hidden = !offen;
+    sichernKnopf.setAttribute("aria-expanded", String(offen));
+  };
+  sichernKnopf.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const oeffnen = sichernMenue.hidden;
+    document.body.click(); // andere Menüs schließen
+    zeigeSichernMenue(oeffnen);
+  });
+  document.addEventListener("click", () => zeigeSichernMenue(false));
+  document.addEventListener("keydown", (e) => e.key === "Escape" && zeigeSichernMenue(false));
+  $("sichern-datei").addEventListener("click", () => u.herunterladen());
+  $("sichern-anweisungen").addEventListener("click", () => u.sichereAnweisungen());
+  $("sichern-online").addEventListener("click", zeigeSichern);
 
   // Beim Start: Server prüfen, ggf. noch angemeldet (Sitzung)
   zeigeZeilen();
