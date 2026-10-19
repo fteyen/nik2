@@ -630,9 +630,10 @@ export class WeltAnsicht {
     let s = "";
     for (const [schluessel, n] of this.spurZaehler) {
       const [[ax, ay], [bx, by]] = schluessel.split("|").map((t) => t.split(",").map((z) => X(Number(z)) + ZELLE / 2));
-      const breite = 3 + 2.4 * (n - 1);
-      const abstand = 7 + 2 * (n - 1);
-      const deckkraft = Math.min(1, 0.45 + 0.2 * (n - 1));
+      const stufe = Math.min(n, 3) - 1; // höchstens 3 Stufen, egal wie oft Niki den Weg fährt
+      const breite = 3 + 2.4 * stufe;
+      const abstand = 7 + 2 * stufe;
+      const deckkraft = Math.min(1, 0.45 + 0.2 * stufe);
       s += `<path d="M${ax} ${ay} L${bx} ${by}" style="stroke-width:${breite};stroke-dasharray:0.1 ${abstand};opacity:${deckkraft}"/>`;
     }
     this.spur.innerHTML = s;

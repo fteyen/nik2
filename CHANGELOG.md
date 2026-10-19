@@ -7,6 +7,7 @@ Buildnummer: yy.name, die Namen gehen alphabetisch von adam bis zoi und beginnen
 - Größen-Umschalter mit Fenster-Symbolen und zweizeiligem Hinweis.
 - Drei neue Beispiel-Level: Zeit-Tunnel Knick, Zickzack und Haken.
 - Nachgebessert: Leertaste sammelt im Zeitspiel ein, Tastenbelegung in der Konsole.
+- Nachgebessert: Zeit als s,SSS mit km/h, „Geschafft“ nur einmal, Fahrspur höchstens 3 Stufen, größere Kurzschrift-Lasche mit Hinweis.
 
 ## 26.ben
 - Menüs schließen sich gegenseitig; Kurzschrift als ausklappbare Lasche, Markierung genau und fett.
