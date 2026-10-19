@@ -33,7 +33,7 @@ Die App ist statisch, dazu kommt ein kleiner PHP-Teil in `api/` für die freiwil
 1. Lokal bauen: `npm run build`. Der Ordner `dist/` enthält die App und `dist/api/`.
 2. In der Verwaltung des Webhostings prüfen, dass PHP 8.2 oder neuer eingestellt ist.
 3. Den Inhalt von `dist/` per FTP in das Verzeichnis der Domain hochladen.
-4. Auf dem Server `api/config.example.php` als `api/config.php` kopieren und dort das
+4. Auf dem Server `api/config-example.php` als `api/config.php` kopieren und dort das
    Datenbank-Passwort und eine lange zufällige Zeichenkette bei `salz` eintragen.
    `config.php` gehört nicht ins Git und ist per `api/.htaccess` vor Abruf geschützt.
 5. Die Tabellen (`niki_benutzer`, `niki_level`, `niki_sperre`) legt der Server beim ersten Aufruf selbst an.
