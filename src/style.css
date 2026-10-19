@@ -285,3 +285,63 @@ body.ohne-spielfeld #weltbereich { width: max-content; max-width: 340px; }
 /* Schmale Kategorienliste: kleine Schrift, lange Namen umbrechen */
 .blocklyToolbox .blocklyToolboxCategoryLabel { font-size: 12px; white-space: normal; width: 96px; line-height: 1.2; text-align: center; hyphens: auto; }
 .blocklyToolbox { overflow-x: hidden; }
+
+/* ---------- Scheinwerfer, Abschlussbild ---------- */
+#welt .scheinwerfer { display: none; mix-blend-mode: screen; pointer-events: none; animation: flackern 3s ease-in-out infinite; }
+#welt.dunkel .scheinwerfer { display: inline; }
+@keyframes flackern { 0%, 100% { opacity: 0.85; } 50% { opacity: 1; } }
+#welt .teil.lit { filter: brightness(1.55) saturate(1.15) drop-shadow(0 0 4px rgba(255, 230, 140, 0.75)); }
+#welt .ziel-gluehen { transform-box: fill-box; transform-origin: center; animation: gluehen 2.2s ease-in-out infinite; }
+@keyframes gluehen { 0%, 100% { opacity: 0.45; transform: scale(0.9); } 50% { opacity: 0.9; transform: scale(1.12); } }
+#welt .geschafft { font: 800 56px sans-serif; text-anchor: middle; fill: #8b1a1a; stroke: #fff; stroke-width: 8; paint-order: stroke;
+  transform-box: fill-box; transform-origin: center; animation: geschafft 3.2s ease-out forwards; pointer-events: none; }
+#welt.dunkel .geschafft { fill: #ffd84d; stroke: #232c40; }
+@keyframes geschafft {
+  0% { opacity: 0; transform: scale(0.4); }
+  12% { opacity: 1; transform: scale(1.15); }
+  20% { transform: scale(1); }
+  80% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-10px); }
+}
+#welt .konfetti { transform: var(--start); animation: konfetti 2s cubic-bezier(.2, .7, .4, 1) forwards; pointer-events: none; }
+@keyframes konfetti {
+  0% { opacity: 1; transform: var(--start) scale(0.5); }
+  100% { opacity: 0; transform: var(--start) translate(var(--dx), var(--dy)) rotate(var(--dreh)); }
+}
+
+/* ---------- Dunkler Modus: mittleres Blaugrau, kein Schwarz ---------- */
+:root[data-thema="dunkel"] {
+  color-scheme: dark;
+  --hintergrund: #232c40;
+  --text: #eef2fa;
+  --feld: #323f5c;
+  --gitter: #56658a;
+  --rand: #a32b2b;
+  --fehler: #ff8a80;
+  --knopf: #3d6fb8;
+  --knopf-rand: #2b5390;
+  --knopf-aktiv: #335f9f;
+}
+[data-thema="dunkel"] header { border-bottom-color: #3d4a66; }
+[data-thema="dunkel"] #welt .rahmen-innen { stroke: #c4504f; }
+[data-thema="dunkel"] .kurzschrift { background: #2c3750; border-top-color: #3d4a66; }
+[data-thema="dunkel"] #kurz, [data-thema="dunkel"] input[type="number"] { background: #232c40; color: var(--text); border-color: #56658a; }
+[data-thema="dunkel"] .umschalter label { background: #2c3750; color: #b4bfd4; }
+[data-thema="dunkel"] .umschalter label:has(input:checked) { background: var(--knopf); color: #fff; }
+[data-thema="dunkel"] #immer-label { border-bottom-color: #3d4a66; color: var(--text); }
+[data-thema="dunkel"] .blocklyToolboxCategoryLabel { color: #eef2fa; }
+[data-thema="dunkel"] #konsole li { background: #2c3750; border-left-color: #56658a; color: #d6deec; }
+[data-thema="dunkel"] #konsole li.erfolg { background: #233d33; border-left-color: #4caf6a; color: #9be3b0; }
+[data-thema="dunkel"] #konsole li.fehler { background: #43262e; border-left-color: #ff8a80; color: #ffb3ab; }
+[data-thema="dunkel"] #konsole li.statistik { background: #24344f; border-left-color: #7fb0ff; color: #bcd6ff; }
+[data-thema="dunkel"] #konsole li.begruessung { background: #3f3524; border-left-color: #f0ad4e; color: #ffd38a; }
+[data-thema="dunkel"] #oeffnen-menue, [data-thema="dunkel"] #levelwahl { background: #2c3750; color: var(--text); border-color: #3d4a66; }
+[data-thema="dunkel"] #oeffnen-menue button:hover { background: #3a4764; }
+[data-thema="dunkel"] .levelkopf { border-bottom-color: #3d4a66; }
+[data-thema="dunkel"] .reiter button { background: #3a4764; color: var(--text); }
+[data-thema="dunkel"] .reiter button[aria-selected="true"] { background: var(--knopf); }
+[data-thema="dunkel"] .levelkarte { background: #232c40; color: var(--text); border-color: #3d4a66; }
+[data-thema="dunkel"] .levelkarte:hover { background: #2f3b56; }
+[data-thema="dunkel"] .levelkopf .schliessen { color: var(--text); }
+.thema { background: #4a5670; border-color: #3a4560; }
+[data-thema="dunkel"] .thema { background: #f0c75e; border-color: #c9a03b; color: #232c40; }

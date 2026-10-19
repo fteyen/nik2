@@ -59,6 +59,34 @@ const gemerkt = lies("niki.spielfeld");
 zeigeSpielfeld(gemerkt === "klein" || gemerkt === "aus" ? gemerkt : "normal");
 for (const feld of spielfeldWahl) feld.addEventListener("change", () => zeigeSpielfeld(feld.value as Spielfeld));
 
+// Hell / dunkel; die Wahl bleibt im Browser gespeichert.
+const themaKnopf = $<HTMLButtonElement>("thema");
+const blocklyDunkel = Blockly.Theme.defineTheme("nikiDunkel", {
+  name: "nikiDunkel",
+  base: Blockly.Themes.Classic,
+  componentStyles: {
+    workspaceBackgroundColour: "#2c3750",
+    toolboxBackgroundColour: "#232c40",
+    toolboxForegroundColour: "#eef2fa",
+    flyoutBackgroundColour: "#323f5c",
+    flyoutForegroundColour: "#eef2fa",
+    flyoutOpacity: 1,
+    scrollbarColour: "#56658a",
+    insertionMarkerColour: "#ffffff",
+    cursorColour: "#d0d0d0",
+  },
+});
+function setzeThema(dunkel: boolean): void {
+  document.documentElement.dataset.thema = dunkel ? "dunkel" : "hell";
+  themaKnopf.textContent = dunkel ? "☀ Hell" : "☾ Dunkel";
+  themaKnopf.setAttribute("aria-pressed", String(dunkel));
+  ansicht.setzeThema(dunkel);
+  workspace.setTheme(dunkel ? blocklyDunkel : Blockly.Themes.Classic);
+  merke("niki.thema", dunkel ? "dunkel" : "hell");
+}
+themaKnopf.addEventListener("click", () => setzeThema(document.documentElement.dataset.thema !== "dunkel"));
+setzeThema(lies("niki.thema") === "dunkel");
+
 const toeneFeld = $<HTMLInputElement>("toene");
 toeneFeld.checked = lies("niki.toene") !== "aus";
 setzeToene(toeneFeld.checked);
@@ -219,7 +247,7 @@ function meldeSchritt(typ: string | undefined): void {
   if (typ === "nimmauf") {
     aufgesammelt++;
     ansicht.aufnehmen(x, y);
-    tonAufnehmen();
+    tonAufnehmen(aufgesammelt);
     melde(`Münze aufgesammelt (Vorrat: ${vorrat}).`, "erfolg");
     if (restScheiben() === 0) melde("Alle Münzen eingesammelt!", "erfolg");
   } else if (typ === "legeab") {
