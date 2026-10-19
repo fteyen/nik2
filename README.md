@@ -22,5 +22,5 @@ npm run build   # statische Dateien in dist/
 
 ## Offen
 
-- `richtung` zählt wie im Original im Uhrzeigersinn: 0 Osten, 1 Süden, 2 Westen, 3 Norden (geprüft an AB2/niki10.xml).
+- `richtung` zählt wie im Original im Uhrzeigersinn: 0 Osten, 1 Süden, 2 Westen, 3 Norden (alle vier Richtungen mit dem Original abgeglichen).
 - Bibliothek eigener Anweisungen, Speichern im Browser, PWA/Offline.
