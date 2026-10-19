@@ -320,12 +320,89 @@ function zeichne(animiert = false): void {
   zeigeVorrat();
 }
 
-function ladeProgramm(xml: string): void {
+/** mitBibliothek: gemerkte eigene Anweisungen, die im Programm fehlen, wieder einfügen (beim Öffnen von Leveln). */
+function ladeProgramm(xml: string, mitBibliothek = true): void {
   workspace.clear();
   Blockly.Xml.domToWorkspace(Blockly.utils.xml.textToDom(xml), workspace);
+  if (mitBibliothek) fuegeAnweisungenEin(Object.values(gemerkteAnweisungen()), false);
   kurzGeaendert = false;
   zeigeKurzschrift();
 }
+
+// Eigene Anweisungen bleiben gespeichert (im Browser) und kommen in jedes geöffnete Level mit.
+// Der Speicher spiegelt die Anweisungen im Arbeitsbereich: Löschen oder Umbenennen wirkt sich also aus.
+const ANWEISUNGEN_SCHLUESSEL = "niki.anweisungen";
+function gemerkteAnweisungen(): Record<string, string> {
+  try {
+    return JSON.parse(lies(ANWEISUNGEN_SCHLUESSEL) ?? "{}") as Record<string, string>;
+  } catch {
+    return {};
+  }
+}
+function definitionen(): Blockly.BlockSvg[] {
+  return workspace.getTopBlocks(true).filter((b) => b.type === "procedures_defnoreturn");
+}
+function merkeAnweisungen(): void {
+  const alle: Record<string, string> = {};
+  for (const b of definitionen()) alle[b.getFieldValue("NAME")] = Blockly.Xml.domToText(Blockly.Xml.blockToDom(b, true));
+  merke(ANWEISUNGEN_SCHLUESSEL, JSON.stringify(alle));
+}
+/** Fügt Definitionen (Block-XML) ein; ersetzen: gleichnamige vorhandene Anweisungen werden ersetzt, sonst übersprungen. */
+function fuegeAnweisungenEin(xmls: string[], ersetzen: boolean): number {
+  let anzahl = 0;
+  let y = 20;
+  const rechts = Math.max(260, ...workspace.getTopBlocks(false).map((b) => b.getRelativeToSurfaceXY().x + b.getHeightWidth().width + 40));
+  for (const xml of xmls) {
+    let dom: Element;
+    try {
+      dom = Blockly.utils.xml.textToDom(xml);
+    } catch {
+      continue;
+    }
+    const name = dom.querySelector('field[name="NAME"]')?.textContent ?? "";
+    const vorhanden = definitionen().find((b) => b.getFieldValue("NAME") === name);
+    if (vorhanden && !ersetzen) continue;
+    vorhanden?.dispose(false);
+    const block = Blockly.Xml.domToBlock(dom, workspace) as Blockly.BlockSvg;
+    block.moveTo(new Blockly.utils.Coordinate(rechts, y));
+    y += block.getHeightWidth().height + 30;
+    anzahl++;
+  }
+  return anzahl;
+}
+workspace.addChangeListener((e) => {
+  if (!e.isUiEvent) merkeAnweisungen();
+});
+workspace.registerButtonCallback("ANWEISUNGEN_SICHERN", () => {
+  const defs = definitionen();
+  const xml = `<xml xmlns="https://developers.google.com/blockly/xml">${defs.map((b) => Blockly.Xml.domToText(Blockly.Xml.blockToDom(b, true))).join("")}</xml>`;
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([xml], { type: "text/xml" }));
+  a.download = "eigene-anweisungen.xml";
+  a.click();
+  URL.revokeObjectURL(a.href);
+  melde(`${defs.length === 1 ? "1 eigene Anweisung" : `${defs.length} eigene Anweisungen`} als Datei gesichert.`, "erfolg");
+});
+const anweisungenDatei = document.createElement("input");
+anweisungenDatei.type = "file";
+anweisungenDatei.accept = ".xml,text/xml";
+anweisungenDatei.addEventListener("change", async () => {
+  const datei = anweisungenDatei.files?.[0];
+  anweisungenDatei.value = "";
+  if (!datei) return;
+  // Auch eine Welt-Datei geht: dann zählt nur ihr Programmteil.
+  const text = await datei.text();
+  const ende = text.lastIndexOf("</xml>");
+  try {
+    const dom = Blockly.utils.xml.textToDom(ende >= 0 ? text.slice(0, ende + 6) : text);
+    const defs = [...dom.children].filter((k) => k.tagName === "block" && k.getAttribute("type") === "procedures_defnoreturn");
+    const n = fuegeAnweisungenEin(defs.map((d) => new XMLSerializer().serializeToString(d)), true);
+    melde(n ? `${n === 1 ? "1 eigene Anweisung" : `${n} eigene Anweisungen`} aus „${datei.name}“ geladen.` : `In „${datei.name}“ ist keine eigene Anweisung.`, n ? "erfolg" : "fehler");
+  } catch {
+    melde(`„${datei.name}“ kann nicht gelesen werden.`, "fehler");
+  }
+});
+workspace.registerButtonCallback("ANWEISUNGEN_LADEN", () => anweisungenDatei.click());
 
 function programmXml(): string {
   return Blockly.Xml.domToPrettyText(Blockly.Xml.workspaceToDom(workspace));
@@ -1146,7 +1223,7 @@ function uebernimmKurzschrift(): void {
   try {
     const xml = vonKurzschrift(kurzFeld.value);
     stoppe();
-    ladeProgramm(xml);
+    ladeProgramm(xml, false); // die Kurzschrift enthält die eigenen Anweisungen schon
     melde("Kurzschrift in Blöcke umgewandelt.");
   } catch (e) {
     if (!(e instanceof KurzschriftFehler)) throw e;
