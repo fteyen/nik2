@@ -1,3 +1,5 @@
+// Schrift lokal mitgeliefert (kein Abruf bei Google Fonts)
+import "@fontsource/atkinson-hyperlegible/700.css";
 import * as Blockly from "blockly";
 import * as De from "blockly/msg/de";
 import { definiereBloecke, passeBlockTexteAn, werkzeugkasten } from "./blocks";
@@ -112,6 +114,7 @@ registriereToolbox();
 const workspace = Blockly.inject($("programm"), {
   toolbox: werkzeugkasten,
   plugins: toolboxPlugins,
+  media: `${import.meta.env.BASE_URL}blockly-media/`, // lokal statt von static.blockly.com
   trashcan: true,
   // Vier Zoomstufen (80 %, 100 %, 125 %, 156 %), gilt auch für Zwei-Finger-Zoom auf dem iPad.
   zoom: { controls: true, wheel: false, pinch: true, startScale: 1, minScale: 0.8, maxScale: 1.5625, scaleSpeed: 1.25 },
