@@ -49,6 +49,11 @@ class NikiFlyout extends ContinuousFlyout {
     this.setRecyclingEnabled(false);
   }
 
+  /** Die Blockauswahl zoomt nicht mit der Programmfläche mit, damit sie nie über die Knöpfe wächst. */
+  override getFlyoutScale(): number {
+    return 1;
+  }
+
   /** Zeichnet an jeder (unsichtbaren) Kategorie-Überschrift außer der ersten eine Linie in der Kategoriefarbe. */
   override show(inhalt: Blockly.utils.toolbox.FlyoutDefinition | string): void {
     super.show(inhalt);

@@ -103,13 +103,23 @@ function muenze(x: number, y: number, n: number): string {
       d="M${cx + 6} ${cy - 12}l1.4 3.6 3.6 1.4-3.6 1.4-1.4 3.6-1.4-3.6-3.6-1.4 3.6-1.4z"/>`;
 }
 
+/** Zielfeld: hellrote Fläche mit rotem Rand, bleibt auch mit Münze oder Niki darauf erkennbar. */
+function zielFlaeche(x: number, y: number): string {
+  return `<rect x="${X(x) + 3}" y="${X(y) + 3}" width="34" height="34" rx="4" fill="#fde3e1" stroke="#d62828" stroke-width="3"/>`;
+}
+
+/** Stecknadel; klein oben rechts, wenn eine Münze oder Niki auf dem Ziel steht, sonst groß in der Mitte. */
+function nadel(x: number, y: number, klein: boolean): string {
+  const lage = klein ? `translate(${X(x) + 32} ${X(y) + 9}) scale(0.6)` : `translate(${X(x) + 20} ${X(y) + 13})`;
+  return `<g transform="${lage}">
+    <ellipse cx="1" cy="21" rx="6" ry="2" fill="#000" opacity=".15"/>
+    <path d="M0 21 L0 3" stroke="#6b7280" stroke-width="2.4" stroke-linecap="round"/>
+    <circle r="8.5" fill="url(#gNadel)" stroke="#9b1515" stroke-width="1.4"/>
+    <circle cx="-3" cy="-3" r="2.6" fill="#fff" opacity=".85"/></g>`;
+}
+
 function ziel(x: number, y: number): string {
-  const cx = X(x) + 20;
-  const cy = X(y) + 20;
-  return `<ellipse cx="${cx + 1}" cy="${cy + 14}" rx="6" ry="2" fill="#000" opacity=".15"/>
-    <path d="M${cx} ${cy + 14} L${cx} ${cy - 4}" stroke="#6b7280" stroke-width="2.4" stroke-linecap="round"/>
-    <circle cx="${cx}" cy="${cy - 7}" r="8.5" fill="url(#gNadel)" stroke="#9b1515" stroke-width="1.4"/>
-    <circle cx="${cx - 3}" cy="${cy - 10}" r="2.6" fill="#fff" opacity=".85"/>`;
+  return zielFlaeche(x, y) + nadel(x, y, false);
 }
 
 function gitter(): string {
@@ -125,6 +135,8 @@ function gitter(): string {
 export class WeltAnsicht {
   private felder: SVGElement;
   private effekte: SVGElement;
+  /** Stecknadeln liegen über Niki, damit das Ziel immer sichtbar bleibt. */
+  private nadeln: SVGElement;
   private niki: SVGElement;
   private figur: SVGElement;
   private winkel = 0;
@@ -135,6 +147,7 @@ export class WeltAnsicht {
     svg.setAttribute("viewBox", `0 0 ${BREITE} ${BREITE}`);
     this.felder = el("g");
     this.effekte = el("g");
+    this.nadeln = el("g");
     this.figur = svgTeil(NIKI);
     this.figur.classList.add("niki-figur");
     this.niki = el("g", { class: "niki" });
@@ -143,7 +156,7 @@ export class WeltAnsicht {
     this.niki.style.setProperty("--blinzel-versatz", `${-Math.random() * 4}s`);
     const rahmen = `<rect x="${RAND - 5}" y="${RAND - 5}" width="${GROESSE * ZELLE + 10}" height="${GROESSE * ZELLE + 10}" rx="10" class="rahmen"/>
       <rect x="${RAND - 1.5}" y="${RAND - 1.5}" width="${GROESSE * ZELLE + 3}" height="${GROESSE * ZELLE + 3}" rx="6" class="rahmen-innen"/>`;
-    svg.replaceChildren(svgTeil(`<defs>${DEFS}</defs><rect x="${RAND - 6}" y="${RAND - 6}" width="${GROESSE * ZELLE + 12}" height="${GROESSE * ZELLE + 12}" rx="12" class="boden" filter="url(#schatten)"/>${gitter()}`), this.felder, svgTeil(rahmen), this.effekte, this.niki);
+    svg.replaceChildren(svgTeil(`<defs>${DEFS}</defs><rect x="${RAND - 6}" y="${RAND - 6}" width="${GROESSE * ZELLE + 12}" height="${GROESSE * ZELLE + 12}" rx="12" class="boden" filter="url(#schatten)"/>${gitter()}`), this.felder, svgTeil(rahmen), this.effekte, this.niki, this.nadeln);
   }
 
   /** Rechnet einen Klick in Feldkoordinaten um, oder null außerhalb der Welt. */
@@ -161,11 +174,21 @@ export class WeltAnsicht {
       for (let y = 0; y < GROESSE; y++) {
         const f = w.felder[x][y];
         if (f.mauer) s += teil("mauer", x, y, mauer(x, y));
-        if (f.ziel) s += teil("ziel", x, y, ziel(x, y));
+        if (f.ziel) s += teil("ziel", x, y, zielFlaeche(x, y));
         if (f.scheiben > 0) s += teil("scheibe", x, y, muenze(x, y, f.scheiben));
       }
     }
     this.felder.innerHTML = s;
+    let n = "";
+    for (let x = 0; x < GROESSE; x++) {
+      for (let y = 0; y < GROESSE; y++) {
+        const f = w.felder[x][y];
+        if (!f.ziel) continue;
+        const belegt = f.scheiben > 0 || (w.niki.x === x && w.niki.y === y);
+        n += teil("ziel", x, y, nadel(x, y, belegt));
+      }
+    }
+    this.nadeln.innerHTML = n;
 
     // Drehung immer auf dem kürzeren Weg, auch von Süden nach Osten.
     const { x, y, richtung } = w.niki;
@@ -190,8 +213,7 @@ export class WeltAnsicht {
 
   /** Im Editor gesetzt: das Teil fällt federnd ins Feld. */
   eingesetzt(art: Teil, x: number, y: number): void {
-    const g = this.felder.querySelector<SVGElement>(`[data-teil="${art}-${x}-${y}"]`);
-    if (g) this.einmal(g, "einsetzen", false);
+    for (const g of this.svg.querySelectorAll<SVGElement>(`[data-teil="${art}-${x}-${y}"]`)) this.einmal(g, "einsetzen", false);
   }
 
   /** Im Editor entfernt: eine Mauer wird eingerissen (Ziegel fallen auseinander), Ziel und Münzen springen heraus. */
