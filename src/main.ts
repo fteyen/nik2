@@ -3,8 +3,8 @@ import * as De from "blockly/msg/de";
 import { definiereBloecke, werkzeugkasten } from "./blocks";
 import { Interpreter, NikiFehler, type Schritt } from "./interpreter";
 import { registriereToolbox, setzeImmerAnzeigen, toolboxPlugins } from "./toolbox";
-import { zeichneWelt } from "./view";
-import { GROESSE, kopiereWelt, leereWelt, linksVon, MAX_VORRAT, type Welt } from "./world";
+import { WeltAnsicht } from "./view";
+import { kopiereWelt, leereWelt, linksVon, MAX_VORRAT, type Welt } from "./world";
 import { leseWeltDatei, schreibeWeltDatei } from "./worldFile";
 
 Blockly.setLocale(De as unknown as Record<string, string>);
@@ -12,6 +12,7 @@ definiereBloecke();
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const svg = document.getElementById("welt") as unknown as SVGSVGElement;
+const ansicht = new WeltAnsicht(svg);
 const meldung = $<HTMLParagraphElement>("meldung");
 const vorratFeld = $<HTMLInputElement>("vorrat");
 
@@ -42,8 +43,9 @@ function melde(text: string, fehler = false): void {
   meldung.classList.toggle("fehler", fehler);
 }
 
-function zeichne(): void {
-  zeichneWelt(svg, welt);
+/** animiert: Niki fährt und dreht sich weich, passend zum eingestellten Tempo. */
+function zeichne(animiert = false): void {
+  ansicht.zeichne(welt, animiert ? Math.min(300, pause() * 0.8) : 0);
 }
 
 function ladeProgramm(xml: string): void {
@@ -74,7 +76,7 @@ function einSchritt(): boolean {
   try {
     if (!lauf) lauf = new Interpreter(programmXml(), welt).lauf();
     const r = lauf.next();
-    zeichne();
+    zeichne(true);
     if (r.done) {
       stoppe();
       melde("Programm beendet.");
@@ -135,10 +137,8 @@ function bearbeite(x: number, y: number): void {
 }
 
 svg.addEventListener("click", (ev) => {
-  const box = svg.getBoundingClientRect();
-  const x = Math.floor(((ev.clientX - box.left) / box.width) * GROESSE);
-  const y = Math.floor(((ev.clientY - box.top) / box.height) * GROESSE);
-  if (x >= 0 && y >= 0 && x < GROESSE && y < GROESSE) bearbeite(x, y);
+  const feld = ansicht.feldBei(ev.clientX, ev.clientY);
+  if (feld) bearbeite(...feld);
 });
 
 vorratFeld.addEventListener("change", () => {

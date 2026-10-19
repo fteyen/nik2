@@ -2,15 +2,9 @@
 :root {
   --hintergrund: #ffffff;
   --text: #333333;
-  --feld: #ffffff;
-  --gitter: #999999;
-  --rand: #880000;
-  --mauer: #c03020;
-  --fuge: #708080;
-  --ziel: #e01020;
-  --scheibe: #0000f0;
-  --niki: #6090e0;
-  --niki-dunkel: #000000;
+  --feld: #fbf8f2;
+  --gitter: #cfc8bd;
+  --rand: #7a1414;
   --knopf: #337ab7;
   --knopf-rand: #245580;
   --knopf-aktiv: #265a88;
@@ -50,16 +44,21 @@ main { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1
 #weltbereich { padding: 12px 16px; overflow: auto; }
 .werkzeuge { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-bottom: 8px; }
 .werkzeuge input[type="number"] { width: 4em; }
-#welt { width: 100%; max-width: 600px; aspect-ratio: 1; display: block; background: var(--feld); border: 5px solid var(--rand); touch-action: manipulation; }
-#welt .feld { fill: var(--feld); stroke: var(--gitter); stroke-width: 1; }
-#welt .mauer { fill: url(#ziegel); stroke: var(--gitter); stroke-width: 1; }
-#welt .ziel { fill: var(--ziel); }
-#welt .scheibe { fill: var(--scheibe); }
-#welt .anzahl { fill: #fff; font-size: 14px; font-weight: 600; text-anchor: middle; dominant-baseline: central; }
-#welt .niki { pointer-events: none; }
-#welt .niki-koerper { fill: var(--niki); stroke: var(--niki-dunkel); stroke-width: 1.5; }
-#welt .niki-nase { fill: var(--niki-dunkel); }
-#welt .niki-auge { fill: #fff; stroke: var(--niki-dunkel); }
+#welt { width: 100%; max-width: 620px; aspect-ratio: 1; display: block; touch-action: manipulation; }
+#welt .boden { fill: var(--feld); }
+#welt .gitter line { stroke: var(--gitter); }
+#welt .rahmen { fill: none; stroke: var(--rand); stroke-width: 10; }
+#welt .anzahl { fill: #fff; font-size: 14px; font-weight: 700; text-anchor: middle; }
+#welt .niki { pointer-events: none; transition-property: transform; transition-timing-function: ease-in-out; }
+#welt .niki-augen { transform-box: fill-box; transform-origin: center; animation: blinzeln 4s infinite var(--blinzel-versatz, 0s); }
+@keyframes blinzeln {
+  0%, 92%, 100% { transform: scaleX(1); }
+  95% { transform: scaleX(0.15); }
+}
+/* Bei „Animationen reduzieren“ fährt Niki ohne Übergang; das kurze Blinzeln bleibt. */
+@media (prefers-reduced-motion: reduce) {
+  #welt .niki { transition: none; }
+}
 #meldung { min-height: 1.4em; }
 #meldung.fehler { color: var(--fehler); font-weight: 600; }
 @media (max-width: 800px) {
