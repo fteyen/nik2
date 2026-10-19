@@ -1,0 +1,104 @@
+// Blockdefinitionen mit den Blocktypen des Originals, damit Dateien austauschbar bleiben.
+import * as Blockly from "blockly/core";
+
+const ANWEISUNG = 210;
+const ABFRAGE = 120;
+const STEUERUNG = 30;
+
+const anweisung = (type: string, text: string) => ({
+  type,
+  message0: text,
+  previousStatement: null,
+  nextStatement: null,
+  colour: ANWEISUNG,
+});
+
+const abfrage = (type: string, text: string) => ({ type, message0: text, output: "Boolean", colour: ABFRAGE });
+
+export function definiereBloecke(): void {
+  Blockly.common.defineBlocksWithJsonArray([
+    { type: "programm", message0: "Programm", nextStatement: null, colour: 0 },
+    anweisung("vorwaerts", "gehe vor"),
+    anweisung("drehelinks", "drehe links"),
+    anweisung("dreherechts", "drehe rechts"),
+    anweisung("nimmauf", "nimm auf"),
+    anweisung("legeab", "lege ab"),
+    abfrage("vornefrei", "vorne frei"),
+    abfrage("linksfrei", "links frei"),
+    abfrage("rechtsfrei", "rechts frei"),
+    abfrage("feldbelegt", "Feld belegt"),
+    abfrage("hatvorrat", "hat Vorrat"),
+    abfrage("zielerreicht", "Ziel erreicht"),
+    {
+      type: "if",
+      message0: "wenn %1 dann %2",
+      args0: [
+        { type: "input_value", name: "if0", check: "Boolean" },
+        { type: "input_statement", name: "do0" },
+      ],
+      previousStatement: null,
+      nextStatement: null,
+      colour: STEUERUNG,
+    },
+    {
+      type: "ifelse",
+      message0: "wenn %1 dann %2 sonst %3",
+      args0: [
+        { type: "input_value", name: "if0", check: "Boolean" },
+        { type: "input_statement", name: "do0" },
+        { type: "input_statement", name: "else0" },
+      ],
+      previousStatement: null,
+      nextStatement: null,
+      colour: STEUERUNG,
+    },
+    {
+      type: "schleife",
+      message0: "solange %1 wiederhole %2",
+      args0: [
+        { type: "input_value", name: "bedingung", check: "Boolean" },
+        { type: "input_statement", name: "anweisung" },
+      ],
+      previousStatement: null,
+      nextStatement: null,
+      colour: STEUERUNG,
+    },
+  ]);
+}
+
+const block = (type: string, extra: object = {}) => ({ kind: "block", type, ...extra });
+
+export const werkzeugkasten = {
+  kind: "categoryToolbox",
+  contents: [
+    {
+      kind: "category",
+      name: "Anweisungen",
+      colour: String(ANWEISUNG),
+      contents: ["vorwaerts", "drehelinks", "dreherechts", "nimmauf", "legeab"].map((t) => block(t)),
+    },
+    {
+      kind: "category",
+      name: "Abfragen",
+      colour: String(ABFRAGE),
+      contents: ["vornefrei", "linksfrei", "rechtsfrei", "feldbelegt", "hatvorrat", "zielerreicht"].map((t) => block(t)),
+    },
+    {
+      kind: "category",
+      name: "Logik",
+      categorystyle: "logic_category",
+      contents: [block("logic_negate"), block("logic_operation", { fields: { OP: "AND" } }), block("logic_operation", { fields: { OP: "OR" } })],
+    },
+    { kind: "category", name: "Verzweigungen", colour: String(STEUERUNG), contents: [block("if"), block("ifelse")] },
+    {
+      kind: "category",
+      name: "Schleifen",
+      categorystyle: "loop_category",
+      contents: [
+        block("controls_repeat_ext", { inputs: { TIMES: { shadow: { type: "math_number", fields: { NUM: 2 } } } } }),
+        block("schleife"),
+      ],
+    },
+    { kind: "category", name: "Eigene Anweisungen", categorystyle: "procedure_category", custom: "PROCEDURE" },
+  ],
+};

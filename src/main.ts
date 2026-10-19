@@ -1,0 +1,191 @@
+import * as Blockly from "blockly";
+import * as De from "blockly/msg/de";
+import { definiereBloecke, werkzeugkasten } from "./blocks";
+import { Interpreter, NikiFehler, type Schritt } from "./interpreter";
+import { zeichneWelt } from "./view";
+import { GROESSE, kopiereWelt, leereWelt, linksVon, MAX_VORRAT, type Welt } from "./world";
+import { leseWeltDatei, schreibeWeltDatei } from "./worldFile";
+
+Blockly.setLocale(De as unknown as Record<string, string>);
+definiereBloecke();
+
+const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+const svg = document.getElementById("welt") as unknown as SVGSVGElement;
+const meldung = $<HTMLParagraphElement>("meldung");
+const vorratFeld = $<HTMLInputElement>("vorrat");
+
+const workspace = Blockly.inject($("programm"), { toolbox: werkzeugkasten, trashcan: true, zoom: { controls: true } });
+
+const LEERES_PROGRAMM =
+  '<xml xmlns="https://developers.google.com/blockly/xml"><block type="programm" deletable="false" x="20" y="20"></block></xml>';
+
+/** Die Welt im Ausgangszustand (wird bearbeitet und gesichert) und die Welt, in der das Programm läuft. */
+let entwurf: Welt = leereWelt();
+let welt: Welt = kopiereWelt(entwurf);
+let lauf: Generator<Schritt, void, void> | null = null;
+let timer: number | undefined;
+let dateiname = "welt.xml";
+
+function melde(text: string, fehler = false): void {
+  meldung.textContent = text;
+  meldung.classList.toggle("fehler", fehler);
+}
+
+function zeichne(): void {
+  zeichneWelt(svg, welt);
+}
+
+function ladeProgramm(xml: string): void {
+  workspace.clear();
+  Blockly.Xml.domToWorkspace(Blockly.utils.xml.textToDom(xml), workspace);
+}
+
+function programmXml(): string {
+  return Blockly.Xml.domToPrettyText(Blockly.Xml.workspaceToDom(workspace));
+}
+
+function stoppe(): void {
+  window.clearTimeout(timer);
+  timer = undefined;
+  lauf = null;
+  workspace.highlightBlock(null);
+}
+
+function zumAnfang(): void {
+  stoppe();
+  welt = kopiereWelt(entwurf);
+  melde("");
+  zeichne();
+}
+
+/** Führt einen Schritt aus; gibt false zurück, wenn das Programm beendet ist. */
+function einSchritt(): boolean {
+  try {
+    if (!lauf) lauf = new Interpreter(programmXml(), welt).lauf();
+    const r = lauf.next();
+    zeichne();
+    if (r.done) {
+      stoppe();
+      melde("Programm beendet.");
+      return false;
+    }
+    workspace.highlightBlock(r.value);
+    return true;
+  } catch (e) {
+    stoppe();
+    zeichne();
+    melde(e instanceof NikiFehler ? e.message : `Fehler: ${(e as Error).message}`, true);
+    return false;
+  }
+}
+
+function pause(): number {
+  const tempo = Number($<HTMLInputElement>("tempo").value);
+  return Math.round(1000 * Math.pow(0.6, tempo));
+}
+
+function ausfuehren(): void {
+  if (timer !== undefined) return;
+  melde("Programm läuft …");
+  const weiter = () => {
+    timer = einSchritt() ? window.setTimeout(weiter, pause()) : undefined;
+  };
+  weiter();
+}
+
+function bearbeite(x: number, y: number): void {
+  const werkzeug = (document.querySelector('input[name="werkzeug"]:checked') as HTMLInputElement).value;
+  const f = entwurf.felder[x][y];
+  const s = entwurf.start;
+  switch (werkzeug) {
+    case "niki":
+      if (f.mauer) return;
+      // Klick auf Niki dreht ihn, sonst wird er versetzt.
+      if (s.x === x && s.y === y) s.richtung = linksVon(s.richtung);
+      else Object.assign(s, { x, y });
+      break;
+    case "mauer":
+      if (s.x === x && s.y === y) return;
+      f.mauer = !f.mauer;
+      if (f.mauer) Object.assign(f, { ziel: false, scheiben: 0 });
+      break;
+    case "scheibe":
+      if (!f.mauer) f.scheiben = Math.min(9, f.scheiben + 1);
+      break;
+    case "loeschen":
+      f.scheiben = 0;
+      break;
+    case "ziel":
+      if (!f.mauer) f.ziel = !f.ziel;
+      break;
+  }
+  entwurf.niki = { ...s };
+  zumAnfang();
+}
+
+svg.addEventListener("click", (ev) => {
+  const box = svg.getBoundingClientRect();
+  const x = Math.floor(((ev.clientX - box.left) / box.width) * GROESSE);
+  const y = Math.floor(((ev.clientY - box.top) / box.height) * GROESSE);
+  if (x >= 0 && y >= 0 && x < GROESSE && y < GROESSE) bearbeite(x, y);
+});
+
+vorratFeld.addEventListener("change", () => {
+  const v = Math.max(0, Math.min(MAX_VORRAT, Math.floor(Number(vorratFeld.value) || 0)));
+  vorratFeld.value = String(v);
+  entwurf.start.vorrat = entwurf.niki.vorrat = v;
+  zumAnfang();
+});
+
+$("ausfuehren").addEventListener("click", ausfuehren);
+$("schritt").addEventListener("click", () => {
+  window.clearTimeout(timer);
+  timer = undefined;
+  einSchritt();
+});
+$("stopp").addEventListener("click", () => {
+  stoppe();
+  melde("Angehalten.");
+});
+$("anfang").addEventListener("click", zumAnfang);
+
+$("neu").addEventListener("click", () => {
+  entwurf = leereWelt();
+  vorratFeld.value = "0";
+  dateiname = "welt.xml";
+  ladeProgramm(LEERES_PROGRAMM);
+  zumAnfang();
+});
+
+$("oeffnen").addEventListener("click", () => $("datei").click());
+$<HTMLInputElement>("datei").addEventListener("change", async (ev) => {
+  const input = ev.target as HTMLInputElement;
+  const datei = input.files?.[0];
+  input.value = "";
+  if (!datei) return;
+  try {
+    const { programmXml, welt: geladen } = leseWeltDatei(await datei.text());
+    // Geöffnet wird im Startzustand der Welt.
+    geladen.niki = { ...geladen.start };
+    entwurf = geladen;
+    vorratFeld.value = String(entwurf.start.vorrat);
+    dateiname = datei.name;
+    ladeProgramm(programmXml);
+    zumAnfang();
+    melde(`„${datei.name}“ geöffnet.`);
+  } catch (e) {
+    melde(`Datei kann nicht geöffnet werden: ${(e as Error).message}`, true);
+  }
+});
+
+$("sichern").addEventListener("click", () => {
+  const text = schreibeWeltDatei({ programmXml: programmXml(), welt: entwurf });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([text], { type: "text/xml" }));
+  a.download = dateiname;
+  a.click();
+  URL.revokeObjectURL(a.href);
+});
+
+ladeProgramm(LEERES_PROGRAMM);
+zumAnfang();
