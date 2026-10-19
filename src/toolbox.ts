@@ -70,6 +70,12 @@ class NikiFlyout extends ContinuousFlyout {
     return 1;
   }
 
+  /** Kleines Fenster: Blockauswahl etwas schmaler (weniger Rand um die Blöcke). */
+  override getWidth(): number {
+    const breite = super.getWidth();
+    return typeof window !== "undefined" && window.innerWidth <= 1400 ? Math.max(120, breite - 16) : breite;
+  }
+
   /** Trenner zwischen den Kategorien (Variante B): der Name in Kategoriefarbe mittig zwischen zwei feinen Linien,
    *  davor ein Farbpunkt. Die Großbuchstaben werden nach ihrer Versalhöhe mittig ausgerichtet. */
   override show(inhalt: Blockly.utils.toolbox.FlyoutDefinition | string): void {

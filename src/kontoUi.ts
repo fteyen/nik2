@@ -1,6 +1,14 @@
 // Oberfläche für Benutzer, Statistik und „Meine Level“: Zeilen im Einstellungsmenü und ein Dialog.
 import * as konto from "./konto";
 import { erkenneDatei } from "./worldFile";
+import { symbol } from "./symbole";
+
+/** Text eines Menüeintrags ändern, ohne sein Symbol zu verlieren */
+function setzeMenueText(el: HTMLElement, text: string): void {
+  const feld = el.querySelector(".m-sym");
+  el.textContent = text;
+  if (feld) el.prepend(feld);
+}
 
 type Art = "info" | "erfolg" | "fehler" | "statistik" | "begruessung" | "tipp";
 
@@ -390,7 +398,8 @@ export function richteKontoEin(u: KontoUmgebung): void {
             u.melde(fehlerText(fehler), "fehler");
           }
         });
-        const weg = el("button", { type: "button", klasse: "meine-level-weg", title: `„${l.name}“ löschen` }, "🗑");
+        const weg = el("button", { type: "button", klasse: "meine-level-weg", title: `„${l.name}“ löschen` });
+        weg.innerHTML = symbol("muell", 19);
         weg.setAttribute("aria-label", `„${l.name}“ löschen`);
         weg.addEventListener("click", async () => {
           if (!weg.classList.contains("nachfragen")) {
@@ -398,7 +407,7 @@ export function richteKontoEin(u: KontoUmgebung): void {
             weg.textContent = "Löschen?";
             window.setTimeout(() => {
               weg.classList.remove("nachfragen");
-              weg.textContent = "🗑";
+              weg.innerHTML = symbol("muell", 19);
             }, 3000);
             return;
           }
@@ -472,9 +481,9 @@ export function richteKontoEin(u: KontoUmgebung): void {
       const n = u.anzahlAnweisungen();
       const anw = $<HTMLButtonElement>("sichern-anweisungen");
       anw.disabled = !n;
-      anw.textContent = n > 1 ? `${n} eigene Anweisungen als Datei herunterladen` : "Eigene Anweisung als Datei herunterladen";
+      setzeMenueText(anw, n > 1 ? `${n} eigene Anweisungen als Datei herunterladen` : "Eigene Anweisung als Datei herunterladen");
       anw.title = n ? "" : "Es gibt noch keine eigene Anweisung.";
-      $("sichern-online").textContent = konto.angemeldet() ? "Eigenes Level online speichern …" : "Eigenes Level speichern (nur auf diesem Gerät) …";
+      setzeMenueText($("sichern-online"), konto.angemeldet() ? "Eigenes Level online speichern …" : "Eigenes Level speichern (nur auf diesem Gerät) …");
     }
     sichernMenue.hidden = !offen;
     sichernKnopf.setAttribute("aria-expanded", String(offen));

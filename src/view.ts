@@ -55,6 +55,10 @@ const DUNKEL: typeof HELL = {
   schatten: "#0b1020",
 };
 let farben = HELL;
+/** Spielfeldfarben für hell oder dunkel (z. B. für die Pixel-Symbole der Werkzeuge). */
+export function palette(dunkel: boolean): typeof HELL {
+  return dunkel ? DUNKEL : HELL;
+}
 
 function defs(): string {
   const f = farben;

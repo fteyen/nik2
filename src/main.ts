@@ -3,6 +3,8 @@ import "@fontsource/atkinson-hyperlegible/700.css";
 import * as Blockly from "blockly";
 import * as konto from "./konto";
 import { richteKontoEin } from "./kontoUi";
+import { AKZENT, CHEVRON, symbol, ZEICHEN } from "./symbole";
+import { pixelSymbol, werkzeugFarbe, WERKZEUG_SYMBOL } from "./pixel";
 import * as De from "blockly/msg/de";
 import { definiereBloecke, passeBlockTexteAn, werkzeugkasten } from "./blocks";
 import { Interpreter, NikiFehler, type Schritt } from "./interpreter";
@@ -24,12 +26,28 @@ const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as 
 
 /** Knopf mit Symbol und Text; bei wenig Platz bleibt nur das Symbol (Text dann als Tooltip).
  *  immerText: wichtige Zustände wie Countdown oder Nachfrage zeigen den Text immer. */
-function beschrifte(knopf: HTMLButtonElement, symbol: string, text: string, immerText = false): void {
+/** Füllfarbe der Symbole auf den farbigen Knöpfen der Kopfleiste (Stil „Linie mit Farbfläche“). */
+const SYMBOL_FUELLUNG: Record<string, string> = {
+  neu: "#ffe09a", ordner: "#ffe09a", sichern: "#ffe09a", pause: "#ffe09a", regler: "#cfe0ff",
+  start: "#bff0c9", schritt: "#bff0c9", stopp: "#ffc7bd", anfang: "#cfe0ff", zurueck: "#fff0c2", bleiben: "#d5d9e0",
+};
+/** Setzt in einem .sym-Feld das gezeichnete Symbol statt des alten Zeichens. */
+function setzeSymbol(sym: HTMLElement, zeichen: string): void {
+  const name = ZEICHEN[zeichen.trim()];
+  if (!name) {
+    sym.textContent = zeichen;
+    return;
+  }
+  sym.innerHTML = symbol(name);
+  sym.dataset.sym = name;
+  sym.style.setProperty("--sym-fuell", SYMBOL_FUELLUNG[name] ?? "#ffe09a");
+}
+function beschrifte(knopf: HTMLButtonElement, zeichen: string, text: string, immerText = false): void {
   knopf.innerHTML = "";
   const sym = document.createElement("span");
   sym.className = "sym";
   sym.setAttribute("aria-hidden", "true");
-  sym.textContent = symbol;
+  setzeSymbol(sym, zeichen);
   const t = document.createElement("span");
   t.className = "btn-text";
   t.textContent = text;
@@ -162,7 +180,7 @@ function betreteBau(): void {
   const bau = document.createElement("div");
   bau.id = "bau";
   bau.innerHTML = `<div class="bau-dock" id="bau-dock" role="toolbar" aria-label="Werkzeuge"></div>
-    <div class="bau-oben-rechts" id="bau-rechts"><button id="bau-verlassen" class="bau-verlassen" type="button" title="Verlassen – Zurück zu Blöcken und Spielfeld" aria-label="Großes Spielfeld verlassen">✕</button></div>
+    <div class="bau-oben-rechts" id="bau-rechts"><button id="bau-anfang" class="bau-anfang" type="button" title="Zum Anfang – Welt zurücksetzen" aria-label="Zum Anfang"><span class="sym" data-sym="anfang" style="--sym-fuell:#cfe0ff">${symbol("anfang", 20)}</span></button><button id="bau-verlassen" class="bau-verlassen" type="button" title="Verlassen – Zurück zu Blöcken und Spielfeld" aria-label="Großes Spielfeld verlassen">✕</button></div>
     <div class="bau-steuer" id="bau-steuer"></div>
     <div class="bau-feld" id="bau-feld"></div>
     <section class="bau-ausgabe" id="bau-ausgabe" aria-label="Ausgabe"><h2>Ausgabe</h2></section>`;
@@ -178,7 +196,7 @@ function betreteBau(): void {
   zurueck.type = "button";
   zurueck.className = "bau-rueckgaengig";
   zurueck.title = "Rückgängig – Letzte Änderung an der Welt zurücknehmen";
-  zurueck.innerHTML = '<span aria-hidden="true">↶</span><span>Rückgängig</span>';
+  zurueck.innerHTML = `<span class="sym" aria-hidden="true" data-sym="zurueck" style="--sym-fuell:#fff0c2">${symbol("zurueck", 22)}</span><span>Rückgängig</span>`;
   zurueck.addEventListener("click", macheRueckgaengig);
   dock.append(zurueck);
   bauText = { weniger: $("vorrat-weniger").textContent ?? "", mehr: $("vorrat-mehr").textContent ?? "" };
@@ -191,6 +209,11 @@ function betreteBau(): void {
   haenge(document.querySelector(".welt-huelle"), $("bau-feld"));
   haenge(document.querySelector("#konsole"), $("bau-ausgabe"));
   $("bau-verlassen").addEventListener("click", () => zeigeSpielfeld("normal"));
+  $("bau-anfang").addEventListener("click", () => {
+    beendeZeitspiel();
+    zumAnfang();
+    melde("Zum Anfang.");
+  });
 }
 /** Hintergrund der Bau-Ansicht mit leichtem Farbstich der gewählten Figur [hell, dunkel]. */
 const BAU_FARBSTICH: [string, string][] = [["#e1e9f5", "#1d2942"], ["#e0eef1", "#1c303e"], ["#efe8ea", "#2f2834"], ["#efece9", "#2f2d34"], ["#eaeaf5", "#282b42"], ["#efeaf1", "#2f2b3e"]];
@@ -271,6 +294,7 @@ function setzeThema(dunkel: boolean): void {
   workspace.setTheme(dunkel ? blocklyDunkel : Blockly.Themes.Classic);
   merke("niki.thema", dunkel ? "dunkel" : "hell");
   aktualisiereFavicon();
+  if (typeof zeichneWerkzeugSymbole === "function" && document.querySelector(".werkzeuge")) window.setTimeout(zeichneWerkzeugSymbole, 0);
 }
 
 /** Favicon und Logo zeigen die gewählte Figur im aktuellen Modus. */
@@ -315,6 +339,7 @@ function setzeFigur(nr: number): void {
   aktualisiereFavicon();
   document.dispatchEvent(new Event("niki-figur")); // Avatar im Benutzer-Knopf neu einfärben
   const name = benenneFigurWerkzeug(nr);
+  zeichneWerkzeugSymbole();
   if (aktivesWerkzeug?.value === "niki") $("werkzeug-name").textContent = name;
 }
 /** Das Werkzeug zum Setzen der Figur trägt ihren Namen (Niki, Nova, …). */
@@ -382,13 +407,46 @@ figurDialog.addEventListener("click", (e) => e.target === figurDialog && figurDi
   ansicht.setzeFigur(nr);
   $("figur-name").textContent = `${FIGUREN[nr].name} ›`;
   benenneFigurWerkzeug(nr);
+  window.setTimeout(zeichneWerkzeugSymbole, 0);
 }
 
 // Werkzeuge sind Symbol-Knöpfe in einer Zeile; daneben steht der Name des gewählten Werkzeugs.
 // Ein zweiter Klick auf das aktive Werkzeug (oder Escape) wählt es ab; ohne Werkzeug bewirkt ein Klick aufs Feld nichts.
 const werkzeugFelder = [...document.querySelectorAll<HTMLInputElement>('input[name="werkzeug"]')];
 let aktivesWerkzeug: HTMLInputElement | null = null;
+/** Werkzeug-Kacheln als Pixelbilder in den Spielfeldfarben (wechseln mit Modus und Figur). */
+function zeichneWerkzeugSymbole(): void {
+  const dunkel = document.documentElement.dataset.thema === "dunkel";
+  const figur = Number(lies("niki-figur") ?? 0) || 0;
+  for (const feld of document.querySelectorAll<HTMLInputElement>('input[name="werkzeug"]')) {
+    const label = feld.closest("label")!;
+    const sym = label.querySelector<HTMLElement>(".sym");
+    if (sym) sym.innerHTML = pixelSymbol(WERKZEUG_SYMBOL[feld.value] ?? "", dunkel, figur);
+    label.style.setProperty("--wf", werkzeugFarbe(feld.value, dunkel, figur));
+  }
+  zeigeWerkzeugFarbe();
+}
+/** Farbe des gewählten Werkzeugs fürs Spielfeld (Glühen unter der Maus) */
+function zeigeWerkzeugFarbe(): void {
+  const dunkel = document.documentElement.dataset.thema === "dunkel";
+  const figur = Number(lies("niki-figur") ?? 0) || 0;
+  const wert = (document.querySelector('input[name="werkzeug"]:checked') as HTMLInputElement | null)?.value;
+  svg.style.setProperty("--wf", wert ? werkzeugFarbe(wert, dunkel, figur) : dunkel ? "#8fb6ff" : "#2f6fd6");
+  zeigerKachel.innerHTML = wert ? pixelSymbol(WERKZEUG_SYMBOL[wert] ?? "", dunkel, figur, 18) : "";
+  zeigerKachel.style.setProperty("--wf", wert ? werkzeugFarbe(wert, dunkel, figur) : "transparent");
+}
+// Am Mauszeiger hängt das gewählte Werkzeug als kleine Kachel (nur mit Maus, nicht auf dem iPad)
+const zeigerKachel = document.createElement("div");
+zeigerKachel.className = "zeiger-werkzeug";
+document.body.append(zeigerKachel);
+svg.addEventListener("pointermove", (e) => {
+  const an = e.pointerType === "mouse" && !!document.querySelector('input[name="werkzeug"]:checked') && !sperreFeld.checked && !!ansicht.feldBei(e.clientX, e.clientY);
+  zeigerKachel.classList.toggle("sichtbar", an);
+  if (an) zeigerKachel.style.transform = `translate(${e.clientX + 7}px, ${e.clientY + 9}px)`;
+});
+svg.addEventListener("pointerleave", () => zeigerKachel.classList.remove("sichtbar"));
 function zeigeWerkzeugName(): void {
+  zeigeWerkzeugFarbe();
   const name = $("werkzeug-name");
   name.textContent = aktivesWerkzeug?.getAttribute("aria-label") ?? "kein Werkzeug";
   name.classList.toggle("leer", !aktivesWerkzeug);
@@ -429,6 +487,47 @@ for (const label of document.querySelectorAll<HTMLElement>(".blocklyToolboxCateg
   if (kurz) label.dataset.kurz = kurz;
 }
 $("immer-label").title = "Blöcke immer anzeigen";
+
+// Symbole im Stil „Linie mit Farbfläche“: alte Zeichen in Kopfleiste ersetzen, ▾ wird ein Chevron
+for (const sym of document.querySelectorAll<HTMLElement>("header .sym, #steuerung .sym")) setzeSymbol(sym, sym.textContent ?? "");
+for (const knopf of document.querySelectorAll<HTMLButtonElement>("header button")) {
+  for (const knoten of [...knopf.childNodes]) {
+    if (knoten.nodeType === Node.TEXT_NODE && knoten.textContent?.includes("▾")) {
+      const c = document.createElement("span");
+      c.className = "chevron-feld";
+      c.innerHTML = CHEVRON;
+      knoten.replaceWith(c);
+    }
+  }
+}
+// Menüeinträge: Symbol auf einem Farbfeld in der Akzentfarbe
+function menueSymbol(el: Element | null, name: string, vorne?: Element | null): void {
+  if (!el) return;
+  const [hell, dunkel] = AKZENT[name] ?? ["#3a7bf0", "#6c9cf5"];
+  (el as HTMLElement).style.setProperty("--akzent", hell);
+  (el as HTMLElement).style.setProperty("--akzent-d", dunkel);
+  el.classList.add("mit-symbol");
+  const feld = document.createElement("span");
+  feld.className = "m-sym";
+  feld.setAttribute("aria-hidden", "true");
+  feld.innerHTML = symbol(name, 19);
+  (vorne ?? el).prepend(feld);
+}
+menueSymbol($("oeffnen-level"), "level");
+menueSymbol($("oeffnen-rechner"), "rechner");
+menueSymbol($("oeffnen-anweisungen"), "dateiHoch");
+menueSymbol($("oeffnen-meine"), "stern");
+menueSymbol($("sichern-datei"), "download");
+menueSymbol($("sichern-anweisungen"), "dateiRunter");
+menueSymbol($("sichern-online"), "wolke");
+const einstellZeile = (sel: string) => document.querySelector(`#einstellungen-menue ${sel}`);
+menueSymbol(einstellZeile(".tempo"), "tempo", einstellZeile(".tempo > span"));
+menueSymbol($("toene").closest(".zeile"), "ton", $("toene").closest(".zeile")?.querySelector("span"));
+menueSymbol($("steuerung-zeigen").closest(".zeile"), "kreuz", $("steuerung-zeigen").closest(".zeile")?.querySelector("span"));
+menueSymbol($("thema").closest(".zeile"), "mond", $("thema").closest(".zeile")?.querySelector("span"));
+menueSymbol($("figur"), "figur", $("figur").querySelector("span"));
+menueSymbol($("info"), "info", $("info").querySelector("span"));
+menueSymbol($("impressum-knopf"), "impressum", $("impressum-knopf").querySelector("span"));
 
 // Kurzschrift-Lasche: klappt die Zeile auf und zu, gemerkt pro Gerät (Standard: eingeklappt)
 {
@@ -588,12 +687,36 @@ type Art = "info" | "erfolg" | "fehler" | "statistik" | "begruessung" | "tipp";
 const MAX_EINTRAEGE = 40;
 
 /** Schreibt ein Ereignis in die Konsole; der neueste Eintrag steht oben und poppt auf. */
+// Kurzlebige Meldungen verschwinden nach 6 s; Fehler, Erfolge, Statistik und Ziel bleiben stehen.
+const KURZLEBIG = [/^Programm gestartet/, /^Pause\./, /^Weiter\./, /^Angehalten/, /^Kurzschrift in Blöcke/, /^Neue Welt angelegt/, /geöffnet\.$/, /rückgängig gemacht/, /^Letzte Änderung/, /^Spielfeld (gesperrt|entsperrt)/, /ist jetzt deine Figur/, /^Angemeldet als/, /^Tasten:/, /^Zum Anfang\./, /^Zeitspiel abgebrochen/, /^Zurücksetzen abgebrochen/];
+let letzteZahnradZeile: { li: HTMLLIElement; art: "auf" | "ab"; anzahl: number } | null = null;
 function melde(text: string, art: Art = "info"): HTMLLIElement {
+  // Mehrere Zahnräder hintereinander: eine Zeile, die mitzählt
+  const zahnrad = /^Zahnrad (aufgesammelt|abgelegt) \(Vorrat: (\d+)\)\.$/.exec(text);
+  if (zahnrad) {
+    const richtung = zahnrad[1] === "aufgesammelt" ? "auf" : "ab";
+    if (letzteZahnradZeile && letzteZahnradZeile.art === richtung && konsole.firstElementChild === letzteZahnradZeile.li) {
+      const z = letzteZahnradZeile;
+      z.anzahl++;
+      z.li.textContent = `${z.anzahl} Zahnräder ${zahnrad[1]} (Vorrat: ${zahnrad[2]}).`;
+      z.li.classList.remove("hochgezaehlt");
+      void z.li.offsetWidth;
+      z.li.classList.add("hochgezaehlt");
+      return z.li;
+    }
+  }
   const eintrag = document.createElement("li");
   eintrag.className = art;
   eintrag.textContent = text;
   konsole.prepend(eintrag);
   while (konsole.children.length > MAX_EINTRAEGE) konsole.lastElementChild!.remove();
+  letzteZahnradZeile = zahnrad ? { li: eintrag, art: zahnrad[1] === "aufgesammelt" ? "auf" : "ab", anzahl: 1 } : null;
+  if (art !== "fehler" && art !== "erfolg" && art !== "statistik" && KURZLEBIG.some((m) => m.test(text))) {
+    window.setTimeout(() => {
+      eintrag.classList.add("verblassen");
+      window.setTimeout(() => eintrag.remove(), 600);
+    }, 6000);
+  }
   return eintrag;
 }
 
@@ -960,9 +1083,9 @@ function zeigeSteuerung(): void {
   const gross = document.body.classList.contains("max-spielfeld");
   const an = steuerungFeld.checked || gross; // in „max“ immer
   if (gross) {
-    // In der Bau-Ansicht steht die Steuerung als Leiste links, auch auf dem iPad
-    steuerleiste.hidden = false;
-    steuerkreuz.hidden = true;
+    // In der Bau-Ansicht: am Rechner die Leiste links, auf dem iPad dasselbe Steuerkreuz wie sonst
+    steuerleiste.hidden = touch.matches;
+    steuerkreuz.hidden = !touch.matches;
     return;
   }
   steuerleiste.hidden = !an || touch.matches;
@@ -982,14 +1105,22 @@ function kreuzSpielraum(): { huelle: DOMRect; maxL: number; maxO: number } {
   return { huelle, maxL: Math.max(1, huelle.width - steuerkreuz.offsetWidth), maxO: Math.max(1, huelle.height - steuerkreuz.offsetHeight) };
 }
 function setzeKreuzLage(links: number, oben: number): void {
-  const { maxL, maxO } = kreuzSpielraum();
-  steuerkreuz.style.left = `${Math.min(1, Math.max(0, links)) * maxL}px`;
-  steuerkreuz.style.top = `${Math.min(1, Math.max(0, oben)) * maxO}px`;
+  // Lage als Anteil des sichtbaren Bildes: Das Kreuz bleibt immer ganz im Bild, auch beim Drehen des iPads.
+  const rand = 8;
+  const maxL = Math.max(rand, innerWidth - steuerkreuz.offsetWidth - rand);
+  const maxO = Math.max(rand, innerHeight - steuerkreuz.offsetHeight - rand);
+  steuerkreuz.style.left = `${rand + Math.min(1, Math.max(0, links)) * (maxL - rand)}px`;
+  steuerkreuz.style.top = `${rand + Math.min(1, Math.max(0, oben)) * (maxO - rand)}px`;
   steuerkreuz.style.right = steuerkreuz.style.bottom = "auto";
 }
+let kreuzLage: [number, number] | null = null;
+window.addEventListener("resize", () => kreuzLage && setzeKreuzLage(...kreuzLage));
 try {
   const lage = JSON.parse(lies("niki.kreuz") ?? "null") as [number, number] | null;
-  if (lage) requestAnimationFrame(() => setzeKreuzLage(...lage));
+  if (lage) {
+    kreuzLage = lage;
+    requestAnimationFrame(() => setzeKreuzLage(...lage));
+  }
 } catch {
   /* keine gemerkte Lage */
 }
@@ -1000,13 +1131,15 @@ griff.addEventListener("pointerdown", (ev) => {
   const dx = ev.clientX - start.left;
   const dy = ev.clientY - start.top;
   const bewege = (e: PointerEvent) => {
-    const { huelle, maxL, maxO } = kreuzSpielraum();
-    setzeKreuzLage((e.clientX - dx - huelle.left) / maxL, (e.clientY - dy - huelle.top) / maxO);
+    const rand = 8;
+    const breit = Math.max(1, innerWidth - steuerkreuz.offsetWidth - 2 * rand);
+    const hoch = Math.max(1, innerHeight - steuerkreuz.offsetHeight - 2 * rand);
+    kreuzLage = [(e.clientX - dx - rand) / breit, (e.clientY - dy - rand) / hoch];
+    setzeKreuzLage(...kreuzLage);
   };
   const ende = () => {
     griff.removeEventListener("pointermove", bewege);
-    const { maxL, maxO } = kreuzSpielraum();
-    merke("niki.kreuz", JSON.stringify([steuerkreuz.offsetLeft / maxL, steuerkreuz.offsetTop / maxO]));
+    if (kreuzLage) merke("niki.kreuz", JSON.stringify(kreuzLage));
   };
   griff.addEventListener("pointermove", bewege);
   griff.addEventListener("pointerup", ende, { once: true });
