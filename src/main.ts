@@ -193,10 +193,10 @@ function meldeSchritt(typ: string | undefined): void {
     aufgesammelt++;
     ansicht.aufnehmen(x, y);
     tonAufnehmen();
-    melde(`Markierung aufgesammelt (Vorrat: ${vorrat}).`, "erfolg");
-    if (restScheiben() === 0) melde("Alle Markierungen eingesammelt!", "erfolg");
+    melde(`Münze aufgesammelt (Vorrat: ${vorrat}).`, "erfolg");
+    if (restScheiben() === 0) melde("Alle Münzen eingesammelt!", "erfolg");
   } else if (typ === "legeab") {
-    melde(`Markierung abgelegt (Vorrat: ${vorrat}).`);
+    melde(`Münze abgelegt (Vorrat: ${vorrat}).`);
   } else if (typ === "vorwaerts" && welt.felder[x][y].ziel) {
     melde("Ziel erreicht.", "erfolg");
   }
@@ -207,7 +207,7 @@ function meldeStatistik(): void {
   const bloecke = workspace.getAllBlocks(false).filter((b) => !b.isShadow() && b.type !== "programm").length;
   const mz = (n: number, eins: string, viele: string) => `${n} ${n === 1 ? eins : viele}`;
   melde(
-    `Statistik: ${mz(bloecke, "Block", "Blöcke")}, ${mz(schritte, "Schritt", "Schritte")}, ${mz(aufgesammelt, "Markierung", "Markierungen")} aufgesammelt.`,
+    `Statistik: ${mz(bloecke, "Block", "Blöcke")}, ${mz(schritte, "Schritt", "Schritte")}, ${mz(aufgesammelt, "Münze", "Münzen")} aufgesammelt.`,
     "statistik",
   );
 }
@@ -224,7 +224,7 @@ function meldeEnde(): void {
   const hatteScheiben = entwurf.felder.flat().some((f) => f.scheiben > 0);
   const offen: string[] = [];
   const rest = restScheiben();
-  if (hatteScheiben && rest > 0) offen.push(rest === 1 ? "1 Markierung liegt noch" : `${rest} Markierungen liegen noch`);
+  if (hatteScheiben && rest > 0) offen.push(rest === 1 ? "1 Münze liegt noch" : `${rest} Münzen liegen noch`);
   if (gibtZiel && !welt.felder[welt.niki.x][welt.niki.y].ziel) offen.push("Niki steht nicht auf dem Ziel");
   if (offen.length) melde(`Programm beendet, aber noch nicht gelöst: ${offen.join(", ")}.`, "fehler");
   else melde("Programm beendet.");
