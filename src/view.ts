@@ -28,6 +28,7 @@ const HELL = {
   muenze: ["#5b97ff", "#1d58c9"],
   muenzRand: "#173f86",
   nabe: "#123b8c",
+  hinterrad: "#8fb3f5",
   fuge: "#f1e2d6",
   ziegel: ["#c0392b", "#b23226", "#cc4433", "#a8322a", "#d0533f", "#b5462f"],
   mauerRand: "#8e2219",
@@ -43,6 +44,7 @@ const DUNKEL: typeof HELL = {
   muenze: ["#8fbcff", "#2f6ff0"],
   muenzRand: "#a9ccff",
   nabe: "#1e4fb8",
+  hinterrad: "#4a6fb8",
   fuge: "#3b3346",
   ziegel: ["#b0443a", "#a23a31", "#bb4d40", "#99372f", "#c25a47", "#a64a35"],
   mauerRand: "#5c1f1a",
@@ -143,12 +145,10 @@ function mauer(x: number, y: number): string {
   return s + `<rect x="${a + 1}" y="${b + 1}" width="38" height="38" rx="4" fill="none" stroke="${farben.mauerRand}" stroke-width="1.2"/>`;
 }
 
-/** Zahnrad mit z Zähnen um (cx, cy); Maße wie in der Vorlage (60er-Zelle) auf unsere Zellgröße umgerechnet. */
-function zahnradPfad(cx: number, cy: number, z: number, drehung: number): string {
-  const k = ZELLE / 60;
-  const [ro, ri] = [17.5 * k, 14 * k];
+/** Zahnradform um den Ursprung: z Zähne, Außenradius ro, Innenradius ri. */
+function zahnradPfad(z: number, ro: number, ri: number): string {
   const st = (2 * Math.PI) / z;
-  const punkt = (w: number, r: number) => `${(cx + r * Math.cos(w + drehung)).toFixed(2)} ${(cy + r * Math.sin(w + drehung)).toFixed(2)}`;
+  const punkt = (w: number, r: number) => `${(r * Math.cos(w)).toFixed(2)} ${(r * Math.sin(w)).toFixed(2)}`;
   let d = "";
   for (let i = 0; i < z; i++) {
     const w = i * st;
@@ -157,21 +157,30 @@ function zahnradPfad(cx: number, cy: number, z: number, drehung: number): string
   return d + "Z";
 }
 
-/** Münze als blaues Zahnrad (passend zum Roboter) mit Anzahl auf der Nabe. Zähnezahl und Drehung hängen
- *  fest an der Feldposition. Ein kleiner Glanzstern blitzt selten auf, je Münze zu einer anderen Zeit. */
+/** Zahnrad (Nikis Sammelstück) mit Anzahl auf der Nabe. Mehrere Zahnräder liegen als Stapel: hinter dem
+ *  Hauptrad bis zu drei hellere Räder, je leicht versetzt und gedreht. Die Drehung hängt fest an der
+ *  Feldposition. Maße wie in der Vorlage (60er-Zelle), auf unsere Zellgröße umgerechnet. */
 function muenze(x: number, y: number, n: number): string {
   const cx = X(x) + 20;
   const cy = X(y) + 20;
   const k = ZELLE / 60;
-  const zaehne = 8 + Math.floor(nuance(x, y, 101) * 4);
-  const drehung = (nuance(x, y, 102) * 20 * Math.PI) / 180;
+  const rad = zahnradPfad(10, 22, 22 * 0.82);
+  const drehung = nuance(x, y, 102) * 40;
+  const hinten = Math.min(n - 1, 3);
+  let stapel = "";
+  for (let j = hinten; j >= 1; j--) {
+    stapel += `<path d="${rad}" transform="translate(${-3.5 * j} ${-3.5 * j}) rotate(${drehung + j * 12})" fill="${farben.hinterrad}" stroke="${farben.muenzRand}" stroke-width="1.3" stroke-linejoin="round"/>`;
+  }
   const dauer = (6 + Math.random() * 6).toFixed(1);
   const versatz = (-Math.random() * 12).toFixed(1);
   const glanz = farben.dunkel ? `<circle cx="${cx}" cy="${cy}" r="15" fill="#5aa0ff" opacity=".45" filter="url(#leuchten)"/>` : "";
   return `${glanz}<ellipse cx="${cx}" cy="${cy + 3}" rx="12" ry="10" fill="#0f2f6e" opacity=".12"/>
-    <path d="${zahnradPfad(cx, cy, zaehne, drehung)}" fill="url(#gMuenze)" stroke="${farben.muenzRand}" stroke-width="1.2" stroke-linejoin="round"/>
-    <circle cx="${cx}" cy="${cy}" r="${9.5 * k}" fill="${farben.nabe}" stroke="#fff" stroke-opacity=".3"/>
-    <text x="${cx}" y="${cy + 3.6}" class="anzahl zahnrad-zahl">${n}</text>
+    <g transform="translate(${cx} ${cy}) scale(${k}) translate(${1.5 * hinten} ${1.5 * hinten})">
+      ${stapel}
+      <path d="${rad}" transform="rotate(${drehung})" fill="url(#gMuenze)" stroke="${farben.muenzRand}" stroke-width="1.3" stroke-linejoin="round"/>
+      <circle r="12" fill="${farben.nabe}" stroke="#fff" stroke-opacity=".35"/>
+      <text y="${(19 * 0.36).toFixed(2)}" class="zahnrad-zahl">${n}</text>
+    </g>
     <path class="glanz" style="animation-duration:${dauer}s;animation-delay:${versatz}s"
       d="M${cx + 6} ${cy - 12}l1.4 3.6 3.6 1.4-3.6 1.4-1.4 3.6-1.4-3.6-3.6-1.4 3.6-1.4z"/>`;
 }
