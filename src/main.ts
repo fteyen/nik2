@@ -319,6 +319,7 @@ function bearbeite(x: number, y: number): void {
   const s = entwurf.start;
   const vorher = { ...f };
   const nikiVorher = { ...s };
+  let altesZiel: [number, number] | null = null;
   switch (werkzeug) {
     case "niki":
       if (f.mauer) return;
@@ -338,7 +339,19 @@ function bearbeite(x: number, y: number): void {
       f.scheiben = 0;
       break;
     case "ziel":
-      if (!f.mauer) f.ziel = !f.ziel;
+      if (f.mauer) break;
+      if (!f.ziel) {
+        // Es gibt nur ein Ziel: ein neues ersetzt das alte.
+        entwurf.felder.forEach((spalte, zx) =>
+          spalte.forEach((z, zy) => {
+            if (z.ziel) {
+              z.ziel = false;
+              altesZiel = [zx, zy];
+            }
+          }),
+        );
+      }
+      f.ziel = !f.ziel;
       break;
   }
   entwurf.niki = { ...s };
@@ -346,6 +359,9 @@ function bearbeite(x: number, y: number): void {
   const gedreht = s.x === nikiVorher.x && s.y === nikiVorher.y && s.richtung !== nikiVorher.richtung;
   zumAnfang(gedreht ? 200 : 0);
   zeigeAenderung(x, y, vorher, nikiVorher);
+  // (im forEach gesetzt, deshalb hier ausdrücklich typisiert)
+  const az = altesZiel as [number, number] | null;
+  if (az) ansicht.entfernt("ziel", az[0], az[1]);
 }
 
 /** Animation und Ton für das, was sich auf dem Feld (x, y) durch den Editor geändert hat. */
@@ -610,11 +626,20 @@ function oeffneWelt(text: string, name: string): void {
     const { programmXml, welt: geladen } = leseWeltDatei(text);
     // Geöffnet wird im Startzustand der Welt.
     geladen.niki = { ...geladen.start };
+    // Es gibt nur ein Ziel; hat eine Datei mehrere, bleibt das erste (von links oben gezählt).
+    let ziele = 0;
+    for (let zy = 0; zy < geladen.felder.length; zy++) {
+      for (let zx = 0; zx < geladen.felder.length; zx++) {
+        const z = geladen.felder[zx][zy];
+        if (z.ziel && ++ziele > 1) z.ziel = false;
+      }
+    }
     entwurf = geladen;
     dateiname = name;
     ladeProgramm(programmXml);
     zumAnfang();
     melde(`„${name}“ geöffnet.`);
+    if (ziele > 1) melde(`Die Datei hatte ${ziele} Ziele. Es gibt nur ein Ziel, das erste (oben links) bleibt.`, "fehler");
     begruesse(`Willkommen im Level „${levelName(name)}“.`);
   } catch (e) {
     melde(`Datei kann nicht geöffnet werden: ${(e as Error).message}`, "fehler");
