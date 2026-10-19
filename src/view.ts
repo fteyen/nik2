@@ -89,9 +89,9 @@ export function figurMarkup(nr = figurNr, verlauf = "gKoerper"): string {
     : `<rect x="-13" y="-19" width="22" height="6" rx="3" fill="#2b3340"/><rect x="-13" y="13" width="22" height="6" rx="3" fill="#2b3340"/>
        <path d="M-12 -16H8M-12 16H8" stroke="#8a93a3" stroke-width="4" stroke-dasharray="2 3"/>`;
   const ohren = f.extra === "katze" ? `<path d="M0 -14 L-4 -22 L-9 -13 Z M0 14 L-4 22 L-9 13 Z" fill="url(#${verlauf})" stroke="${l}" stroke-width="1.6" stroke-linejoin="round"/>` : "";
-  const koerper = rund
-    ? `<circle cx="-1" r="16.5" fill="url(#${verlauf})" stroke="${l}" stroke-width="2"/>`
-    : `<rect x="-16" y="-15" width="29" height="30" rx="8" fill="url(#${verlauf})" stroke="${l}" stroke-width="2"/>`;
+  const form = rund ? `<circle cx="-1" r="16.5"` : `<rect x="-16" y="-15" width="29" height="30" rx="8"`;
+  const koerper = `${form} fill="url(#${verlauf})" stroke="${l}" stroke-width="2"/>`;
+  const umriss = `${form} class="niki-umriss" fill="none" stroke="${l}" stroke-width="2"/>`;
   const bluete = [0, 72, 144, 216, 288].map((w) => `<circle cx="${(-7 + 4 * Math.cos((w * Math.PI) / 180)).toFixed(2)}" cy="${(4 * Math.sin((w * Math.PI) / 180)).toFixed(2)}" r="3" fill="#fff" opacity=".9"/>`).join("");
   const extra: Record<string, string> = {
     "": "",
@@ -106,10 +106,13 @@ export function figurMarkup(nr = figurNr, verlauf = "gKoerper"): string {
   const schnurrhaare = f.extra === "katze" ? `<path d="M14 -4 L21 -7 M14 4 L21 7 M14 0 L22 0" stroke="${l}" stroke-width="1" opacity=".7"/>` : "";
   return `<path class="scheinwerfer" d="M18 -6 L92 -38 Q104 0 92 38 L18 6 Z" fill="url(#gLicht)"/>
 <g class="niki-atmen">
-  <ellipse cx="1" cy="3" rx="18" ry="17" fill="${l}" opacity=".13"/>
-  ${ketten}${ohren}${koerper}
-  <rect x="-12" y="-11" width="9" height="3.5" rx="1.7" fill="#fff" opacity=".35"/>
-  ${extra[f.extra]}
+  <g class="niki-koerper">
+    <ellipse cx="1" cy="3" rx="18" ry="17" fill="${l}" opacity=".13"/>
+    ${ketten}${ohren}${koerper}
+    <rect x="-12" y="-11" width="9" height="3.5" rx="1.7" fill="#fff" opacity=".35"/>
+    ${extra[f.extra]}
+  </g>
+  ${umriss}
   <rect x="2" y="-11" width="9" height="22" rx="3.5" fill="#fff"/>
   <g class="niki-augen"><circle cx="8" cy="-5" r="2.8" fill="${l}"/><circle cx="8" cy="5" r="2.8" fill="${l}"/></g>
   ${wimpern}
@@ -199,7 +202,7 @@ function zahnradPfad(z: number, ro: number, ri: number): string {
 /** Zahnrad (Nikis Sammelstück) mit Anzahl auf der Nabe. Mehrere Zahnräder liegen als Stapel: hinter dem
  *  Hauptrad bis zu drei hellere Räder, je leicht versetzt und gedreht. Die Drehung hängt fest an der
  *  Feldposition. Maße wie in der Vorlage (60er-Zelle), auf unsere Zellgröße umgerechnet. */
-function muenze(x: number, y: number, n: number): string {
+function muenze(x: number, y: number, n: number, ohneZahl = false): string {
   const cx = X(x) + 20;
   const cy = X(y) + 20;
   const k = ZELLE / 60;
@@ -217,11 +220,22 @@ function muenze(x: number, y: number, n: number): string {
     <g transform="translate(${cx} ${cy}) scale(${k}) translate(${1.5 * hinten} ${1.5 * hinten})">
       ${stapel}
       <path d="${rad}" transform="rotate(${drehung})" fill="url(#gMuenze)" stroke="${farben.muenzRand}" stroke-width="1.3" stroke-linejoin="round"/>
-      <circle r="12" fill="${farben.nabe}" stroke="#fff" stroke-opacity=".35"/>
-      <text y="${(19 * 0.36).toFixed(2)}" class="zahnrad-zahl">${n}</text>
+      ${ohneZahl ? "" : zahnradNabe(n)}
     </g>
     <path class="glanz" style="animation-duration:${dauer}s;animation-delay:${versatz}s"
       d="M${cx + 6} ${cy - 12}l1.4 3.6 3.6 1.4-3.6 1.4-1.4 3.6-1.4-3.6-3.6-1.4 3.6-1.4z"/>`;
+}
+
+/** Nabe mit Anzahl in der 60er-Vorlage, um den Ursprung. */
+function zahnradNabe(n: number): string {
+  return `<circle r="12" fill="${farben.nabe}" stroke="#fff" stroke-opacity=".35"/><text y="${(19 * 0.36).toFixed(2)}" class="zahnrad-zahl">${n}</text>`;
+}
+
+/** Steht Niki auf Zahnrädern, liegt deren Nabe mit der Zahl über ihm, aufrecht und am Stapel ausgerichtet. */
+function zahlObenauf(x: number, y: number, n: number): string {
+  const k = ZELLE / 60;
+  const hinten = Math.min(n - 1, 3);
+  return `<g transform="translate(${X(x) + 20} ${X(y) + 20}) scale(${k}) translate(${1.5 * hinten} ${1.5 * hinten})">${zahnradNabe(n)}</g>`;
 }
 
 /** Risse über einer beschädigten Mauer. */
@@ -338,6 +352,8 @@ export class WeltAnsicht {
   private effekte: SVGElement;
   /** Stecknadeln liegen über Niki, damit das Ziel immer sichtbar bleibt. */
   private nadeln: SVGElement;
+  private zahlen: SVGElement;
+  private aufZahnradTimer: number | undefined;
   private niki: SVGElement;
   private figur: SVGElement;
   private winkel = 0;
@@ -361,6 +377,7 @@ export class WeltAnsicht {
     this.felder = el("g");
     this.effekte = el("g");
     this.nadeln = el("g");
+    this.zahlen = el("g", { class: "zahl-obenauf" });
     this.blase = svgTeil(`<rect x="-112" y="-34" width="224" height="26" rx="13" class="blase-flaeche"/>
       <path d="M-6 -9 L0 -2 L6 -9 Z" class="blase-flaeche"/>
       <text y="-16" class="blase-text">Klick mich, dann drehe ich mich!</text>`);
@@ -379,7 +396,7 @@ export class WeltAnsicht {
       <rect x="${RAND - 1.5}" y="${RAND - 1.5}" width="${GROESSE * ZELLE + 3}" height="${GROESSE * ZELLE + 3}" rx="6" class="rahmen-innen"/>`;
     this.defsEl = el("defs");
     this.defsEl.innerHTML = defs();
-    svg.replaceChildren(this.defsEl, svgTeil(`<rect x="${RAND - 6}" y="${RAND - 6}" width="${GROESSE * ZELLE + 12}" height="${GROESSE * ZELLE + 12}" rx="12" class="boden" filter="url(#schatten)"/>`), this.markierungen, svgTeil(gitter()), this.spur, this.felder, svgTeil(rahmen), this.hover, this.vorschau, this.niki, this.effekte, this.nadeln, this.blase);
+    svg.replaceChildren(this.defsEl, svgTeil(`<rect x="${RAND - 6}" y="${RAND - 6}" width="${GROESSE * ZELLE + 12}" height="${GROESSE * ZELLE + 12}" rx="12" class="boden" filter="url(#schatten)"/>`), this.markierungen, svgTeil(gitter()), this.spur, this.felder, svgTeil(rahmen), this.hover, this.vorschau, this.niki, this.zahlen, this.effekte, this.nadeln, this.blase);
   }
 
   /** Rechnet einen Klick in Feldkoordinaten um, oder null außerhalb der Welt. */
@@ -404,7 +421,7 @@ export class WeltAnsicht {
         if (f.mauer) s += teil("mauer", x, y, mauer(x, y) + (this.risse.has(`${x},${y}`) ? riss(x, y) : ""));
         // Steht Niki auf dem Ziel, wird es grün.
         if (f.ziel) s += teil("ziel", x, y, zielFlaeche(x, y, w.niki.x === x && w.niki.y === y));
-        if (f.scheiben > 0) s += teil("scheibe", x, y, muenze(x, y, f.scheiben));
+        if (f.scheiben > 0) s += teil("scheibe", x, y, muenze(x, y, f.scheiben, w.niki.x === x && w.niki.y === y));
       }
     }
     this.felder.innerHTML = s;
@@ -428,6 +445,18 @@ export class WeltAnsicht {
     this.letzteRichtung = richtung;
     this.niki.style.transitionDuration = `${dauer}ms`;
     this.niki.style.transform = `translate(${X(x) + ZELLE / 2}px, ${X(y) + ZELLE / 2}px) rotate(${this.winkel}deg)`;
+
+    // Auf Zahnrädern wird die Figur durchsichtig und die Zahl liegt obenauf; beim Hinfahren erst bei der Ankunft.
+    const unten = w.felder[x][y].scheiben;
+    window.clearTimeout(this.aufZahnradTimer);
+    const setze = () => {
+      this.niki.classList.toggle("auf-zahnrad", unten > 0);
+      this.zahlen.innerHTML = unten > 0 ? zahlObenauf(x, y, unten) : "";
+    };
+    if (unten > 0 && dauer > 0 && !this.niki.classList.contains("auf-zahnrad")) {
+      this.zahlen.innerHTML = "";
+      this.aufZahnradTimer = window.setTimeout(setze, dauer * 0.7);
+    } else setze();
   }
 
   /** Spielt eine CSS-Animation an einem Element einmal ab und entfernt danach die Klasse bzw. das Element. */

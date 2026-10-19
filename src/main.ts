@@ -439,11 +439,11 @@ function einSchritt(): boolean {
 // Direkte Steuerung: fünf Knöpfe führen eine Anweisung sofort aus, ohne das Programm zu ändern.
 // Am Rechner als Leiste unter dem Spielfeld, auf Touch-Geräten als verschiebbares Steuerkreuz auf dem Spielfeld.
 const DIREKT: { typ: string; name: string; tipp: string }[] = [
-  { typ: "vorwaerts", name: "vor", tipp: "gehe vor" },
-  { typ: "drehelinks", name: "links", tipp: "drehe links" },
-  { typ: "dreherechts", name: "rechts", tipp: "drehe rechts" },
-  { typ: "nimmauf", name: "nimm auf", tipp: "nimm auf" },
-  { typ: "legeab", name: "lege ab", tipp: "lege ab" },
+  { typ: "vorwaerts", name: "vor", tipp: "gehe vor (Taste W)" },
+  { typ: "drehelinks", name: "links", tipp: "drehe links (Taste A)" },
+  { typ: "dreherechts", name: "rechts", tipp: "drehe rechts (Taste D)" },
+  { typ: "nimmauf", name: "nimm auf", tipp: "nimm auf (Taste E oder Leertaste)" },
+  { typ: "legeab", name: "lege ab", tipp: "lege ab (Taste Q)" },
 ];
 function direktSymbol(typ: string): string {
   const s = 'fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"';
@@ -472,7 +472,7 @@ for (const ziel of [steuerleiste, steuerkreuz]) {
     knopf.type = "button";
     knopf.className = `direkt-knopf d-${typ}`;
     knopf.title = hinweis;
-    knopf.setAttribute("aria-label", hinweis);
+    knopf.setAttribute("aria-label", hinweis.replace(/ \(.*/, ""));
     knopf.innerHTML = direktSymbol(typ) + (ziel === steuerleiste ? `<span>${name}</span>` : "");
     knopf.addEventListener("click", () => direkt(typ));
     ziel.append(knopf);
@@ -506,6 +506,26 @@ function direkt(typ: string): void {
     melde(e instanceof NikiFehler ? e.message : `Fehler: ${(e as Error).message}`, "fehler");
   }
 }
+// Tastatur: W vor, A links, D rechts, S umdrehen (zweimal links), E oder Leertaste nimm auf, Q lege ab.
+const TASTEN: Record<string, string[]> = {
+  w: ["vorwaerts"], a: ["drehelinks"], d: ["dreherechts"], s: ["drehelinks", "drehelinks"],
+  e: ["nimmauf"], " ": ["nimmauf"], q: ["legeab"],
+};
+document.addEventListener("keydown", (e) => {
+  const folge = TASTEN[e.key.toLowerCase()];
+  if (!folge || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+  if (!steuerungFeld.checked || timer !== undefined || lauf) return;
+  const ziel = e.target as HTMLElement | null;
+  if (ziel?.closest("input, textarea, select, [contenteditable], .blocklyWidgetDiv, #programm, dialog")) return;
+  if (ziel instanceof HTMLButtonElement && e.key === " ") return; // Leertaste auf Knöpfen löst den Knopf aus
+  e.preventDefault();
+  const knopf = (steuerleiste.hidden ? steuerkreuz : steuerleiste).querySelector<HTMLElement>(`.d-${folge[0]}`);
+  knopf?.classList.add("gedrueckt");
+  window.setTimeout(() => knopf?.classList.remove("gedrueckt"), 150);
+  direkt(folge[0]);
+  if (folge.length > 1) window.setTimeout(() => direkt(folge[1]), 220);
+});
+
 function sperreDirekt(): void {
   const gesperrt = timer !== undefined || lauf !== null;
   for (const k of document.querySelectorAll<HTMLButtonElement>(".direkt-knopf")) k.disabled = gesperrt;
