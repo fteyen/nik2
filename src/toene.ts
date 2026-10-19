@@ -3,8 +3,21 @@
 /** Gesamtlautstärke aller Töne (25 % der vollen Lautstärke). Jeder Ton läuft über den gemeinsamen
  *  Ausgang, deshalb gilt der Wert automatisch auch für künftige Töne. */
 const GESAMT_LAUTSTAERKE = 0.25;
-/** Spitzenpegel eines einzelnen Tons vor dem gemeinsamen Ausgang; alle Töne sind gleich laut. */
-const LAUTSTAERKE = 1;
+/** Spitzenpegel eines einzelnen Tons vor dem gemeinsamen Ausgang. */
+let LAUTSTAERKE = 1;
+/** Münz-Töne klingen halb so laut wie die übrigen Töne. */
+const MUENZ_ANTEIL = 0.5;
+
+/** Spielt die Töne in fn (alle sofort geplant) mit dem Münz-Anteil der Lautstärke. */
+function alsMuenze(fn: () => void): void {
+  const vorher = LAUTSTAERKE;
+  LAUTSTAERKE = vorher * MUENZ_ANTEIL;
+  try {
+    fn();
+  } finally {
+    LAUTSTAERKE = vorher;
+  }
+}
 
 let kontext: AudioContext | null = null;
 let ausgang: GainNode | null = null;
@@ -107,7 +120,7 @@ export function tonSetzen(art: "mauer" | "ziel" | "scheibe" | "niki"): void {
     ton(ctx, t, 660, 0.08, "sine");
     ton(ctx, t + 0.09, 990, 0.12, "sine");
   } else if (art === "scheibe") {
-    kling(ctx, t, 1400); // Münze wird hingelegt
+    alsMuenze(() => kling(ctx, t, 1400)); // Münze wird hingelegt
   } else {
     ton(ctx, t, 400, 0.12, "triangle", 800);
   }
@@ -124,8 +137,11 @@ export function tonEntfernen(art: "mauer" | "ziel" | "scheibe"): void {
     ton(ctx, t, 990, 0.08, "sine");
     ton(ctx, t + 0.09, 660, 0.12, "sine");
   } else {
-    kling(ctx, t, 1100, 0.25); // Münze wird weggenommen: etwas tiefer und kürzer
-    ton(ctx, t + 0.05, 520, 0.05, "square", 330);
+    // Münze wird weggenommen: etwas tiefer und kürzer
+    alsMuenze(() => {
+      kling(ctx, t, 1100, 0.25);
+      ton(ctx, t + 0.05, 520, 0.05, "square", 330);
+    });
   }
 }
 
@@ -168,7 +184,7 @@ export function tonAufnehmen(anzahl = 1): void {
   if (!ctx) return;
   const t = ctx.currentTime;
   const h = Math.pow(2, Math.min(anzahl - 1, 12) / 24); // je Münze ein Viertelton höher
-  MUENZ_KLAENGE[Math.floor(Math.random() * MUENZ_KLAENGE.length)](ctx, t, h);
+  alsMuenze(() => MUENZ_KLAENGE[Math.floor(Math.random() * MUENZ_KLAENGE.length)](ctx, t, h));
 }
 
 /** Kleiner Dreiklang aufwärts, wenn die Aufgabe gelöst ist. */
