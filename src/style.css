@@ -280,7 +280,7 @@ body.ohne-spielfeld #weltbereich { width: max-content; max-width: 340px; }
   100% { transform: none; }
 }
 /* Münzen blitzen selten und versetzt (Dauer und Versatz je Münze im style-Attribut) */
-#welt .zahnrad-zahl, .weltbild .zahnrad-zahl { font-size: 10px; }
+#welt .zahnrad-zahl, .weltbild .zahnrad-zahl { fill: #fff; font: 700 19px "Atkinson Hyperlegible", system-ui, sans-serif; text-anchor: middle; }
 #welt .glanz { fill: #fff; opacity: 0; transform-box: fill-box; transform-origin: center; animation-name: glitzern; animation-iteration-count: infinite; animation-timing-function: ease-out; pointer-events: none; }
 @keyframes glitzern {
   0%, 92%, 100% { opacity: 0; transform: scale(0.2) rotate(0deg); }

@@ -115,7 +115,7 @@ export class Interpreter {
       }
       case "legeab": {
         if (n.vorrat <= 0) throw new NikiFehler("Niki hat keinen Vorrat mehr.");
-        if (w.felder[n.x][n.y].ziel) throw new NikiFehler("Auf das Ziel kann Niki keine Münze legen.");
+        if (w.felder[n.x][n.y].ziel) throw new NikiFehler("Auf das Ziel kann Niki kein Zahnrad legen.");
         n.vorrat--;
         w.felder[n.x][n.y].scheiben++;
         yield id;

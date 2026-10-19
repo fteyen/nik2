@@ -321,12 +321,12 @@ function meldeSchritt(typ: string | undefined): void {
     ansicht.aufnehmen(x, y);
     fliegeMuenze(x, y, "rein");
     tonAufnehmen(aufgesammelt);
-    melde(`Münze aufgesammelt (Vorrat: ${vorrat}).`, "erfolg");
-    if (restScheiben() === 0) melde("Alle Münzen eingesammelt!", "erfolg");
+    melde(`Zahnrad aufgesammelt (Vorrat: ${vorrat}).`, "erfolg");
+    if (restScheiben() === 0) melde("Alle Zahnräder eingesammelt!", "erfolg");
   } else if (typ === "legeab") {
     fliegeMuenze(x, y, "raus");
     tonSetzen("scheibe");
-    melde(`Münze abgelegt (Vorrat: ${vorrat}).`);
+    melde(`Zahnrad abgelegt (Vorrat: ${vorrat}).`);
   } else if (typ === "vorwaerts" && welt.felder[x][y].ziel) {
     melde("Ziel erreicht.", "erfolg");
   }
@@ -337,7 +337,7 @@ function meldeStatistik(): void {
   const bloecke = workspace.getAllBlocks(false).filter((b) => !b.isShadow() && b.type !== "programm").length;
   const mz = (n: number, eins: string, viele: string) => `${n} ${n === 1 ? eins : viele}`;
   melde(
-    `Statistik: ${mz(bloecke, "Block", "Blöcke")}, ${mz(schritte, "Schritt", "Schritte")}, ${mz(aufgesammelt, "Münze", "Münzen")} aufgesammelt.`,
+    `Statistik: ${mz(bloecke, "Block", "Blöcke")}, ${mz(schritte, "Schritt", "Schritte")}, ${mz(aufgesammelt, "Zahnrad", "Zahnräder")} aufgesammelt.`,
     "statistik",
   );
 }
@@ -354,7 +354,7 @@ function meldeEnde(): void {
   const hatteScheiben = entwurf.felder.flat().some((f) => f.scheiben > 0);
   const offen: string[] = [];
   const rest = restScheiben();
-  if (hatteScheiben && rest > 0) offen.push(rest === 1 ? "1 Münze liegt noch" : `${rest} Münzen liegen noch`);
+  if (hatteScheiben && rest > 0) offen.push(rest === 1 ? "1 Zahnrad liegt noch" : `${rest} Zahnräder liegen noch`);
   if (gibtZiel && !welt.felder[welt.niki.x][welt.niki.y].ziel) offen.push("Niki steht nicht auf dem Ziel");
   if (offen.length) melde(`Programm beendet, aber noch nicht gelöst: ${offen.join(", ")}.`, "fehler");
   else melde("Programm beendet.");
@@ -840,7 +840,7 @@ function oeffneWelt(text: string, name: string): void {
     ladeProgramm(programmXml);
     zumAnfang();
     melde(`„${name}“ geöffnet.`);
-    if (muenzenAufZiel > 0) melde(`Auf dem Ziel lagen ${muenzenAufZiel === 1 ? "1 Münze" : `${muenzenAufZiel} Münzen`}. Das Ziel ist nur Ziel, sie wurden entfernt.`, "fehler");
+    if (muenzenAufZiel > 0) melde(`Auf dem Ziel lag${muenzenAufZiel === 1 ? " 1 Zahnrad" : `en ${muenzenAufZiel} Zahnräder`}. Das Ziel ist nur Ziel, ${muenzenAufZiel === 1 ? "es wurde" : "sie wurden"} entfernt.`, "fehler");
     if (ziele > 1) melde(`Die Datei hatte ${ziele} Ziele. Es gibt nur ein Ziel, das erste (oben links) bleibt.`, "fehler");
     begruesse(`Willkommen im Level „${levelName(name)}“.`);
   } catch (e) {
