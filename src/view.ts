@@ -48,7 +48,7 @@ const NIKI = `<g class="niki-atmen">
 const X = (x: number) => RAND + x * ZELLE;
 
 /** CSS-Klassen der einmaligen Animationen (siehe style.css). */
-const EFFEKTE = ["aufnehmen", "aufsteigen", "schlucken", "freuen", "funkeln", "anstossen", "einsetzen", "landen", "herausnehmen"];
+const EFFEKTE = ["winken", "aufnehmen", "aufsteigen", "schlucken", "freuen", "funkeln", "anstossen", "einsetzen", "landen", "herausnehmen"];
 
 /** Was im Editor auf ein Feld gesetzt oder davon entfernt werden kann. */
 export type Teil = "mauer" | "ziel" | "scheibe";
@@ -208,6 +208,11 @@ export class WeltAnsicht {
       g.classList.add("herausnehmen");
     }
     window.setTimeout(() => g.remove(), 900);
+  }
+
+  /** Begrüßung: Niki wackelt freundlich hin und her und lacht dabei. */
+  winken(): void {
+    this.einmal(this.figur, "winken", false);
   }
 
   /** Niki wurde im Editor versetzt: er landet federnd auf dem neuen Feld. */

@@ -87,6 +87,15 @@ export function tonEntfernen(art: "mauer" | "ziel" | "scheibe"): void {
   }
 }
 
+/** Freundliches „Hal-lo“ zur Begrüßung: zwei Töne aufwärts. */
+export function tonHallo(): void {
+  const ctx = audio();
+  if (!ctx) return;
+  const t = ctx.currentTime;
+  ton(ctx, t, 523.25, 0.14, "triangle", 587.33);
+  ton(ctx, t + 0.16, 783.99, 0.22, "triangle", 880);
+}
+
 /** Helles „Pling“ beim Aufnehmen. */
 export function tonAufnehmen(): void {
   const ctx = audio();
