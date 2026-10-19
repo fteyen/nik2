@@ -410,11 +410,11 @@ function bearbeite(x: number, y: number): void {
   const vorher = { ...f };
   const nikiVorher = { ...s };
   let altesZiel: [number, number] | null = null;
-  // Auf Nikis Startfeld steht nur Niki: keine Mauer, keine Münzen. Das Ziel darf auf dem Startfeld liegen.
+  // Nikis Startfeld: keine Mauer. Münzen und Ziel dürfen dort liegen (wie in den AB-Leveln).
   const startfeld = s.x === x && s.y === y;
   switch (werkzeug) {
     case "niki":
-      if (!startfeld && (f.mauer || f.scheiben > 0)) return ungueltig(x, y);
+      if (f.mauer) return ungueltig(x, y);
       // Klick auf Niki dreht ihn, sonst wird er versetzt.
       if (s.x === x && s.y === y) s.richtung = linksVon(s.richtung);
       else Object.assign(s, { x, y });
@@ -426,7 +426,7 @@ function bearbeite(x: number, y: number): void {
       break;
     case "scheibe":
       // Auf Mauern und dem Ziel liegen keine Münzen.
-      if (f.mauer || f.ziel || startfeld || f.scheiben >= 9) return ungueltig(x, y);
+      if (f.mauer || f.ziel || f.scheiben >= 9) return ungueltig(x, y);
       f.scheiben++;
       break;
     case "loeschen":
