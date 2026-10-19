@@ -167,6 +167,7 @@ function stoppe(): void {
   lauf = null;
   workspace.highlightBlock(null);
   markiereKurz(null);
+  if (typeof zeigeLaufzustand === "function") zeigeLaufzustand();
 }
 
 /** Entfernt Warnungen von früheren Fehlern an den Blöcken. */
@@ -376,11 +377,28 @@ function pause(): number {
   return Math.round(1000 * Math.pow(0.6, tempo));
 }
 
+/** Ausführen-Knopf: „Ausführen“, während des Laufs „Pause“, angehalten „Weiter“. */
+const ausfuehrenKnopf = $<HTMLButtonElement>("ausfuehren");
+function zeigeLaufzustand(): void {
+  const laeuft = timer !== undefined;
+  ausfuehrenKnopf.textContent = laeuft ? "❚❚ Pause" : lauf ? "▶ Weiter" : "▶ Ausführen";
+  ausfuehrenKnopf.classList.toggle("pausieren", laeuft);
+}
+
 function ausfuehren(): void {
-  if (timer !== undefined) return;
+  if (timer !== undefined) {
+    // Pause: anhalten, das Programm bleibt an dieser Stelle stehen
+    window.clearTimeout(timer);
+    timer = undefined;
+    melde("Pause.");
+    zeigeLaufzustand();
+    return;
+  }
   beendeRuecksetzCountdown();
+  if (lauf) melde("Weiter.");
   const weiter = () => {
     timer = einSchritt() ? window.setTimeout(weiter, pause()) : undefined;
+    zeigeLaufzustand();
   };
   weiter();
 }
@@ -553,11 +571,17 @@ for (const [id, schritt] of [["vorrat-weniger", -1], ["vorrat-mehr", 1]] as cons
 }
 
 $("ausfuehren").addEventListener("click", ausfuehren);
+// Tempo-Regler zeigt seine Stufe an
+const tempoFeld = $<HTMLInputElement>("tempo");
+const tempoWert = $<HTMLOutputElement>("tempo-wert");
+tempoFeld.addEventListener("input", () => (tempoWert.textContent = tempoFeld.value));
+
 $("schritt").addEventListener("click", () => {
   beendeRuecksetzCountdown();
   window.clearTimeout(timer);
   timer = undefined;
   einSchritt();
+  zeigeLaufzustand();
 });
 $("stopp").addEventListener("click", () => {
   stoppe();

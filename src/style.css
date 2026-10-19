@@ -49,6 +49,9 @@ button:hover, button:active { background: var(--knopf-aktiv); }
 .steuerung .anfang-zurueck[hidden] { display: none; }
 #welt .auftauchen { animation: auftauchen 700ms ease-out; }
 @keyframes auftauchen { from { opacity: 0; filter: blur(2px); } }
+.steuerung #ausfuehren.pausieren { background: #e0a800; border-color: #b38600; color: #232c40; }
+#tempo-wert { display: inline-block; min-width: 1.6em; text-align: center; font-weight: 700; padding: 1px 6px; border-radius: 10px; background: #eaf2fb; color: #1f4f80; }
+[data-thema="dunkel"] #tempo-wert { background: #24344f; color: #bcd6ff; }
 /* „Neue Welt“ bietet 5 Sekunden lang Rückgängig an */
 #neu.rueckgaengig { background: var(--aktion); border-color: var(--aktion-rand); animation: rueckgaengig-puls 1s ease-in-out infinite; }
 #neu.rueckgaengig:hover { background: #ec971f; }
