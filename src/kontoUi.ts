@@ -501,11 +501,11 @@ export function richteKontoEin(u: KontoUmgebung): void {
       anw.disabled = !n;
       setzeMenueText(anw, n > 1 ? `${n} eigene Anweisungen als Datei herunterladen` : "Eigene Anweisung als Datei herunterladen");
       anw.title = n ? "" : "Es gibt noch keine eigene Anweisung.";
-      setzeMenueText($("sichern-online"), konto.angemeldet() ? "Level online speichern …" : "Level speichern (nur auf diesem Gerät) …");
+      setzeMenueText($("sichern-online"), konto.angemeldet() ? "Level online speichern …" : "Level online speichern … (ohne Anmeldung auf diesem Gerät)");
       const anwOnline = $<HTMLButtonElement>("sichern-anweisungen-online");
       anwOnline.disabled = !n;
       anwOnline.title = n ? "" : "Es gibt noch keine eigene Anweisung.";
-      setzeMenueText(anwOnline, konto.angemeldet() ? "Eigene Anweisungen online speichern …" : "Eigene Anweisungen speichern (nur auf diesem Gerät) …");
+      setzeMenueText(anwOnline, konto.angemeldet() ? "Eigene Anweisungen online speichern …" : "Eigene Anweisungen online speichern … (ohne Anmeldung auf diesem Gerät)");
     }
     sichernMenue.hidden = !offen;
     sichernKnopf.setAttribute("aria-expanded", String(offen));

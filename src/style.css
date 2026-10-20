@@ -142,7 +142,10 @@ body.max-spielfeld > header, body.max-spielfeld > main { display: none !importan
 #bau #welt { border-radius: 14px; box-shadow: 0 10px 30px rgba(20, 40, 80, 0.18); }
 .bau-ausgabe { grid-area: ausgabe; width: 182px; display: flex; flex-direction: column; min-height: 0; background: var(--bau-flaeche); border: 1px solid var(--bau-rand); border-radius: 16px; padding: 10px; }
 /* iPad: Ausgabe halb so hoch, darunter hat das Steuerkreuz Platz */
-@media (pointer: coarse) { #bau .bau-ausgabe { align-self: start; height: calc((100vh - 120px) / 2); max-height: calc((100vh - 120px) / 2); } }
+@media (pointer: coarse) {
+  #bau .bau-ausgabe { align-self: start; height: calc((100dvh - 120px) / 2) !important; max-height: calc((100dvh - 120px) / 2) !important; overflow: hidden; box-sizing: border-box; }
+  #bau .bau-ausgabe #konsole { flex: 1 1 0; height: auto !important; max-height: none !important; min-height: 0 !important; position: static !important; }
+}
 .bau-ausgabe h2 { margin: 0 0 6px; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.7; }
 /* neueste Meldung unten, die Liste scrollt */
 #bau #konsole { flex: 1; height: auto; max-height: none; min-height: 0; margin: 0; resize: none; display: flex; flex-direction: column-reverse; justify-content: flex-start; overflow-y: auto; gap: 6px; }
@@ -485,7 +488,8 @@ body.klein-spielfeld .werkzeuge { flex-wrap: nowrap; gap: 4px; }
   .blocklyWidgetDiv .blocklyMenuItem { min-height: 46px; padding: 0 18px 0 14px !important; display: flex !important; align-items: center; font-size: 17px !important; line-height: 1.2; border-radius: 9px; margin: 1px 0; }
   .blocklyWidgetDiv .blocklyMenuItem + .blocklyMenuItem { border-top: 1px solid rgba(120, 130, 150, 0.15); }
   .blocklyWidgetDiv .blocklyMenuItemContent { display: flex; align-items: center; gap: 12px; width: 100%; }
-  .blocklyWidgetDiv .blocklyShortcut, .blocklyWidgetDiv .blocklyShortcutContainer { display: none !important; }
+  .blocklyWidgetDiv .blocklyShortcut { display: none !important; } /* nur die Tastenkürzel, der Text steht daneben im selben Behälter */
+  .blocklyWidgetDiv .blocklyShortcutContainer { display: flex !important; width: 100%; }
   .blocklyWidgetDiv .blocklyMenuItemHighlight, .blocklyWidgetDiv .blocklyMenuItem:active { background: rgba(58, 123, 240, 0.16) !important; }
 }
 /* Keine Textauswahl in Spielfeld, Spalten und Steuerung (iPad: keine ungewollten Markierungen, keine Lupe) */

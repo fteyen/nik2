@@ -256,9 +256,9 @@ export function tonKetten(dauer: number, dreh: boolean): void {
   if (!ctx || !ausgang) return;
   const t = ctx.currentTime;
   dauer = Math.max(0.12, dauer);
-  // eigener Pegel 0.25 (relativ zu den übrigen Tönen), über den gemeinsamen Ausgang
+  // Der gemeinsame Ausgang hat schon 0.25 (wie die Vorlage), hier kein weiterer Abschlag; leicht verstärkt, weil der Bandpass viel schluckt
   const pegel = ctx.createGain();
-  pegel.gain.value = 0.25 * LAUTSTAERKE;
+  pegel.gain.value = 1.6 * LAUTSTAERKE;
   pegel.connect(ausgang);
   const n = dreh ? 4 : 7;
   for (let i = 0; i < n; i++) {
