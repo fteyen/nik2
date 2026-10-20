@@ -45,14 +45,20 @@
       <div class="gruppe einstellungen menue">
         <button id="einstellungen" type="button" aria-haspopup="true" aria-expanded="false" title="Einstellungen" aria-label="Einstellungen"><span class="sym" aria-hidden="true">⚙</span><span class="btn-text">Einstellungen</span> ▾</button>
         <div id="einstellungen-menue" class="einstellungen-liste" hidden>
+          <div class="menue-gruppe" aria-hidden="true">Spielen</div>
           <label class="zeile tempo" title="Tempo"><span>Tempo</span><span class="tempo-regler"><input id="tempo" type="range" min="0" max="10" value="3" aria-label="Tempo" /><output id="tempo-wert" for="tempo">3</output></span></label>
-          <label class="zeile"><span>Töne</span><input id="toene" type="checkbox" checked /></label>
-          <label class="zeile"><span>Steuerung anzeigen</span><input id="steuerung-zeigen" type="checkbox" /></label>
+          <label class="zeile"><span>Töne</span><input id="toene" class="schalter" type="checkbox" role="switch" checked /></label>
+          <div class="menue-trenner" aria-hidden="true"></div>
+          <div class="menue-gruppe" aria-hidden="true">Anzeige</div>
+          <label class="zeile"><span>Steuerung anzeigen</span><input id="steuerung-zeigen" class="schalter" type="checkbox" role="switch" /></label>
+          <label class="zeile"><span>Kurzschrift anzeigen</span><input id="kurz-zeigen" class="schalter" type="checkbox" role="switch" /></label>
           <div class="zeile"><span>Dunkelmodus</span>
             <button id="thema" class="thema-schalter" type="button" role="switch" aria-checked="false" aria-label="Dunkler Modus" title="Hell / dunkel umschalten">
               <span class="spur"><span class="schieber"><span class="sonne">☀</span><span class="mond">☾</span></span></span>
             </button>
           </div>
+          <label class="zeile"><span class="mit-unter">Bewegung reduzieren<small>weniger Animationen</small></span><input id="ruhig" class="schalter" type="checkbox" role="switch" /></label>
+          <div class="menue-trenner" aria-hidden="true"></div>
           <button id="figur" class="zeile figur-zeile" type="button"><span>Figur</span><span id="figur-name">Niki ›</span></button>
           <button id="info" class="zeile figur-zeile" type="button"><span>Info</span><span>Über Niki Neo ›</span></button>
           <button id="impressum-knopf" class="zeile figur-zeile" type="button"><span>Impressum</span><span>Lizenz, Daten ›</span></button>
@@ -113,8 +119,8 @@
           <label title="Ziel"><input type="radio" name="werkzeug" value="ziel" aria-label="Ziel" /><span class="sym" aria-hidden="true">📍</span><span class="btn-text">Ziel</span></label>
           <label title="Feld markieren"><input type="radio" name="werkzeug" value="markieren" aria-label="Feld markieren" /><span class="sym" aria-hidden="true">🟩</span><span class="btn-text">Feld markieren</span></label>
           <label title="Wegpunkt – Niki muss darüberfahren (höchstens 8)"><input type="radio" name="werkzeug" value="wegpunkt" aria-label="Wegpunkt" /><span class="sym" aria-hidden="true">🔴</span><span class="btn-text">Wegpunkt</span></label>
-          <span id="werkzeug-name" class="werkzeug-name leer">kein Werkzeug</span>
           <label class="sperre" title="Spielfeld sperren: keine Änderungen an der Welt"><input id="sperre" type="checkbox" aria-label="Spielfeld sperren" /><span class="sym" aria-hidden="true">🔒</span><span class="btn-text">sperren</span></label>
+          <span id="werkzeug-name" class="werkzeug-name leer">kein Werkzeug</span>
         </div>
         <div class="welt-huelle">
           <svg id="welt" aria-label="Welt"></svg>
@@ -152,13 +158,15 @@
           <tr><td><kbd>S</kbd></td><td>Niki dreht sich um</td></tr>
           <tr><td><kbd>E</kbd> oder <kbd>Leertaste</kbd></td><td>Zahnrad aufnehmen (im Spiel gegen die Zeit sammelt die Leertaste immer ein)</td></tr>
           <tr><td><kbd>Q</kbd></td><td>Zahnrad ablegen</td></tr>
+          <tr><td><kbd>Alt</kbd>+<kbd>K</kbd></td><td>Kurzschrift ein- und ausblenden</td></tr>
+          <tr><td><kbd>Alt</kbd>+<kbd>L</kbd></td><td>Steuerung ein- und ausblenden</td></tr>
           <tr><td><kbd>Enter</kbd></td><td>Kurzschrift in Blöcke umwandeln, in der Zahlenauswahl übernehmen</td></tr>
           <tr><td><kbd>Esc</kbd></td><td>Menüs, Zahlenauswahl und Kurzschrift schließen</td></tr>
           <tr><td><kbd>Strg</kbd>+<kbd>Z</kbd> / <kbd>Strg</kbd>+<kbd>Y</kbd></td><td>bei den Blöcken: rückgängig / wiederholen</td></tr>
           <tr><td><kbd>Strg</kbd>+<kbd>C</kbd> / <kbd>Strg</kbd>+<kbd>V</kbd></td><td>Block kopieren / einfügen</td></tr>
           <tr><td><kbd>Entf</kbd></td><td>ausgewählten Block löschen</td></tr>
         </table>
-        <p class="info-klein">Die Tasten für Niki wirken, solange kein Eingabefeld aktiv ist. Auf dem Mac gilt <kbd>⌘</kbd> statt <kbd>Strg</kbd>.</p>
+        <p class="info-klein">Die Tasten für Niki wirken, solange kein Eingabefeld aktiv ist. Auf dem Mac gilt <kbd>⌘</kbd> statt <kbd>Strg</kbd> und die Wahltaste statt <kbd>Alt</kbd>.</p>
         <h3>Original</h3>
         <p>Niki der Roboter im Netz-Schulbuch: <a href="https://niki.net-schulbuch.de" target="_blank" rel="noopener">niki.net-schulbuch.de</a>. Die Farben der Blöcke, die Anweisungen und das Dateiformat folgen dem Original.</p>
         <h3>Arbeitsblätter und Unterrichtsmaterial</h3>
@@ -201,8 +209,8 @@
           <tr><td>Zuletzt geöffnete Welt mit ihrem Stand</td><td>Browser</td><td>Server</td></tr>
           <tr><td>Statistik: geschaffte Level, aktive Zeit, gesetzte Blöcke, eingesammelte Zahnräder, gefahrene Strecke</td><td>Browser</td><td>Server</td></tr>
           <tr><td>Bestzeiten im Spiel gegen die Zeit</td><td>Browser</td><td>Server</td></tr>
-          <tr><td>Lesezeichen je Level (geschafft, Gewicht, Lampe, Gold oder Silber, Gold-Grenze eigener Level)</td><td>Browser</td><td>Server</td></tr>
-          <tr><td>Einstellungen: Tempo, Töne, Dunkelmodus, Figur, Spielfeldgröße, Steuerung, Lage des Steuerkreuzes, Kurzschrift</td><td>Browser</td><td>Browser</td></tr>
+          <tr><td>Lesezeichen je Level (geschafft, Merken, Gold oder Silber, Gold-Grenze eigener Level)</td><td>Browser</td><td>Server</td></tr>
+          <tr><td>Einstellungen: Tempo, Töne, Dunkelmodus, Bewegung reduzieren, Figur, Spielfeldgröße, Steuerung, Lage des Steuerkreuzes, Kurzschrift</td><td>Browser</td><td>Browser</td></tr>
           <tr><td>Zufällige Gerätekennung für die Anmeldesperre</td><td>Browser</td><td>Browser</td></tr>
           <tr><td>Fehlversuche beim Anmelden je Internetanschluss (IP nur gehasht)</td><td>–</td><td>Server, nach 1 Stunde gelöscht</td></tr>
         </table>

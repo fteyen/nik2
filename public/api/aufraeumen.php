@@ -21,6 +21,18 @@ foreach ($ids as $id) {
     $pdo->prepare('DELETE FROM niki_zuletzt WHERE benutzer_id = ?')->execute([$id]);
     $pdo->prepare('DELETE FROM niki_benutzer WHERE id = ?')->execute([$id]);
 }
+// Lesezeichen „Gewicht“ abgeschafft: bei allen Benutzern aus der Statistik entfernen (danach findet der Lauf nichts mehr).
+$bereinigt = 0;
+foreach ($pdo->query('SELECT id, statistik FROM niki_benutzer')->fetchAll() as $b) {
+    $alt = json_decode($b['statistik'] ?: '{}', true);
+    if (!is_array($alt) || !is_array($alt['lesezeichen'] ?? null)) continue;
+    $neu = entferneGewicht($alt);
+    if ($neu === $alt) continue;
+    $pdo->prepare('UPDATE niki_benutzer SET statistik = ? WHERE id = ?')->execute([json_encode($neu), $b['id']]);
+    $bereinigt++;
+}
+if ($bereinigt) echo date('Y-m-d H:i') . ": Lesezeichen „Gewicht“ bei $bereinigt Benutzern entfernt.
+";
 // Sperren und gehashte IP-Zähler sind nach einer Stunde nicht mehr nötig.
 $pdo->prepare('DELETE FROM niki_sperre WHERE zuletzt < ? AND bis < ?')->execute([time() - 3600, time()]);
 echo date('Y-m-d H:i') . ': ' . count($ids) . " Benutzer nach 6 Monaten ohne Anmeldung gelöscht.\n";
