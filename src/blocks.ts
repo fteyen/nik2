@@ -116,7 +116,7 @@ export function registriereEigeneAnweisungen(workspace: Blockly.WorkspaceSvg): v
       // Eigene Anweisungen als Datei sichern oder laden (Rückrufe in main.ts)
       ...(ohneRueckgabe.length ? [{ kind: "button", text: "💾 Datei sichern", callbackKey: "ANWEISUNGEN_SICHERN" }] : []),
       { kind: "button", text: "📂 Datei laden", callbackKey: "ANWEISUNGEN_LADEN" },
-      { kind: "button", text: "⭐ Eigene Anweisungen laden", callbackKey: "ANWEISUNGEN_MEINE" },
+      { kind: "button", text: "⭐ Laden", callbackKey: "ANWEISUNGEN_MEINE" },
     ] as Blockly.utils.toolbox.FlyoutItemInfoArray;
   });
 }

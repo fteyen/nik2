@@ -957,7 +957,8 @@ bleibenKnopf.addEventListener("click", () => {
 });
 
 /** dauer: Niki bewegt sich in so vielen ms an den Start (0 = sofort). */
-function zumAnfang(dauer = 0): void {
+/** konsoleBehalten: Meldungen stehen lassen (nach dem Rennen gegen die Zeit bleibt das Ergebnis sichtbar). */
+function zumAnfang(dauer = 0, konsoleBehalten = false): void {
   geloestGemeldet = false;
   beendeRuecksetzCountdown();
   if (typeof beendeZurueck === "function") beendeZurueck();
@@ -966,7 +967,7 @@ function zumAnfang(dauer = 0): void {
   ansicht.heile();
   ansicht.loescheSpur();
   loescheWarnungen();
-  leereKonsole();
+  if (!konsoleBehalten) leereKonsole();
   ansicht.zeichne(welt, dauer);
   zeigeVorrat();
 }
@@ -1422,10 +1423,10 @@ function zeitspielGeschafft(): void {
     teile.push(beste === undefined ? "Deine erste Bestzeit!" : `Neue Bestzeit! Vorher ${formatZeit(beste)}.`);
   } else teile.push(`Bestzeit: ${formatZeit(beste)}.`);
   melde(teile.join(" "), "statistik");
-  // Nach dem Jubel zurück an den Start, bereit für die nächste Runde
+  // Nach dem Jubel zurück an den Start, bereit für die nächste Runde; das Ergebnis bleibt in der Ausgabe
   window.setTimeout(() => {
-    if (!zeitspiel) zumAnfang();
-  }, 2500);
+    if (!zeitspiel) zumAnfang(0, true);
+  }, 5000);
 }
 /** „Gegen die Zeit“ nur im großen Spielfeld und nur, wenn die Welt ein Ziel hat. */
 function zeigeStoppuhr(): void {

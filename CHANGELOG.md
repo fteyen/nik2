@@ -15,6 +15,7 @@ Buildnummer: yy.name, die Namen gehen alphabetisch von adam bis zoi und beginnen
 - Eigene Anweisungen kommen nicht mehr automatisch mit: laden über „Meine Anweisungen“ (Öffnen-Menü, Knopf in der Kategorie), online bzw. auf dem Gerät speichern wie Level; kleines Spielfeld mit Symbol-Werkzeugen, iPad-Kontextmenü groß, Steuerkreuz immer ganz im Bild, Ausgabe im großen Spielfeld halb so hoch, „Zum Anfang“ dort mit Nachfrage (?), Tastenkürzel in der Info und in Tipps, Kettenklackern im Spiel gegen die Zeit, „Bewegung reduzieren“ wird nicht mehr abgefragt.
 - Nachgebessert nach iPad-Test: Kontextmenü-Texte wieder sichtbar, Ausgabe im großen Spielfeld wirklich halb so hoch, „Zum Anfang“ dort beendet das Rennen erst nach der Bestätigung, Kettenklackern lauter, Sichern-Menü nennt immer „online speichern“.
 - Verlassen des großen Spielfelds bricht das Spiel gegen die Zeit ab.
+- Knopf „⭐ Laden“ in der Blockauswahl, Schwung auch nach dem Herausziehen eines Blocks, großes Spielfeld ohne Seiten-Wischen und mit breiter Ausgabe (iPad), Ergebnis nach dem Rennen bleibt stehen, Zurücksetzen erst nach 5 s.
 
 ## 26.ben
 - Menüs schließen sich gegenseitig; Kurzschrift als ausklappbare Lasche, Markierung genau und fett.

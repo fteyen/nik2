@@ -142,7 +142,15 @@ body.max-spielfeld > header, body.max-spielfeld > main { display: none !importan
 #bau #welt { border-radius: 14px; box-shadow: 0 10px 30px rgba(20, 40, 80, 0.18); }
 .bau-ausgabe { grid-area: ausgabe; width: 182px; display: flex; flex-direction: column; min-height: 0; background: var(--bau-flaeche); border: 1px solid var(--bau-rand); border-radius: 16px; padding: 10px; }
 /* iPad: Ausgabe halb so hoch, darunter hat das Steuerkreuz Platz */
+/* Großes Spielfeld: die Seite dahinter lässt sich nicht verschieben */
+body.max-spielfeld, html:has(body.max-spielfeld) { overflow: hidden; overscroll-behavior: none; }
+#bau { overscroll-behavior: none; touch-action: none; }
+#bau #konsole { touch-action: pan-y; overscroll-behavior: contain; }
+#bau .bau-dock { touch-action: pan-x; }
 @media (pointer: coarse) {
+  /* Ausgabe nutzt den freien Platz bis zum rechten Rand */
+  #bau { grid-template-columns: auto auto minmax(182px, 1fr); padding-right: max(8px, env(safe-area-inset-right, 0px)); }
+  #bau .bau-ausgabe { width: auto; min-width: 182px; }
   #bau .bau-ausgabe { align-self: start; height: calc((100dvh - 120px) / 2) !important; max-height: calc((100dvh - 120px) / 2) !important; overflow: hidden; box-sizing: border-box; }
   #bau .bau-ausgabe #konsole { flex: 1 1 0; height: auto !important; max-height: none !important; min-height: 0 !important; position: static !important; }
 }

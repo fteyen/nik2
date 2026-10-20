@@ -3,6 +3,11 @@
 import { tonKlick } from "./toene";
 
 export const DRUCK_MS = 500;
+// Alle Finger, die gerade auf dem Bildschirm sind (auf der ganzen Seite gezählt). Wird ein Block aus der
+// Blockauswahl gezogen, endet die Berührung woanders; ein Zähler am Element käme dann durcheinander.
+const aktiv = new Set<number>();
+window.addEventListener("pointerdown", (e) => e.pointerType === "touch" && aktiv.add(e.pointerId), { capture: true });
+for (const art of ["pointerup", "pointercancel"]) window.addEventListener(art, (e) => aktiv.delete((e as PointerEvent).pointerId), { capture: true });
 const TOLERANZ = 8;
 
 let ring: HTMLDivElement | null = null;
@@ -41,7 +46,6 @@ export interface DruckOptionen {
 export function langerDruck(el: Element, o: DruckOptionen): void {
   let uhr: number | undefined;
   let start: PointerEvent | null = null;
-  let finger = 0;
   const halt = () => {
     if (uhr !== undefined) {
       window.clearTimeout(uhr);
@@ -54,8 +58,7 @@ export function langerDruck(el: Element, o: DruckOptionen): void {
   el.addEventListener("pointerdown", (ev) => {
     const e = ev as PointerEvent;
     if (e.pointerType !== "touch") return;
-    finger++;
-    if (finger > 1) return halt(); // zwei Finger: Zoomen, kein langer Druck
+    if (aktiv.size > 1) return halt(); // zwei Finger: Zoomen, kein langer Druck
     const ziel = e.target as Element;
     if (o.passt && !o.passt(ziel, e)) return;
     start = e;
@@ -87,7 +90,6 @@ export function langerDruck(el: Element, o: DruckOptionen): void {
   }, { capture: true });
   const ende = (ev: Event) => {
     if ((ev as PointerEvent).pointerType !== "touch") return;
-    finger = Math.max(0, finger - 1);
     halt();
   };
   el.addEventListener("pointerup", ende, { capture: true });
@@ -164,7 +166,6 @@ export function zeigeDruckMenue(x: number, y: number, eintraege: { html: string;
  */
 export function schwung(el: Element, scrolle: (dx: number, dy: number) => boolean, o: { nurSenkrecht?: boolean; darf?: (e: PointerEvent) => boolean } = {}): void {
   let punkte: { x: number; y: number; t: number }[] = [];
-  let finger = 0;
   let lauf = 0;
   const stopp = () => {
     cancelAnimationFrame(lauf);
@@ -174,8 +175,7 @@ export function schwung(el: Element, scrolle: (dx: number, dy: number) => boolea
     const e = ev as PointerEvent;
     if (e.pointerType !== "touch") return;
     stopp();
-    finger++;
-    punkte = finger === 1 && (!o.darf || o.darf(e)) ? [{ x: e.clientX, y: e.clientY, t: e.timeStamp }] : [];
+    punkte = aktiv.size === 1 && (!o.darf || o.darf(e)) ? [{ x: e.clientX, y: e.clientY, t: e.timeStamp }] : [];
   }, { capture: true });
   el.addEventListener("pointermove", (ev) => {
     const e = ev as PointerEvent;
@@ -186,8 +186,7 @@ export function schwung(el: Element, scrolle: (dx: number, dy: number) => boolea
   const ende = (ev: Event) => {
     const e = ev as PointerEvent;
     if (e.pointerType !== "touch") return;
-    finger = Math.max(0, finger - 1);
-    if (punkte.length < 2 || finger > 0) return void (punkte = []);
+    if (punkte.length < 2 || aktiv.size > 0) return void (punkte = []);
     const a = punkte[0];
     const b = punkte[punkte.length - 1];
     const dt = Math.max(1, b.t - a.t);
