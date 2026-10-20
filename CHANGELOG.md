@@ -3,7 +3,7 @@
 Buildnummer: yy.name, die Namen gehen alphabetisch von alex bis zoi und beginnen jedes Jahr neu. Sie steht in der App unter Einstellungen → Info.
 
 ## 26.hugo
-- Lesezeichen als schmale Bänder in der Kopfleiste, sie verdecken nichts mehr (auch auf dem iPad).
+- Kopfleiste in farbigen Gruppen; Lesezeichen ganz rechts, sie ragen aus einem roten Rand über dem Spielfeld und verdecken nichts mehr.
 - Das Ziel wird erst grün, wenn alle Zahnräder und Wegpunkte erledigt sind; zu früh am Ziel wackelt es rot und das Fehlende blinkt.
 - „Zum Anfang“ wird selbst zu „Rückgängig“ wie „Neue Welt“; Lesezeichen-Filter einzeln wie die Bausteine.
 
