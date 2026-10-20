@@ -13,7 +13,7 @@ import { Interpreter, NikiFehler, type Schritt } from "./interpreter";
 import { registriereKlappKnopf } from "./klappen";
 import { entsperreToene, tonKetten, setzeToene, tonUngueltig, tonAnstossen, tonHallo, tonAufnehmen, tonEntfernen, tonSetzen, tonZiel } from "./toene";
 import { KurzschriftFehler, vonKurzschrift, zuKurzschriftMitStellen } from "./kurzschrift";
-import { ladeLevelText, zeigeLevelwahl, ladeLevelInfo, type Baustein, type LevelInfo } from "./levelwahl";
+import { ladeLevelText, zeigeLevelwahl, ladeLevelInfo, vorgegebenePfade, type Baustein, type LevelInfo } from "./levelwahl";
 import { registriereToolbox, setzeImmerAnzeigen, toolboxPlugins } from "./toolbox";
 import { figurBild, FIGUREN, WeltAnsicht, faviconSvg } from "./view";
 import { type Feld, GROESSE, kopiereWelt, leereWelt, linksVon, MAX_VORRAT, type NikiZustand, type Welt } from "./world";
@@ -1328,16 +1328,21 @@ let levelInfo: LevelInfo | null = null;
 /** Schlüssel des offenen Levels (wie bei den Bestzeiten); leer bei einer neuen Welt. */
 const lzLevel = () => aktuellesLevel;
 let goldTabelle: Record<string, number> = {};
-void fetch(`${import.meta.env.BASE_URL}levels/gold.json`)
+const goldGeladen = fetch(`${import.meta.env.BASE_URL}levels/gold.json`)
   .then((a) => (a.ok ? a.json() : { grenzen: {} }))
   .then((d: { grenzen?: Record<string, number> }) => {
     goldTabelle = d.grenzen ?? {};
     zeigeLesezeichen();
   })
   .catch(() => undefined);
+// Für Statistik und Rang zählen nur die vorgegebenen Level
+void vorgegebenePfade().then((pfade) => {
+  konto.setzeVorgegebene(pfade);
+  document.dispatchEvent(new Event("niki-lesezeichen"));
+});
 /** Gold-Grenze des Levels: aus der Tabelle der App, sonst die im Editor eingetragene. */
 function goldGrenze(level: string): number | undefined {
-  return goldTabelle[level] ?? konto.lesezeichen(level).grenze;
+  return aktuellerPfad ? goldTabelle[level] : konto.lesezeichen(level).grenze;
 }
 /** Blöcke im Programm (mit eigenen Anweisungen, ohne Schatten- und ausgeschaltete Blöcke) und ob eine Schleife dabei ist. */
 function zaehleBloecke(): { anzahl: number; schleife: boolean } {
@@ -1407,7 +1412,8 @@ function zeigeLesezeichen(neu = false): void {
 const goldFeld = $<HTMLInputElement>("gold-grenze-wert");
 function zeigeGoldGrenze(): void {
   const level = lzLevel();
-  const eigen = !!level && goldTabelle[level] === undefined && !sperreFeld.checked;
+  // nur bei eigenen Leveln (nicht aus der Levelauswahl); für die vorgegebenen gilt die Tabelle der App
+  const eigen = !!level && !aktuellerPfad && !sperreFeld.checked;
   $("gold-grenze").hidden = !eigen;
   if (eigen && document.activeElement !== goldFeld) goldFeld.value = String(konto.lesezeichen(level).grenze ?? "");
 }
@@ -1416,8 +1422,19 @@ goldFeld.addEventListener("change", () => {
   if (!level) return;
   const n = Math.round(Number(goldFeld.value));
   konto.setzeLesezeichen(level, { grenze: n >= 1 && n <= 500 ? n : undefined });
-  melde(n >= 1 ? `Gold-Grenze für dieses Level: höchstens ${n} Blöcke mit Schleife.` : "Gold-Grenze entfernt: hier gibt es nur Silber.");
+  const text = n >= 1 ? `Gold-Grenze für dieses Level: höchstens ${n} Blöcke mit Schleife.` : "Gold-Grenze entfernt: hier gibt es nur Silber.";
+  // dieselbe Zeile weiterschreiben, solange sie die neueste Meldung ist
+  if (grenzZeile && konsole.firstElementChild === grenzZeile) grenzZeile.textContent = text;
+  else grenzZeile = melde(text);
 });
+let grenzZeile: HTMLLIElement | null = null;
+/** Hinweis beim Öffnen: wofür es Gold und Silber gibt */
+function meldeGoldHinweis(): void {
+  const level = lzLevel();
+  if (!level) return;
+  const g = goldGrenze(level);
+  melde(g !== undefined ? `Gold-Lesezeichen: höchstens ${g} ${g === 1 ? "Block" : "Blöcke"} und mindestens eine Schleife. Silber gibt es fürs Erreichen des Ziels.` : "Lesezeichen: Silber gibt es fürs Erreichen des Ziels.", "info");
+}
 new MutationObserver(() => zeigeLesezeichen()).observe(document.documentElement, { attributes: true, attributeFilter: ["data-thema"] });
 function benutzteBausteine(): Set<Baustein> {
   const art: Record<string, Baustein> = {
@@ -1989,7 +2006,7 @@ zurueckKnopf.addEventListener("click", () => {
 // „Neue Welt“: Niki startet unten links mit Blick nach Osten. Danach ist der Knopf 5 Sekunden lang
 // orange und macht das Anlegen rückgängig.
 const neuKnopf = $<HTMLButtonElement>("neu");
-let rueckgaengig: { entwurf: Welt; programm: string; dateiname: string } | null = null;
+let rueckgaengig: { entwurf: Welt; programm: string; dateiname: string; level: string; pfad: string; sperre: boolean; info: LevelInfo | null } | null = null;
 let rueckgaengigTimer: number | undefined;
 function beendeRueckgaengig(): void {
   window.clearInterval(rueckgaengigTimer);
@@ -2032,12 +2049,18 @@ neuKnopf.addEventListener("click", () => {
     beendeRueckgaengig();
     entwurf = alt.entwurf;
     dateiname = alt.dateiname;
+    // auch das Level selbst: Lesezeichen, Sperre und Level-Info gehören dazu
+    aktuellesLevel = alt.level;
+    aktuellerPfad = alt.pfad;
+    levelInfo = alt.info;
+    setzeSperre(alt.sperre);
     ladeProgramm(alt.programm);
     zumAnfang();
+    zeigeLesezeichen();
     melde("Alte Welt wiederhergestellt.");
     return;
   }
-  rueckgaengig = { entwurf: kopiereWelt(entwurf), programm: programmXml(), dateiname };
+  rueckgaengig = { entwurf: kopiereWelt(entwurf), programm: programmXml(), dateiname, level: aktuellesLevel, pfad: aktuellerPfad, sperre: sperreFeld.checked, info: levelInfo };
   neueWelt();
   unberuehrt = false;
   merkeZuletzt();
@@ -2285,6 +2308,7 @@ function oeffneWelt(text: string, name: string, pfad = ""): void {
     if (ziele > 1) melde(`Die Datei hatte ${ziele} Ziele. Es gibt nur ein Ziel, das erste (oben links) bleibt.`, "fehler");
     begruesse(`Willkommen im Level „${levelName(name)}“.`);
     window.setTimeout(() => zeigeLesezeichen(), 0);
+    void goldGeladen.then(() => window.setTimeout(meldeGoldHinweis, 0));
   } catch (e) {
     melde(`Datei kann nicht geöffnet werden: ${(e as Error).message}`, "fehler");
   }
