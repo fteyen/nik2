@@ -392,13 +392,13 @@ export function setzeAnweisungen(alle: Record<string, string>): void {
 
 export type Sammlung = "level" | "anweisungen";
 type Lokal = Record<string, { inhalt: string; geaendert: number }>;
-export const MAX_LEVEL = 30;
-export const MAX_ANWEISUNGEN = 30;
+export const MAX_LEVEL = 9;
+export const MAX_ANWEISUNGEN = 9;
 const SPEICHER: Record<Sammlung, string> = { level: "niki.meinelevel", anweisungen: "niki.meineanweisungen" };
 const lokal = (art: Sammlung) => liesJson<Lokal>(SPEICHER[art], {});
-const WORT: Record<Sammlung, { eins: string; viele: string; max: number }> = {
-  level: { eins: "Dieses Level", viele: "eigene Level", max: MAX_LEVEL },
-  anweisungen: { eins: "Diese Anweisungen", viele: "gespeicherte Anweisungen", max: MAX_ANWEISUNGEN },
+const WORT: Record<Sammlung, { eins: string; viele: string; max: number; ort: string; ein: string }> = {
+  level: { eins: "Dieses Level", viele: "eigene Level", max: MAX_LEVEL, ort: "Meine Level", ein: "eines" },
+  anweisungen: { eins: "Diese Anweisungen", viele: "gespeicherte Anweisungen", max: MAX_ANWEISUNGEN, ort: "Meine Anweisungen", ein: "welche" },
 };
 
 export async function sammlungListe(art: Sammlung): Promise<LevelEintrag[]> {
@@ -430,7 +430,7 @@ export async function sammlungSpeichern(art: Sammlung, name: string, inhalt: str
   }
   const alle = lokal(art);
   if (alle[name] && !ueberschreiben) return { ok: false, vorhanden: true };
-  if (!alle[name] && Object.keys(alle).length >= WORT[art].max) return { ok: false, fehler: `Du hast schon ${WORT[art].max} ${WORT[art].viele}. Lösche erst etwas.` };
+  if (!alle[name] && Object.keys(alle).length >= WORT[art].max) return { ok: false, fehler: `Du hast schon ${WORT[art].max} ${WORT[art].viele}. Lösche erst ${WORT[art].ein} in „${WORT[art].ort}“, dann kannst du Neues speichern. Einen vorhandenen Namen kannst du überschreiben.` };
   alle[name] = { inhalt, geaendert: Math.floor(Date.now() / 1000) };
   merke(SPEICHER[art], JSON.stringify(alle));
   return { ok: true };

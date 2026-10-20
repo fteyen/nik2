@@ -105,10 +105,10 @@ switch ($aktion) {
     case 'level_liste':
     case 'anweisungen_liste': {
         $b = brauchtAnmeldung();
-        [$t] = sammlung($aktion);
+        [$t, , , $max] = sammlung($aktion);
         $s = $pdo->prepare("SELECT name, geaendert FROM $t WHERE benutzer_id = ? ORDER BY geaendert DESC");
         $s->execute([$b['id']]);
-        antworte(['ok' => true, 'level' => $s->fetchAll(), 'max' => MAX_LEVEL]);
+        antworte(['ok' => true, 'level' => $s->fetchAll(), 'max' => $max]);
     }
 
     case 'level_laden':
@@ -125,7 +125,7 @@ switch ($aktion) {
     case 'level_speichern':
     case 'anweisungen_speichern': {
         $b = brauchtAnmeldung();
-        [$t, $wort, $viele] = sammlung($aktion);
+        [$t, $wort, $viele, $max, $ort, $ein] = sammlung($aktion);
         $name = trim((string) ($a['name'] ?? ''));
         $inhalt = (string) ($a['inhalt'] ?? '');
         if ($name === '' || mb_strlen($name, 'UTF-8') > 80) antworte(['ok' => false, 'fehler' => 'Bitte gib einen Namen ein (höchstens 80 Zeichen).']);
@@ -139,7 +139,7 @@ switch ($aktion) {
         } else {
             $s = $pdo->prepare("SELECT COUNT(*) FROM $t WHERE benutzer_id = ?");
             $s->execute([$b['id']]);
-            if ((int) $s->fetchColumn() >= MAX_LEVEL) antworte(['ok' => false, 'fehler' => 'Du hast schon ' . MAX_LEVEL . " $viele. Lösche erst etwas."]);
+            if ((int) $s->fetchColumn() >= $max) antworte(['ok' => false, 'fehler' => "Du hast schon $max $viele. Lösche erst $ein in „{$ort}“, dann kannst du Neues speichern. Einen vorhandenen Namen kannst du überschreiben."]);
             $pdo->prepare("INSERT INTO $t (benutzer_id, name, inhalt, geaendert) VALUES (?, ?, ?, ?)")->execute([$b['id'], $name, $inhalt, time()]);
         }
         antworte(['ok' => true]);
@@ -173,8 +173,8 @@ switch ($aktion) {
 function sammlung(string $aktion): array
 {
     return str_starts_with($aktion, 'anweisungen_')
-        ? ['niki_anweisungen', 'Diese Anweisungen', 'gespeicherte Anweisungen']
-        : ['niki_level', 'Dieses Level', 'eigene Level'];
+        ? ['niki_anweisungen', 'Diese Anweisungen', 'gespeicherte Anweisungen', MAX_ANWEISUNGEN, 'Meine Anweisungen', 'welche']
+        : ['niki_level', 'Dieses Level', 'eigene Level', MAX_LEVEL, 'Meine Level', 'eines'];
 }
 
 /** Was die App nach dem Anmelden braucht. */
