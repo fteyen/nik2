@@ -60,10 +60,10 @@ const FILTER: { wert: Filter; klasse: string }[] = [
 ];
 const klasseVon = (wert: Filter) => FILTER.find((f) => f.wert === wert)!.klasse;
 const aktiveFilter = new Set<Filter>();
-type LzFilter = "g" | "s" | "gold" | "offen";
+type LzFilter = "g" | "s" | "gold";
 const lzFilter = new Set<LzFilter>();
 function passtLz(l: Lesezeichen | undefined): boolean {
-  return [...lzFilter].every((f) => (f === "g" ? istGeschafft(l) : f === "s" ? !!l?.s : f === "gold" ? l?.p === "gold" : !istGeschafft(l)));
+  return [...lzFilter].every((f) => (f === "g" ? istGeschafft(l) : f === "s" ? !!l?.s : l?.p === "gold"));
 }
 function passt(info: LevelInfo | undefined, pfad = ""): boolean {
   if (lzFilter.size && !passtLz(alleLesezeichen()[pfad])) return false;
@@ -245,7 +245,6 @@ export async function zeigeLevelwahl(gewaehlt: (text: string, name: string, pfad
       ["g", miniBand("g", dunkel), "geschafft"],
       ["s", miniBand("s", dunkel), "schwer"],
       ["gold", miniBand("gold", dunkel, 12, 19), "Gold"],
-      ["offen", "", "noch offen"],
     ] as [LzFilter, string, string][]).map(([wert, bild, text]) => {
       const knopf = document.createElement("button");
       knopf.type = "button";
@@ -255,14 +254,7 @@ export async function zeigeLevelwahl(gewaehlt: (text: string, name: string, pfad
       knopf.setAttribute("aria-pressed", String(lzFilter.has(wert)));
       knopf.addEventListener("click", () => {
         if (lzFilter.has(wert)) lzFilter.delete(wert);
-        else {
-          // „noch offen“ schließt geschafft und Gold aus und umgekehrt
-          if (wert === "offen") {
-            lzFilter.delete("g");
-            lzFilter.delete("gold");
-          } else if (wert === "g" || wert === "gold") lzFilter.delete("offen");
-          lzFilter.add(wert);
-        }
+        else lzFilter.add(wert);
         for (const k of lzLeiste!.querySelectorAll<HTMLButtonElement>("button.f-lz")) k.setAttribute("aria-pressed", String(lzFilter.has(k.dataset.wert as LzFilter)));
         beschrifteReiter();
         zeigeGruppe(letzteGruppe);

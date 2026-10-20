@@ -97,9 +97,9 @@
           <button id="stoppuhr" class="stoppuhr" type="button" title="Gegen die Zeit – Countdown, dann alle Zahnräder einsammeln und zum Ziel" aria-label="Spiel gegen die Zeit starten" hidden>
             <span class="sym" aria-hidden="true">⏮</span><span class="btn-text">Gegen die Zeit</span>
           </button>
-          <label class="gold-grenze" id="gold-grenze" title="Gold-Lesezeichen gibt es mit höchstens so vielen Blöcken und mindestens einer Schleife" hidden>Gold ≤ <input id="gold-grenze-wert" type="number" min="1" max="500" inputmode="numeric" placeholder="–" /> Blöcke</label>
-          <span class="vorrat-box">
-            Nikis Vorrat
+          <label class="gold-grenze" id="gold-grenze" title="Gold-Lesezeichen gibt es mit höchstens so vielen Blöcken und mindestens einer Schleife" hidden><span class="gold-text">Gold ≤</span><input id="gold-grenze-wert" type="number" min="1" max="500" inputmode="numeric" placeholder="Gold" aria-label="Gold-Grenze in Blöcken" /> <span class="gold-text">Blöcke</span></label>
+          <span class="vorrat-box" title="Nikis Vorrat">
+            <span class="vorrat-text">Nikis Vorrat</span>
             <button id="vorrat-weniger" class="pfeil" type="button" aria-label="Startvorrat verringern" title="Startvorrat verringern">▼</button>
             <span id="vorrat-anzeige" title="So viele Zahnräder hat Niki gerade dabei">0</span>
             <button id="vorrat-mehr" class="pfeil" type="button" aria-label="Startvorrat erhöhen" title="Startvorrat erhöhen">▲</button>
@@ -185,6 +185,22 @@
         <h4>Schutz deines Benutzernamens</h4>
         <p>Zum Anmelden reicht der Benutzername. Damit niemand fremde Benutzernamen ausprobieren kann, wird die Anmeldung nach <strong>3 falschen Eingaben</strong> gesperrt: zuerst für 10 Sekunden, dann für 30 Sekunden, dann für 5 Minuten. Während der Sperre kannst du Niki ganz normal ohne Anmeldung benutzen. Gegen massenhaftes Ausprobieren zählt der Server Fehlversuche außerdem je Internetanschluss; die IP-Adresse wird dafür nur verschlüsselt (gehasht) gespeichert und nach einer Stunde gelöscht.</p>
         <p>Behalte deinen Benutzernamen für dich. Wer ihn kennt, kann deine Level sehen und ändern.</p>
+        <h4>Welche Daten werden genau gespeichert?</h4>
+        <table class="tasten">
+          <tr><td><strong>Daten</strong></td><td><strong>ohne Anmeldung</strong></td><td><strong>mit Benutzernamen</strong></td></tr>
+          <tr><td>Vorname, Benutzername</td><td>–</td><td>Server</td></tr>
+          <tr><td>Tag der letzten Anmeldung</td><td>–</td><td>Server</td></tr>
+          <tr><td>Meine Level (Welt und Programm)</td><td>Browser</td><td>Server</td></tr>
+          <tr><td>Meine Anweisungen (gespeicherte eigene Anweisungen)</td><td>Browser</td><td>Server</td></tr>
+          <tr><td>Zuletzt geöffnete Welt mit ihrem Stand</td><td>Browser</td><td>Server</td></tr>
+          <tr><td>Statistik: geschaffte Level, aktive Zeit, gesetzte Blöcke, eingesammelte Zahnräder, gefahrene Strecke</td><td>Browser</td><td>Server</td></tr>
+          <tr><td>Bestzeiten im Spiel gegen die Zeit</td><td>Browser</td><td>Server</td></tr>
+          <tr><td>Lesezeichen je Level (geschafft, schwer, Gold oder Silber, Gold-Grenze eigener Level)</td><td>Browser</td><td>Server</td></tr>
+          <tr><td>Einstellungen: Tempo, Töne, Dunkelmodus, Figur, Spielfeldgröße, Steuerung, Lage des Steuerkreuzes, Kurzschrift</td><td>Browser</td><td>Browser</td></tr>
+          <tr><td>Zufällige Gerätekennung für die Anmeldesperre</td><td>Browser</td><td>Browser</td></tr>
+          <tr><td>Fehlversuche beim Anmelden je Internetanschluss (IP nur gehasht)</td><td>–</td><td>Server, nach 1 Stunde gelöscht</td></tr>
+        </table>
+        <p class="info-klein">Mehr wird nicht gespeichert: keine Nachnamen, keine E-Mail-Adressen, keine Passwörter, keine Klassen, keine Analyse- oder Werbedaten.</p>
         <h4>Wann werden deine Daten gelöscht?</h4>
         <ul>
           <li><strong>Selbst löschen:</strong> Einstellungen → „Benutzer löschen“. Zur Bestätigung gibst du deinen Vornamen noch einmal ein. Danach sind <strong>alle</strong> deine Daten sofort und endgültig vom Server gelöscht.</li>

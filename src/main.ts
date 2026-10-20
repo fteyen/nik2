@@ -80,10 +80,27 @@ function passeLeistenAn(): void {
       if (passt()) break;
     }
   }
+  // Werkzeugzeile immer einreihig: zu eng, dann nur Symbole
   const werkzeuge = document.querySelector<HTMLElement>(".werkzeuge");
   if (werkzeuge) {
     werkzeuge.classList.remove("kompakt");
     if (werkzeuge.scrollWidth > werkzeuge.clientWidth + 1) werkzeuge.classList.add("kompakt");
+  }
+  // Obere Spielfeldzeile neben den Lesezeichen: erst „Nikis Vorrat“, dann „Gold ≤ … Blöcke“ als Text weglassen
+  const leiste = document.querySelector<HTMLElement>(".spielfeldleiste");
+  if (leiste) {
+    leiste.classList.remove("ohne-vorrat-text", "gold-kurz");
+    // so viel Platz freihalten, wie die Bänder rechts wirklich brauchen
+    const lz = document.getElementById("lesezeichen");
+    const frei = lz && !lz.hidden && document.body.classList.contains("mit-lesezeichen") ? Math.max(0, leiste.getBoundingClientRect().right - lz.getBoundingClientRect().left + 8) : 0;
+    leiste.style.paddingRight = frei ? `${Math.round(frei)}px` : "";
+    // Inhalt, der in den freigehaltenen rechten Rand ragt, zählt als zu eng (scrollWidth sieht das Polster nicht)
+    const eng = () => {
+      const grenze = leiste.getBoundingClientRect().right - parseFloat(getComputedStyle(leiste).paddingRight) + 1;
+      return [...leiste.children].some((k) => !(k as HTMLElement).hidden && k.getBoundingClientRect().right > grenze);
+    };
+    if (eng()) leiste.classList.add("ohne-vorrat-text");
+    if (eng()) leiste.classList.add("gold-kurz");
   }
 }
 new ResizeObserver(() => passeLeistenAn()).observe(document.body);
@@ -1348,6 +1365,7 @@ function vergibBand(): void {
   else if (grenze === undefined) melde("Ziel erreicht! Silber-Lesezeichen. Für dieses Level gibt es noch keine Gold-Grenze.", "erfolg");
   else melde(`Ziel erreicht! Silber-Lesezeichen. Gold gibt es mit höchstens ${grenze} ${grenze === 1 ? "Block" : "Blöcken"}${schleife ? "" : " und einer Schleife"}.`, "erfolg");
   zeigeLesezeichen(vorher !== konto.lesezeichen(level).p);
+  document.dispatchEvent(new Event("niki-lesezeichen")); // Kranz am Avatar und Zahlen im Menü
 }
 const lzBehaelter = $("lesezeichen");
 /** Zeichnet die Lesezeichen an der Kopfleiste; neu: das Band vom Spiel fällt herein. */
@@ -1355,6 +1373,7 @@ function zeigeLesezeichen(neu = false): void {
   const level = lzLevel();
   lzBehaelter.hidden = !level;
   document.body.classList.toggle("mit-lesezeichen", !!level);
+  window.setTimeout(passeLeistenAn, 0);
   zeigeGoldGrenze();
   if (!level) return lzBehaelter.replaceChildren();
   const lz = konto.lesezeichen(level);

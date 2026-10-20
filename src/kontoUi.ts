@@ -2,7 +2,7 @@
 import * as konto from "./konto";
 import { erkenneDatei } from "./worldFile";
 import { symbol } from "./symbole";
-import { miniBand } from "./lesezeichen";
+import { kranz, metallZahnrad, miniBand, rang } from "./lesezeichen";
 
 /** Text eines Menüeintrags ändern, ohne sein Symbol zu verlieren */
 function setzeMenueText(el: HTMLElement, text: string): void {
@@ -92,13 +92,35 @@ export function richteKontoEin(u: KontoUmgebung): void {
     avatar.innerHTML = k
       ? `<span>${(k.vorname.trim()[0] ?? k.name[0]).toUpperCase().replace(/[<>&]/g, "")}</span>`
       : `<svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="4"/><path d="M4.5 20.5c1.2-4 4.2-6 7.5-6s6.3 2 7.5 6"/></svg>`;
+    // Zahnradkranz als Rang (aus Gold und Silber); bei einem Rangwechsel ploppt er herein
+    let huelle = avatar.parentElement!;
+    if (!huelle.classList.contains("kranz")) {
+      huelle = el("span", { klasse: "kranz" });
+      avatar.replaceWith(huelle);
+      huelle.append(avatar);
+    }
+    const { gold, silber } = konto.baender();
+    const r = rang(gold, silber);
+    const schluessel = `${r.art}${r.glanz}`;
+    huelle.querySelector(".kranz-svg")?.remove();
+    huelle.classList.toggle("mit-kranz", !!r.art);
+    if (r.art) {
+      huelle.insertAdjacentHTML("afterbegin", kranz(r));
+      if (letzterRang !== null && letzterRang !== schluessel) huelle.querySelector(".kranz-svg")!.classList.add("pop");
+    }
+    letzterRang = schluessel;
     $("konto-knopf-text").textContent = k ? k.vorname : "Anmelden";
     const titel = k ? `Angemeldet als ${k.vorname} (${k.name})` : "Benutzer: anmelden oder anlegen";
     knopf.title = titel;
     knopf.setAttribute("aria-label", titel);
   }
-  // für main.ts: nach Figurwechsel neu einfärben
+  let letzterRang: string | null = null;
+  // für main.ts: nach Figurwechsel neu einfärben, nach neuen Lesezeichen den Kranz prüfen
   document.addEventListener("niki-figur", zeigeAvatar);
+  document.addEventListener("niki-lesezeichen", () => {
+    zeigeAvatar();
+    zeigeZeilen();
+  });
 
   // ---------- Zeilen im Benutzer-Menü ----------
   const zeilen = $("konto-zeilen");
@@ -126,9 +148,8 @@ export function richteKontoEin(u: KontoUmgebung): void {
     }
     else teile.push(el("p", { klasse: "zeile konto-klein" }, "Anmelden geht nur auf der Website mit Server."));
     teile.push(zeile("Meine Level", "›", () => void zeigeMeineLevel()));
-    const statZeile = zeile("Meine Statistik", "›", zeigeStatistik);
-    statZeile.lastElementChild?.prepend(baenderText(), " ");
-    teile.push(statZeile);
+    teile.push(zeile("Meine Statistik", "›", zeigeStatistik));
+    teile.push(...rangZeilen());
     zeilen.replaceChildren(...teile);
     zeigeAvatar();
   }
@@ -356,6 +377,28 @@ export function richteKontoEin(u: KontoUmgebung): void {
     t.innerHTML = `${miniBand("gold", dunkel)} Gold ${gold} · ${miniBand("silber", dunkel)} Silber ${silber}`;
     return t;
   }
+  /** Gold, Silber, Rang und Fortschritt zum nächsten Rang (im Benutzer-Menü unter „Meine Statistik“) */
+  function rangZeilen(): HTMLElement[] {
+    const { gold, silber } = konto.baender();
+    const dunkel = document.documentElement.dataset.thema === "dunkel";
+    const r = rang(gold, silber);
+    const zahl = (art: "gold" | "silber", name: string, n: number) => {
+      const z = el("div", { klasse: "zeile rang-zeile" });
+      z.innerHTML = `${metallZahnrad(art, 20, dunkel)}<span>${name}</span><b>${n}</b>`;
+      return z;
+    };
+    const rz = el("div", { klasse: "zeile rang-zeile rang-name" }, el("b", {}, r.name));
+    if (r.weiter) {
+      const [jetzt, ziel, hinweis] = r.weiter;
+      const leiste = el("div", { klasse: "rang-leiste" });
+      const fuell = el("div", { klasse: "rang-fuellung" });
+      fuell.style.width = `${Math.min(100, (jetzt / ziel) * 100)}%`;
+      fuell.style.background = r.art === null ? "#a3adbb" : "#d39a12";
+      leiste.append(fuell);
+      rz.append(leiste, el("small", {}, hinweis));
+    }
+    return [zahl("gold", "Gold", gold), zahl("silber", "Silber", silber), rz];
+  }
   function baenderReihe(): HTMLDivElement {
     return el("div", { klasse: "statistik-reihe" }, el("span", {}, "Lesezeichen vom Spiel"), el("strong", {}, baenderText()));
   }
@@ -378,6 +421,7 @@ export function richteKontoEin(u: KontoUmgebung): void {
       try {
         await konto.statistikZuruecksetzen();
         u.melde("Deine Statistik steht wieder auf 0.", "info");
+        document.dispatchEvent(new Event("niki-lesezeichen"));
         zeigeStatistik();
       } catch (fehler) {
         k.disabled = false;
