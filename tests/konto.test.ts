@@ -3,10 +3,10 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 /** Nachgebauter Server (verhält sich wie public/api/niki.php, nur im Speicher). */
 function fakeServer() {
-  const benutzer = new Map<string, { vorname: string; statistik: Record<string, unknown>; anweisungen: Record<string, string>; level: Map<string, string> }>();
+  const benutzer = new Map<string, { vorname: string; statistik: Record<string, unknown>; anweisungen: Record<string, string>; level: Map<string, string>; sammlung: Map<string, string> }>();
   let angemeldet: string | null = null;
   let fehler = 0;
-  benutzer.set("fab123456", { vorname: "Fabian", statistik: { level: ["AB2/niki1.xml"], sekunden: 0, bloecke: 2, zahnraeder: 5, meter: 200 }, anweisungen: { Ecke: "<block/>" }, level: new Map() });
+  benutzer.set("fab123456", { vorname: "Fabian", statistik: { level: ["AB2/niki1.xml"], sekunden: 0, bloecke: 2, zahnraeder: 5, meter: 200 }, anweisungen: { Ecke: "<block/>" }, level: new Map(), sammlung: new Map() });
   const daten = (name: string) => ({ name, vorname: benutzer.get(name)!.vorname, statistik: benutzer.get(name)!.statistik, anweisungen: benutzer.get(name)!.anweisungen });
   const fetchFake = vi.fn(async (_url: string, init: RequestInit) => {
     const a = JSON.parse(String(init.body)) as Record<string, unknown>;
@@ -26,6 +26,18 @@ function fakeServer() {
         benutzer.get(angemeldet!)!.level.set(String(a.name), String(a.inhalt));
         r = { ok: true };
         break;
+      case "anweisungen_liste":
+        r = { ok: true, level: [...benutzer.get(angemeldet!)!.sammlung.keys()].map((name) => ({ name, geaendert: 1 })) };
+        break;
+      case "anweisungen_speichern": {
+        const m = benutzer.get(angemeldet!)!.sammlung;
+        if (m.has(String(a.name)) && !a.ueberschreiben) r = { ok: false, vorhanden: true };
+        else {
+          m.set(String(a.name), String(a.inhalt));
+          r = { ok: true };
+        }
+        break;
+      }
       case "speichern": {
         const s = benutzer.get(angemeldet!)!.statistik as Record<string, number>;
         const z = a.statistik as Record<string, number>;
@@ -77,13 +89,15 @@ describe("Benutzer", () => {
     k.setzeAnweisungen({ Hin: "<block/>", Ecke: "<lokal/>" });
     const r = await k.anmelden("fab123456");
     expect(r.ok).toBe(true);
-    expect(k.lokaleDaten()).toEqual({ level: 1, anweisungen: 2, statistik: true });
+    expect(k.lokaleDaten()).toEqual({ level: 1, anweisungen: 1, statistik: true }); // bisherige Anweisungen zählen als eine Sammlung
     const u = await k.uebernimmLokaleDaten();
     expect(u.level).toBe(1);
     const b = benutzer.get("fab123456")!;
     expect([...b.level.keys()]).toEqual(["Mein Gang"]);
     expect(b.statistik.meter).toBe(207);
-    expect(b.anweisungen).toEqual({ Hin: "<block/>", Ecke: "<block/>" }); // die des Benutzers gewinnen
+    // Die bisher automatisch mitgeführten Anweisungen (Benutzer und Gerät) liegen jetzt als Sammlungen in „Meine Anweisungen“
+    expect([...b.sammlung.keys()].sort()).toEqual(["Bisherige Anweisungen", "Bisherige Anweisungen (2)"]);
+    expect(b.sammlung.get("Bisherige Anweisungen (2)")).toContain("<lokal/>");
     expect(k.statistik().level).toContain("AB2/niki5.xml");
     expect(k.lokaleDaten()).toEqual({ level: 0, anweisungen: 0, statistik: false });
   });

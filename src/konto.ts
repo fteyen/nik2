@@ -322,54 +322,79 @@ export function setzeAnweisungen(alle: Record<string, string>): void {
   } else merke("niki.anweisungen", JSON.stringify(alle));
 }
 
-// ---------- Meine Level ----------
+// ---------- Meine Level und Meine Anweisungen ----------
+// Beides sind benannte Sammlungen: angemeldet auf dem Server, sonst nur im Browser dieses Geräts.
 
-type LokaleLevel = Record<string, { inhalt: string; geaendert: number }>;
+export type Sammlung = "level" | "anweisungen";
+type Lokal = Record<string, { inhalt: string; geaendert: number }>;
 export const MAX_LEVEL = 30;
-const lokaleLevel = () => liesJson<LokaleLevel>("niki.meinelevel", {});
+export const MAX_ANWEISUNGEN = 30;
+const SPEICHER: Record<Sammlung, string> = { level: "niki.meinelevel", anweisungen: "niki.meineanweisungen" };
+const lokal = (art: Sammlung) => liesJson<Lokal>(SPEICHER[art], {});
+const WORT: Record<Sammlung, { eins: string; viele: string; max: number }> = {
+  level: { eins: "Dieses Level", viele: "eigene Level", max: MAX_LEVEL },
+  anweisungen: { eins: "Diese Anweisungen", viele: "gespeicherte Anweisungen", max: MAX_ANWEISUNGEN },
+};
 
-export async function levelListe(): Promise<LevelEintrag[]> {
+export async function sammlungListe(art: Sammlung): Promise<LevelEintrag[]> {
+  if (art === "anweisungen") await uebernimmBisherigeAnweisungen();
   if (konto) {
-    const a = await rufe("level_liste");
+    const a = await rufe(`${art}_liste`);
     if (a.ok !== true) throw new ServerFehler(String(a.fehler));
-    return (a.level as { name: string; geaendert: number | string }[]).map((l) => ({ name: l.name, geaendert: Number(l.geaendert) }));
+    return ((a.level ?? a.liste) as { name: string; geaendert: number | string }[]).map((l) => ({ name: l.name, geaendert: Number(l.geaendert) }));
   }
-  return Object.entries(lokaleLevel())
+  return Object.entries(lokal(art))
     .map(([name, l]) => ({ name, geaendert: l.geaendert }))
     .sort((a, b) => b.geaendert - a.geaendert);
 }
-export async function levelLaden(name: string): Promise<string> {
+export async function sammlungLaden(art: Sammlung, name: string): Promise<string> {
   if (konto) {
-    const a = await rufe("level_laden", { name });
+    const a = await rufe(`${art}_laden`, { name });
     if (a.ok !== true) throw new ServerFehler(String(a.fehler));
     return String(a.inhalt);
   }
-  const l = lokaleLevel()[name];
-  if (!l) throw new ServerFehler("Dieses Level gibt es nicht mehr.");
+  const l = lokal(art)[name];
+  if (!l) throw new ServerFehler(`${WORT[art].eins} gibt es nicht mehr.`);
   return l.inhalt;
 }
 /** Speichert unter dem Namen; vorhanden: true, wenn es den Namen schon gibt und nicht überschrieben werden soll. */
-export async function levelSpeichern(name: string, inhalt: string, ueberschreiben: boolean): Promise<{ ok: boolean; vorhanden?: boolean; fehler?: string }> {
+export async function sammlungSpeichern(art: Sammlung, name: string, inhalt: string, ueberschreiben: boolean): Promise<{ ok: boolean; vorhanden?: boolean; fehler?: string }> {
   if (konto) {
-    const a = await rufe("level_speichern", { name, inhalt, ueberschreiben });
+    const a = await rufe(`${art}_speichern`, { name, inhalt, ueberschreiben });
     return { ok: a.ok === true, vorhanden: a.vorhanden === true, fehler: a.ok === true ? undefined : String(a.fehler) };
   }
-  const alle = lokaleLevel();
+  const alle = lokal(art);
   if (alle[name] && !ueberschreiben) return { ok: false, vorhanden: true };
-  if (!alle[name] && Object.keys(alle).length >= MAX_LEVEL) return { ok: false, fehler: `Du hast schon ${MAX_LEVEL} eigene Level. Lösche erst eines.` };
+  if (!alle[name] && Object.keys(alle).length >= WORT[art].max) return { ok: false, fehler: `Du hast schon ${WORT[art].max} ${WORT[art].viele}. Lösche erst etwas.` };
   alle[name] = { inhalt, geaendert: Math.floor(Date.now() / 1000) };
-  merke("niki.meinelevel", JSON.stringify(alle));
+  merke(SPEICHER[art], JSON.stringify(alle));
   return { ok: true };
 }
-export async function levelLoeschen(name: string): Promise<void> {
+export async function sammlungLoeschen(art: Sammlung, name: string): Promise<void> {
   if (konto) {
-    const a = await rufe("level_loeschen", { name });
+    const a = await rufe(`${art}_loeschen`, { name });
     if (a.ok !== true) throw new ServerFehler(String(a.fehler));
     return;
   }
-  const alle = lokaleLevel();
+  const alle = lokal(art);
   delete alle[name];
-  merke("niki.meinelevel", JSON.stringify(alle));
+  merke(SPEICHER[art], JSON.stringify(alle));
+}
+export const levelListe = () => sammlungListe("level");
+export const levelLaden = (name: string) => sammlungLaden("level", name);
+export const levelSpeichern = (name: string, inhalt: string, ueberschreiben: boolean) => sammlungSpeichern("level", name, inhalt, ueberschreiben);
+export const levelLoeschen = (name: string) => sammlungLoeschen("level", name);
+
+/** Früher wurden die eigenen Anweisungen automatisch mitgeführt. Diese Bibliothek wird einmal zu einer
+ *  gespeicherten Sammlung „Bisherige Anweisungen“ und danach geleert. */
+const BISHERIGE = "Bisherige Anweisungen";
+async function uebernimmBisherigeAnweisungen(): Promise<void> {
+  const alt = anweisungen();
+  const xmls = Object.values(alt);
+  if (!xmls.length) return;
+  const inhalt = `<xml xmlns="https://developers.google.com/blockly/xml">${xmls.join("")}</xml>`;
+  const r = await sammlungSpeichern("anweisungen", BISHERIGE, inhalt, false);
+  if (r.ok || r.vorhanden) setzeAnweisungen({});
 }
 
 // ---------- Übernehmen der Daten ohne Anmeldung ----------
@@ -378,7 +403,7 @@ export async function levelLoeschen(name: string): Promise<void> {
 export function lokaleDaten(): { level: number; anweisungen: number; statistik: boolean } {
   const s = liesJson<Partial<Statistik>>("niki.statistik", {});
   const etwas = ZAEHLER.some((f) => (s[f] ?? 0) > 0) || (s.level?.length ?? 0) > 0;
-  return { level: Object.keys(lokaleLevel()).length, anweisungen: Object.keys(liesJson("niki.anweisungen", {})).length, statistik: etwas };
+  return { level: Object.keys(lokal("level")).length, anweisungen: Object.keys(lokal("anweisungen")).length + (Object.keys(liesJson("niki.anweisungen", {})).length ? 1 : 0), statistik: etwas };
 }
 
 /** Übernimmt Level, Anweisungen und Statistik vom Gerät in den angemeldeten Benutzer und leert sie lokal. */
@@ -386,23 +411,31 @@ export async function uebernimmLokaleDaten(): Promise<{ level: number; fehler: s
   if (!konto) return { level: 0, fehler: [] };
   const fehler: string[] = [];
   let anzahl = 0;
-  const level = lokaleLevel();
-  const vorhanden = new Set((await levelListe()).map((l) => l.name));
-  for (const [name, l] of Object.entries(level)) {
-    let ziel = name;
-    for (let i = 2; vorhanden.has(ziel); i++) ziel = `${name} (${i})`;
-    const r = await levelSpeichern(ziel, l.inhalt, false);
-    if (r.ok) {
-      anzahl++;
-      vorhanden.add(ziel);
-      delete level[name];
-    } else fehler.push(`${name}: ${r.fehler ?? "nicht gespeichert"}`);
+  // Bisherige (automatisch mitgeführte) Anweisungen des Geräts zuerst als Sammlung auf das Gerät legen
+  const altGeraet = liesJson<Record<string, string>>("niki.anweisungen", {});
+  if (Object.keys(altGeraet).length) {
+    const alle = lokal("anweisungen");
+    let ziel = BISHERIGE;
+    for (let i = 2; alle[ziel]; i++) ziel = `${BISHERIGE} (${i})`;
+    alle[ziel] = { inhalt: `<xml xmlns="https://developers.google.com/blockly/xml">${Object.values(altGeraet).join("")}</xml>`, geaendert: Math.floor(Date.now() / 1000) };
+    merke(SPEICHER.anweisungen, JSON.stringify(alle));
+    merke("niki.anweisungen", null);
   }
-  merke("niki.meinelevel", Object.keys(level).length ? JSON.stringify(level) : null);
-  // Anweisungen: die des Benutzers behalten, fehlende vom Gerät ergänzen
-  const lokal = liesJson<Record<string, string>>("niki.anweisungen", {});
-  setzeAnweisungen({ ...lokal, ...konto.anweisungen });
-  merke("niki.anweisungen", null);
+  for (const art of ["level", "anweisungen"] as const) {
+    const eigene = lokal(art);
+    const vorhanden = new Set((await sammlungListe(art)).map((l) => l.name));
+    for (const [name, l] of Object.entries(eigene)) {
+      let ziel = name;
+      for (let i = 2; vorhanden.has(ziel); i++) ziel = `${name} (${i})`;
+      const r = await sammlungSpeichern(art, ziel, l.inhalt, false);
+      if (r.ok) {
+        if (art === "level") anzahl++;
+        vorhanden.add(ziel);
+        delete eigene[name];
+      } else fehler.push(`${name}: ${r.fehler ?? "nicht gespeichert"}`);
+    }
+    merke(SPEICHER[art], Object.keys(eigene).length ? JSON.stringify(eigene) : null);
+  }
   // Statistik als Zuwachs
   const s = liesJson<Partial<Statistik>>("niki.statistik", {});
   for (const f of ZAEHLER) zaehle(f, Math.max(0, Math.floor(s[f] ?? 0)));

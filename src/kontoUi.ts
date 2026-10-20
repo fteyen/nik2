@@ -22,6 +22,10 @@ export interface KontoUmgebung {
   herunterladen(): void;
   anzahlAnweisungen(): number;
   sichereAnweisungen(): void;
+  /** alle eigenen Anweisungen im Arbeitsbereich als Blockly-XML */
+  anweisungenXml(): string;
+  /** gespeicherte Anweisungen (XML) in den Arbeitsbereich laden */
+  ladeAnweisungen(xml: string, name: string): void;
   /** eigene Anweisungen im Arbeitsbereich durch die des aktuellen Benutzers (bzw. des Geräts) ersetzen */
   tauscheAnweisungen(): void;
   schliesseEinstellungen(): void;
@@ -368,21 +372,26 @@ export function richteKontoEin(u: KontoUmgebung): void {
     return k;
   }
 
-  // ---------- Meine Level ----------
-  async function zeigeMeineLevel(): Promise<void> {
+  // ---------- Meine Level und Meine Anweisungen ----------
+  const ART = {
+    level: { titel: "Meine Level", leer: "Noch keine eigenen Level. Speichere eines über das Menü „Sichern“." },
+    anweisungen: { titel: "Meine Anweisungen", leer: "Noch keine gespeicherten Anweisungen. Speichere sie über das Menü „Sichern“." },
+  } as const;
+  const zeigeMeineLevel = () => zeigeMeine("level");
+  async function zeigeMeine(art: konto.Sammlung): Promise<void> {
     const k = konto.angemeldet();
     const liste = el("ul", { klasse: "meine-level" });
     const ort = el("p", { klasse: "konto-klein" }, k ? `Gespeichert für ${k.name}, auf jedem Gerät verfügbar.` : "Ohne Anmeldung nur auf diesem Gerät gespeichert.");
-    zeige("Meine Level", ort, liste);
+    zeige(ART[art].titel, ort, liste);
     let eintraege: konto.LevelEintrag[];
     try {
-      eintraege = await konto.levelListe();
+      eintraege = await konto.sammlungListe(art);
     } catch (fehler) {
       liste.replaceChildren(el("li", { klasse: "konto-meldung" }, fehlerText(fehler)));
       return;
     }
     if (!eintraege.length) {
-      liste.replaceChildren(el("li", { klasse: "konto-klein" }, "Noch keine eigenen Level. Speichere eines über „Sichern“ → „In Meine Level speichern“."));
+      liste.replaceChildren(el("li", { klasse: "konto-klein" }, ART[art].leer));
       return;
     }
     liste.replaceChildren(
@@ -390,7 +399,12 @@ export function richteKontoEin(u: KontoUmgebung): void {
         const oeffnen = el("button", { type: "button", klasse: "meine-level-name" }, l.name, el("small", {}, new Date(l.geaendert * 1000).toLocaleString("de-DE", { dateStyle: "medium", timeStyle: "short" })));
         oeffnen.addEventListener("click", async () => {
           try {
-            const text = await konto.levelLaden(l.name);
+            const text = await konto.sammlungLaden(art, l.name);
+            if (art === "anweisungen") {
+              dialog.close();
+              u.ladeAnweisungen(text, l.name);
+              return;
+            }
             if (erkenneDatei(text).art !== "welt") throw new konto.ServerFehler("Dieses Level ist beschädigt.");
             dialog.close();
             u.oeffneWelt(text, `${l.name}.xml`);
@@ -412,9 +426,9 @@ export function richteKontoEin(u: KontoUmgebung): void {
             return;
           }
           try {
-            await konto.levelLoeschen(l.name);
+            await konto.sammlungLoeschen(art, l.name);
             u.melde(`„${l.name}“ gelöscht.`);
-            void zeigeMeineLevel();
+            void zeigeMeine(art);
           } catch (fehler) {
             u.melde(fehlerText(fehler), "fehler");
           }
@@ -423,24 +437,28 @@ export function richteKontoEin(u: KontoUmgebung): void {
       }),
     );
   }
-  $("oeffnen-meine").addEventListener("click", () => void zeigeMeineLevel());
+  $("oeffnen-meine").addEventListener("click", () => void zeigeMeine("level"));
+  $("oeffnen-meine-anweisungen").addEventListener("click", () => void zeigeMeine("anweisungen"));
+  document.addEventListener("niki-meine-anweisungen", () => void zeigeMeine("anweisungen"));
 
   // ---------- Sichern ----------
-  function zeigeSichern(): void {
+  function zeigeSichern(art: konto.Sammlung = "level"): void {
     const { name } = u.aktuellerStand();
     const k = konto.angemeldet();
-    const feld = el("input", { type: "text", value: name.replace(/\.xml$/i, ""), maxLength: 80, klasse: "konto-eingabe" });
+    const anw = art === "anweisungen";
+    const ziel = anw ? "In Meine Anweisungen speichern" : "In Meine Level speichern";
+    const feld = el("input", { type: "text", value: anw ? "Meine Anweisungen" : name.replace(/\.xml$/i, ""), maxLength: 80, klasse: "konto-eingabe" });
     const meldung = el("p", { klasse: "konto-meldung" });
-    const knopf = el("button", { type: "submit", klasse: "konto-haupt" }, "In Meine Level speichern");
+    const knopf = el("button", { type: "submit", klasse: "konto-haupt" }, ziel);
     let ueberschreiben = false;
     feld.addEventListener("input", () => {
       ueberschreiben = false;
-      knopf.textContent = "In Meine Level speichern";
+      knopf.textContent = ziel;
     });
     const form = el(
       "form",
       { klasse: "konto-form" },
-      el("label", {}, "Name des Levels", feld),
+      el("label", {}, anw ? `Name für deine ${u.anzahlAnweisungen() === 1 ? "eigene Anweisung" : `${u.anzahlAnweisungen()} eigenen Anweisungen`}` : "Name des Levels", feld),
       el("p", { klasse: "konto-klein" }, k ? `Wird für ${k.name} auf dem Server gespeichert.` : "Ohne Anmeldung nur auf diesem Gerät."),
       knopf,
       meldung,
@@ -451,7 +469,7 @@ export function richteKontoEin(u: KontoUmgebung): void {
       if (!levelName) return;
       knopf.disabled = true;
       try {
-        const r = await konto.levelSpeichern(levelName, u.aktuellerStand().text, ueberschreiben);
+        const r = await konto.sammlungSpeichern(art, levelName, anw ? u.anweisungenXml() : u.aktuellerStand().text, ueberschreiben);
         knopf.disabled = false;
         if (r.vorhanden) {
           ueberschreiben = true;
@@ -464,13 +482,13 @@ export function richteKontoEin(u: KontoUmgebung): void {
           return;
         }
         dialog.close();
-        u.melde(`„${levelName}“ in Meine Level gespeichert.`, "erfolg");
+        u.melde(`„${levelName}“ in ${anw ? "Meine Anweisungen" : "Meine Level"} gespeichert.`, "erfolg");
       } catch (fehler) {
         knopf.disabled = false;
-        meldung.textContent = `${fehlerText(fehler)} Lade das Level zur Sicherheit als Datei herunter.`;
+        meldung.textContent = `${fehlerText(fehler)} Lade ${anw ? "die Anweisungen" : "das Level"} zur Sicherheit als Datei herunter.`;
       }
     });
-    zeige(k ? "Eigenes Level online speichern" : "Eigenes Level speichern", form);
+    zeige(anw ? (k ? "Eigene Anweisungen online speichern" : "Eigene Anweisungen speichern") : k ? "Level online speichern" : "Level speichern", form);
   }
 
   // „Sichern“ ist ein Aufklappmenü wie „Öffnen“
@@ -483,7 +501,11 @@ export function richteKontoEin(u: KontoUmgebung): void {
       anw.disabled = !n;
       setzeMenueText(anw, n > 1 ? `${n} eigene Anweisungen als Datei herunterladen` : "Eigene Anweisung als Datei herunterladen");
       anw.title = n ? "" : "Es gibt noch keine eigene Anweisung.";
-      setzeMenueText($("sichern-online"), konto.angemeldet() ? "Eigenes Level online speichern …" : "Eigenes Level speichern (nur auf diesem Gerät) …");
+      setzeMenueText($("sichern-online"), konto.angemeldet() ? "Level online speichern …" : "Level speichern (nur auf diesem Gerät) …");
+      const anwOnline = $<HTMLButtonElement>("sichern-anweisungen-online");
+      anwOnline.disabled = !n;
+      anwOnline.title = n ? "" : "Es gibt noch keine eigene Anweisung.";
+      setzeMenueText(anwOnline, konto.angemeldet() ? "Eigene Anweisungen online speichern …" : "Eigene Anweisungen speichern (nur auf diesem Gerät) …");
     }
     sichernMenue.hidden = !offen;
     sichernKnopf.setAttribute("aria-expanded", String(offen));
@@ -499,7 +521,8 @@ export function richteKontoEin(u: KontoUmgebung): void {
   document.addEventListener("keydown", (e) => e.key === "Escape" && zeigeSichernMenue(false));
   $("sichern-datei").addEventListener("click", () => u.herunterladen());
   $("sichern-anweisungen").addEventListener("click", () => u.sichereAnweisungen());
-  $("sichern-online").addEventListener("click", zeigeSichern);
+  $("sichern-anweisungen-online").addEventListener("click", () => zeigeSichern("anweisungen"));
+  $("sichern-online").addEventListener("click", () => zeigeSichern("level"));
 
   // Beim Start: Server prüfen, ggf. noch angemeldet (Sitzung)
   zeigeZeilen();

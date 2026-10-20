@@ -163,7 +163,6 @@ export function zeigeDruckMenue(x: number, y: number, eintraege: { html: string;
  * ob sich noch etwas bewegt hat (false am Rand).
  */
 export function schwung(el: Element, scrolle: (dx: number, dy: number) => boolean, o: { nurSenkrecht?: boolean; darf?: (e: PointerEvent) => boolean } = {}): void {
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   let punkte: { x: number; y: number; t: number }[] = [];
   let finger = 0;
   let lauf = 0;

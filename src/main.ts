@@ -10,7 +10,7 @@ import * as De from "blockly/msg/de";
 import { definiereBloecke, passeBlockTexteAn, werkzeugkasten } from "./blocks";
 import { Interpreter, NikiFehler, type Schritt } from "./interpreter";
 import { registriereKlappKnopf } from "./klappen";
-import { entsperreToene, setzeToene, tonUngueltig, tonAnstossen, tonHallo, tonAufnehmen, tonEntfernen, tonSetzen, tonZiel } from "./toene";
+import { entsperreToene, tonKetten, setzeToene, tonUngueltig, tonAnstossen, tonHallo, tonAufnehmen, tonEntfernen, tonSetzen, tonZiel } from "./toene";
 import { KurzschriftFehler, vonKurzschrift, zuKurzschriftMitStellen } from "./kurzschrift";
 import { ladeLevelText, zeigeLevelwahl, ladeLevelInfo, type Baustein, type LevelInfo } from "./levelwahl";
 import { registriereToolbox, setzeImmerAnzeigen, toolboxPlugins } from "./toolbox";
@@ -213,11 +213,23 @@ function betreteBau(): void {
   haenge(document.querySelector(".welt-huelle"), $("bau-feld"));
   haenge(document.querySelector("#konsole"), $("bau-ausgabe"));
   $("bau-verlassen").addEventListener("click", () => zeigeSpielfeld("normal"));
+  // Wie der Knopf in der Kopfleiste: erster Klick fragt nach (Fragezeichen), der zweite setzt zurück
   $("bau-anfang").addEventListener("click", () => {
     beendeZeitspiel();
-    zumAnfang();
-    melde("Zum Anfang.");
+    $("anfang").click();
   });
+  const spiegeleAnfang = () => {
+    const k = document.getElementById("bau-anfang");
+    if (!k) return;
+    const fragt = $("anfang").classList.contains("nachfragen");
+    k.classList.toggle("nachfragen", fragt);
+    k.title = fragt ? "Wirklich zum Anfang? Noch einmal drücken" : "Zum Anfang – Welt zurücksetzen";
+    const sym = k.querySelector(".sym")!;
+    sym.innerHTML = fragt ? '<span class="frage" aria-hidden="true">?</span>' : symbol("flagge", 20);
+  };
+  anfangBeobachter?.disconnect();
+  anfangBeobachter = new MutationObserver(spiegeleAnfang);
+  anfangBeobachter.observe($("anfang"), { attributes: true, attributeFilter: ["class"] });
 }
 /** Hintergrund der Bau-Ansicht mit leichtem Farbstich der gewählten Figur [hell, dunkel]. */
 const BAU_FARBSTICH: [string, string][] = [["#e1e9f5", "#1d2942"], ["#e0eef1", "#1c303e"], ["#efe8ea", "#2f2834"], ["#efece9", "#2f2d34"], ["#eaeaf5", "#282b42"], ["#efeaf1", "#2f2b3e"]];
@@ -229,7 +241,9 @@ function faerbeBau(): void {
   bau.style.setProperty("--bau-stich-dunkel", dunkel);
 }
 document.addEventListener("niki-figur", faerbeBau);
+let anfangBeobachter: MutationObserver | undefined;
 function verlasseBau(): void {
+  anfangBeobachter?.disconnect();
   const bau = document.getElementById("bau");
   if (!bau) return;
   // in umgekehrter Reihenfolge zurück, damit die Nachbarn schon wieder da sind
@@ -248,6 +262,7 @@ function zeigeSpielfeld(art: Spielfeld): void {
   document.dispatchEvent(new Event("niki-bau"));
   document.body.classList.toggle("ohne-spielfeld", art === "aus");
   document.body.classList.toggle("max-spielfeld", art === "max"); // nur Spielfeld und Steuerung, fast Vollbild
+  document.body.classList.toggle("klein-spielfeld", art === "klein"); // Werkzeuge nur mit Symbol, damit sie in eine Reihe passen
   // Auf dem iPad (Finger) 15 % kleiner, damit die Blöcke mehr Platz haben
   const faktor = matchMedia("(pointer: coarse)").matches ? 0.85 : 1;
   const groesse = art === "max" ? maxGroesse() : Math.round((art === "klein" ? 300 : 524) * faktor);
@@ -523,9 +538,11 @@ menueSymbol($("oeffnen-level"), "globusLevel");
 menueSymbol($("oeffnen-rechner"), "rechner");
 menueSymbol($("oeffnen-anweisungen"), "dateiHoch");
 menueSymbol($("oeffnen-meine"), "stern");
+menueSymbol($("oeffnen-meine-anweisungen"), "konsole");
 menueSymbol($("sichern-datei"), "download");
 menueSymbol($("sichern-anweisungen"), "dateiRunter");
 menueSymbol($("sichern-online"), "wolke");
+menueSymbol($("sichern-anweisungen-online"), "wolke");
 const einstellZeile = (sel: string) => document.querySelector(`#einstellungen-menue ${sel}`);
 menueSymbol(einstellZeile(".tempo"), "hase", einstellZeile(".tempo > span"));
 // Am Tempo-Regler: links langsam (Kröte), rechts schnell (Hase)
@@ -757,8 +774,8 @@ function zeichne(animiert = false): void {
   zeigeVorrat();
 }
 
-/** mitBibliothek: gemerkte eigene Anweisungen, die im Programm fehlen, wieder einfügen (beim Öffnen von Leveln). */
-function ladeProgramm(xml: string, mitBibliothek = true): void {
+/** Eigene Anweisungen kommen nicht mehr automatisch mit; man lädt sie über „Meine Anweisungen“ oder eine Datei. */
+function ladeProgramm(xml: string, mitBibliothek = false): void {
   // Geladene Blöcke zählen nicht als „gesetzt“ in der Statistik (Ereignisgruppe niki-laden).
   Blockly.Events.setGroup("niki-laden");
   workspace.clear();
@@ -769,27 +786,17 @@ function ladeProgramm(xml: string, mitBibliothek = true): void {
   zeigeKurzschrift();
 }
 
-/** Nach An- oder Abmelden: die eigenen Anweisungen im Arbeitsbereich gegen die des Benutzers bzw. Geräts tauschen. */
+/** Nach An- oder Abmelden: Die eigenen Anweisungen im Arbeitsbereich bleiben, wie sie sind (sie werden nicht mehr mitgeführt). */
 function tauscheAnweisungen(): void {
-  Blockly.Events.setGroup("niki-laden");
-  for (const b of definitionen()) b.dispose(false);
-  fuegeAnweisungenEin(Object.values(gemerkteAnweisungen()), true);
-  Blockly.Events.setGroup(false);
   zeigeKurzschrift();
 }
 
-// Eigene Anweisungen bleiben gespeichert (im Browser bzw. beim angemeldeten Benutzer) und kommen in jedes
-// geöffnete Level mit. Der Speicher spiegelt die Anweisungen im Arbeitsbereich: Löschen oder Umbenennen wirkt sich aus.
+// Eigene Anweisungen werden über „Meine Anweisungen“ (online bzw. auf diesem Gerät) oder als Datei gespeichert und geladen.
 function gemerkteAnweisungen(): Record<string, string> {
   return konto.anweisungen();
 }
 function definitionen(): Blockly.BlockSvg[] {
   return workspace.getTopBlocks(true).filter((b) => b.type === "procedures_defnoreturn");
-}
-function merkeAnweisungen(): void {
-  const alle: Record<string, string> = {};
-  for (const b of definitionen()) alle[b.getFieldValue("NAME")] = Blockly.Xml.domToText(Blockly.Xml.blockToDom(b, true));
-  konto.setzeAnweisungen(alle);
 }
 /** Fügt Definitionen (Block-XML) ein; ersetzen: gleichnamige vorhandene Anweisungen werden ersetzt, sonst übersprungen. */
 function fuegeAnweisungenEin(xmls: string[], ersetzen: boolean): Blockly.BlockSvg[] {
@@ -819,7 +826,6 @@ function fuegeAnweisungenEin(xmls: string[], ersetzen: boolean): Blockly.BlockSv
 }
 workspace.addChangeListener((e) => {
   if (e.isUiEvent) return;
-  merkeAnweisungen();
   if (e.group !== "niki-laden") {
     unberuehrt = false;
     merkeZuletzt();
@@ -828,6 +834,28 @@ workspace.addChangeListener((e) => {
   if (e.type === Blockly.Events.BLOCK_CREATE && e.group !== "niki-laden") konto.zaehle("bloecke", (e as Blockly.Events.BlockCreate).ids?.length ?? 1);
 });
 workspace.registerButtonCallback("ANWEISUNGEN_SICHERN", () => sichereAnweisungen());
+workspace.registerButtonCallback("ANWEISUNGEN_MEINE", () => document.dispatchEvent(new Event("niki-meine-anweisungen")));
+function anweisungenXml(): string {
+  return `<xml xmlns="https://developers.google.com/blockly/xml">${definitionen().map((b) => Blockly.Xml.domToText(Blockly.Xml.blockToDom(b, true))).join("")}</xml>`;
+}
+/** Gespeicherte Anweisungen in den Arbeitsbereich laden: gleichnamige werden ersetzt. */
+function ladeAnweisungen(xml: string, name: string): void {
+  let defs: Element[] = [];
+  try {
+    defs = [...Blockly.utils.xml.textToDom(xml).children].filter((k) => k.tagName === "block" && k.getAttribute("type") === "procedures_defnoreturn");
+  } catch {
+    return void melde(`„${name}“ kann nicht gelesen werden.`, "fehler");
+  }
+  Blockly.Events.setGroup("niki-laden");
+  const neu = fuegeAnweisungenEin(defs.map((d) => new XMLSerializer().serializeToString(d)), true);
+  Blockly.Events.setGroup(false);
+  if (neu.length) {
+    workspace.scrollBoundsIntoView(neu[0].getBoundingRectangle());
+    neu[0].select();
+    zeigeKurzschrift();
+  }
+  melde(neu.length ? `${neu.length === 1 ? "1 eigene Anweisung" : `${neu.length} eigene Anweisungen`} aus „${name}“ geladen.` : `In „${name}“ ist keine eigene Anweisung.`, neu.length ? "erfolg" : "fehler");
+}
 /** Alle eigenen Anweisungen als Datei herunterladen (aus der Blockauswahl und aus „Sichern“). */
 function sichereAnweisungen(): void {
   const defs = definitionen();
@@ -1060,6 +1088,8 @@ function direkt(typ: string): void {
     if (welt.niki.x !== vorher[0] || welt.niki.y !== vorher[1]) ansicht.spurSchritt(vorher, [welt.niki.x, welt.niki.y]);
     ansicht.heile(); // nach einem Anprall: Schäden verschwinden mit der nächsten Bewegung
     zeichne(true);
+    // Im Spiel gegen die Zeit klackern die Ketten bei jedem Schritt und jeder Drehung
+    if (zeitspiel?.phase === "laeuft" && typ !== "nimmauf" && typ !== "legeab") tonKetten(Math.min(300, pause() * 0.8) / 1000, typ !== "vorwaerts");
     meldeSchritt(typ);
     // direkt gesteuert: keine Rückmeldung zu den Bausteinen; „Geschafft“ nur einmal (nicht bei jeder Drehung auf dem Ziel)
     if (!aufgabeGeloest()) geloestGemeldet = false;
@@ -1114,10 +1144,13 @@ function zeigeSteuerung(): void {
     // In der Bau-Ansicht: am Rechner die Leiste links, auf dem iPad dasselbe Steuerkreuz wie sonst
     steuerleiste.hidden = touch.matches;
     steuerkreuz.hidden = !touch.matches;
+    requestAnimationFrame(() => document.dispatchEvent(new Event("niki-bau")));
     return;
   }
   steuerleiste.hidden = !an || touch.matches;
   steuerkreuz.hidden = !an || !touch.matches;
+  // eingeblendet: die gemerkte Lage mit der echten Größe neu ins Bild setzen
+  requestAnimationFrame(() => document.dispatchEvent(new Event("niki-bau")));
 }
 steuerungFeld.checked = lies("niki.steuerung") === "an"; // standardmäßig ausgeblendet
 steuerungFeld.addEventListener("change", () => {
@@ -1135,8 +1168,9 @@ function kreuzSpielraum(): { huelle: DOMRect; maxL: number; maxO: number } {
 function setzeKreuzLage(links: number, oben: number): void {
   // Lage als Anteil des sichtbaren Bildes: Das Kreuz bleibt immer ganz im Bild, auch beim Drehen des iPads.
   const rand = 16; // Platz für den Griff, der etwas übersteht
-  const maxL = Math.max(rand, innerWidth - steuerkreuz.offsetWidth - rand);
-  const maxO = Math.max(rand, innerHeight - steuerkreuz.offsetHeight - rand);
+  // Versteckt hat das Kreuz die Breite 0; dann mit seiner üblichen Größe rechnen, sonst landet es rechts außerhalb.
+  const maxL = Math.max(rand, innerWidth - (steuerkreuz.offsetWidth || 176) - rand);
+  const maxO = Math.max(rand, innerHeight - (steuerkreuz.offsetHeight || 180) - rand);
   steuerkreuz.style.left = `${rand + Math.min(1, Math.max(0, links)) * (maxL - rand)}px`;
   steuerkreuz.style.top = `${rand + Math.min(1, Math.max(0, oben)) * (maxO - rand)}px`;
   steuerkreuz.style.right = steuerkreuz.style.bottom = "auto";
@@ -1165,8 +1199,8 @@ griff.addEventListener("pointerdown", (ev) => {
   const dy = ev.clientY - start.top;
   const bewege = (e: PointerEvent) => {
     const rand = 16; // Platz für den Griff, der etwas übersteht
-    const breit = Math.max(1, innerWidth - steuerkreuz.offsetWidth - 2 * rand);
-    const hoch = Math.max(1, innerHeight - steuerkreuz.offsetHeight - 2 * rand);
+    const breit = Math.max(1, innerWidth - (steuerkreuz.offsetWidth || 176) - 2 * rand);
+    const hoch = Math.max(1, innerHeight - (steuerkreuz.offsetHeight || 180) - 2 * rand);
     kreuzLage = [(e.clientX - dx - rand) / breit, (e.clientY - dy - rand) / hoch];
     setzeKreuzLage(...kreuzLage);
   };
@@ -1397,6 +1431,7 @@ const TASTENHILFE = "Tasten: W vor, A links drehen, D rechts drehen, S umdrehen,
 let konsoleTimer: number | undefined;
 function konsoleOben(dauer = 5000): void {
   if (!matchMedia("(pointer: coarse)").matches) return;
+  if (document.getElementById("bau")) return; // im großen Spielfeld steht die Ausgabe schon rechts
   window.clearTimeout(konsoleTimer);
   document.body.classList.remove("konsole-runter");
   document.body.classList.add("konsole-oben");
@@ -2060,11 +2095,21 @@ function begruesse(text: string): void {
   melde(`${GRUESSE[Math.floor(Math.random() * GRUESSE.length)]} ${text}`, "begruessung");
 }
 
-const TIPPS = [
+const TIPPS_ALLE = [
   "Tipp: Wähle das Werkzeug „Niki“ und klicke auf Niki, dann dreht er sich.",
   "Tipp: Mit dem Werkzeug „Niki“ setzt du Niki auf ein anderes Feld. Ein Klick auf ihn dreht ihn.",
   "Tipp: Unten im Feld „Kurzschrift“ kannst du Programme auch eintippen, z. B. wh 3 [gv].",
 ];
+// Tipps mit Tastenkürzeln nur, wenn es eine Tastatur gibt (nicht auf dem iPad ohne Tastatur)
+const TIPPS_TASTEN = [
+  "Tipp: Mit W, A, D und S steuerst du Niki direkt: vor, links, rechts, umdrehen.",
+  "Tipp: Mit E nimmt Niki ein Zahnrad auf, mit Q legt er eines ab.",
+  "Tipp: Strg+Z macht bei den Blöcken den letzten Schritt rückgängig, Strg+Y wiederholt ihn.",
+  "Tipp: Mit Strg+C und Strg+V kopierst du einen Block; Entf löscht den ausgewählten Block.",
+  "Tipp: In der Kurzschrift wandelt Enter den Text in Blöcke um.",
+  "Tipp: Alle Tastenkürzel stehen unter Einstellungen → Info.",
+];
+const TIPPS = matchMedia("(pointer: coarse)").matches && !matchMedia("(any-pointer: fine)").matches ? TIPPS_ALLE : [...TIPPS_ALLE, ...TIPPS_TASTEN];
 
 /** Lädt eine Welt-Datei im Original-Format samt Programm. */
 /** pfad: Pfad des mitgelieferten Levels (für Sperre und Level-Infos); fehlt bei Dateien vom Rechner. */
@@ -2195,6 +2240,8 @@ richteKontoEin({
   herunterladen,
   anzahlAnweisungen: () => definitionen().length,
   sichereAnweisungen,
+  anweisungenXml,
+  ladeAnweisungen,
   tauscheAnweisungen,
   schliesseEinstellungen: () => zeigeEinstellungen(false),
   figurFarben: () => {
