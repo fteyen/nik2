@@ -1,0 +1,156 @@
+// Durchgehende Blockleiste: alle Kategorien untereinander, getrennt durch eine farbige Linie.
+import * as Blockly from "blockly";
+import { ContinuousFlyout, ContinuousToolbox, registerContinuousToolbox } from "@blockly/continuous-toolbox";
+import { registriereEigeneAnweisungen, werkzeugkasten } from "./blocks";
+
+const DEFINITION = "procedures_defnoreturn";
+
+function betrifftEigeneAnweisung(workspace: Blockly.WorkspaceSvg, e: Blockly.Events.Abstract): boolean {
+  if (e instanceof Blockly.Events.BlockCreate) return e.json?.type === DEFINITION;
+  if (e instanceof Blockly.Events.BlockDelete) return e.oldJson?.type === DEFINITION;
+  if (e instanceof Blockly.Events.BlockChange) return workspace.getBlockById(e.blockId ?? "")?.type === DEFINITION;
+  return false;
+}
+
+class NikiToolbox extends ContinuousToolbox {
+  /** Beim Scrollen durch die Blöcke: Wird eine neue Kategorie erreicht, leuchtet sie links kurz auf. */
+  override setSelectedItem(neu: Blockly.ISelectableToolboxItem | null): void {
+    const vorher = this.getSelectedItem();
+    super.setSelectedItem(neu);
+    if (!neu || neu === vorher) return;
+    const div = (neu as unknown as { getDiv?: () => HTMLElement | null }).getDiv?.();
+    if (div) {
+      div.classList.remove("erreicht");
+      void div.offsetWidth;
+      div.classList.add("erreicht");
+      window.setTimeout(() => div.classList.remove("erreicht"), 600);
+    }
+    // Vibration nur, wo der Browser sie anbietet (nicht auf iPad/iPhone)
+    if (vorher && "vibrate" in navigator) navigator.vibrate(12);
+  }
+
+  constructor(workspace: Blockly.WorkspaceSvg) {
+    super(workspace);
+    // Muss vor dem ersten Anzeigen der Blockleiste registriert sein.
+    registriereEigeneAnweisungen(workspace);
+    // Neue, umbenannte oder gelöschte eigene Anweisungen sollen sofort als Aufruf-Block erscheinen.
+    workspace.addChangeListener((e) => {
+      if (betrifftEigeneAnweisung(workspace, e)) this.refreshSelection();
+    });
+  }
+
+  protected override convertToolboxItemToFlyoutItems(
+    item: Blockly.IToolboxItem,
+  ): Blockly.utils.toolbox.FlyoutItemInfoArray {
+    // Die Überschrift der Kategorie bleibt erhalten, weil das Plugin daran die Sprungziele erkennt.
+    // Sie wird unsichtbar und von NikiFlyout als Trennlinie gezeichnet.
+    // "web-class" wertet Blockly aus, die Typdefinition kennt es aber nicht.
+    return super.convertToolboxItemToFlyoutItems(item).map((eintrag) =>
+      eintrag.kind === "LABEL" ? ({ ...eintrag, "web-class": "nikiKategorie" } as unknown as Blockly.utils.toolbox.LabelInfo) : eintrag,
+    );
+  }
+
+  /** Öffnet die Blockleiste wieder, wenn sie nach dem Ziehen eines Blocks geschlossen wurde. */
+  zeigeAlles(): void {
+    const flyout = this.getFlyout();
+    if (!flyout.isVisible()) this.setSelectedItem(this.getToolboxItems()[0] as Blockly.ISelectableToolboxItem);
+  }
+}
+
+/** Ohne Wiederverwenden von Blöcken: „und“ und „oder“ sind derselbe Blocktyp und
+ *  würden sich sonst gegenseitig verdrängen. Bei so wenigen Blöcken kostet das nichts. */
+class NikiFlyout extends ContinuousFlyout {
+  constructor(options: Blockly.Options) {
+    super(options);
+    this.setRecyclingEnabled(false);
+  }
+
+  /** Die Blockauswahl zoomt nicht mit der Programmfläche mit, damit sie nie über die Knöpfe wächst. */
+  override getFlyoutScale(): number {
+    return 1;
+  }
+
+  /** Kleines Fenster: Blockauswahl etwas schmaler (weniger Rand um die Blöcke). */
+  override getWidth(): number {
+    const breite = super.getWidth();
+    return typeof window !== "undefined" && window.innerWidth <= 1400 ? Math.max(120, breite - 16) : breite;
+  }
+
+  /** Trenner zwischen den Kategorien (Variante B): der Name in Kategoriefarbe mittig zwischen zwei feinen Linien,
+   *  davor ein Farbpunkt. Die Großbuchstaben werden nach ihrer Versalhöhe mittig ausgerichtet. */
+  override show(inhalt: Blockly.utils.toolbox.FlyoutDefinition | string): void {
+    super.show(inhalt);
+    const breite = this.getWidth();
+    for (const eintrag of this.getContents()) {
+      const label = eintrag.getElement();
+      if (!(label instanceof Blockly.FlyoutButton) || !label.isLabel()) continue;
+      const kategorie = werkzeugkasten.contents.find((k) => k.name === label.getButtonText());
+      if (!kategorie) continue;
+      const root = label.getSvgRoot();
+      const text = root.querySelector<SVGTextElement>(".blocklyFlyoutLabelText");
+      if (!text) continue;
+      text.textContent = kategorie.name.toUpperCase();
+      text.setAttribute("text-anchor", "start");
+      // Schriftfarbe: dunkler Ton der Kategorie im Hellen, heller Ton im Dunkelmodus (siehe style.css)
+      const [hell, dunkel] = TRENNER_FARBEN[kategorie.name] ?? [mische(kategorie.colour, "#000000", 0.3), mische(kategorie.colour, "#ffffff", 0.45)];
+      text.style.setProperty("--trenner-hell", hell);
+      text.style.setProperty("--trenner-dunkel", dunkel);
+      const x = label.getPosition().x;
+      const nutzbar = breite - 2 * x; // Breite innerhalb der Blockauswahl
+      let groesse = 11;
+      text.style.setProperty("font-size", `${groesse}px`, "important");
+      let box = text.getBBox();
+      const platz = nutzbar - 60; // Punkt und kurze Linien müssen daneben passen
+      if (box.width > platz) {
+        groesse = Math.max(8, (11 * platz) / box.width);
+        text.style.setProperty("font-size", `${groesse}px`, "important");
+        box = text.getBBox();
+      }
+      const mitte = label.height / 2;
+      const gruppe = 16 + box.width; // Punkt (7) + Abstand (9) + Text
+      const x0 = (nutzbar - gruppe) / 2;
+      text.setAttribute("x", String(x0 + 16));
+      text.setAttribute("y", String(mitte + groesse * 0.36)); // Grundlinie = Mitte + halbe Versalhöhe
+      const linie = (x1: number, x2: number) =>
+        x2 > x1 + 2 &&
+        Blockly.utils.dom.createSvgElement("line", { x1, y1: mitte, x2, y2: mitte, stroke: kategorie.colour, class: "nikiTrennlinie" }, root);
+      linie(10, x0 - 7);
+      linie(x0 + gruppe + 7, nutzbar - 10);
+      Blockly.utils.dom.createSvgElement("circle", { cx: x0 + 3.5, cy: mitte, r: 3.5, fill: kategorie.colour, class: "nikiPunkt" }, root);
+    }
+  }
+}
+
+/** Schriftfarbe der Trenner [hell, dunkel] laut Entwurf; sonst aus der Kategoriefarbe gemischt. */
+const TRENNER_FARBEN: Record<string, [string, string]> = {
+  Anweisungen: ["#b86e0c", "#ffc06a"],
+  Abfragen: ["#3d5f82", "#a9c4e2"],
+  Verzweigungen: ["#3d5f82", "#a9c4e2"],
+  Schleifen: ["#3b7d3b", "#98d898"],
+};
+
+/** Mischt zwei Farben (#rrggbb); anteil = Anteil der zweiten Farbe. */
+function mische(a: string, b: string, anteil: number): string {
+  const teile = (f: string) => [1, 3, 5].map((i) => parseInt(f.slice(i, i + 2), 16));
+  const [x, y] = [teile(a), teile(b)];
+  return `#${x.map((v, i) => Math.round(v + (y[i] - v) * anteil).toString(16).padStart(2, "0")).join("")}`;
+}
+
+export function registriereToolbox(): void {
+  registerContinuousToolbox();
+  Blockly.registry.register(Blockly.registry.Type.FLYOUTS_VERTICAL_TOOLBOX, "NikiFlyout", NikiFlyout, true);
+  Blockly.registry.register(Blockly.registry.Type.TOOLBOX, "NikiToolbox", NikiToolbox, true);
+}
+
+export const toolboxPlugins = {
+  flyoutsVerticalToolbox: "NikiFlyout",
+  metricsManager: "ContinuousMetrics",
+  toolbox: "NikiToolbox",
+};
+
+/** „immer anzeigen“: Ist es aus, schließt sich die Blockleiste nach jedem gezogenen Block. */
+export function setzeImmerAnzeigen(workspace: Blockly.WorkspaceSvg, immer: boolean): void {
+  const toolbox = workspace.getToolbox() as NikiToolbox;
+  toolbox.getFlyout().autoClose = !immer;
+  if (immer) toolbox.zeigeAlles();
+}

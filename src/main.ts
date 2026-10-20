@@ -1,0 +1,2768 @@
+// Schrift lokal mitgeliefert (kein Abruf bei Google Fonts)
+import "@fontsource/atkinson-hyperlegible/700.css";
+import * as Blockly from "blockly";
+import * as konto from "./konto";
+import { richteKontoEin } from "./kontoUi";
+import { AKZENT, CHEVRON, KOPF_ZEICHEN, kopfSymbol, symbol } from "./symbole";
+import { pixelSymbol, werkzeugFarbe, WERKZEUG_SYMBOL } from "./pixel";
+import { langerDruck, schwung, zeigeBlase, zeigeDruckMenue } from "./druck";
+import { band, beschreibung } from "./lesezeichen";
+import * as De from "blockly/msg/de";
+import { definiereBloecke, passeBlockTexteAn, werkzeugkasten } from "./blocks";
+import { Interpreter, NikiFehler, type Schritt } from "./interpreter";
+import { registriereKlappKnopf } from "./klappen";
+import { tonKnistern, tonWegpunkt, tonWegpunkteAlle, tonWegpunkteAus } from "./toene";
+import { MAX_WEGPUNKTE, type WegpunktZustand } from "./wegpunkte";
+import { entsperreToene, tonKetten, setzeToene, tonUngueltig, tonAnstossen, tonHallo, tonAufnehmen, tonEntfernen, tonSetzen, tonZiel } from "./toene";
+import { KurzschriftFehler, vonKurzschrift, zuKurzschriftMitStellen } from "./kurzschrift";
+import { ladeLevelText, zeigeLevelwahl, ladeLevelInfo, vorgegebenePfade, type Baustein, type LevelInfo } from "./levelwahl";
+import { registriereToolbox, setzeImmerAnzeigen, toolboxPlugins } from "./toolbox";
+import { figurBild, FIGUREN, WeltAnsicht, faviconSvg } from "./view";
+import { type Feld, GROESSE, kopiereWelt, leereWelt, linksVon, MAX_VORRAT, type NikiZustand, type Welt } from "./world";
+import { leseWeltDatei, schreibeWeltDatei, erkenneDatei } from "./worldFile";
+
+Blockly.setLocale(De as unknown as Record<string, string>);
+definiereBloecke();
+passeBlockTexteAn();
+registriereKlappKnopf();
+
+const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+
+/** Knopf mit Symbol und Text; bei wenig Platz bleibt nur das Symbol (Text dann als Tooltip).
+ *  immerText: wichtige Zustände wie Countdown oder Nachfrage zeigen den Text immer. */
+/** Füllfarbe der Symbole auf den farbigen Knöpfen der Kopfleiste (Stil „Linie mit Farbfläche“). */
+const SYMBOL_FUELLUNG: Record<string, string> = {
+  neu: "#ffe09a", ordner: "#ffe09a", sichern: "#ffe09a", pause: "#ffe09a", regler: "#cfe0ff",
+  start: "#bff0c9", schritt: "#bff0c9", stopp: "#ffc7bd", anfang: "#cfe0ff", zurueck: "#fff0c2", bleiben: "#d5d9e0",
+  ordnerHoch: "#ffe09a", download: "#ffe09a", fuesse: "#bff0c9", flagge: "#cfe0ff",
+  // Weltkugel und Stoppschild: Knopfton 30 % dunkler, damit die weißen Linien sichtbar bleiben
+  globus: "color-mix(in srgb, var(--kf, var(--knopf)) 70%, #000)", schild: "color-mix(in srgb, var(--kf, var(--steuern)) 70%, #000)",
+};
+/** Setzt in einem .sym-Feld das gezeichnete Symbol statt des alten Zeichens. */
+function setzeSymbol(sym: HTMLElement, zeichen: string): void {
+  // Kopfleiste H1: einheitliche weiße Symbole auf vollen Farbknöpfen
+  const name = KOPF_ZEICHEN[zeichen.trim()];
+  if (!name) {
+    sym.textContent = zeichen;
+    return;
+  }
+  sym.innerHTML = kopfSymbol(name);
+  sym.dataset.sym = name;
+}
+function beschrifte(knopf: HTMLButtonElement, zeichen: string, text: string, immerText = false): void {
+  knopf.innerHTML = "";
+  const sym = document.createElement("span");
+  sym.className = "sym";
+  sym.setAttribute("aria-hidden", "true");
+  setzeSymbol(sym, zeichen);
+  const t = document.createElement("span");
+  t.className = "btn-text";
+  t.textContent = text;
+  knopf.append(sym, t);
+  knopf.title = text;
+  knopf.setAttribute("aria-label", text);
+  knopf.classList.toggle("immer-text", immerText);
+  passeLeistenAn();
+}
+
+/** Text hat Vorrang: Nur wenn Kopfleiste oder Werkzeugzeile nicht in eine Zeile passen, werden sie kompakt
+ *  (nur Symbole). Wird bei jeder Größenänderung und nach jeder Beschriftung neu geprüft. */
+function passeLeistenAn(): void {
+  const kopf = document.querySelector("header");
+  if (kopf) {
+    // Stufenweise kleiner: groß mit Text, kleiner mit Text, nur Symbole, kleine Symbole.
+    // Die Leiste bricht nie um; sie passt, wenn nichts über den rechten Rand hinausragt.
+    const passt = () => kopf.scrollWidth <= kopf.clientWidth + 1;
+    // Dazwischen: Datei- und Einstellungsknöpfe nur als Symbol, die Steuerung behält ihre Beschriftung.
+    const touch = matchMedia("(pointer: coarse)").matches; // iPad: gleich nur Symbole
+    const stufen = touch ? [["kompakt"], ["kompakt", "eng"], ["kompakt", "eng", "mini"]] : [[], ["eng"], ["eng", "neben-kompakt"], ["kompakt"], ["kompakt", "eng"], ["kompakt", "eng", "mini"]];
+    for (const stufe of stufen) {
+      kopf.classList.remove("eng", "kompakt", "neben-kompakt", "mini");
+      kopf.classList.add(...stufe);
+      if (passt()) break;
+    }
+  }
+  // Werkzeugzeile immer einreihig: zu eng, dann nur Symbole
+  const werkzeuge = document.querySelector<HTMLElement>(".werkzeuge");
+  if (werkzeuge) {
+    werkzeuge.classList.remove("kompakt", "ohne-leer");
+    const zuEng = () => werkzeuge.scrollWidth > werkzeuge.clientWidth + 1;
+    if (zuEng()) werkzeuge.classList.add("kompakt");
+    // dann auch den Hinweis „kein Werkzeug“ weglassen (der Name eines gewählten Werkzeugs bleibt)
+    if (zuEng()) werkzeuge.classList.add("ohne-leer");
+  }
+  // Obere Spielfeldzeile: wird es eng, erst „Nikis Vorrat“, dann „Gold ≤ … Blöcke“ als Text weglassen
+  const leiste = document.querySelector<HTMLElement>(".spielfeldleiste");
+  if (leiste) {
+    leiste.classList.remove("ohne-vorrat-text", "gold-kurz");
+    const eng = () => {
+      const grenze = leiste.getBoundingClientRect().right + 1;
+      return [...leiste.children].some((k) => !(k as HTMLElement).hidden && k.getBoundingClientRect().right > grenze);
+    };
+    if (eng()) leiste.classList.add("ohne-vorrat-text");
+    if (eng()) leiste.classList.add("gold-kurz");
+  }
+  // Lesezeichen R3: Bänder nie länger als die Kopfleiste hoch ist
+  const lz = document.getElementById("lesezeichen");
+  if (lz && !lz.hidden) {
+    const hoehe = lz.clientHeight;
+    for (const svg of lz.querySelectorAll<SVGSVGElement>("svg.lz-band")) {
+      const L = Number(svg.dataset.l ?? svg.getAttribute("height"));
+      svg.dataset.l = String(L);
+      svg.style.height = hoehe && L > hoehe - 2 ? `${hoehe - 2}px` : "";
+    }
+  }
+}
+// auch die Spielfeld-Spalte beobachten: Beim Wechsel der Spielfeldgröße ändert sich nur sie, nicht das Fenster
+{
+  const beobachter = new ResizeObserver(() => passeLeistenAn());
+  beobachter.observe(document.body);
+  const spalte = document.getElementById("weltbereich");
+  if (spalte) beobachter.observe(spalte);
+}
+
+// Eigener, schneller Tooltip beim Darüberfahren (auf dem iPad bei langem Drücken). Der Text kommt aus title,
+// das in data-tipp umgezogen wird, damit nicht zusätzlich der langsame Browser-Tooltip erscheint.
+const tipp = document.createElement("div");
+tipp.className = "tooltipp";
+tipp.setAttribute("role", "tooltip");
+document.body.append(tipp);
+let tippTimer: number | undefined;
+function tippZiel(e: Event): HTMLElement | null {
+  const el = (e.target as Element | null)?.closest?.<HTMLElement>("[title], [data-tipp]") ?? null;
+  if (el?.title) {
+    el.dataset.tipp = el.title;
+    el.removeAttribute("title");
+  }
+  return el?.dataset.tipp ? el : null;
+}
+function zeigeTipp(el: HTMLElement): void {
+  // „Name – kurzer Satz“ wird zweizeilig: Name fett, Satz darunter
+  const [name, ...satz] = (el.dataset.tipp ?? "").split(" – ");
+  if (satz.length) {
+    const kopf = document.createElement("strong");
+    kopf.textContent = name;
+    const zeile = document.createElement("span");
+    zeile.textContent = satz.join(" – ");
+    tipp.replaceChildren(kopf, zeile);
+  } else tipp.textContent = name;
+  const r = el.getBoundingClientRect();
+  const links = Math.max(8, Math.min(innerWidth - 8 - 230, r.left + r.width / 2 - 115));
+  tipp.style.left = `${links}px`;
+  tipp.style.setProperty("--tipp-pfeil", `${Math.max(10, Math.min(220, r.left + r.width / 2 - links))}px`);
+  tipp.style.top = `${r.bottom + 6}px`;
+  tipp.classList.add("sichtbar");
+}
+function versteckeTipp(): void {
+  window.clearTimeout(tippTimer);
+  tipp.classList.remove("sichtbar");
+}
+document.addEventListener("pointerover", (e) => {
+  if ((e as PointerEvent).pointerType !== "mouse") return;
+  const el = tippZiel(e);
+  window.clearTimeout(tippTimer);
+  if (el) tippTimer = window.setTimeout(() => zeigeTipp(el), 250);
+  else versteckeTipp();
+});
+document.addEventListener("pointerdown", (e) => {
+  versteckeTipp();
+  if ((e as PointerEvent).pointerType === "mouse") return;
+  const el = tippZiel(e);
+  if (el) tippTimer = window.setTimeout(() => zeigeTipp(el), 500); // langes Drücken
+});
+document.addEventListener("pointerup", () => window.setTimeout(versteckeTipp, 1200));
+document.addEventListener("scroll", versteckeTipp, true);
+const svg = document.getElementById("welt") as unknown as SVGSVGElement;
+const ansicht = new WeltAnsicht(svg);
+const konsole = $<HTMLOListElement>("konsole");
+
+registriereToolbox();
+const workspace = Blockly.inject($("programm"), {
+  toolbox: werkzeugkasten,
+  plugins: toolboxPlugins,
+  media: `${import.meta.env.BASE_URL}blockly-media/`, // lokal statt von static.blockly.com
+  trashcan: true,
+  // Vier Zoomstufen (80 %, 100 %, 125 %, 156 %), gilt auch für Zwei-Finger-Zoom auf dem iPad.
+  zoom: { controls: true, wheel: false, pinch: true, startScale: 1, minScale: 0.8, maxScale: 1.5625, scaleSpeed: 1.25 },
+});
+// Zum Untersuchen im Entwicklungsserver.
+if (import.meta.env.DEV) Object.assign(window, { nikiWorkspace: workspace, Blockly });
+// Spielfeld normal (so groß wie im Original), klein oder ausgeblendet; die Wahl bleibt im Browser gespeichert.
+type Spielfeld = "max" | "normal" | "klein" | "aus";
+const spielfeldWahl = document.querySelectorAll<HTMLInputElement>('input[name="spielfeld"]');
+function lies(schluessel: string): string | null {
+  try {
+    return localStorage.getItem(schluessel);
+  } catch {
+    return null;
+  }
+}
+function merke(schluessel: string, wert: string): void {
+  try {
+    localStorage.setItem(schluessel, wert);
+  } catch {
+    // ohne Speicher geht es auch
+  }
+}
+/** „Spielfeld groß“ als Bau-Ansicht: Werkzeug-Dock oben, Steuerung links, Ausgabe rechts, Feld in der Mitte.
+ *  Die vorhandenen Elemente werden dafür umgehängt und beim Verlassen wieder an ihren Platz gesetzt. */
+const bauPlaetze: [Element, ParentNode, Node | null][] = [];
+let bauText: { weniger: string; mehr: string } | null = null;
+function haenge(el: Element | null, ziel: Element): void {
+  if (!el) return;
+  bauPlaetze.push([el, el.parentNode!, el.nextSibling]);
+  ziel.append(el);
+}
+function betreteBau(): void {
+  if (document.getElementById("bau")) return;
+  const bau = document.createElement("div");
+  bau.id = "bau";
+  bau.innerHTML = `<div class="bau-dock" id="bau-dock" role="toolbar" aria-label="Werkzeuge"></div>
+    <div class="bau-oben-rechts" id="bau-rechts"><button id="bau-anfang" class="bau-anfang" type="button" title="Zum Anfang – Welt zurücksetzen" aria-label="Zum Anfang"><span class="sym" data-sym="anfang">${kopfSymbol("anfang", 20)}</span></button><button id="bau-verlassen" class="bau-verlassen" type="button" title="Verlassen – Zurück zu Blöcken und Spielfeld" aria-label="Großes Spielfeld verlassen">✕</button></div>
+    <div class="bau-steuer" id="bau-steuer"></div>
+    <div class="bau-feld" id="bau-feld"></div>
+    <section class="bau-ausgabe" id="bau-ausgabe" aria-label="Ausgabe"><h2>Ausgabe</h2></section>`;
+  document.body.append(bau);
+  faerbeBau();
+  const dock = $("bau-dock");
+  haenge(document.querySelector(".werkzeuge"), dock);
+  const trenner = document.createElement("span");
+  trenner.className = "bau-trenner";
+  dock.append(trenner);
+  haenge(document.querySelector(".vorrat-box"), dock);
+  const zurueck = document.createElement("button");
+  zurueck.type = "button";
+  zurueck.className = "bau-rueckgaengig";
+  zurueck.title = "Rückgängig – Letzte Änderung an der Welt zurücknehmen";
+  zurueck.innerHTML = `<span class="sym" aria-hidden="true" data-sym="zurueck">${kopfSymbol("zurueck", 22)}</span><span>Rückgängig</span>`;
+  zurueck.addEventListener("click", macheRueckgaengig);
+  dock.append(zurueck);
+  bauText = { weniger: $("vorrat-weniger").textContent ?? "", mehr: $("vorrat-mehr").textContent ?? "" };
+  $("vorrat-weniger").textContent = "−";
+  $("vorrat-mehr").textContent = "+";
+  const uhr = $("stoppuhr");
+  bauPlaetze.push([uhr, uhr.parentNode!, uhr.nextSibling]);
+  $("bau-rechts").prepend(uhr);
+  haenge(document.querySelector("#steuerleiste"), $("bau-steuer"));
+  haenge(document.querySelector(".welt-huelle"), $("bau-feld"));
+  haenge(document.querySelector("#konsole"), $("bau-ausgabe"));
+  $("bau-verlassen").addEventListener("click", () => zeigeSpielfeld("normal"));
+  // Wie der Knopf in der Kopfleiste: erster Klick fragt nach (Fragezeichen), der zweite setzt zurück
+  $("bau-anfang").addEventListener("click", () => {
+    // Das Rennen endet erst, wenn die Nachfrage bestätigt wird (oder es nichts zu fragen gibt)
+    const anfang = $("anfang");
+    if (!anfang.classList.contains("rueckgaengig") && (anfang.classList.contains("nachfragen") || istAmAnfang())) beendeZeitspiel();
+    anfang.click();
+  });
+  const spiegeleAnfang = () => {
+    const k = document.getElementById("bau-anfang");
+    if (!k) return;
+    const fragt = $("anfang").classList.contains("nachfragen");
+    const zurueck = $("anfang").classList.contains("rueckgaengig");
+    k.classList.toggle("nachfragen", fragt);
+    k.classList.toggle("rueckgaengig", zurueck);
+    k.title = fragt ? "Wirklich zum Anfang? Noch einmal drücken" : zurueck ? "Rückgängig – Zustand vor dem Zurücksetzen" : "Zum Anfang – Welt zurücksetzen";
+    const sym = k.querySelector(".sym")!;
+    sym.innerHTML = fragt ? '<span class="frage" aria-hidden="true">?</span>' : kopfSymbol(zurueck ? "zurueck" : "anfang", 20);
+  };
+  anfangBeobachter?.disconnect();
+  anfangBeobachter = new MutationObserver(spiegeleAnfang);
+  anfangBeobachter.observe($("anfang"), { attributes: true, attributeFilter: ["class"] });
+}
+/** Hintergrund der Bau-Ansicht mit leichtem Farbstich der gewählten Figur [hell, dunkel]. */
+const BAU_FARBSTICH: [string, string][] = [["#e1e9f5", "#1d2942"], ["#e0eef1", "#1c303e"], ["#efe8ea", "#2f2834"], ["#efece9", "#2f2d34"], ["#eaeaf5", "#282b42"], ["#efeaf1", "#2f2b3e"]];
+function faerbeBau(): void {
+  const bau = document.getElementById("bau");
+  if (!bau) return;
+  const [hell, dunkel] = BAU_FARBSTICH[Number(lies("niki-figur") ?? 0)] ?? BAU_FARBSTICH[0];
+  bau.style.setProperty("--bau-stich-hell", hell);
+  bau.style.setProperty("--bau-stich-dunkel", dunkel);
+}
+document.addEventListener("niki-figur", faerbeBau);
+let anfangBeobachter: MutationObserver | undefined;
+function verlasseBau(): void {
+  anfangBeobachter?.disconnect();
+  const bau = document.getElementById("bau");
+  if (!bau) return;
+  // in umgekehrter Reihenfolge zurück, damit die Nachbarn schon wieder da sind
+  for (const [el, eltern, danach] of bauPlaetze.reverse()) eltern.insertBefore(el, danach && danach.parentNode === eltern ? danach : null);
+  bauPlaetze.length = 0;
+  if (bauText) {
+    $("vorrat-weniger").textContent = bauText.weniger;
+    $("vorrat-mehr").textContent = bauText.mehr;
+  }
+  bau.remove();
+}
+
+function zeigeSpielfeld(art: Spielfeld): void {
+  if (art === "max") betreteBau();
+  else {
+    verlasseBau();
+    document.dispatchEvent(new Event("niki-bau-verlassen")); // bricht ein laufendes Spiel gegen die Zeit ab
+  }
+  document.dispatchEvent(new Event("niki-bau"));
+  document.body.classList.toggle("ohne-spielfeld", art === "aus");
+  document.body.classList.toggle("max-spielfeld", art === "max"); // nur Spielfeld und Steuerung, fast Vollbild
+  document.body.classList.toggle("klein-spielfeld", art === "klein"); // Werkzeuge nur mit Symbol, damit sie in eine Reihe passen
+  // Auf dem iPad (Finger) 15 % kleiner, damit die Blöcke mehr Platz haben
+  const faktor = matchMedia("(pointer: coarse)").matches ? 0.85 : 1;
+  const groesse = art === "max" ? maxGroesse() : Math.round((art === "klein" ? 300 : 524) * faktor);
+  document.documentElement.style.setProperty("--spielfeld", `${groesse}px`);
+  window.setTimeout(() => zeigeSteuerung(), 0); // nach dem Start, wenn die Steuerung angelegt ist
+  window.setTimeout(zeigeStoppuhr, 0);
+  // Beim Wechsel ins große Spielfeld die Tastenbelegung in der Konsole zeigen
+  if (art === "max" && spielfeldWahl[0] && !document.body.dataset.tastenGezeigt) {
+    document.body.dataset.tastenGezeigt = "1";
+    window.setTimeout(() => melde(TASTENHILFE, "info"), 0);
+  }
+  for (const feld of spielfeldWahl) feld.checked = feld.value === art;
+  merke("niki.spielfeld", art);
+  // Lesezeichen und Spielfeldzeile nach dem Größenwechsel neu ausrichten
+  requestAnimationFrame(() => passeLeistenAn());
+  window.setTimeout(passeLeistenAn, 350);
+  Blockly.svgResize(workspace);
+}
+/** Größe des Spielfelds im Modus „max“: so groß, wie Breite und Höhe es zulassen. */
+function maxGroesse(): number {
+  // Platz zwischen Dock oben, Steuerung links (ca. 110 px) und Ausgabe rechts (ca. 200 px)
+  return Math.max(260, Math.min(innerHeight - 130, innerWidth - 360, 900));
+}
+window.addEventListener("resize", () => {
+  if (document.body.classList.contains("max-spielfeld")) document.documentElement.style.setProperty("--spielfeld", `${maxGroesse()}px`);
+});
+const gemerkt = lies("niki.spielfeld");
+zeigeSpielfeld(gemerkt === "klein" || gemerkt === "aus" || gemerkt === "max" ? gemerkt : "normal");
+for (const feld of spielfeldWahl) feld.addEventListener("change", () => zeigeSpielfeld(feld.value as Spielfeld));
+
+// Hell / dunkel; die Wahl bleibt im Browser gespeichert.
+const themaKnopf = $<HTMLButtonElement>("thema");
+const blocklyDunkel = Blockly.Theme.defineTheme("nikiDunkel", {
+  name: "nikiDunkel",
+  base: Blockly.Themes.Classic,
+  componentStyles: {
+    workspaceBackgroundColour: "#2c3750",
+    toolboxBackgroundColour: "#232c40",
+    toolboxForegroundColour: "#eef2fa",
+    flyoutBackgroundColour: "#323f5c",
+    flyoutForegroundColour: "#eef2fa",
+    flyoutOpacity: 1,
+    scrollbarColour: "#56658a",
+    insertionMarkerColour: "#ffffff",
+    cursorColour: "#d0d0d0",
+  },
+});
+function setzeThema(dunkel: boolean): void {
+  document.documentElement.dataset.thema = dunkel ? "dunkel" : "hell";
+  themaKnopf.setAttribute("aria-checked", String(dunkel));
+  ansicht.setzeThema(dunkel);
+  workspace.setTheme(dunkel ? blocklyDunkel : Blockly.Themes.Classic);
+  merke("niki.thema", dunkel ? "dunkel" : "hell");
+  aktualisiereFavicon();
+  if (typeof zeichneWerkzeugSymbole === "function" && document.querySelector(".werkzeuge")) window.setTimeout(zeichneWerkzeugSymbole, 0);
+}
+
+/** Favicon und Logo zeigen die gewählte Figur im aktuellen Modus. */
+function aktualisiereFavicon(): void {
+  const nr = Number(lies("niki-figur") ?? 0) || 0;
+  const url = `data:image/svg+xml,${encodeURIComponent(faviconSvg(nr, document.documentElement.dataset.thema === "dunkel"))}`;
+  for (const link of document.querySelectorAll<HTMLLinkElement>('link[rel="icon"], link[rel="apple-touch-icon"]')) link.href = url;
+  const logo = document.querySelector<HTMLImageElement>("header h1.marke img");
+  if (logo) logo.src = url;
+}
+themaKnopf.addEventListener("click", () => setzeThema(document.documentElement.dataset.thema !== "dunkel"));
+setzeThema(lies("niki.thema") === "dunkel");
+
+// Einstellungen (Töne, Dunkelmodus, Figur) in einem Aufklappmenü; ein Klick daneben schließt es.
+const einstellungenKnopf = $<HTMLButtonElement>("einstellungen");
+const einstellungenMenue = $<HTMLDivElement>("einstellungen-menue");
+function zeigeEinstellungen(offen: boolean): void {
+  einstellungenMenue.hidden = !offen;
+  einstellungenKnopf.setAttribute("aria-expanded", String(offen));
+}
+/** Öffnet sich ein Menü, schließen sich alle anderen (auch auf dem iPad, wo Klicks nicht durchgereicht werden). */
+function meldeMenueAuf(name: string): void {
+  document.dispatchEvent(new CustomEvent("menue-auf", { detail: name }));
+}
+einstellungenKnopf.addEventListener("click", (e) => {
+  e.stopPropagation();
+  const auf = einstellungenMenue.hidden;
+  if (auf) meldeMenueAuf("einstellungen");
+  zeigeEinstellungen(auf);
+});
+document.addEventListener("menue-auf", (e) => (e as CustomEvent).detail !== "einstellungen" && zeigeEinstellungen(false));
+einstellungenMenue.addEventListener("click", (e) => e.stopPropagation());
+document.addEventListener("click", () => zeigeEinstellungen(false));
+document.addEventListener("keydown", (e) => e.key === "Escape" && zeigeEinstellungen(false));
+
+// Figurenwahl: sechs Roboter, die Wahl bleibt im Browser (gehört nicht zur Welt-Datei).
+const figurDialog = $<HTMLDialogElement>("figurwahl");
+function setzeFigur(nr: number): void {
+  ansicht.setzeFigur(nr);
+  merke("niki-figur", String(nr));
+  $("figur-name").textContent = `${(FIGUREN[nr] ?? FIGUREN[0]).name} ›`;
+  aktualisiereFavicon();
+  document.dispatchEvent(new Event("niki-figur")); // Avatar im Benutzer-Knopf neu einfärben
+  const name = benenneFigurWerkzeug(nr);
+  zeichneWerkzeugSymbole();
+  if (aktivesWerkzeug?.value === "niki") $("werkzeug-name").textContent = name;
+}
+/** Das Werkzeug zum Setzen der Figur trägt ihren Namen (Niki, Nova, …). */
+function benenneFigurWerkzeug(nr: number): string {
+  const name = (FIGUREN[nr] ?? FIGUREN[0]).name;
+  const werkzeug = $("werkzeug-figur");
+  werkzeug.title = name;
+  werkzeug.removeAttribute("data-tipp");
+  werkzeug.querySelector("input")!.setAttribute("aria-label", name);
+  werkzeug.querySelector(".btn-text")!.textContent = name;
+  return name;
+}
+$("figur").addEventListener("click", () => {
+  zeigeEinstellungen(false);
+  const raster = figurDialog.querySelector(".figurraster")!;
+  const aktuell = Number(lies("niki-figur") ?? 0);
+  raster.replaceChildren(
+    ...FIGUREN.map((f, nr) => {
+      const karte = document.createElement("button");
+      karte.type = "button";
+      karte.className = "figurkarte";
+      karte.setAttribute("aria-pressed", String(nr === aktuell));
+      const name = document.createElement("span");
+      name.textContent = f.name;
+      karte.append(figurBild(nr), name);
+      karte.addEventListener("click", () => {
+        setzeFigur(nr);
+        figurDialog.close();
+        ansicht.winken();
+        melde(`${f.name} ist jetzt deine Figur.`, "begruessung");
+      });
+      return karte;
+    }),
+  );
+  figurDialog.showModal();
+});
+figurDialog.querySelector(".schliessen")!.addEventListener("click", () => figurDialog.close());
+
+// Info-Seite. Die E-Mail-Adresse steht nicht im Seitentext: Sie wird erst auf Klick aus Teilen
+// zusammengesetzt, damit Webcrawler sie nicht einsammeln.
+const infoDialog = $<HTMLDialogElement>("infoseite");
+$("buildnummer").textContent = __BUILDNUMMER__;
+$("info").addEventListener("click", () => {
+  zeigeEinstellungen(false);
+  infoDialog.showModal();
+});
+infoDialog.querySelector(".schliessen")!.addEventListener("click", () => infoDialog.close());
+$("impressum-knopf").addEventListener("click", () => {
+  zeigeEinstellungen(false);
+  infoDialog.showModal();
+  $("impressum").scrollIntoView({ block: "start" });
+});
+$("info-mail-zeigen").addEventListener("click", () => {
+  const teile = ["ed.sb-rhe", "neyet.f"].map((t) => [...t].reverse().join(""));
+  const adresse = `${teile[1]}${String.fromCharCode(64)}${teile[0]}`;
+  const link = document.createElement("a");
+  link.href = `mailto:${adresse}`;
+  link.textContent = adresse;
+  $("info-mail").replaceChildren(link);
+});
+figurDialog.addEventListener("click", (e) => e.target === figurDialog && figurDialog.close());
+{
+  const gespeichert = Number(lies("niki-figur") ?? 0);
+  const nr = FIGUREN[gespeichert] ? gespeichert : 0;
+  ansicht.setzeFigur(nr);
+  $("figur-name").textContent = `${FIGUREN[nr].name} ›`;
+  benenneFigurWerkzeug(nr);
+  window.setTimeout(zeichneWerkzeugSymbole, 0);
+}
+
+// Werkzeuge sind Symbol-Knöpfe in einer Zeile; daneben steht der Name des gewählten Werkzeugs.
+// Ein zweiter Klick auf das aktive Werkzeug (oder Escape) wählt es ab; ohne Werkzeug bewirkt ein Klick aufs Feld nichts.
+const werkzeugFelder = [...document.querySelectorAll<HTMLInputElement>('input[name="werkzeug"]')];
+let aktivesWerkzeug: HTMLInputElement | null = null;
+/** Werkzeug-Kacheln als Pixelbilder in den Spielfeldfarben (wechseln mit Modus und Figur). */
+function zeichneWerkzeugSymbole(): void {
+  const dunkel = document.documentElement.dataset.thema === "dunkel";
+  const figur = Number(lies("niki-figur") ?? 0) || 0;
+  for (const feld of document.querySelectorAll<HTMLInputElement>('input[name="werkzeug"]')) {
+    const label = feld.closest("label")!;
+    const sym = label.querySelector<HTMLElement>(".sym");
+    if (sym) sym.innerHTML = pixelSymbol(WERKZEUG_SYMBOL[feld.value] ?? "", dunkel, figur);
+    label.style.setProperty("--wf", werkzeugFarbe(feld.value, dunkel, figur));
+  }
+  zeigeWerkzeugFarbe();
+}
+/** Farbe des gewählten Werkzeugs fürs Spielfeld (Glühen unter der Maus) */
+function zeigeWerkzeugFarbe(): void {
+  const dunkel = document.documentElement.dataset.thema === "dunkel";
+  const figur = Number(lies("niki-figur") ?? 0) || 0;
+  const wert = (document.querySelector('input[name="werkzeug"]:checked') as HTMLInputElement | null)?.value;
+  svg.style.setProperty("--wf", wert ? werkzeugFarbe(wert, dunkel, figur) : dunkel ? "#8fb6ff" : "#2f6fd6");
+  zeigerKachel.innerHTML = wert ? pixelSymbol(WERKZEUG_SYMBOL[wert] ?? "", dunkel, figur, 18) : "";
+  zeigerKachel.style.setProperty("--wf", wert ? werkzeugFarbe(wert, dunkel, figur) : "transparent");
+}
+// Am Mauszeiger hängt das gewählte Werkzeug als kleine Kachel (nur mit Maus, nicht auf dem iPad)
+const zeigerKachel = document.createElement("div");
+zeigerKachel.className = "zeiger-werkzeug";
+document.body.append(zeigerKachel);
+svg.addEventListener("pointermove", (e) => {
+  const an = e.pointerType === "mouse" && !!document.querySelector('input[name="werkzeug"]:checked') && !sperreFeld.checked && !!ansicht.feldBei(e.clientX, e.clientY);
+  zeigerKachel.classList.toggle("sichtbar", an);
+  if (an) zeigerKachel.style.transform = `translate(${e.clientX + 7}px, ${e.clientY + 9}px)`;
+});
+svg.addEventListener("pointerleave", () => zeigerKachel.classList.remove("sichtbar"));
+let wpUnterMaus = "";
+let naechstesKnistern = 0;
+function wpHover(feld: [number, number] | null): void {
+  const k = feld && entwurf.felder[feld[0]][feld[1]].wegpunkt ? `${feld[0]},${feld[1]}` : "";
+  if (k === wpUnterMaus) return;
+  if (wpUnterMaus) ansicht.wegpunktEffekt(wpUnterMaus, "hover", false);
+  wpUnterMaus = k;
+  svg.classList.toggle("wp-zeiger", !!k && !document.querySelector('input[name="werkzeug"]:checked'));
+  if (!k) return;
+  ansicht.wegpunktEffekt(k, "hover", true);
+  ansicht.wegpunktEffekt(k, "zuck", true, 450);
+  // Knistern höchstens alle 1 bis 3 Sekunden
+  if (Date.now() >= naechstesKnistern) {
+    tonKnistern(wegpunkte.aus);
+    naechstesKnistern = Date.now() + 1000 + Math.random() * 2000;
+  }
+}
+svg.addEventListener("pointermove", (e) => e.pointerType === "mouse" && wpHover(ansicht.feldBei(e.clientX, e.clientY)));
+svg.addEventListener("pointerleave", () => wpHover(null));
+svg.addEventListener("pointerdown", (e) => {
+  if (e.pointerType === "mouse") return;
+  wpHover(ansicht.feldBei(e.clientX, e.clientY));
+  window.setTimeout(() => wpHover(null), 700);
+});
+function zeigeWerkzeugName(): void {
+  zeigeWerkzeugFarbe();
+  const name = $("werkzeug-name");
+  name.textContent = aktivesWerkzeug?.getAttribute("aria-label") ?? "kein Werkzeug";
+  name.classList.toggle("leer", !aktivesWerkzeug);
+  svg.classList.toggle("mauer-zug", ["mauer", "loeschen", "markieren"].includes(aktivesWerkzeug?.value ?? "")); // beim Ziehen nicht scrollen
+  if (!aktivesWerkzeug) ansicht.zeigeVorschau(null, "", welt);
+}
+function waehleWerkzeugAb(): void {
+  for (const f of werkzeugFelder) f.checked = false;
+  aktivesWerkzeug = null;
+  zeigeWerkzeugName();
+}
+for (const feld of werkzeugFelder) {
+  feld.addEventListener("click", () => {
+    if (aktivesWerkzeug === feld) return waehleWerkzeugAb();
+    aktivesWerkzeug = feld;
+    zeigeWerkzeugName();
+  });
+}
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Escape" || !aktivesWerkzeug || document.querySelector("dialog[open]")) return;
+  waehleWerkzeugAb();
+});
+
+const toeneFeld = $<HTMLInputElement>("toene");
+toeneFeld.checked = lies("niki.toene") !== "aus";
+setzeToene(toeneFeld.checked);
+toeneFeld.addEventListener("change", () => {
+  setzeToene(toeneFeld.checked);
+  merke("niki.toene", toeneFeld.checked ? "an" : "aus");
+});
+
+// „immer anzeigen“ gehört zur Blockauswahl und steht deshalb oben in der Kategorienleiste.
+document.querySelector(".blocklyToolbox")?.prepend($("immer-label"));
+// Kurznamen für die schmale Kategorienspalte auf dem iPad (siehe style.css, pointer: coarse)
+const KURZNAMEN: Record<string, string> = { Anweisungen: "Anw.", Abfragen: "Abfr.", Verzweigungen: "Verzw.", Schleifen: "Schl.", "Eigene Anweisungen": "Eigene" };
+for (const label of document.querySelectorAll<HTMLElement>(".blocklyToolboxCategoryLabel")) {
+  const kurz = KURZNAMEN[label.textContent?.trim() ?? ""];
+  if (kurz) label.dataset.kurz = kurz;
+}
+$("immer-label").title = "Blöcke immer anzeigen";
+
+// Symbole im Stil „Linie mit Farbfläche“: alte Zeichen in Kopfleiste ersetzen, ▾ wird ein Chevron
+for (const sym of document.querySelectorAll<HTMLElement>("header .sym, #steuerung .sym")) setzeSymbol(sym, sym.textContent ?? "");
+{
+  const uhrSym = $("stoppuhr").querySelector<HTMLElement>(".sym");
+  if (uhrSym) {
+    uhrSym.innerHTML = symbol("flagge");
+    uhrSym.style.setProperty("--sym-fuell", "#8fb3f5");
+  }
+}
+for (const knopf of document.querySelectorAll<HTMLButtonElement>("header button")) {
+  for (const knoten of [...knopf.childNodes]) {
+    if (knoten.nodeType === Node.TEXT_NODE && knoten.textContent?.includes("▾")) {
+      const c = document.createElement("span");
+      c.className = "chevron-feld";
+      c.innerHTML = CHEVRON;
+      knoten.replaceWith(c);
+    }
+  }
+}
+// Menüeinträge: Symbol auf einem Farbfeld in der Akzentfarbe
+function menueSymbol(el: Element | null, name: string, vorne?: Element | null): void {
+  if (!el) return;
+  const [hell, dunkel] = AKZENT[name] ?? ["#3a7bf0", "#6c9cf5"];
+  (el as HTMLElement).style.setProperty("--akzent", hell);
+  (el as HTMLElement).style.setProperty("--akzent-d", dunkel);
+  el.classList.add("mit-symbol");
+  const feld = document.createElement("span");
+  feld.className = "m-sym";
+  feld.setAttribute("aria-hidden", "true");
+  feld.innerHTML = symbol(name, 19);
+  (vorne ?? el).prepend(feld);
+}
+menueSymbol($("oeffnen-level"), "globusLevel");
+menueSymbol($("oeffnen-rechner"), "rechner");
+menueSymbol($("oeffnen-anweisungen"), "dateiHoch");
+menueSymbol($("oeffnen-meine"), "stern");
+menueSymbol($("oeffnen-meine-anweisungen"), "konsole");
+menueSymbol($("sichern-datei"), "download");
+menueSymbol($("sichern-anweisungen"), "dateiRunter");
+menueSymbol($("sichern-online"), "wolke");
+menueSymbol($("sichern-anweisungen-online"), "wolke");
+const einstellZeile = (sel: string) => document.querySelector(`#einstellungen-menue ${sel}`);
+menueSymbol(einstellZeile(".tempo"), "hase", einstellZeile(".tempo > span"));
+// Am Tempo-Regler: links langsam (Kröte), rechts schnell (Hase)
+{
+  const regler = document.querySelector(".tempo-regler");
+  const tier = (name: string, wo: "prepend" | "append") => {
+    const t = document.createElement("span");
+    t.className = `tempo-tier tier-${name}`;
+    t.setAttribute("aria-hidden", "true");
+    const [hell, dunkel] = AKZENT[name];
+    t.style.setProperty("--akzent", hell);
+    t.style.setProperty("--akzent-d", dunkel);
+    t.innerHTML = symbol(name, 15);
+    regler?.[wo](t);
+  };
+  tier("kroete", "prepend");
+  tier("hase", "append");
+  // der Hase gehört vor die Zahl
+  const wert = regler?.querySelector("output");
+  if (wert) regler?.append(wert);
+}
+menueSymbol($("toene").closest(".zeile"), "ton", $("toene").closest(".zeile")?.querySelector("span"));
+menueSymbol($("steuerung-zeigen").closest(".zeile"), "gamepad", $("steuerung-zeigen").closest(".zeile")?.querySelector("span"));
+menueSymbol($("kurz-zeigen").closest(".zeile"), "terminal", $("kurz-zeigen").closest(".zeile")?.querySelector("span"));
+menueSymbol($("ruhig").closest(".zeile"), "wellen", $("ruhig").closest(".zeile")?.querySelector(".zeile-text"));
+// Schalter: eigene Spur und eigener Knopf (Safari zeichnet ::after an Eingabefeldern nicht)
+for (const feld of document.querySelectorAll<HTMLInputElement>("input.schalter")) {
+  if (feld.nextElementSibling?.classList.contains("schalter-spur")) continue;
+  feld.insertAdjacentHTML("afterend", '<span class="schalter-spur" aria-hidden="true"><span class="schalter-knopf"></span></span>');
+}
+menueSymbol($("thema").closest(".zeile"), "mond", $("thema").closest(".zeile")?.querySelector("span"));
+menueSymbol($("figur"), "figur", $("figur").querySelector("span"));
+menueSymbol($("info"), "blase", $("info").querySelector("span"));
+menueSymbol($("impressum-knopf"), "buch", $("impressum-knopf").querySelector("span"));
+
+// Bewegung reduzieren: Vorgabe aus der Systemeinstellung, die Wahl wird gemerkt
+{
+  const ruhig = $<HTMLInputElement>("ruhig");
+  const gemerkt = lies("niki.ruhig");
+  ruhig.checked = gemerkt ? gemerkt === "an" : matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const setze = () => document.documentElement.classList.toggle("ruhig", ruhig.checked);
+  setze();
+  ruhig.addEventListener("change", () => {
+    merke("niki.ruhig", ruhig.checked ? "an" : "aus");
+    setze();
+  });
+}
+/** Weniger Animationen gewünscht? */
+const ruhigeAnsicht = () => document.documentElement.classList.contains("ruhig");
+
+// Kurzschrift-Lasche: klappt die Zeile auf und zu, gemerkt pro Gerät (Standard: eingeklappt)
+{
+  const zeile = $("kurzschrift");
+  const lasche = $<HTMLButtonElement>("kurz-lasche");
+  const kurzZeigen = $<HTMLInputElement>("kurz-zeigen");
+  const setze = (offen: boolean) => {
+    zeile.classList.toggle("zu", !offen);
+    kurzZeigen.checked = offen;
+    lasche.setAttribute("aria-expanded", String(offen));
+    lasche.querySelector(".kurz-pfeil")!.textContent = offen ? "▾" : "▴";
+    merke("niki.kurzschrift", offen ? "auf" : "zu");
+    Blockly.svgResize(workspace);
+  };
+  lasche.addEventListener("click", () => {
+    const offen = zeile.classList.contains("zu");
+    setze(offen);
+    lageLasche();
+    // auf dem iPad nicht ins Feld springen, sonst kommt die Bildschirmtastatur
+    if (offen && !matchMedia("(pointer: coarse)").matches) kurzFeld.focus();
+    else lasche.blur();
+  });
+  setze(lies("niki.kurzschrift") === "auf");
+  // Einstellung „Kurzschrift anzeigen“ und Tastenkürzel Alt+K schalten dasselbe wie die Lasche
+  kurzZeigen.addEventListener("change", () => {
+    setze(kurzZeigen.checked);
+    lageLasche();
+  });
+  document.addEventListener("niki-kurzschrift-umschalten", () => {
+    setze(zeile.classList.contains("zu"));
+    lageLasche();
+  });
+  // links neben der Blockauswahl, über der Programmfläche
+  const lageLasche = () => {
+    const tb = workspace.getToolbox() as unknown as { getWidth(): number; getFlyout(): { getWidth(): number } } | null;
+    const links = tb ? tb.getWidth() + tb.getFlyout().getWidth() + 8 : 8;
+    zeile.style.setProperty("--lasche-links", `${links}px`);
+  };
+  lageLasche();
+  window.addEventListener("resize", lageLasche);
+  window.setTimeout(lageLasche, 500);
+  window.addEventListener("load", () => {
+    Blockly.svgResize(workspace);
+    lageLasche();
+  });
+}
+
+// Touch: Tippen auf eine Zahl im Block öffnet eine Auswahl (1–12) und ein Feld mit Zahlentastatur statt der Buchstabentastatur.
+{
+  const feldNummer = Blockly.FieldNumber.prototype as unknown as { showEditor_: (e?: Event, leise?: boolean) => void };
+  const original = feldNummer.showEditor_;
+  feldNummer.showEditor_ = function (this: Blockly.FieldNumber, e?: Event, leise?: boolean) {
+    if (!matchMedia("(pointer: coarse)").matches) return original.call(this, e, leise);
+    zeigeZahlwahl(this);
+  };
+}
+function zeigeZahlwahl(feld: Blockly.FieldNumber): void {
+  document.querySelector(".zahlwahl")?.remove();
+  const wahl = document.createElement("div");
+  wahl.className = "zahlwahl";
+  const fertig = (wert: number) => {
+    if (Number.isFinite(wert) && wert >= 0) feld.setValue(Math.min(999, Math.round(wert)));
+    schliesse();
+  };
+  for (let n = 1; n <= 12; n++) {
+    const k = document.createElement("button");
+    k.type = "button";
+    k.textContent = String(n);
+    k.addEventListener("click", () => fertig(n));
+    wahl.append(k);
+  }
+  const zeile = document.createElement("div");
+  zeile.className = "zahl-eingabe";
+  const eingabe = document.createElement("input");
+  eingabe.type = "text";
+  eingabe.inputMode = "numeric";
+  eingabe.pattern = "[0-9]*";
+  eingabe.placeholder = String(feld.getValue() ?? "");
+  eingabe.setAttribute("aria-label", "Anzahl eingeben");
+  const ok = document.createElement("button");
+  ok.type = "button";
+  ok.className = "zahl-ok";
+  ok.textContent = "OK";
+  ok.addEventListener("click", () => fertig(Number(eingabe.value || feld.getValue())));
+  eingabe.addEventListener("keydown", (e) => e.key === "Enter" && fertig(Number(eingabe.value || feld.getValue())));
+  zeile.append(eingabe, ok);
+  wahl.append(zeile);
+  document.body.append(wahl);
+  const r = feld.getSvgRoot()?.getBoundingClientRect();
+  const b = wahl.getBoundingClientRect();
+  const links = Math.max(8, Math.min(innerWidth - b.width - 8, (r?.left ?? 100) - 8));
+  const oben = (r?.bottom ?? 100) + 8 + b.height > innerHeight ? Math.max(8, (r?.top ?? 100) - b.height - 8) : (r?.bottom ?? 100) + 8;
+  wahl.style.left = `${links}px`;
+  wahl.style.top = `${oben}px`;
+  const draussen = (e: PointerEvent) => !wahl.contains(e.target as Node) && schliesse();
+  const taste = (e: KeyboardEvent) => e.key === "Escape" && schliesse();
+  function schliesse(): void {
+    wahl.remove();
+    document.removeEventListener("pointerdown", draussen, true);
+    document.removeEventListener("keydown", taste);
+  }
+  window.setTimeout(() => {
+    document.addEventListener("pointerdown", draussen, true);
+    document.addEventListener("keydown", taste);
+  }, 0);
+}
+
+// Touch: Wischt man in der Blockspalte oder im Programm, zeigt ein Kreuz mit Pfeilen, dass sich der Inhalt bewegt.
+{
+  const hinweis = document.createElement("div");
+  hinweis.className = "bewegen-hinweis";
+  hinweis.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></svg>';
+  document.body.append(hinweis);
+  let start: { x: number; y: number; id: number } | null = null;
+  let aufBlock = false;
+  const programmFlaeche = $("programm");
+  programmFlaeche.addEventListener("pointerdown", (e) => {
+    if (e.pointerType !== "touch") return;
+    start = { x: e.clientX, y: e.clientY, id: e.pointerId };
+    // Wird ein Block gezogen, kein Hinweis (nur beim Verschieben des Inhalts)
+    aufBlock = !!(e.target as Element).closest(".blocklyDraggable");
+  }, true);
+  window.addEventListener("pointermove", (e) => {
+    if (!start || e.pointerId !== start.id || aufBlock) return;
+    if (Math.hypot(e.clientX - start.x, e.clientY - start.y) < 10) return;
+    hinweis.style.left = `${e.clientX}px`;
+    hinweis.style.top = `${e.clientY - 60}px`;
+    hinweis.classList.add("sichtbar");
+  }, true);
+  const ende = () => {
+    start = null;
+    hinweis.classList.remove("sichtbar");
+  };
+  window.addEventListener("pointerup", ende, true);
+  window.addEventListener("pointercancel", ende, true);
+}
+Blockly.svgResize(workspace); // Breite der Kategorienspalte neu messen
+// Klicks auf das Häkchen sollen die Kategorienleiste nicht erreichen (sie würde sonst die Auswahl schließen).
+$("immer-label").addEventListener("pointerdown", (e) => e.stopPropagation());
+Blockly.svgResize(workspace);
+const immerFeld = $<HTMLInputElement>("immer");
+immerFeld.addEventListener("change", () => setzeImmerAnzeigen(workspace, immerFeld.checked));
+
+const LEERES_PROGRAMM =
+  '<xml xmlns="https://developers.google.com/blockly/xml"><block type="programm" deletable="false" x="20" y="20"></block></xml>';
+
+/** Die Welt im Ausgangszustand (wird bearbeitet und gesichert) und die Welt, in der das Programm läuft. */
+let entwurf: Welt = leereWelt();
+let welt: Welt = kopiereWelt(entwurf);
+let lauf: Generator<Schritt, void, void> | null = null;
+/** Zähler für die Statistik am Programmende. */
+let schritte = 0;
+let aufgesammelt = 0;
+let timer: number | undefined;
+let dateiname = "welt.xml";
+
+/** Nikis aktueller Vorrat, immer sichtbar; ändert er sich, hüpft die Zahl kurz. */
+function zeigeVorrat(): void {
+  const neu = String(welt.niki.vorrat);
+  if (vorratAnzeige.textContent === neu) return;
+  vorratAnzeige.textContent = neu;
+  vorratAnzeige.classList.remove("geaendert");
+  void vorratAnzeige.offsetWidth;
+  vorratAnzeige.classList.add("geaendert");
+}
+
+type Art = "info" | "erfolg" | "fehler" | "statistik" | "begruessung" | "tipp";
+const MAX_EINTRAEGE = 40;
+
+/** Schreibt ein Ereignis in die Konsole; der neueste Eintrag steht oben und poppt auf. */
+// Kurzlebige Meldungen verschwinden nach 6 s; Fehler, Erfolge, Statistik und Ziel bleiben stehen.
+const KURZLEBIG = [/^Programm gestartet/, /^Pause\./, /^Weiter\./, /^Angehalten/, /^Kurzschrift in Blöcke/, /^Neue Welt angelegt/, /geöffnet\.$/, /rückgängig gemacht/, /^Letzte Änderung/, /^Spielfeld (gesperrt|entsperrt)/, /ist jetzt deine Figur/, /^Angemeldet als/, /^Tasten:/, /^Zum Anfang\./, /^Zeitspiel abgebrochen/, /^Zurücksetzen abgebrochen/];
+let letzteZahnradZeile: { li: HTMLLIElement; art: "auf" | "ab"; anzahl: number } | null = null;
+function melde(text: string, art: Art = "info"): HTMLLIElement {
+  // Mehrere Zahnräder hintereinander: eine Zeile, die mitzählt
+  const zahnrad = /^Zahnrad (aufgesammelt|abgelegt) \(Vorrat: (\d+)\)\.$/.exec(text);
+  if (zahnrad) {
+    const richtung = zahnrad[1] === "aufgesammelt" ? "auf" : "ab";
+    if (letzteZahnradZeile && letzteZahnradZeile.art === richtung && konsole.firstElementChild === letzteZahnradZeile.li) {
+      const z = letzteZahnradZeile;
+      z.anzahl++;
+      z.li.textContent = `${z.anzahl} Zahnräder ${zahnrad[1]} (Vorrat: ${zahnrad[2]}).`;
+      z.li.classList.remove("hochgezaehlt");
+      void z.li.offsetWidth;
+      z.li.classList.add("hochgezaehlt");
+      return z.li;
+    }
+  }
+  const eintrag = document.createElement("li");
+  eintrag.className = art;
+  eintrag.textContent = text;
+  konsole.prepend(eintrag);
+  while (konsole.children.length > MAX_EINTRAEGE) konsole.lastElementChild!.remove();
+  letzteZahnradZeile = zahnrad ? { li: eintrag, art: zahnrad[1] === "aufgesammelt" ? "auf" : "ab", anzahl: 1 } : null;
+  if (art !== "fehler" && art !== "erfolg" && art !== "statistik" && KURZLEBIG.some((m) => m.test(text))) {
+    window.setTimeout(() => {
+      eintrag.classList.add("verblassen");
+      window.setTimeout(() => eintrag.remove(), 600);
+    }, 6000);
+  }
+  return eintrag;
+}
+
+function leereKonsole(): void {
+  konsole.replaceChildren();
+}
+
+/** animiert: Niki fährt und dreht sich weich, passend zum eingestellten Tempo. */
+const vorratAnzeige = $<HTMLSpanElement>("vorrat-anzeige");
+
+function zeichne(animiert = false): void {
+  ansicht.zeichne(welt, animiert ? Math.min(300, pause() * 0.8) : 0);
+  zeigeVorrat();
+}
+
+/** Eigene Anweisungen kommen nicht mehr automatisch mit; man lädt sie über „Meine Anweisungen“ oder eine Datei. */
+function ladeProgramm(xml: string, mitBibliothek = false): void {
+  // Geladene Blöcke zählen nicht als „gesetzt“ in der Statistik (Ereignisgruppe niki-laden).
+  Blockly.Events.setGroup("niki-laden");
+  workspace.clear();
+  Blockly.Xml.domToWorkspace(Blockly.utils.xml.textToDom(xml), workspace);
+  if (mitBibliothek) fuegeAnweisungenEin(Object.values(gemerkteAnweisungen()), false);
+  Blockly.Events.setGroup(false);
+  kurzGeaendert = false;
+  zeigeKurzschrift();
+}
+
+/** Nach An- oder Abmelden: Die eigenen Anweisungen im Arbeitsbereich bleiben, wie sie sind (sie werden nicht mehr mitgeführt). */
+function tauscheAnweisungen(): void {
+  zeigeKurzschrift();
+  konto.zieheLevelUm();
+  if (typeof zeigeLesezeichen === "function") window.setTimeout(() => zeigeLesezeichen(), 0);
+}
+
+// Eigene Anweisungen werden über „Meine Anweisungen“ (online bzw. auf diesem Gerät) oder als Datei gespeichert und geladen.
+function gemerkteAnweisungen(): Record<string, string> {
+  return konto.anweisungen();
+}
+function definitionen(): Blockly.BlockSvg[] {
+  return workspace.getTopBlocks(true).filter((b) => b.type === "procedures_defnoreturn");
+}
+/** Fügt Definitionen (Block-XML) ein; ersetzen: gleichnamige vorhandene Anweisungen werden ersetzt, sonst übersprungen. */
+function fuegeAnweisungenEin(xmls: string[], ersetzen: boolean): Blockly.BlockSvg[] {
+  const eingefuegt: Blockly.BlockSvg[] = [];
+  // Unter das Programm, links bündig, damit die Anweisungen gleich zu sehen sind.
+  const programm = workspace.getTopBlocks(false).find((b) => b.type === "programm");
+  const links = programm?.getRelativeToSurfaceXY().x ?? 20;
+  const unterkante = () => Math.max(20, ...workspace.getTopBlocks(false).map((b) => b.getRelativeToSurfaceXY().y + b.getHeightWidth().height + 30));
+  for (const xml of xmls) {
+    let dom: Element;
+    try {
+      dom = Blockly.utils.xml.textToDom(xml);
+    } catch {
+      continue;
+    }
+    const name = dom.querySelector('field[name="NAME"]')?.textContent ?? "";
+    const vorhanden = definitionen().find((b) => b.getFieldValue("NAME") === name);
+    if (vorhanden && !ersetzen) continue;
+    const alteLage = vorhanden?.getRelativeToSurfaceXY();
+    vorhanden?.dispose(false);
+    const y = alteLage?.y ?? unterkante();
+    const block = Blockly.Xml.domToBlock(dom, workspace) as Blockly.BlockSvg;
+    block.moveTo(new Blockly.utils.Coordinate(alteLage?.x ?? links, y));
+    eingefuegt.push(block);
+  }
+  return eingefuegt;
+}
+workspace.addChangeListener((e) => {
+  if (e.isUiEvent) return;
+  if (e.group !== "niki-laden") {
+    unberuehrt = false;
+    merkeZuletzt();
+  }
+  // Statistik: selbst gesetzte Blöcke (nicht beim Laden)
+  if (e.type === Blockly.Events.BLOCK_CREATE && e.group !== "niki-laden") konto.zaehle("bloecke", (e as Blockly.Events.BlockCreate).ids?.length ?? 1);
+});
+workspace.registerButtonCallback("ANWEISUNGEN_SICHERN", () => sichereAnweisungen());
+workspace.registerButtonCallback("ANWEISUNGEN_MEINE", () => document.dispatchEvent(new Event("niki-meine-anweisungen")));
+function anweisungenXml(): string {
+  return `<xml xmlns="https://developers.google.com/blockly/xml">${definitionen().map((b) => Blockly.Xml.domToText(Blockly.Xml.blockToDom(b, true))).join("")}</xml>`;
+}
+/** Gespeicherte Anweisungen in den Arbeitsbereich laden: gleichnamige werden ersetzt. */
+function ladeAnweisungen(xml: string, name: string): void {
+  let defs: Element[] = [];
+  try {
+    defs = [...Blockly.utils.xml.textToDom(xml).children].filter((k) => k.tagName === "block" && k.getAttribute("type") === "procedures_defnoreturn");
+  } catch {
+    return void melde(`„${name}“ kann nicht gelesen werden.`, "fehler");
+  }
+  Blockly.Events.setGroup("niki-laden");
+  const neu = fuegeAnweisungenEin(defs.map((d) => new XMLSerializer().serializeToString(d)), true);
+  Blockly.Events.setGroup(false);
+  if (neu.length) {
+    workspace.scrollBoundsIntoView(neu[0].getBoundingRectangle());
+    neu[0].select();
+    zeigeKurzschrift();
+  }
+  melde(neu.length ? `${neu.length === 1 ? "1 eigene Anweisung" : `${neu.length} eigene Anweisungen`} aus „${name}“ geladen.` : `In „${name}“ ist keine eigene Anweisung.`, neu.length ? "erfolg" : "fehler");
+}
+/** Alle eigenen Anweisungen als Datei herunterladen (aus der Blockauswahl und aus „Sichern“). */
+function sichereAnweisungen(): void {
+  const defs = definitionen();
+  if (!defs.length) return void melde("Es gibt noch keine eigene Anweisung zum Sichern.", "fehler");
+  const xml = `<xml xmlns="https://developers.google.com/blockly/xml">${defs.map((b) => Blockly.Xml.domToText(Blockly.Xml.blockToDom(b, true))).join("")}</xml>`;
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([xml], { type: "text/xml" }));
+  a.download = "eigene-anweisungen.xml";
+  a.click();
+  URL.revokeObjectURL(a.href);
+  melde(`${defs.length === 1 ? "1 eigene Anweisung" : `${defs.length} eigene Anweisungen`} als Datei gesichert.`, "erfolg");
+}
+const anweisungenDatei = document.createElement("input");
+anweisungenDatei.type = "file";
+anweisungenDatei.accept = ".xml,text/xml";
+anweisungenDatei.addEventListener("change", async () => {
+  const datei = anweisungenDatei.files?.[0];
+  anweisungenDatei.value = "";
+  if (!datei) return;
+  // Auch eine Welt-Datei geht: dann zählt nur ihr Programmteil.
+  const text = await datei.text();
+  const art = erkenneDatei(text);
+  if (art.art === "unbekannt") return melde(`„${datei.name}“ ist keine Datei mit eigenen Anweisungen. ${art.grund}`, "fehler");
+  if (!art.anzahlAnweisungen)
+    return melde(`„${datei.name}“ ist ${art.art === "welt" ? "eine Welt" : "ein Programm"} ohne eigene Anweisungen. Zum Öffnen einer Welt: Öffnen → „Vom Rechner öffnen …“.`, "fehler");
+  const ende = text.lastIndexOf("</xml>");
+  try {
+    const dom = Blockly.utils.xml.textToDom(ende >= 0 ? text.slice(0, ende + 6) : text);
+    const defs = [...dom.children].filter((k) => k.tagName === "block" && k.getAttribute("type") === "procedures_defnoreturn");
+    Blockly.Events.setGroup("niki-laden");
+    const neu = fuegeAnweisungenEin(defs.map((d) => new XMLSerializer().serializeToString(d)), true);
+    Blockly.Events.setGroup(false);
+    const n = neu.length;
+    if (n) {
+      // Geladene Anweisungen ins Bild holen und kurz auswählen; die Kurzschrift zeigt sie auch.
+      workspace.scrollBoundsIntoView(neu[0].getBoundingRectangle());
+      neu[0].select();
+      zeigeKurzschrift();
+    }
+    melde(n ? `${n === 1 ? "1 eigene Anweisung" : `${n} eigene Anweisungen`} aus „${datei.name}“ geladen.` : `In „${datei.name}“ ist keine eigene Anweisung.`, n ? "erfolg" : "fehler");
+  } catch {
+    melde(`„${datei.name}“ kann nicht gelesen werden.`, "fehler");
+  }
+});
+workspace.registerButtonCallback("ANWEISUNGEN_LADEN", () => anweisungenDatei.click());
+
+function programmXml(): string {
+  return Blockly.Xml.domToPrettyText(Blockly.Xml.workspaceToDom(workspace));
+}
+
+function stoppe(): void {
+  window.clearTimeout(timer);
+  timer = undefined;
+  lauf = null;
+  workspace.highlightBlock(null);
+  markiereKurz(null);
+  if (typeof zeigeLaufzustand === "function") zeigeLaufzustand();
+}
+
+/** Entfernt Warnungen von früheren Fehlern an den Blöcken. */
+function loescheWarnungen(): void {
+  for (const b of workspace.getAllBlocks(false)) if (b.getIcon(Blockly.icons.IconType.WARNING)) b.setWarningText(null);
+}
+
+// Nach einem Unfall wird das Level nach 5 Sekunden von selbst zurückgesetzt. Solange ist „Zum Anfang“
+// orange, pulsiert und zählt herunter (ohne Ton).
+const anfangKnopf = $<HTMLButtonElement>("anfang");
+let ruecksetzTimer: number | undefined;
+const bleibenKnopf = $<HTMLButtonElement>("bleiben");
+function beendeRuecksetzCountdown(): void {
+  window.clearInterval(ruecksetzTimer);
+  ruecksetzTimer = undefined;
+  bleibenKnopf.hidden = true;
+  anfangKnopf.classList.remove("countdown");
+  beschrifte(anfangKnopf, "⏮", "Zum Anfang");
+}
+function starteRuecksetzCountdown(): void {
+  beendeZurueck();
+  beendeRuecksetzCountdown();
+  let rest = 5;
+  anfangKnopf.classList.add("countdown");
+  bleibenKnopf.hidden = false;
+  beschrifte(anfangKnopf, "⏮", `Zum Anfang (${rest})`, true);
+  ruecksetzTimer = window.setInterval(() => {
+    rest--;
+    if (rest > 0) beschrifte(anfangKnopf, "⏮", `Zum Anfang (${rest})`, true);
+    else zumAnfang();
+  }, 1000);
+}
+
+// „Hier bleiben“ bricht das automatische Zurücksetzen ab; Niki und die Welt bleiben, wie sie sind.
+bleibenKnopf.addEventListener("click", () => {
+  beendeRuecksetzCountdown();
+  melde("Zurücksetzen abgebrochen, der Zustand bleibt.");
+});
+
+/** dauer: Niki bewegt sich in so vielen ms an den Start (0 = sofort). */
+/** konsoleBehalten: Meldungen stehen lassen (nach dem Rennen gegen die Zeit bleibt das Ergebnis sichtbar). */
+function zumAnfang(dauer = 0, konsoleBehalten = false): void {
+  geloestGemeldet = false;
+  beendeRuecksetzCountdown();
+  if (typeof beendeZurueck === "function") beendeZurueck();
+  stoppe();
+  welt = kopiereWelt(entwurf);
+  ansicht.heile();
+  ansicht.loescheSpur();
+  loescheWarnungen();
+  if (!konsoleBehalten) leereKonsole();
+  if (typeof wegpunkte !== "undefined") setzeWegpunkteZurueck();
+  // Beginnt Niki auf dem Ziel, ist es zunächst rot; grün erst nach dem Wegfahren und Wiederkommen
+  ansicht.zielAktiv = !welt.felder[welt.niki.x][welt.niki.y].ziel;
+  ansicht.zeichne(welt, dauer);
+  zeigeVorrat();
+}
+
+// ---------- Wegpunkte: rot am Anfang, grün beim Betreten, alle grün = Aufleuchten; aus nach Mauerstoß oder Stopp ----------
+// var: zumAnfang läuft beim Start schon vor dieser Zeile
+// eslint-disable-next-line no-var
+var wegpunkte: WegpunktZustand = { gruen: new Set(), aus: false, alle: false };
+const wegpunktFelder = (w: Welt = welt) => w.felder.flatMap((sp, x) => sp.map((f, y) => (f.wegpunkt ? `${x},${y}` : ""))).filter(Boolean);
+function setzeWegpunkteZurueck(): void {
+  wegpunkte = { gruen: new Set(), aus: false, alle: false };
+  ansicht.setzeWegpunkte(wegpunkte);
+}
+/** Nach jeder Bewegung: Steht Niki auf einem roten Wegpunkt, wird er grün. */
+function pruefeWegpunkt(): void {
+  // hat Niki das Startfeld verlassen, zählt das Ziel wieder (siehe zumAnfang)
+  if (!ansicht.zielAktiv && (welt.niki.x !== welt.start.x || welt.niki.y !== welt.start.y)) ansicht.zielAktiv = true;
+  if (wegpunkte.aus) return;
+  const k = `${welt.niki.x},${welt.niki.y}`;
+  if (!welt.felder[welt.niki.x][welt.niki.y].wegpunkt || wegpunkte.gruen.has(k)) return;
+  wegpunkte.gruen.add(k);
+  const alle = wegpunktFelder().every((f) => wegpunkte.gruen.has(f));
+  wegpunkte = { ...wegpunkte, alle, neu: k };
+  if (alle) tonWegpunkteAlle();
+  else tonWegpunkt();
+  ansicht.setzeWegpunkte(wegpunkte);
+}
+/** Alle Wegpunkte erlöschen (Mauerstoß oder Stopp), bis zum Zurücksetzen */
+function wegpunkteAus(stoss: boolean): void {
+  if (wegpunkte.aus || !wegpunktFelder().length) return;
+  wegpunkte = { ...wegpunkte, aus: true, alle: false, ausNeu: true, neu: undefined };
+  tonWegpunkteAus(stoss);
+  ansicht.setzeWegpunkte(wegpunkte);
+}
+const fehlendeWegpunkte = () => wegpunktFelder().filter((f) => !wegpunkte.gruen.has(f) || wegpunkte.aus).length;
+// Ab und zu flackert eine LED kurz oder zuckt hell auf
+window.setInterval(() => {
+  if (document.visibilityState !== "visible" || Math.random() > 0.22 || ruhigeAnsicht()) return;
+  const an = ansicht.wegpunkteAn();
+  if (!an.length) return;
+  const f = an[Math.floor(Math.random() * an.length)];
+  if (Math.random() < 0.55) ansicht.wegpunktEffekt(f, "flack", true, 600);
+  else ansicht.wegpunktEffekt(f, "zuck", true, 450);
+}, 1100);
+
+/** Führt einen Schritt aus; gibt false zurück, wenn das Programm beendet ist. */
+function einSchritt(): boolean {
+  try {
+    if (!lauf) {
+      loescheWarnungen();
+      lauf = new Interpreter(programmXml(), welt).lauf();
+      schritte = 0;
+      aufgesammelt = 0;
+      melde("Programm gestartet.");
+      sperreDirekt();
+    }
+    const vorher: [number, number] = [welt.niki.x, welt.niki.y];
+    const r = lauf.next();
+    if (welt.niki.x !== vorher[0] || welt.niki.y !== vorher[1]) ansicht.spurSchritt(vorher, [welt.niki.x, welt.niki.y]);
+    zeichne(true);
+    pruefeWegpunkt();
+    if (r.done) {
+      stoppe();
+      meldeEnde();
+      meldeStatistik();
+      return false;
+    }
+    workspace.highlightBlock(r.value);
+    markiereKurz(r.value);
+    meldeSchritt(workspace.getBlockById(r.value)?.type);
+    return true;
+  } catch (e) {
+    stoppe();
+    zeichne();
+    // Den verursachenden Block und seinen Kurzbefehl mit einer Warnung kenntlich machen
+    if (e instanceof NikiFehler && e.blockId) {
+      workspace.getBlockById(e.blockId)?.setWarningText(`⚠ ${e.message}`);
+      workspace.highlightBlock(e.blockId);
+      markiereKurz(e.blockId, true);
+    }
+    if (e instanceof NikiFehler && e.anstoss) {
+      ansicht.anstossen();
+      ansicht.beschaedige(welt, e.mauer);
+      ansicht.beben();
+      tonAnstossen();
+      wegpunkteAus(true);
+      starteRuecksetzCountdown();
+    }
+    melde(e instanceof NikiFehler ? e.message : `Fehler: ${(e as Error).message}`, "fehler");
+    meldeStatistik();
+    return false;
+  }
+}
+
+// Direkte Steuerung: fünf Knöpfe führen eine Anweisung sofort aus, ohne das Programm zu ändern.
+// Am Rechner als Leiste unter dem Spielfeld, auf Touch-Geräten als verschiebbares Steuerkreuz auf dem Spielfeld.
+const DIREKT: { typ: string; name: string; tipp: string }[] = [
+  { typ: "vorwaerts", name: "vor", tipp: "gehe vor (Taste W)" },
+  { typ: "drehelinks", name: "links", tipp: "drehe links (Taste A)" },
+  { typ: "dreherechts", name: "rechts", tipp: "drehe rechts (Taste D)" },
+  { typ: "nimmauf", name: "nimm auf", tipp: "nimm auf (Taste E oder Leertaste)" },
+  { typ: "legeab", name: "lege ab", tipp: "lege ab (Taste Q)" },
+];
+function direktSymbol(typ: string): string {
+  const s = 'fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"';
+  const abbiegen = `<path d="M5 9V1A6 6 0 0 0 -1 -5H-8M-4 -9L-8 -5L-4 -1" ${s}/>`;
+  let zahnrad = "";
+  const st = (Math.PI * 2) / 8;
+  for (let i = 0; i < 8; i++) {
+    const punkte: [number, number][] = [[i * st, 5.4], [i * st + st * 0.15, 6.8], [i * st + st * 0.5, 6.8], [i * st + st * 0.65, 5.4]];
+    punkte.forEach(([w, r], j) => (zahnrad += `${i || j ? "L" : "M"}${(Math.cos(w) * r).toFixed(1)} ${(Math.sin(w) * r).toFixed(1)}`));
+  }
+  const rad = `<path d="${zahnrad}Z" transform="translate(0 4.5)" fill="currentColor"/><circle cy="4.5" r="2.2" class="rad-nabe"/>`;
+  const inneres: Record<string, string> = {
+    vorwaerts: `<path d="M0 9V-8M-6.5 -1.5L0 -8L6.5 -1.5" ${s}/>`,
+    drehelinks: abbiegen,
+    dreherechts: `<g transform="scale(-1 1)">${abbiegen}</g>`,
+    nimmauf: `${rad}<path d="M0 -3V-11M-3.5 -7.5L0 -11L3.5 -7.5" ${s} stroke-width="2.3"/>`,
+    legeab: `${rad}<path d="M0 -11.5V-3.5M-3.5 -7L0 -3.5L3.5 -7" ${s} stroke-width="2.3"/>`,
+  };
+  return `<svg viewBox="-12 -12 24 24" aria-hidden="true">${inneres[typ]}</svg>`;
+}
+const steuerleiste = $<HTMLDivElement>("steuerleiste");
+const steuerkreuz = $<HTMLDivElement>("steuerkreuz");
+// Am Fenster statt im Spielfeld-Bereich: position fixed bezieht sich so immer auf das sichtbare Bild,
+// auch im großen Spielfeld, wo der Spielfeld-Bereich umgehängt wird.
+document.body.append(steuerkreuz);
+for (const ziel of [steuerleiste, steuerkreuz]) {
+  for (const { typ, name, tipp: hinweis } of DIREKT) {
+    const knopf = document.createElement("button");
+    knopf.type = "button";
+    knopf.className = `direkt-knopf d-${typ}`;
+    knopf.title = hinweis;
+    knopf.setAttribute("aria-label", hinweis.replace(/ \(.*/, ""));
+    knopf.innerHTML = direktSymbol(typ) + (ziel === steuerleiste ? `<span>${name}</span>` : "");
+    knopf.addEventListener("click", () => direkt(typ));
+    ziel.append(knopf);
+  }
+}
+const griff = document.createElement("span");
+griff.className = "griff";
+griff.title = "Steuerkreuz verschieben";
+steuerkreuz.append(griff);
+
+/** Eine Anweisung sofort ausführen, mit denselben Animationen, Tönen und Meldungen wie im Programm. */
+// Zeitspiel: Nach einem Anprall kommt die nächste Bewegung 0,5 s später (Strafe).
+let strafe = false;
+let strafeTimer: number | undefined;
+function direkt(typ: string): void {
+  if (timer !== undefined || lauf) return; // während ein Programm läuft oder pausiert, gesperrt
+  if (zeitspiel?.phase === "countdown") return; // erst nach dem Countdown
+  if (strafeTimer !== undefined) return; // eine verzögerte Bewegung wartet schon
+  if (strafe && zeitspiel?.phase === "laeuft") {
+    strafe = false;
+    strafeTimer = window.setTimeout(() => {
+      strafeTimer = undefined;
+      direkt(typ);
+    }, 500);
+    return;
+  }
+  strafe = false;
+  beendeRuecksetzCountdown();
+  try {
+    const vorher: [number, number] = [welt.niki.x, welt.niki.y];
+    const xml = `<xml><block type="programm"><next><block type="${typ}"></block></next></block></xml>`;
+    for (const _ of new Interpreter(xml, welt).lauf());
+    if (welt.niki.x !== vorher[0] || welt.niki.y !== vorher[1]) ansicht.spurSchritt(vorher, [welt.niki.x, welt.niki.y]);
+    ansicht.heile(); // nach einem Anprall: Schäden verschwinden mit der nächsten Bewegung
+    zeichne(true);
+    pruefeWegpunkt();
+    // Im Spiel gegen die Zeit klackern die Ketten bei jedem Schritt und jeder Drehung
+    if (zeitspiel?.phase === "laeuft" && typ !== "nimmauf" && typ !== "legeab") tonKetten(Math.min(300, pause() * 0.8) / 1000, typ !== "vorwaerts");
+    meldeSchritt(typ);
+    // direkt gesteuert: keine Rückmeldung zu den Bausteinen; „Geschafft“ nur einmal (nicht bei jeder Drehung auf dem Ziel)
+    if (!aufgabeGeloest()) geloestGemeldet = false;
+    else if (!geloestGemeldet) meldeEnde(false);
+  } catch (e) {
+    zeichne();
+    if (e instanceof NikiFehler && e.anstoss) {
+      ansicht.anstossen();
+      ansicht.beschaedige(welt, e.mauer);
+      ansicht.beben();
+      tonAnstossen();
+      wegpunkteAus(true);
+      if (zeitspiel?.phase === "laeuft") strafe = true;
+      // wie beim Ausführen verschwinden die Schäden wieder (hier schon nach kurzer Zeit)
+      window.setTimeout(() => ansicht.heile(), 2500);
+    }
+    melde(e instanceof NikiFehler ? e.message : `Fehler: ${(e as Error).message}`, "fehler");
+  }
+}
+// Tastatur: W vor, A links, D rechts, S umdrehen (zweimal links), E oder Leertaste nimm auf, Q lege ab.
+const TASTEN: Record<string, string[]> = {
+  w: ["vorwaerts"], a: ["drehelinks"], d: ["dreherechts"], s: ["drehelinks", "drehelinks"],
+  e: ["nimmauf"], " ": ["nimmauf"], q: ["legeab"],
+};
+document.addEventListener("keydown", (e) => {
+  const folge = TASTEN[e.key.toLowerCase()];
+  if (!folge || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+  if ((!steuerungFeld.checked && !document.body.classList.contains("max-spielfeld")) || timer !== undefined || lauf) return;
+  const ziel = e.target as HTMLElement | null;
+  if (ziel?.closest("input, textarea, select, [contenteditable], .blocklyWidgetDiv, #programm, dialog")) return;
+  // Leertaste auf Knöpfen löst sonst den Knopf aus; im großen Spielfeld (Zeitspiel) sammelt sie immer ein
+  if (ziel instanceof HTMLButtonElement && e.key === " " && !document.body.classList.contains("max-spielfeld")) return;
+  e.preventDefault();
+  const knopf = (steuerleiste.hidden ? steuerkreuz : steuerleiste).querySelector<HTMLElement>(`.d-${folge[0]}`);
+  knopf?.classList.add("gedrueckt");
+  window.setTimeout(() => knopf?.classList.remove("gedrueckt"), 150);
+  direkt(folge[0]);
+  if (folge.length > 1) window.setTimeout(() => direkt(folge[1]), 220);
+});
+
+function sperreDirekt(): void {
+  const gesperrt = timer !== undefined || lauf !== null;
+  document.body.classList.toggle("programm-laeuft", gesperrt); // iPad: Meldungen über den Spielfeld-Knöpfen
+  for (const k of document.querySelectorAll<HTMLButtonElement>(".direkt-knopf")) k.disabled = gesperrt;
+}
+
+const steuerungFeld = $<HTMLInputElement>("steuerung-zeigen");
+const touch = matchMedia("(pointer: coarse)");
+function zeigeSteuerung(): void {
+  const gross = document.body.classList.contains("max-spielfeld");
+  const an = steuerungFeld.checked || gross; // in „max“ immer
+  if (gross) {
+    // In der Bau-Ansicht: am Rechner die Leiste links, auf dem iPad das schwebende Steuerkreuz
+    if (steuerkreuz.parentElement !== document.body) document.body.append(steuerkreuz);
+    steuerleiste.hidden = touch.matches;
+    steuerkreuz.hidden = !touch.matches;
+    requestAnimationFrame(() => document.dispatchEvent(new Event("niki-bau")));
+    return;
+  }
+  // Steuerungs-Lasche unten rechts: aufgeklappt sitzen Leiste bzw. Steuerkreuz (iPad) im Unterteil unter der Konsole
+  const unterteil = document.getElementById("steuer-unterteil");
+  // Am iPad schaltet die Lasche das schwebende, verschiebbare Steuerkreuz; am Rechner klappt die Leiste unter der Konsole auf
+  if (steuerkreuz.parentElement !== document.body) document.body.append(steuerkreuz);
+  unterteil?.classList.toggle("zu", !an || touch.matches);
+  unterteil?.classList.toggle("an", an);
+  if (touch.matches) requestAnimationFrame(() => document.dispatchEvent(new Event("niki-bau")));
+  document.getElementById("steuer-lasche")?.setAttribute("aria-expanded", String(an));
+  steuerleiste.hidden = !an || touch.matches;
+  steuerkreuz.hidden = !an || !touch.matches;
+}
+steuerungFeld.checked = lies("niki.steuerung") === "an"; // standardmäßig ausgeblendet
+steuerungFeld.addEventListener("change", () => {
+  merke("niki.steuerung", steuerungFeld.checked ? "an" : "aus");
+  zeigeSteuerung();
+});
+// Die Lasche schaltet dieselbe Einstellung wie „Steuerung anzeigen“
+$("steuer-lasche").addEventListener("click", (e) => {
+  steuerungFeld.checked = !steuerungFeld.checked;
+  merke("niki.steuerung", steuerungFeld.checked ? "an" : "aus");
+  zeigeSteuerung();
+  (e.currentTarget as HTMLElement).blur();
+});
+touch.addEventListener("change", zeigeSteuerung);
+zeigeSteuerung();
+
+// Das Steuerkreuz lässt sich am Griff verschieben; die Lage wird gemerkt (als Anteil der freien Fläche).
+function kreuzSpielraum(): { huelle: DOMRect; maxL: number; maxO: number } {
+  const huelle = steuerkreuz.parentElement!.getBoundingClientRect();
+  return { huelle, maxL: Math.max(1, huelle.width - steuerkreuz.offsetWidth), maxO: Math.max(1, huelle.height - steuerkreuz.offsetHeight) };
+}
+function setzeKreuzLage(links: number, oben: number): void {
+  // Lage als Anteil des sichtbaren Bildes: Das Kreuz bleibt immer ganz im Bild, auch beim Drehen des iPads.
+  const rand = 16; // Platz für den Griff, der etwas übersteht
+  // Versteckt hat das Kreuz die Breite 0; dann mit seiner üblichen Größe rechnen, sonst landet es rechts außerhalb.
+  const maxL = Math.max(rand, innerWidth - (steuerkreuz.offsetWidth || 176) - rand);
+  const maxO = Math.max(rand, innerHeight - (steuerkreuz.offsetHeight || 180) - rand);
+  steuerkreuz.style.left = `${rand + Math.min(1, Math.max(0, links)) * (maxL - rand)}px`;
+  steuerkreuz.style.top = `${rand + Math.min(1, Math.max(0, oben)) * (maxO - rand)}px`;
+  steuerkreuz.style.right = steuerkreuz.style.bottom = "auto";
+}
+let kreuzLage: [number, number] | null = null;
+window.addEventListener("resize", () => kreuzLage && setzeKreuzLage(...kreuzLage));
+document.addEventListener("niki-bau", () => requestAnimationFrame(() => kreuzLage && setzeKreuzLage(...kreuzLage)));
+try {
+  const lage = JSON.parse(lies("niki.kreuz") ?? "null") as [number, number] | null;
+  if (lage) {
+    kreuzLage = lage;
+    requestAnimationFrame(() => setzeKreuzLage(...lage));
+  }
+} catch {
+  /* keine gemerkte Lage */
+}
+griff.addEventListener("pointerdown", (ev) => {
+  ev.preventDefault();
+  try {
+    griff.setPointerCapture(ev.pointerId);
+  } catch {
+    // ohne Zeiger-Bindung geht es auch
+  }
+  const start = steuerkreuz.getBoundingClientRect();
+  const dx = ev.clientX - start.left;
+  const dy = ev.clientY - start.top;
+  const bewege = (e: PointerEvent) => {
+    const rand = 16; // Platz für den Griff, der etwas übersteht
+    const breit = Math.max(1, innerWidth - (steuerkreuz.offsetWidth || 176) - 2 * rand);
+    const hoch = Math.max(1, innerHeight - (steuerkreuz.offsetHeight || 180) - 2 * rand);
+    kreuzLage = [(e.clientX - dx - rand) / breit, (e.clientY - dy - rand) / hoch];
+    setzeKreuzLage(...kreuzLage);
+  };
+  const ende = () => {
+    griff.removeEventListener("pointermove", bewege);
+    if (kreuzLage) merke("niki.kreuz", JSON.stringify(kreuzLage));
+  };
+  griff.addEventListener("pointermove", bewege);
+  griff.addEventListener("pointerup", ende, { once: true });
+  griff.addEventListener("pointercancel", ende, { once: true });
+});
+
+function restScheiben(): number {
+  return welt.felder.flat().reduce((summe, f) => summe + f.scheiben, 0);
+}
+/** Was vor dem Ziel noch fehlt (Zahnräder, Wegpunkte); leer = das Ziel darf grün werden. */
+function offeneAufgaben(): string[] {
+  const offen: string[] = [];
+  const rest = entwurf.felder.flat().some((f) => f.scheiben > 0) ? restScheiben() : 0;
+  if (rest > 0) offen.push(rest === 1 ? "1 Zahnrad liegt noch" : `${rest} Zahnräder liegen noch`);
+  const wp = fehlendeWegpunkte();
+  if (wp) offen.push(wp === 1 ? "1 Wegpunkt fehlt" : `${wp} Wegpunkte fehlen`);
+  return offen;
+}
+ansicht.zielBereit = () => offeneAufgaben().length === 0;
+
+/** Eine Münze fliegt im Bogen vom Feld (x, y) in „Nikis Vorrat“ (rein) oder von dort zurück aufs Feld (raus). */
+function fliegeMuenze(x: number, y: number, richtung: "rein" | "raus"): void {
+  if (ruhigeAnsicht()) return; // Bewegung reduzieren: kein Münzflug
+  const feld = svg.getBoundingClientRect();
+  if (!feld.width) return; // Spielfeld ausgeblendet
+  const massstab = feld.width / 640;
+  const feldX = feld.left + (20 + (x + 0.5) * 40) * massstab;
+  const feldY = feld.top + (20 + (y + 0.5) * 40) * massstab;
+  const ziel = vorratAnzeige.getBoundingClientRect();
+  if (!ziel.width) return; // Anzeige nicht sichtbar
+  const vorratX = ziel.left + ziel.width / 2;
+  const vorratY = ziel.top + ziel.height / 2;
+  const [vonX, vonY, nachX, nachY] = richtung === "rein" ? [feldX, feldY, vorratX, vorratY] : [vorratX, vorratY, feldX, feldY];
+  const muenze = document.createElement("div");
+  muenze.className = "flug-muenze";
+  muenze.style.width = muenze.style.height = `${Math.max(14, 25 * massstab)}px`;
+  document.body.append(muenze);
+  const bogen = Math.min(vonY, nachY) - 60; // höchster Punkt der Flugbahn
+  const punkt = (t: number) => {
+    const px = vonX + (nachX - vonX) * t;
+    const py = (1 - t) * (1 - t) * vonY + 2 * (1 - t) * t * bogen + t * t * nachY;
+    return `translate(${px}px, ${py}px) translate(-50%, -50%)`;
+  };
+  const flug = muenze.animate(
+    [
+      { transform: `${punkt(0)} scale(1)`, opacity: 1 },
+      { transform: `${punkt(0.5)} scale(1.25) rotate(180deg)`, opacity: 1, offset: 0.5 },
+      { transform: `${punkt(1)} scale(0.7) rotate(360deg)`, opacity: 0.9 },
+    ],
+    { duration: 650, easing: "cubic-bezier(.4, 0, .6, 1)" },
+  );
+  const fertig = () => {
+    muenze.remove();
+    if (richtung === "rein") {
+      vorratAnzeige.classList.remove("geaendert");
+      void vorratAnzeige.offsetWidth;
+      vorratAnzeige.classList.add("geaendert");
+    }
+  };
+  flug.onfinish = fertig;
+  window.setTimeout(fertig, 1200); // falls die Animation ausbleibt
+}
+
+/** Ereignisse nach einer Anweisung: Aufnehmen, Ablegen, Ziel betreten. */
+function meldeSchritt(typ: string | undefined): void {
+  const { x, y, vorrat } = welt.niki;
+  if (typ === "vorwaerts") {
+    schritte++;
+    konto.zaehle("meter"); // 1 Feld = 1 m
+    if (zeitspiel?.phase === "laeuft") zeitspiel.meter++;
+  }
+  if (typ === "nimmauf") konto.zaehle("zahnraeder");
+  if (typ === "nimmauf") {
+    aufgesammelt++;
+    ansicht.aufnehmen(x, y);
+    fliegeMuenze(x, y, "rein");
+    tonAufnehmen(aufgesammelt);
+    melde(`Zahnrad aufgesammelt (Vorrat: ${vorrat}).`, "erfolg");
+    if (restScheiben() === 0) melde("Alle Zahnräder eingesammelt!", "erfolg");
+  } else if (typ === "legeab") {
+    fliegeMuenze(x, y, "raus");
+    tonSetzen("scheibe");
+    melde(`Zahnrad abgelegt (Vorrat: ${vorrat}).`);
+  } else if (typ === "vorwaerts" && welt.felder[x][y].ziel) {
+    const offen = offeneAufgaben();
+    if (!offen.length) melde("Ziel erreicht.", "erfolg");
+    else {
+      melde(`Zu früh am Ziel: ${offen.join(", ")}.`, "fehler");
+      ansicht.zeigeFehlendes();
+    }
+  }
+}
+
+/** Am Ende: wie viele Blöcke das Programm hat, wie weit Niki gefahren ist, was er eingesammelt hat. */
+function meldeStatistik(): void {
+  const bloecke = workspace.getAllBlocks(false).filter((b) => !b.isShadow() && b.type !== "programm").length;
+  const mz = (n: number, eins: string, viele: string) => `${n} ${n === 1 ? eins : viele}`;
+  melde(
+    `Statistik: ${mz(bloecke, "Block", "Blöcke")}, ${mz(schritte, "Schritt", "Schritte")}, ${mz(aufgesammelt, "Zahnrad", "Zahnräder")} aufgesammelt.`,
+    "statistik",
+  );
+}
+
+/** Am Programmende: gelöst (grün), nicht gelöst (rot) oder einfach beendet. */
+// Level-Infos: Ziel und empfohlene Bausteine laut Arbeitsblatt; erscheinen nur in der Konsole.
+let levelInfo: LevelInfo | null = null;
+/** Welche Bausteinarten das Programm benutzt (nur aktive Blöcke im Programm und in eigenen Anweisungen). */
+// ---------- Lesezeichen ----------
+/** Schlüssel des offenen Levels (wie bei den Bestzeiten); leer bei einer neuen Welt. */
+const lzLevel = () => aktuellesLevel;
+let goldTabelle: Record<string, number> = {};
+/** Level, in denen es Gold auch ohne Schleife gibt (nur Anweisungen geübt) */
+let ohneSchleife = new Set<string>();
+/** Level, in denen es Gold nur mit einer eigenen Anweisung gibt (AB5) */
+let mitEigenerAnweisung = new Set<string>();
+const brauchtAnweisung = (level: string) => !!aktuellerPfad && mitEigenerAnweisung.has(level);
+const brauchtSchleife = (level: string) => !(aktuellerPfad && ohneSchleife.has(level));
+const goldGeladen = fetch(`${import.meta.env.BASE_URL}levels/gold.json`)
+  .then((a) => (a.ok ? a.json() : { grenzen: {} }))
+  .then((d: { grenzen?: Record<string, number>; ohneSchleife?: string[]; mitEigenerAnweisung?: string[] }) => {
+    goldTabelle = d.grenzen ?? {};
+    ohneSchleife = new Set(d.ohneSchleife ?? []);
+    mitEigenerAnweisung = new Set(d.mitEigenerAnweisung ?? []);
+    zeigeLesezeichen();
+  })
+  .catch(() => undefined);
+// Für Statistik und Rang zählen nur die vorgegebenen Level
+void vorgegebenePfade().then((pfade) => {
+  konto.setzeVorgegebene(pfade);
+  document.dispatchEvent(new Event("niki-lesezeichen"));
+});
+/** Gold-Grenze des Levels: aus der Tabelle der App, sonst die im Editor eingetragene. */
+function goldGrenze(level: string): number | undefined {
+  return aktuellerPfad ? goldTabelle[level] : konto.lesezeichen(level).grenze;
+}
+/** Blöcke im Programm (mit eigenen Anweisungen, ohne Schatten- und ausgeschaltete Blöcke) und ob eine Schleife dabei ist. */
+function zaehleBloecke(): { anzahl: number; schleife: boolean; anweisung: boolean } {
+  let anzahl = 0;
+  let schleife = false;
+  // eigene Anweisung zählt, wenn sie definiert ist und das Programm (auch über andere Anweisungen) sie aufruft
+  const definiert = new Set(definitionen().filter((b) => b.isEnabled()).map((b) => b.getFieldValue("NAME")));
+  let anweisung = false;
+  for (const oben of workspace.getTopBlocks(false)) {
+    if (oben.type !== "programm" && oben.type !== "procedures_defnoreturn") continue;
+    for (const b of oben.getDescendants(false)) {
+      if (b.isShadow() || !b.isEnabled() || b.type === "programm") continue;
+      anzahl++;
+      if (b.type === "controls_repeat_ext" || b.type === "schleife") schleife = true;
+      if (oben.type === "programm" && b.type === "procedures_callnoreturn" && definiert.has(b.getFieldValue("NAME"))) anweisung = true;
+    }
+  }
+  return { anzahl, schleife, anweisung };
+}
+function vergibBand(): void {
+  const level = lzLevel();
+  if (!level) return;
+  const { anzahl, schleife, anweisung } = zaehleBloecke();
+  const grenze = goldGrenze(level);
+  const mitSchleife = brauchtSchleife(level);
+  const mitAnweisung = brauchtAnweisung(level);
+  const gold = grenze !== undefined && anzahl <= grenze && (schleife || !mitSchleife) && (anweisung || !mitAnweisung);
+  const vorher = konto.lesezeichen(level).p;
+  konto.setzeLesezeichen(level, { p: gold ? "gold" : "silber" });
+  if (gold) melde(`Ziel erreicht! Gold-Lesezeichen: ${anzahl} ${anzahl === 1 ? "Block" : "Blöcke"}${schleife ? " mit Schleife" : ""}${mitAnweisung ? " und eigener Anweisung" : ""}.`, "erfolg");
+  else if (grenze !== undefined && mitAnweisung) {
+    const zuViele = anzahl > grenze;
+    const bl = `${grenze} ${grenze === 1 ? "Block" : "Blöcken"}`;
+    if (!anweisung && !zuViele) melde("Ziel erreicht! Silber-Lesezeichen. Gold gibt es nur mit einer eigenen Anweisung: Fasse die Schritte, die sich wiederholen, unter einem Namen zusammen.", "erfolg");
+    else if (!anweisung) melde(`Ziel erreicht! Silber-Lesezeichen. Gold gibt es mit höchstens ${bl} und einer eigenen Anweisung.`, "erfolg");
+    else melde(`Ziel erreicht! Silber-Lesezeichen. Gold gibt es mit höchstens ${bl}${schleife || !mitSchleife ? "" : " und einer Schleife"}.`, "erfolg");
+  }
+  else if (grenze === undefined) melde("Ziel erreicht! Silber-Lesezeichen. Für dieses Level gibt es noch keine Gold-Grenze.", "erfolg");
+  else melde(`Ziel erreicht! Silber-Lesezeichen. Gold gibt es mit höchstens ${grenze} ${grenze === 1 ? "Block" : "Blöcken"}${schleife || !mitSchleife ? "" : " und einer Schleife"}.`, "erfolg");
+  zeigeLesezeichen(vorher !== konto.lesezeichen(level).p);
+  document.dispatchEvent(new Event("niki-lesezeichen")); // Kranz am Avatar und Zahlen im Menü
+}
+const lzBehaelter = $("lesezeichen");
+/** Zeichnet die Lesezeichen an der Kopfleiste; neu: das Band vom Spiel fällt herein. */
+function zeigeLesezeichen(neu = false): void {
+  const level = lzLevel();
+  lzBehaelter.hidden = !level;
+  document.body.classList.toggle("mit-lesezeichen", !!level);
+  window.setTimeout(passeLeistenAn, 0);
+  zeigeGoldGrenze();
+  if (!level) return lzBehaelter.replaceChildren();
+  const lz = konto.lesezeichen(level);
+  const dunkel = document.documentElement.dataset.thema === "dunkel";
+  const knopf = (art: "g" | "l", text: string) => {
+    const k = document.createElement("button");
+    k.type = "button";
+    const an = !!lz[art];
+    k.setAttribute("aria-pressed", String(an));
+    k.title = `${text}: ${an ? "an" : "aus"} (zum Umschalten antippen)`;
+    k.setAttribute("aria-label", text);
+    k.innerHTML = band(art, an, 40, 28, dunkel, 20);
+    k.addEventListener("click", () => {
+      konto.setzeLesezeichen(level, { [art]: !konto.lesezeichen(level)[art] });
+      zeigeLesezeichen();
+    });
+    return k;
+  };
+  const teile: HTMLElement[] = [knopf("g", "geschafft"), knopf("l", "Merken")];
+  if (lz.p) {
+    const s = document.createElement("span");
+    s.className = `lz-spiel${neu ? " lz-neu" : ""}`;
+    s.title = `vom Spiel vergeben: ${lz.p === "gold" ? "Gold" : "Silber"}`;
+    s.innerHTML = band(lz.p, true, 44, 44, dunkel, 20);
+    teile.push(s);
+  }
+  lzBehaelter.replaceChildren(...teile);
+  lzBehaelter.title = beschreibung(lz);
+}
+/** Eingabe der Gold-Grenze: nur bei eigenen Leveln (nicht gesperrt, keine Grenze in der Tabelle). */
+const goldFeld = $<HTMLInputElement>("gold-grenze-wert");
+function zeigeGoldGrenze(): void {
+  const level = lzLevel();
+  // nur bei eigenen Leveln (nicht aus der Levelauswahl); für die vorgegebenen gilt die Tabelle der App
+  const eigen = !!level && !aktuellerPfad && !sperreFeld.checked;
+  $("gold-grenze").hidden = !eigen;
+  if (eigen && document.activeElement !== goldFeld) goldFeld.value = String(konto.lesezeichen(level).grenze ?? "");
+}
+goldFeld.addEventListener("change", () => {
+  const level = lzLevel();
+  if (!level) return;
+  const n = Math.round(Number(goldFeld.value));
+  konto.setzeLesezeichen(level, { grenze: n >= 1 && n <= 500 ? n : undefined });
+  const text = n >= 1 ? `Gold-Grenze für dieses Level: höchstens ${n} Blöcke mit Schleife.` : "Gold-Grenze entfernt: hier gibt es nur Silber.";
+  // dieselbe Zeile weiterschreiben, solange sie die neueste Meldung ist
+  if (grenzZeile && konsole.firstElementChild === grenzZeile) grenzZeile.textContent = text;
+  else grenzZeile = melde(text);
+});
+let grenzZeile: HTMLLIElement | null = null;
+/** Hinweis beim Öffnen: wofür es Gold und Silber gibt */
+function meldeGoldHinweis(): void {
+  const level = lzLevel();
+  if (!level) return;
+  const g = goldGrenze(level);
+  const teile = [brauchtSchleife(level) ? "mindestens eine Schleife" : "", brauchtAnweisung(level) ? "eine eigene Anweisung" : ""].filter(Boolean);
+  const extra = teile.length === 2 ? `, ${teile[0]} und ${teile[1]}` : teile.length ? ` und ${teile[0]}` : "";
+  melde(g !== undefined ? `Gold-Lesezeichen: höchstens ${g} ${g === 1 ? "Block" : "Blöcke"}${extra}. Silber gibt es fürs Erreichen des Ziels.` : "Lesezeichen: Silber gibt es fürs Erreichen des Ziels.", "info");
+}
+new MutationObserver(() => zeigeLesezeichen()).observe(document.documentElement, { attributes: true, attributeFilter: ["data-thema"] });
+function benutzteBausteine(): Set<Baustein> {
+  const art: Record<string, Baustein> = {
+    vornefrei: "Abfragen", linksfrei: "Abfragen", rechtsfrei: "Abfragen", feldbelegt: "Abfragen", hatvorrat: "Abfragen", zielerreicht: "Abfragen",
+    logic_negate: "Abfragen", logic_operation: "Abfragen", if: "Verzweigungen", ifelse: "Verzweigungen",
+    controls_repeat_ext: "Zählschleife", schleife: "Wiederholschleife", procedures_callnoreturn: "Eigene Anweisungen",
+  };
+  const benutzt = new Set<Baustein>();
+  for (const oben of workspace.getTopBlocks(false)) {
+    if (oben.type !== "programm" && oben.type !== "procedures_defnoreturn") continue;
+    for (const b of oben.getDescendants(false)) if (b.isEnabled() && art[b.type]) benutzt.add(art[b.type]);
+  }
+  return benutzt;
+}
+
+/** Freundliche Rückmeldung nach dem Lösen: Wurden die laut Arbeitsblatt vorgesehenen Bausteine benutzt? */
+function meldeBausteine(): void {
+  if (!levelInfo) return;
+  const benutzt = benutzteBausteine();
+  const erwartet = levelInfo.bausteine;
+  const hat = (b: Baustein) => benutzt.has(b) || (b === "Zählschleife" && benutzt.has("Wiederholschleife"));
+  const fehlt = erwartet.filter((b) => !hat(b));
+  if (!erwartet.length) {
+    const extra = [...benutzt];
+    if (!extra.length) melde("Ideal gelöst: nur mit Anweisungen, so wie es das Arbeitsblatt vorsieht.", "erfolg");
+    else melde(`Gelöst! Hier reichen laut Arbeitsblatt die Anweisungen, du hast sogar schon ${extra.join(", ")} benutzt.`, "info");
+  } else if (!fehlt.length) {
+    melde(`Ideal gelöst: mit den vorgesehenen Bausteinen (${erwartet.join(", ")}).`, "erfolg");
+  } else {
+    const kuerzer = fehlt.some((b) => b === "Zählschleife" || b === "Wiederholschleife" || b === "Eigene Anweisungen");
+    melde(`Ziel erreicht! Laut Arbeitsblatt geht es auch mit ${fehlt.join(" und ")}${kuerzer ? ", damit wird dein Programm kürzer" : ""}. Probier es doch mal aus.`, "info");
+  }
+}
+
+// ---------- Spiel gegen die Zeit (nur in „max“) ----------
+// Countdown 3, 2, 1, dann läuft die Uhr, bis alle Zahnräder eingesammelt sind und Niki am Ziel steht.
+// Verglichen wird mit der letzten Zeit (nur solange die Seite offen ist) und der Bestzeit (gespeichert).
+const letzteZeiten = new Map<string, number>();
+let zeitspiel: { phase: "countdown" | "laeuft"; start: number; uhr: number | undefined; anzeige: HTMLElement | null; meter: number } | null = null;
+/** Zeit als Sekunden mit Millisekunden, z. B. „12,345 s“. */
+function formatZeit(ms: number): string {
+  return `${(ms / 1000).toFixed(3).replace(".", ",")} s`;
+}
+// Wer das große Spielfeld verlässt, bricht das Spiel gegen die Zeit ab (die Uhr läuft sonst weiter).
+document.addEventListener("niki-bau-verlassen", () => {
+  if (!zeitspiel) return;
+  beendeZeitspiel();
+  melde("Spiel gegen die Zeit abgebrochen.");
+});
+function beendeZeitspiel(): void {
+  if (!zeitspiel) return;
+  window.clearInterval(zeitspiel.uhr);
+  zeitspiel.anzeige?.remove();
+  document.querySelector(".zeit-countdown")?.remove();
+  zeitspiel = null;
+  $("stoppuhr").classList.remove("laeuft");
+}
+function starteZeitspiel(): void {
+  if (zeitspiel) {
+    beendeZeitspiel();
+    melde("Zeitspiel abgebrochen.");
+    return;
+  }
+  const gibtWas = entwurf.felder.flat().some((f) => f.scheiben > 0 || f.ziel);
+  if (!gibtWas) return void melde("Für das Zeitspiel braucht die Welt Zahnräder oder ein Ziel.", "fehler");
+  zumAnfang();
+  melde(TASTENHILFE, "info");
+  const huelle = svg.parentElement!;
+  const countdown = document.createElement("div");
+  countdown.className = "zeit-anzeige zeit-countdown";
+  huelle.append(countdown);
+  zeitspiel = { phase: "countdown", start: 0, uhr: undefined, anzeige: null, meter: 0 };
+  $("stoppuhr").classList.add("laeuft");
+  let n = 3;
+  const zeige = () => {
+    if (!zeitspiel) return;
+    if (n === 0) {
+      countdown.replaceChildren(Object.assign(document.createElement("span"), { textContent: "Los!" }));
+      tonHallo();
+      window.setTimeout(() => countdown.remove(), 600);
+      zeitspiel.phase = "laeuft";
+      zeitspiel.start = performance.now();
+      const uhr = document.createElement("div");
+      uhr.className = "zeit-anzeige zeit-uhr";
+      huelle.append(uhr);
+      zeitspiel.anzeige = uhr;
+      const tick = () => zeitspiel && (uhr.textContent = formatZeit(performance.now() - zeitspiel.start));
+      tick();
+      zeitspiel.uhr = window.setInterval(tick, 47);
+      return;
+    }
+    countdown.replaceChildren(Object.assign(document.createElement("span"), { textContent: String(n) }));
+    tonSetzen("niki");
+    n--;
+    window.setTimeout(zeige, 900);
+  };
+  zeige();
+}
+/** Aufgabe gelöst: Zeit stoppen, mit letzter und bester Zeit vergleichen, nur die Bestzeit speichern. */
+function zeitspielGeschafft(): void {
+  if (!zeitspiel || zeitspiel.phase !== "laeuft") return;
+  const zeit = Math.round(performance.now() - zeitspiel.start);
+  const meter = zeitspiel.meter;
+  beendeZeitspiel();
+  const level = aktuellesLevel || dateiname;
+  const letzte = letzteZeiten.get(level);
+  const beste = konto.bestzeit(level);
+  letzteZeiten.set(level, zeit);
+  // Geschwindigkeit: 1 Feld = 1 m, gerundet auf ganze km/h
+  const kmh = zeit > 0 ? Math.round((meter / (zeit / 1000)) * 3.6) : 0;
+  const teile = [`Zeit: ${formatZeit(zeit)}, ${meter} m mit ${kmh} km/h.`];
+  if (letzte !== undefined) {
+    const d = (letzte - zeit) / 1000;
+    teile.push(d > 0 ? `${d.toFixed(3).replace(".", ",")} s schneller als zuletzt.` : d < 0 ? `${(-d).toFixed(3).replace(".", ",")} s langsamer als zuletzt.` : "Genauso schnell wie zuletzt.");
+  }
+  if (beste === undefined || zeit < beste) {
+    konto.setzeBestzeit(level, zeit);
+    teile.push(beste === undefined ? "Deine erste Bestzeit!" : `Neue Bestzeit! Vorher ${formatZeit(beste)}.`);
+  } else teile.push(`Bestzeit: ${formatZeit(beste)}.`);
+  melde(teile.join(" "), "statistik");
+  // Nach dem Jubel zurück an den Start, bereit für die nächste Runde; das Ergebnis bleibt in der Ausgabe
+  window.setTimeout(() => {
+    if (!zeitspiel) zumAnfang(0, true);
+  }, 5000);
+}
+/** „Gegen die Zeit“ nur im großen Spielfeld und nur, wenn die Welt ein Ziel hat. */
+function zeigeStoppuhr(): void {
+  const gross = document.body.classList.contains("max-spielfeld");
+  $("stoppuhr").hidden = !gross || !entwurf.felder.flat().some((f) => f.ziel);
+}
+$("stoppuhr").addEventListener("click", () => {
+  $("stoppuhr").blur(); // sonst drückt die Leertaste den Knopf statt einzusammeln
+  starteZeitspiel();
+});
+const TASTENHILFE = "Tasten: W vor, A links drehen, D rechts drehen, S umdrehen, E oder Leertaste nimm auf, Q lege ab.";
+
+// iPad: Nach „Geschafft“ bleibt die Konsole 5 s oben eingeblendet und gleitet dann nach unten.
+let konsoleTimer: number | undefined;
+function konsoleOben(dauer = 5000): void {
+  if (!matchMedia("(pointer: coarse)").matches) return;
+  if (document.getElementById("bau")) return; // im großen Spielfeld steht die Ausgabe schon rechts
+  window.clearTimeout(konsoleTimer);
+  document.body.classList.remove("konsole-runter");
+  document.body.classList.add("konsole-oben");
+  konsoleTimer = window.setTimeout(konsoleRunter, dauer);
+}
+function konsoleRunter(): void {
+  if (!document.body.classList.contains("konsole-oben") && !document.body.classList.contains("konsole-gross")) return;
+  document.body.classList.add("konsole-runter");
+  window.setTimeout(() => document.body.classList.remove("konsole-oben", "konsole-gross", "konsole-runter"), 420);
+}
+konsole.addEventListener("click", (e) => {
+  if (!matchMedia("(pointer: coarse)").matches) return;
+  e.stopPropagation();
+  window.clearTimeout(konsoleTimer);
+  document.body.classList.remove("konsole-runter");
+  document.body.classList.add("konsole-gross");
+});
+document.addEventListener("pointerdown", (e) => {
+  if (document.body.classList.contains("konsole-gross") && !konsole.contains(e.target as Node)) konsoleRunter();
+}, true);
+
+let geloestGemeldet = false;
+function meldeEnde(mitBausteinen = true): void {
+  if (aufgabeGeloest()) {
+    geloestGemeldet = true;
+    konsoleOben();
+    zeitspielGeschafft();
+    ansicht.freuen(welt.niki.x, welt.niki.y);
+    tonZiel();
+    melde("Geschafft! Niki freut sich.", "erfolg");
+    if (mitBausteinen) {
+      vergibBand();
+      meldeBausteine();
+      konto.geschafft(aktuellesLevel || dateiname);
+    }
+    return;
+  }
+  const gibtZiel = entwurf.felder.flat().some((f) => f.ziel);
+  const hatteScheiben = entwurf.felder.flat().some((f) => f.scheiben > 0);
+  const offen: string[] = [];
+  const rest = restScheiben();
+  if (hatteScheiben && rest > 0) offen.push(rest === 1 ? "1 Zahnrad liegt noch" : `${rest} Zahnräder liegen noch`);
+  if (gibtZiel && !welt.felder[welt.niki.x][welt.niki.y].ziel) offen.push("Niki steht nicht auf dem Ziel");
+  const wpOffen = fehlendeWegpunkte();
+  if (wpOffen) offen.push(wpOffen === 1 ? "1 Wegpunkt fehlt" : `${wpOffen} Wegpunkte fehlen`);
+  if (offen.length) melde(`Programm beendet, aber noch nicht gelöst: ${offen.join(", ")}.`, "fehler");
+  else melde("Programm beendet.");
+}
+
+/** Gelöst: Es gab etwas zu tun, alles ist aufgenommen und Niki steht auf einem Ziel (falls es eins gibt). */
+function aufgabeGeloest(): boolean {
+  const start = entwurf.felder.flat();
+  const jetzt = welt.felder.flat();
+  const gibtZiel = start.some((f) => f.ziel);
+  const hatteScheiben = start.some((f) => f.scheiben > 0);
+  const hatWegpunkte = start.some((f) => f.wegpunkt);
+  if (!gibtZiel && !hatteScheiben && !hatWegpunkte) return false;
+  const allesAufgenommen = jetzt.every((f) => f.scheiben === 0);
+  const amZiel = !gibtZiel || welt.felder[welt.niki.x][welt.niki.y].ziel;
+  return allesAufgenommen && amZiel && fehlendeWegpunkte() === 0;
+}
+
+function pause(): number {
+  const tempo = Number($<HTMLInputElement>("tempo").value);
+  return Math.round(1000 * Math.pow(0.6, tempo));
+}
+
+/** Ausführen-Knopf: „Ausführen“, während des Laufs „Pause“, angehalten „Weiter“. */
+const ausfuehrenKnopf = $<HTMLButtonElement>("ausfuehren");
+function zeigeLaufzustand(): void {
+  const laeuft = timer !== undefined;
+  if (laeuft) beschrifte(ausfuehrenKnopf, "❚❚", "Pause");
+  else beschrifte(ausfuehrenKnopf, "▶", lauf ? "Weiter" : "Ausführen");
+  ausfuehrenKnopf.classList.toggle("pausieren", laeuft);
+  sperreDirekt();
+}
+
+function ausfuehren(): void {
+  if (timer !== undefined) {
+    // Pause: anhalten, das Programm bleibt an dieser Stelle stehen
+    window.clearTimeout(timer);
+    timer = undefined;
+    melde("Pause.");
+    zeigeLaufzustand();
+    return;
+  }
+  beendeRuecksetzCountdown();
+  if (lauf) melde("Weiter.");
+  const weiter = () => {
+    timer = einSchritt() ? window.setTimeout(weiter, pause()) : undefined;
+    zeigeLaufzustand();
+  };
+  weiter();
+}
+
+// Spielfeld sperren: verhindert Änderungen an der Welt im Editor (Standard bei den AB-Leveln).
+const sperreFeld = $<HTMLInputElement>("sperre");
+function setzeSperre(an: boolean): void {
+  sperreFeld.checked = an;
+  window.setTimeout(() => zeigeGoldGrenze(), 0); // Gold-Grenze nur bei offenen, eigenen Leveln
+  if (an) waehleWerkzeugAb(); // gesperrt: kein Werkzeug ausgewählt
+  document.querySelector(".werkzeuge")?.classList.toggle("gesperrt", an);
+  svg.classList.toggle("gesperrt", an); // nur noch ein schwacher grauer Rahmen beim Darüberfahren
+  // Auch der Startvorrat (Inventar) lässt sich dann nicht ändern.
+  for (const id of ["vorrat-weniger", "vorrat-mehr"]) $<HTMLButtonElement>(id).disabled = an;
+  document.querySelector(".vorrat-box")?.classList.toggle("gesperrt", an);
+  if (an) ansicht.zeigeVorschau(null, "", welt);
+}
+sperreFeld.addEventListener("change", () => {
+  setzeSperre(sperreFeld.checked);
+  melde(sperreFeld.checked ? "Spielfeld gesperrt." : "Spielfeld entsperrt, die Welt kann bearbeitet werden.");
+});
+
+// Rückgängig im Bau-Dock: Jede Änderung an der Welt legt den Stand davor ab (höchstens 40 Schritte).
+const weltVorher: Welt[] = [];
+function merkeFuerRueckgaengig(vorher: Welt, nachher: Welt): void {
+  if (JSON.stringify(vorher) === JSON.stringify(nachher)) return;
+  weltVorher.push(vorher);
+  if (weltVorher.length > 40) weltVorher.shift();
+}
+function macheRueckgaengig(): void {
+  const alt = weltVorher.pop();
+  if (!alt) return void melde("Es gibt nichts zum Rückgängigmachen.");
+  entwurf = alt;
+  zumAnfang();
+  zeigeStoppuhr();
+  melde("Letzte Änderung rückgängig gemacht.");
+}
+function bearbeite(x: number, y: number): void {
+  const vorher = kopiereWelt(entwurf);
+  bearbeiteFeld(x, y);
+  merkeFuerRueckgaengig(vorher, entwurf);
+  zeigeStoppuhr();
+}
+function bearbeiteFeld(x: number, y: number): void {
+  unberuehrt = false;
+  merkeZuletzt();
+  if (sperreFeld.checked) {
+    ungueltig(x, y);
+    melde("Das Spielfeld ist gesperrt. Zum Bearbeiten das Schloss 🔒 lösen.", "fehler");
+    return;
+  }
+  const werkzeug = (document.querySelector('input[name="werkzeug"]:checked') as HTMLInputElement | null)?.value;
+  if (!werkzeug) return; // kein Werkzeug gewählt
+  const f = entwurf.felder[x][y];
+  const s = entwurf.start;
+  const vorher = { ...f };
+  const nikiVorher = { ...s };
+  let altesZiel: [number, number] | null = null;
+  // Nikis Startfeld: keine Mauer. Münzen und Ziel dürfen dort liegen (wie in den AB-Leveln).
+  const startfeld = s.x === x && s.y === y;
+  switch (werkzeug) {
+    case "niki":
+      if (f.mauer) return ungueltig(x, y);
+      // Klick auf Niki dreht ihn, sonst wird er versetzt.
+      if (s.x === x && s.y === y) s.richtung = linksVon(s.richtung);
+      else Object.assign(s, { x, y });
+      break;
+    case "mauer":
+      if (s.x === x && s.y === y) return ungueltig(x, y);
+      f.mauer = !f.mauer;
+      if (f.mauer) Object.assign(f, { ziel: false, scheiben: 0, wegpunkt: false });
+      break;
+    case "scheibe":
+      // Auf Mauern und dem Ziel liegen keine Münzen.
+      if (f.mauer || f.ziel || f.scheiben >= 9) return ungueltig(x, y);
+      f.scheiben++;
+      break;
+    case "loeschen":
+      // Nimmt ein Zahnrad weg (bei Stapeln immer nur eines) oder eine Mauer; auf leeren Feldern passiert nichts.
+      if (!f.scheiben && !f.mauer && !f.wegpunkt) return;
+      if (f.scheiben > 0) f.scheiben--;
+      else if (f.mauer) f.mauer = false;
+      else f.wegpunkt = false;
+      break;
+    case "markieren":
+      if (!f.mauer) f.markiert = !f.markiert;
+      break;
+    case "wegpunkt":
+      // höchstens einer je Feld, nicht auf Mauer oder Ziel, höchstens 8 je Spielfeld
+      if (f.mauer || f.ziel) return ungueltig(x, y);
+      if (!f.wegpunkt && wegpunktFelder(entwurf).length >= MAX_WEGPUNKTE) {
+        melde(`Höchstens ${MAX_WEGPUNKTE} Wegpunkte pro Spielfeld. Lösche erst einen.`, "fehler");
+        return ungueltig(x, y);
+      }
+      f.wegpunkt = !f.wegpunkt;
+      break;
+    case "ziel":
+      if (f.mauer) return ungueltig(x, y);
+      if (!f.ziel) {
+        // Es gibt nur ein Ziel: ein neues ersetzt das alte.
+        entwurf.felder.forEach((spalte, zx) =>
+          spalte.forEach((z, zy) => {
+            if (z.ziel) {
+              z.ziel = false;
+              altesZiel = [zx, zy];
+            }
+          }),
+        );
+      }
+      f.ziel = !f.ziel;
+      if (f.ziel) Object.assign(f, { scheiben: 0, wegpunkt: false }); // ein Ziel ist nur Ziel: Münzen und Wegpunkt verschwinden
+      break;
+  }
+  entwurf.niki = { ...s };
+  // Nur das Drehen per Klick auf Niki wird weich gezeigt, Versetzen landet direkt.
+  const gedreht = s.x === nikiVorher.x && s.y === nikiVorher.y && s.richtung !== nikiVorher.richtung;
+  zumAnfang(gedreht ? 200 : 0);
+  zeigeAenderung(x, y, vorher, nikiVorher);
+  // (im forEach gesetzt, deshalb hier ausdrücklich typisiert)
+  const az = altesZiel as [number, number] | null;
+  if (az) ansicht.entfernt("ziel", az[0], az[1]);
+}
+
+/** Hier geht das nicht: das Feld wackelt und blitzt rot, dazu ein dumpfer Ton. */
+function ungueltig(x: number, y: number): void {
+  ansicht.ungueltig(x, y);
+  tonUngueltig();
+}
+
+/** Animation und Ton für das, was sich auf dem Feld (x, y) durch den Editor geändert hat. */
+function zeigeAenderung(x: number, y: number, vorher: Feld, nikiVorher: NikiZustand): void {
+  const f = entwurf.felder[x][y];
+  const s = entwurf.start;
+  if (s.x !== nikiVorher.x || s.y !== nikiVorher.y) {
+    ansicht.nikiGesetzt();
+    tonSetzen("niki");
+  } else if (s.richtung !== nikiVorher.richtung) {
+    tonSetzen("niki");
+  }
+  if (f.mauer && !vorher.mauer) {
+    ansicht.eingesetzt("mauer", x, y);
+    tonSetzen("mauer");
+  } else if (!f.mauer && vorher.mauer) {
+    ansicht.entfernt("mauer", x, y);
+    tonEntfernen("mauer");
+  }
+  if (f.ziel && !vorher.ziel) {
+    ansicht.eingesetzt("ziel", x, y);
+    tonSetzen("ziel");
+  } else if (!f.ziel && vorher.ziel) {
+    ansicht.entfernt("ziel", x, y);
+    tonEntfernen("ziel");
+  }
+  if (f.scheiben > vorher.scheiben) {
+    ansicht.eingesetzt("scheibe", x, y);
+    tonSetzen("scheibe");
+  } else if (f.scheiben < vorher.scheiben) {
+    ansicht.entfernt("scheibe", x, y, vorher.scheiben);
+    tonEntfernen("scheibe");
+  }
+}
+
+// Feld unter der Maus dezent markieren
+// Berührt die Maus Niki (und läuft gerade kein Programm), kichert er und zeigt den Tipp zum Drehen.
+let nikiBeruehrt = false;
+let tippGezeigt = false; // die Sprechblase „Klick mich“ erscheint nur einmal
+function setzeBeruehrt(an: boolean): void {
+  if (an === nikiBeruehrt) return;
+  nikiBeruehrt = an;
+  const nikiWerkzeug = (document.querySelector('input[name="werkzeug"]:checked') as HTMLInputElement | null)?.value === "niki";
+  const mitTipp = an && !tippGezeigt;
+  if (mitTipp) tippGezeigt = true;
+  ansicht.nikiBeruehrt(an, welt, mitTipp, nikiWerkzeug ? "Klick mich, dann drehe ich mich!" : "Wähle „Niki“ und klick mich!");
+}
+svg.addEventListener("pointermove", (ev) => {
+  if (ev.pointerType !== "mouse") return;
+  const feld = ansicht.feldBei(ev.clientX, ev.clientY);
+  ansicht.zeigeHover(feld);
+  const werkzeug = (document.querySelector('input[name="werkzeug"]:checked') as HTMLInputElement | null)?.value ?? "";
+  ansicht.zeigeVorschau(timer === undefined && !lauf && !sperreFeld.checked ? feld : null, werkzeug, welt);
+  setzeBeruehrt(!!feld && feld[0] === welt.niki.x && feld[1] === welt.niki.y && timer === undefined && !lauf);
+});
+svg.addEventListener("pointerleave", () => {
+  ansicht.zeigeHover(null);
+  ansicht.zeigeVorschau(null, "", welt);
+  setzeBeruehrt(false);
+});
+
+
+// Mauern lassen sich auch ziehen: Gedrückt halten und über die Felder fahren. Das erste Feld entscheidet,
+// ob gesetzt oder entfernt wird; danach werden nur Felder geändert, die noch nicht so sind.
+// Mit „Löschen“ wird beim Ziehen alles auf dem Weg entfernt.
+// Auch „Feld markieren“ geht durch Ziehen; das erste Feld entscheidet, ob markiert oder entmarkiert wird.
+let mauerZug: { setzen: boolean; loeschen: boolean; markieren: boolean; besucht: Set<string> } | null = null;
+let klickVerbraucht = false;
+const zugWerkzeug = () => (document.querySelector('input[name="werkzeug"]:checked') as HTMLInputElement | null)?.value;
+function ziehMauer(feld: [number, number] | null): void {
+  if (!mauerZug || !feld || mauerZug.besucht.has(`${feld}`)) return;
+  mauerZug.besucht.add(`${feld}`);
+  const f = entwurf.felder[feld[0]][feld[1]];
+  const aendern = mauerZug.loeschen ? f.mauer || f.scheiben > 0 : mauerZug.markieren ? !f.mauer && f.markiert !== mauerZug.setzen : f.mauer !== mauerZug.setzen;
+  if (aendern) bearbeite(...feld);
+}
+svg.addEventListener("pointerdown", (ev) => {
+  klickVerbraucht = false;
+  const feld = ansicht.feldBei(ev.clientX, ev.clientY);
+  const werkzeug = zugWerkzeug();
+  if (!feld || (werkzeug !== "mauer" && werkzeug !== "loeschen" && werkzeug !== "markieren") || sperreFeld.checked || ev.button !== 0) return;
+  const start = entwurf.felder[feld[0]][feld[1]];
+  const markieren = werkzeug === "markieren";
+  mauerZug = { setzen: markieren ? !start.markiert : !start.mauer, loeschen: werkzeug === "loeschen", markieren, besucht: new Set() };
+  svg.setPointerCapture(ev.pointerId);
+  ziehMauer(feld);
+  klickVerbraucht = true; // das erste Feld ist schon erledigt, der folgende Klick ändert nichts mehr
+});
+svg.addEventListener("pointermove", (ev) => {
+  if (mauerZug) ziehMauer(ansicht.feldBei(ev.clientX, ev.clientY));
+});
+for (const ende of ["pointerup", "pointercancel"]) svg.addEventListener(ende, () => (mauerZug = null));
+
+svg.addEventListener("click", (ev) => {
+  if (klickVerbraucht) {
+    klickVerbraucht = false;
+    return;
+  }
+  const feld = ansicht.feldBei(ev.clientX, ev.clientY);
+  if (feld) {
+    bearbeite(...feld);
+    const werkzeug = (document.querySelector('input[name="werkzeug"]:checked') as HTMLInputElement | null)?.value ?? "";
+    if (!sperreFeld.checked) ansicht.zeigeVorschau(feld, werkzeug, welt);
+  }
+});
+
+/** Pfeile neben „Nikis Vorrat“ stellen den Startvorrat ein (0–99). Gedrückt halten (Maus oder Finger)
+ *  zählt nach kurzer Pause weiter und wird dabei schneller. */
+function aendereStartvorrat(schritt: number): void {
+  if (sperreFeld.checked) return;
+  merkeFuerRueckgaengig(kopiereWelt(entwurf), { ...kopiereWelt(entwurf), start: { ...entwurf.start, vorrat: entwurf.start.vorrat + schritt } });
+  const v = Math.max(0, Math.min(MAX_VORRAT, entwurf.start.vorrat + schritt));
+  entwurf.start.vorrat = entwurf.niki.vorrat = v;
+  zumAnfang();
+}
+for (const [id, schritt] of [["vorrat-weniger", -1], ["vorrat-mehr", 1]] as const) {
+  const knopf = $<HTMLButtonElement>(id);
+  let wiederholung: number | undefined;
+  const halt = () => window.clearTimeout(wiederholung);
+  knopf.addEventListener("pointerdown", (e) => {
+    e.preventDefault();
+    try {
+      knopf.setPointerCapture(e.pointerId);
+    } catch {
+      // ohne Zeiger-Bindung geht es auch
+    }
+    aendereStartvorrat(schritt);
+    let anzahl = 0;
+    const weiter = () => {
+      aendereStartvorrat(schritt);
+      anzahl++;
+      wiederholung = window.setTimeout(weiter, anzahl < 8 ? 150 : 50);
+    };
+    wiederholung = window.setTimeout(weiter, 450);
+  });
+  knopf.addEventListener("contextmenu", (e) => e.preventDefault()); // kein Kontextmenü beim langen Drücken
+  for (const ende of ["pointerup", "pointerleave", "pointercancel"]) knopf.addEventListener(ende, halt);
+  // Tastatur (Enter/Leertaste) ohne Zeiger
+  knopf.addEventListener("click", (e) => {
+    if (e.detail === 0) aendereStartvorrat(schritt);
+  });
+}
+
+$("ausfuehren").addEventListener("click", ausfuehren);
+// Tempo-Regler zeigt seine Stufe an
+const tempoFeld = $<HTMLInputElement>("tempo");
+const tempoWert = $<HTMLOutputElement>("tempo-wert");
+tempoFeld.addEventListener("input", () => (tempoWert.textContent = tempoFeld.value));
+
+$("schritt").addEventListener("click", () => {
+  beendeRuecksetzCountdown();
+  window.clearTimeout(timer);
+  timer = undefined;
+  einSchritt();
+  zeigeLaufzustand();
+});
+$("stopp").addEventListener("click", () => {
+  const liefEtwas = timer !== undefined || lauf !== null;
+  stoppe();
+  if (liefEtwas) wegpunkteAus(false);
+  melde("Angehalten.");
+});
+// Selbst „Zum Anfang“ drücken: beim ersten Klick nachfragen, beim zweiten zurücksetzen; danach bietet
+// wird der Knopf selbst 5 Sekunden lang zu „Rückgängig“ (wie bei „Neue Welt“) und holt den Zustand
+// von vorher (Niki, Münzen, Vorrat, Spur) zurück.
+let nachfrageTimer: number | undefined;
+let zurueckTimer: number | undefined;
+let vorDemZuruecksetzen: { welt: Welt; spur: string } | null = null;
+function istAmAnfang(): boolean {
+  const n = welt.niki;
+  const s = entwurf.start;
+  if (n.x !== s.x || n.y !== s.y || n.richtung !== s.richtung || n.vorrat !== s.vorrat) return false;
+  return welt.felder.every((spalte, x) => spalte.every((f, y) => f.scheiben === entwurf.felder[x][y].scheiben));
+}
+function beendeNachfrage(): void {
+  window.clearTimeout(nachfrageTimer);
+  nachfrageTimer = undefined;
+  anfangKnopf.classList.remove("nachfragen");
+  if (ruecksetzTimer === undefined && !vorDemZuruecksetzen) beschrifte(anfangKnopf, "⏮", "Zum Anfang");
+}
+function beendeZurueck(): void {
+  window.clearInterval(zurueckTimer);
+  if (!vorDemZuruecksetzen) return;
+  vorDemZuruecksetzen = null;
+  anfangKnopf.classList.remove("rueckgaengig");
+  if (ruecksetzTimer === undefined) beschrifte(anfangKnopf, "⏮", "Zum Anfang");
+}
+anfangKnopf.addEventListener("click", () => {
+  if (vorDemZuruecksetzen) {
+    holeZurueck();
+    return;
+  }
+  if (ruecksetzTimer !== undefined || istAmAnfang()) {
+    beendeNachfrage();
+    zumAnfang();
+    return;
+  }
+  if (nachfrageTimer === undefined) {
+    anfangKnopf.classList.add("nachfragen");
+    beschrifte(anfangKnopf, "⏮", "Wirklich zum Anfang?", true);
+    nachfrageTimer = window.setTimeout(beendeNachfrage, 3000);
+    return;
+  }
+  beendeNachfrage();
+  const gesichert = { welt: kopiereWelt(welt), spur: ansicht.spurSichern() };
+  zumAnfang();
+  vorDemZuruecksetzen = gesichert;
+  let rest = 5;
+  anfangKnopf.classList.add("rueckgaengig");
+  beschrifte(anfangKnopf, "↶", `Rückgängig (${rest})`, true);
+  window.clearInterval(zurueckTimer);
+  zurueckTimer = window.setInterval(() => {
+    rest--;
+    if (rest <= 0) beendeZurueck();
+    else beschrifte(anfangKnopf, "↶", `Rückgängig (${rest})`, true);
+  }, 1000);
+});
+function holeZurueck(): void {
+  const alt = vorDemZuruecksetzen;
+  beendeZurueck();
+  if (!alt) return;
+  stoppe();
+  welt = alt.welt;
+  ansicht.spurWiederherstellen(alt.spur);
+  ansicht.zeichne(welt, 600); // Niki fährt sichtbar an die alte Stelle zurück
+  ansicht.wiederhergestellt();
+  zeigeVorrat();
+  melde("Zurücksetzen rückgängig gemacht.");
+}
+
+// „Neue Welt“: Niki startet unten links mit Blick nach Osten. Danach ist der Knopf 5 Sekunden lang
+// orange und macht das Anlegen rückgängig.
+const neuKnopf = $<HTMLButtonElement>("neu");
+let rueckgaengig: { entwurf: Welt; programm: string; dateiname: string; level: string; pfad: string; sperre: boolean; info: LevelInfo | null } | null = null;
+let rueckgaengigTimer: number | undefined;
+function beendeRueckgaengig(): void {
+  window.clearInterval(rueckgaengigTimer);
+  rueckgaengig = null;
+  neuKnopf.classList.remove("rueckgaengig");
+  beschrifte(neuKnopf, "✚", "Neue Welt");
+}
+/** Leere Welt: Niki unten links mit Blick nach Osten, leeres Programm. */
+function neueWelt(): void {
+  if (typeof beendeZeitspiel === "function") beendeZeitspiel();
+  waehleWerkzeugAb();
+  entwurf = leereWelt();
+  entwurf.start = { x: 0, y: GROESSE - 1, richtung: 0, vorrat: 0 };
+  entwurf.niki = { ...entwurf.start };
+  dateiname = "welt.xml";
+  aktuellesLevel = "";
+  aktuellerPfad = "";
+  setzeSperre(false);
+  levelInfo = null;
+  window.setTimeout(() => zeigeLesezeichen(), 0);
+  ladeProgramm(LEERES_PROGRAMM);
+  zumAnfang();
+}
+
+// Zuletzt geöffnete Welt (angemeldet): beim Öffnen und bei Änderungen merken, beim nächsten Start wieder öffnen.
+let unberuehrt = true; // noch die neue Welt vom Start, ohne Änderungen
+let aktuellerPfad = "";
+let zuletztTimer: number | undefined;
+function merkeZuletzt(): void {
+  if (!konto.angemeldet()) return;
+  window.clearTimeout(zuletztTimer);
+  zuletztTimer = window.setTimeout(() => {
+    konto.setzeZuletzt({ name: dateiname, pfad: aktuellerPfad, inhalt: schreibeWeltDatei({ programmXml: programmXml(), welt: entwurf }) });
+  }, 1500);
+}
+
+neuKnopf.addEventListener("click", () => {
+  if (rueckgaengig) {
+    const alt = rueckgaengig;
+    beendeRueckgaengig();
+    entwurf = alt.entwurf;
+    dateiname = alt.dateiname;
+    // auch das Level selbst: Lesezeichen, Sperre und Level-Info gehören dazu
+    aktuellesLevel = alt.level;
+    aktuellerPfad = alt.pfad;
+    levelInfo = alt.info;
+    setzeSperre(alt.sperre);
+    ladeProgramm(alt.programm);
+    zumAnfang();
+    zeigeLesezeichen();
+    melde("Alte Welt wiederhergestellt.");
+    return;
+  }
+  rueckgaengig = { entwurf: kopiereWelt(entwurf), programm: programmXml(), dateiname, level: aktuellesLevel, pfad: aktuellerPfad, sperre: sperreFeld.checked, info: levelInfo };
+  neueWelt();
+  unberuehrt = false;
+  merkeZuletzt();
+  melde("Neue Welt angelegt.");
+  begruesse("Willkommen in deiner neuen Welt. Bau mir etwas!");
+  let rest = 5;
+  neuKnopf.classList.add("rueckgaengig");
+  beschrifte(neuKnopf, "↶", `Rückgängig (${rest})`, true);
+  rueckgaengigTimer = window.setInterval(() => {
+    rest--;
+    if (rest <= 0) beendeRueckgaengig();
+    else beschrifte(neuKnopf, "↶", `Rückgängig (${rest})`, true);
+  }, 1000);
+});
+
+// Kurzschrift unter den Blöcken: zeigt das Programm laufend an; Eintippen und „In Blöcke“ (oder Enter)
+// ersetzt das Programm. Esc verwirft die Eingabe.
+const kurzFeld = $<HTMLInputElement>("kurz");
+const kurzFehler = $<HTMLParagraphElement>("kurz-fehler");
+const kurzSpiegel = $<HTMLDivElement>("kurz-spiegel");
+let kurzGeaendert = false;
+let kurzStellen = new Map<string, [number, number]>();
+function zeigeKurzschrift(): void {
+  if (kurzGeaendert) return;
+  const { text, stellen } = zuKurzschriftMitStellen(programmXml());
+  kurzFeld.value = text;
+  kurzStellen = stellen;
+  kurzFehler.textContent = "";
+  markiereKurz(null);
+}
+
+/** Hebt im Kurzschrift-Feld den Befehl des gerade ausgeführten Blocks hervor (warnung: rot). */
+function markiereKurz(blockId: string | null, warnung = false): void {
+  const text = kurzFeld.value;
+  const stelle = blockId && !kurzGeaendert ? kurzStellen.get(blockId) : undefined;
+  kurzSpiegel.replaceChildren(text); // der Spiegel zeigt immer den ganzen Text
+  kurzSpiegel.scrollLeft = kurzFeld.scrollLeft;
+  if (!stelle) return;
+  kurzSpiegel.replaceChildren();
+  const [von, bis] = stelle;
+  const mark = document.createElement("mark");
+  if (warnung) mark.className = "warnung";
+  mark.textContent = text.slice(von, bis);
+  kurzSpiegel.append(text.slice(0, von), mark, text.slice(bis));
+  // hervorgehobenen Befehl ins Sichtfeld scrollen
+  const links = mark.offsetLeft - 12;
+  const rechts = mark.offsetLeft + mark.offsetWidth + 12;
+  if (links < kurzFeld.scrollLeft) kurzFeld.scrollLeft = links;
+  else if (rechts > kurzFeld.scrollLeft + kurzFeld.clientWidth) kurzFeld.scrollLeft = rechts - kurzFeld.clientWidth;
+  kurzSpiegel.scrollLeft = kurzFeld.scrollLeft;
+}
+function uebernimmKurzschrift(): void {
+  try {
+    const xml = vonKurzschrift(kurzFeld.value);
+    stoppe();
+    ladeProgramm(xml, false); // die Kurzschrift enthält die eigenen Anweisungen schon
+    melde("Kurzschrift in Blöcke umgewandelt.");
+  } catch (e) {
+    if (!(e instanceof KurzschriftFehler)) throw e;
+    kurzFehler.textContent = `${e.message} (Stelle ${e.position + 1})`;
+    kurzFeld.focus();
+    kurzFeld.setSelectionRange(e.position, Math.min(kurzFeld.value.length, e.position + 1));
+  }
+}
+workspace.addChangeListener((e) => {
+  if (!e.isUiEvent) zeigeKurzschrift();
+});
+kurzFeld.addEventListener("scroll", () => (kurzSpiegel.scrollLeft = kurzFeld.scrollLeft));
+kurzFeld.addEventListener("input", () => {
+  kurzGeaendert = true;
+  markiereKurz(null);
+  kurzFehler.textContent = "";
+});
+// Steht der Cursor in der Kurzschrift auf einem Befehl, wird er dort und als Block hervorgehoben
+// (nur solange die Kurzschrift zu den Blöcken passt und kein Programm läuft).
+let cursorBlock: string | null = null;
+function zeigeBefehlAmCursor(): void {
+  if (lauf || timer !== undefined) return;
+  let gefunden: string | null = null;
+  if (!kurzGeaendert && document.activeElement === kurzFeld) {
+    const pos = kurzFeld.selectionStart ?? 0;
+    let laenge = Infinity;
+    // der kleinste Bereich, der den Cursor enthält (der innerste Befehl)
+    for (const [id, [von, bis]] of kurzStellen) {
+      if (pos >= von && pos <= bis && bis - von < laenge) {
+        gefunden = id;
+        laenge = bis - von;
+      }
+    }
+  }
+  if (gefunden === cursorBlock) return;
+  cursorBlock = gefunden;
+  markiereKurz(gefunden);
+  workspace.highlightBlock(gefunden);
+  const block = gefunden ? workspace.getBlockById(gefunden) : null;
+  if (block) workspace.scrollBoundsIntoView((block as Blockly.BlockSvg).getBoundingRectangle());
+}
+for (const ereignis of ["keyup", "click", "focus", "select"]) kurzFeld.addEventListener(ereignis, zeigeBefehlAmCursor);
+// Wählt man einen Block aus, wird seine Stelle in der Kurzschrift markiert
+workspace.addChangeListener((e) => {
+  if (e.type !== Blockly.Events.SELECTED || lauf || timer !== undefined) return;
+  const id = (e as Blockly.Events.Selected).newElementId ?? null;
+  if (document.activeElement === kurzFeld) return; // dort entscheidet der Cursor
+  markiereKurz(id && kurzStellen.has(id) ? id : null);
+});
+document.addEventListener("selectionchange", () => document.activeElement === kurzFeld && zeigeBefehlAmCursor());
+kurzFeld.addEventListener("blur", () => {
+  if (lauf || timer !== undefined || !cursorBlock) return;
+  cursorBlock = null;
+  markiereKurz(null);
+  workspace.highlightBlock(null);
+});
+kurzFeld.addEventListener("keydown", (e) => {
+  if (e.key === "Enter") uebernimmKurzschrift();
+  if (e.key === "Escape") {
+    kurzGeaendert = false;
+    zeigeKurzschrift();
+  }
+});
+$("kurz-umwandeln").addEventListener("click", uebernimmKurzschrift);
+
+// „Öffnen“ ist ein kleines Menü: mitgelieferte Level oder eine Datei vom Rechner.
+const oeffnenKnopf = $<HTMLButtonElement>("oeffnen");
+const oeffnenMenue = $<HTMLDivElement>("oeffnen-menue");
+function zeigeMenue(offen: boolean): void {
+  oeffnenMenue.hidden = !offen;
+  oeffnenKnopf.setAttribute("aria-expanded", String(offen));
+}
+oeffnenKnopf.addEventListener("click", (e) => {
+  e.stopPropagation();
+  const auf = oeffnenMenue.hidden;
+  if (auf) meldeMenueAuf("oeffnen");
+  zeigeMenue(auf);
+});
+document.addEventListener("menue-auf", (e) => (e as CustomEvent).detail !== "oeffnen" && zeigeMenue(false));
+document.addEventListener("click", () => zeigeMenue(false));
+document.addEventListener("keydown", (e) => e.key === "Escape" && zeigeMenue(false));
+$("oeffnen-rechner").addEventListener("click", () => $("datei").click());
+$("oeffnen-level").addEventListener("click", () => void zeigeLevelwahl((text, name, pfad) => oeffneWelt(text, name, pfad)));
+const levelDialog = $<HTMLDialogElement>("levelwahl");
+levelDialog.querySelector(".schliessen")!.addEventListener("click", () => levelDialog.close());
+levelDialog.addEventListener("click", (e) => e.target === levelDialog && levelDialog.close());
+$<HTMLInputElement>("datei").addEventListener("change", async (ev) => {
+  const input = ev.target as HTMLInputElement;
+  const datei = input.files?.[0];
+  input.value = "";
+  if (!datei) return;
+  const text = await datei.text();
+  // Erst prüfen, ob es wirklich eine Welt ist, und bei anderen Niki-Dateien sagen, wie sie geladen werden.
+  const art = erkenneDatei(text);
+  if (art.art === "anweisungen") {
+    melde(`„${datei.name}“ enthält eigene Anweisungen, aber keine Welt. Lade sie über Öffnen → „Anweisungen aus Datei laden …“.`, "fehler");
+    return;
+  }
+  if (art.art === "programm") return melde(`„${datei.name}“ enthält nur ein Programm ohne Welt und kann nicht als Welt geöffnet werden.`, "fehler");
+  if (art.art === "unbekannt") return melde(`„${datei.name}“ ist keine Niki-Welt. ${art.grund}`, "fehler");
+  oeffneWelt(text, datei.name);
+});
+$("oeffnen-anweisungen").addEventListener("click", () => anweisungenDatei.click());
+
+/** Lesbarer Levelname aus dem Dateinamen, z. B. „Spielwiese-Loesung.xml“ → „Spielwiese Lösung“. */
+function levelName(datei: string): string {
+  return datei
+    .replace(/.xml$/i, "")
+    .replace(/^A_(d+)_/, "A$1 ")
+    .replace(/^niki(d+)$/i, "Niki $1")
+    .replace(/Loesung/g, "Lösung")
+    .replace(/[_-]+/g, " ")
+    .replace(/^Spielwiese Lösung$/, "Spielwiese mit Lösung")
+    .replace(/^Spielwiese Schleife$/, "Spielwiese mit Schleifen");
+}
+
+const GRUESSE = ["Hallo! Ich bin Niki.", "Hi, schön dass du da bist!", "Hallo! Niki ist bereit.", "Servus! Los geht's."];
+
+/** Niki begrüßt den Spieler: er winkt, ein kurzer Ton, und ein Gruß erscheint in der Konsole. */
+function begruesse(text: string): void {
+  ansicht.winken();
+  tonHallo();
+  // Der Tipp zuerst, damit die Begrüßung (neueste Meldung) oben steht.
+  const tipp = melde(TIPPS[Math.floor(Math.random() * TIPPS.length)], "tipp");
+  window.setTimeout(() => {
+    tipp.classList.add("verblassen");
+    window.setTimeout(() => tipp.remove(), 600);
+  }, 8000);
+  melde(`${GRUESSE[Math.floor(Math.random() * GRUESSE.length)]} ${text}`, "begruessung");
+}
+
+const TIPPS_ALLE = [
+  "Tipp: Wähle das Werkzeug „Niki“ und klicke auf Niki, dann dreht er sich.",
+  "Tipp: Mit dem Werkzeug „Niki“ setzt du Niki auf ein anderes Feld. Ein Klick auf ihn dreht ihn.",
+  "Tipp: Unten im Feld „Kurzschrift“ kannst du Programme auch eintippen, z. B. wh 3 [gv].",
+];
+// Tipps mit Tastenkürzeln nur, wenn es eine Tastatur gibt (nicht auf dem iPad ohne Tastatur)
+const TIPPS_TASTEN = [
+  "Tipp: Mit W, A, D und S steuerst du Niki direkt: vor, links, rechts, umdrehen.",
+  "Tipp: Mit E nimmt Niki ein Zahnrad auf, mit Q legt er eines ab.",
+  "Tipp: Strg+Z macht bei den Blöcken den letzten Schritt rückgängig, Strg+Y wiederholt ihn.",
+  "Tipp: Mit Strg+C und Strg+V kopierst du einen Block; Entf löscht den ausgewählten Block.",
+  "Tipp: In der Kurzschrift wandelt Enter den Text in Blöcke um.",
+  "Tipp: Mit Alt+K blendest du die Kurzschrift ein und aus, mit Alt+L die Steuerung.",
+  "Tipp: Alle Tastenkürzel stehen unter Einstellungen → Info.",
+];
+const TIPPS = matchMedia("(pointer: coarse)").matches && !matchMedia("(any-pointer: fine)").matches ? TIPPS_ALLE : [...TIPPS_ALLE, ...TIPPS_TASTEN];
+
+/** Lädt eine Welt-Datei im Original-Format samt Programm. */
+/** pfad: Pfad des mitgelieferten Levels (für Sperre und Level-Infos); fehlt bei Dateien vom Rechner. */
+let aktuellesLevel = "";
+function oeffneWelt(text: string, name: string, pfad = ""): void {
+  beendeZeitspiel();
+  waehleWerkzeugAb(); // neues Level: kein Werkzeug ausgewählt
+  aktuellesLevel = pfad || name;
+  aktuellerPfad = pfad;
+  unberuehrt = false;
+  window.setTimeout(merkeZuletzt, 0);
+  setzeSperre(/^AB\d/.test(pfad)); // AB-Level sind gesperrt, eigene Welten und Beispiele nicht
+  levelInfo = null;
+  if (pfad) {
+    void ladeLevelInfo(pfad).then((info) => {
+      levelInfo = info;
+      if (info) melde(`Ziel: ${info.ziel} ${info.bausteine.length ? `Empfohlene Bausteine: ${info.bausteine.join(", ")}.` : "Dafür reichen die Anweisungen."}`, "info");
+    });
+  }
+  try {
+    const { programmXml, welt: geladen } = leseWeltDatei(text);
+    // Geöffnet wird im Startzustand der Welt.
+    geladen.niki = { ...geladen.start };
+    // Es gibt nur ein Ziel; hat eine Datei mehrere, bleibt das erste (von links oben gezählt).
+    let ziele = 0;
+    let muenzenAufZiel = 0;
+    let wegpunkteWeg = 0;
+    for (let zy = 0; zy < geladen.felder.length; zy++) {
+      for (let zx = 0; zx < geladen.felder.length; zx++) {
+        const z = geladen.felder[zx][zy];
+        if (z.ziel && ++ziele > 1) z.ziel = false;
+        if (z.wegpunkt && (z.ziel || z.mauer)) {
+          z.wegpunkt = false;
+          wegpunkteWeg++;
+        }
+        if (z.ziel && z.scheiben > 0) {
+          muenzenAufZiel += z.scheiben;
+          z.scheiben = 0;
+        }
+      }
+    }
+    entwurf = geladen;
+    dateiname = name;
+    ladeProgramm(programmXml);
+    zumAnfang();
+    melde(`„${name}“ geöffnet.`);
+    if (muenzenAufZiel > 0) melde(`Auf dem Ziel lag${muenzenAufZiel === 1 ? " 1 Zahnrad" : `en ${muenzenAufZiel} Zahnräder`}. Das Ziel ist nur Ziel, ${muenzenAufZiel === 1 ? "es wurde" : "sie wurden"} entfernt.`, "fehler");
+    if (ziele > 1) melde(`Die Datei hatte ${ziele} Ziele. Es gibt nur ein Ziel, das erste (oben links) bleibt.`, "fehler");
+    if (wegpunkteWeg) melde(`${wegpunkteWeg === 1 ? "Ein Wegpunkt lag" : `${wegpunkteWeg} Wegpunkte lagen`} auf dem Ziel oder einer Mauer und ${wegpunkteWeg === 1 ? "wurde" : "wurden"} entfernt.`, "fehler");
+    begruesse(`Willkommen im Level „${levelName(name)}“.`);
+    window.setTimeout(() => zeigeLesezeichen(), 0);
+    void goldGeladen.then(() => window.setTimeout(meldeGoldHinweis, 0));
+  } catch (e) {
+    melde(`Datei kann nicht geöffnet werden: ${(e as Error).message}`, "fehler");
+  }
+}
+
+function herunterladen(): void {
+  const text = schreibeWeltDatei({ programmXml: programmXml(), welt: entwurf });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([text], { type: "text/xml" }));
+  a.download = dateiname;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+ladeProgramm(LEERES_PROGRAMM);
+zumAnfang();
+
+// Passiert eine Minute lang nichts, legt sich Niki schlafen (ohne Ton); jede Aktion weckt ihn.
+const SCHLAF_NACH_MS = 60_000;
+let letzteAktivitaet = Date.now();
+let schlaeft = false;
+function aktiv(): void {
+  letzteAktivitaet = Date.now();
+  if (schlaeft) {
+    schlaeft = false;
+    ansicht.schlafen(false, welt);
+  }
+}
+for (const ereignis of ["pointerdown", "keydown", "wheel"]) document.addEventListener(ereignis, aktiv, { capture: true, passive: true });
+// Safari auf dem iPad zählt erst touchend bzw. click als Geste, die Töne freigeben darf.
+for (const ereignis of ["pointerdown", "touchend", "click", "keydown"]) document.addEventListener(ereignis, entsperreToene, { capture: true, passive: true });
+workspace.addChangeListener((e) => {
+  if (!e.isUiEvent) aktiv();
+});
+window.setInterval(() => {
+  if (timer !== undefined) letzteAktivitaet = Date.now(); // ein laufendes Programm zählt als Aktivität
+  if (!schlaeft && Date.now() - letzteAktivitaet >= SCHLAF_NACH_MS) {
+    schlaeft = true;
+    ansicht.schlafen(true, welt);
+  }
+}, 2000);
+if (import.meta.env.DEV) Object.assign(window, { nikiSchlaf: () => ({ schlaeft, untaetig: Date.now() - letzteAktivitaet, timer }) });
+
+// Zum Start immer das Beispiel-Level mit fertiger Lösung laden.
+// Start: immer mit einer neuen Welt. Ist noch jemand angemeldet, öffnet kontoUi die zuletzt geöffnete Welt.
+neueWelt();
+begruesse("Willkommen in deiner neuen Welt. Bau mir etwas!");
+
+// Bildschirmtastatur (iPad): Offene Dialoge rücken in den sichtbaren Bereich über der Tastatur.
+const ansichtFenster = window.visualViewport;
+function ueberTastatur(): void {
+  if (!ansichtFenster) return;
+  const tastatur = window.innerHeight - ansichtFenster.height > 120; // Tastatur offen
+  for (const d of document.querySelectorAll<HTMLDialogElement>("dialog[open]")) {
+    if (tastatur) {
+      d.style.margin = `${ansichtFenster.offsetTop + 12}px auto auto`;
+      d.style.maxHeight = `${ansichtFenster.height - 24}px`;
+    } else {
+      d.style.margin = "";
+      d.style.maxHeight = "";
+    }
+  }
+  // das Eingabefeld selbst im Blick behalten
+  if (tastatur && document.activeElement instanceof HTMLInputElement) document.activeElement.scrollIntoView({ block: "nearest" });
+}
+ansichtFenster?.addEventListener("resize", ueberTastatur);
+ansichtFenster?.addEventListener("scroll", ueberTastatur);
+document.addEventListener("focusin", () => window.setTimeout(ueberTastatur, 300));
+
+// Statistik: aktive Zeit zählt nur, wenn die Seite sichtbar ist und in den letzten 2 Minuten etwas passiert ist.
+window.setInterval(() => {
+  // solange Niki schläft, zählt die Zeit nicht
+  if (document.visibilityState === "visible" && !schlaeft && Date.now() - letzteAktivitaet < 120_000) konto.zaehle("sekunden", 15);
+}, 15_000);
+
+richteKontoEin({
+  melde,
+  begruesse: (text) => {
+    ansicht.winken();
+    tonHallo();
+    melde(text, "begruessung");
+  },
+  oeffneWelt: (text, name) => oeffneWelt(text, name),
+  aktuellerStand: () => ({ text: schreibeWeltDatei({ programmXml: programmXml(), welt: entwurf }), name: dateiname }),
+  herunterladen,
+  anzahlAnweisungen: () => definitionen().length,
+  sichereAnweisungen,
+  anweisungenXml,
+  ladeAnweisungen,
+  tauscheAnweisungen,
+  schliesseEinstellungen: () => zeigeEinstellungen(false),
+  figurFarben: () => {
+    const f = FIGUREN[Number(lies("niki-figur") ?? 0)] ?? FIGUREN[0];
+    return [f.c0, f.c1, f.linie];
+  },
+  istUnberuehrt: () => unberuehrt,
+  oeffneZuletzt: (z) => {
+    oeffneWelt(z.inhalt, z.name, z.pfad);
+    melde(`Deine zuletzt geöffnete Welt „${z.name}“ ist wieder da.`, "info");
+  },
+  zeigeDatenschutz: () => {
+    infoDialog.showModal();
+    $("datenschutz").scrollIntoView({ block: "start" });
+  },
+});
+
+// Tastenkürzel: Alt+K Kurzschrift, Alt+L Steuerung ein/aus (auch beim Tippen; e.code, weil Alt/Wahltaste Sonderzeichen erzeugt)
+document.addEventListener("keydown", (e) => {
+  if (!e.altKey || e.ctrlKey || e.metaKey || e.repeat) return;
+  if (e.code === "KeyK") {
+    e.preventDefault();
+    document.dispatchEvent(new Event("niki-kurzschrift-umschalten"));
+  } else if (e.code === "KeyL") {
+    e.preventDefault();
+    $("steuer-lasche").click();
+  }
+});
+
+// ---------- iPad: Seiten-Zoom aus, langer Druck, Schwung ----------
+// Safari zoomt trotz Viewport-Angabe mit zwei Fingern; das löst ungewollte Auswahlen aus. Der Zoom im Programmbereich bleibt (Blockly).
+for (const art of ["gesturestart", "gesturechange"]) document.addEventListener(art, (e) => e.preventDefault(), { passive: false } as AddEventListenerOptions);
+document.addEventListener(
+  "touchmove",
+  (e) => {
+    if (e.touches.length > 1 && !(e.target as Element).closest?.(".blocklySvg")) e.preventDefault();
+  },
+  { passive: false },
+);
+
+// Langer Druck auf Block oder Programmfläche: dasselbe Menü wie beim Rechtsklick
+langerDruck($("programm"), {
+  passt: (ziel) => !!ziel.closest(".blocklyMainBackground") || !!blockAn(ziel),
+  aktion: (e, ziel) => {
+    (Blockly as unknown as { Touch?: { longStop?: () => void } }).Touch?.longStop?.();
+    const block = blockAn(ziel);
+    if (block) block.showContextMenu(e);
+    else workspace.showContextMenu(e);
+  },
+  klickSchlucken: false,
+});
+function blockAn(ziel: Element): Blockly.BlockSvg | null {
+  const id = ziel.closest("[data-id]")?.getAttribute("data-id");
+  return id ? (workspace.getBlockById(id) as Blockly.BlockSvg | null) : null;
+}
+
+// Kopfleiste: langer Druck zeigt den Namen (auf dem iPad stehen dort nur Symbole)
+const knopfName = (el: Element) => (el.getAttribute("title") || el.getAttribute("aria-label") || el.textContent || "").trim();
+for (const el of document.querySelectorAll("header button, header label, #bau-rechts button")) langerDruck(el, { aktion: () => zeigeBlase(el, knopfName(el)) });
+// Werkzeug-Kacheln: kurze Erklärung
+for (const el of document.querySelectorAll(".werkzeuge label")) langerDruck(el, { aktion: () => zeigeBlase(el, knopfName(el)) });
+// Kategorien links: voller Name statt Kurzname
+{
+  const toolbox = document.querySelector(".blocklyToolbox");
+  if (toolbox)
+    langerDruck(toolbox, {
+      passt: (ziel) => !!ziel.closest(".blocklyToolboxCategory"),
+      aktion: (_e, ziel) => {
+        const kat = ziel.closest(".blocklyToolboxCategory")!;
+        zeigeBlase(kat, kat.querySelector(".blocklyToolboxCategoryLabel")?.textContent?.trim() ?? "");
+      },
+    });
+}
+
+// Spielfeld: langer Druck auf ein Feld öffnet ein kleines Menü zum Setzen, ohne das Werkzeug zu wechseln
+function mitWerkzeug(wert: string, x: number, y: number): void {
+  const vorher = document.querySelector<HTMLInputElement>('input[name="werkzeug"]:checked');
+  const feld = document.querySelector<HTMLInputElement>(`input[name="werkzeug"][value="${wert}"]`);
+  if (!feld) return;
+  feld.checked = true;
+  try {
+    bearbeite(x, y);
+  } finally {
+    feld.checked = false;
+    if (vorher) vorher.checked = true;
+  }
+}
+langerDruck(svg, {
+  passt: (_z, e) => !sperreFeld.checked && !!ansicht.feldBei(e.clientX, e.clientY) && !["mauer", "loeschen", "markieren"].includes(zugWerkzeug() ?? ""),
+  aktion: (e) => {
+    const feld = ansicht.feldBei(e.clientX, e.clientY);
+    if (!feld) return false;
+    const [x, y] = feld;
+    const dunkel = document.documentElement.dataset.thema === "dunkel";
+    const figur = Number(lies("niki-figur") ?? 0) || 0;
+    const f = entwurf.felder[x][y];
+    const eintrag = (wert: string, text: string) => ({ html: pixelSymbol(WERKZEUG_SYMBOL[wert] ?? "", dunkel, figur, 20), text, aktion: () => mitWerkzeug(wert, x, y) });
+    const liste = [
+      eintrag("mauer", f.mauer ? "Mauer weg" : "Mauer"),
+      eintrag("scheibe", "Zahnrad dazu"),
+      eintrag("ziel", f.ziel ? "Ziel weg" : "Ziel"),
+      eintrag("markieren", f.markiert ? "Markierung weg" : "Markieren"),
+      ...(f.ziel ? [] : [eintrag("wegpunkt", f.wegpunkt ? "Wegpunkt weg" : "Wegpunkt")]),
+      eintrag("niki", `${(FIGUREN[figur] ?? FIGUREN[0]).name} hierher`),
+    ];
+    if (f.scheiben > 0 || f.mauer) liste.push(eintrag("loeschen", f.scheiben > 0 ? "Ein Zahnrad weg" : "Löschen"));
+    zeigeDruckMenue(e.clientX, e.clientY, liste);
+  },
+});
+
+// Steuerung: „vor“ gedrückt halten, dann läuft Niki weiter (nicht im Spiel gegen die Zeit)
+for (const knopf of document.querySelectorAll<HTMLButtonElement>(".d-vorwaerts")) {
+  let lauf: number | undefined;
+  const halt = () => {
+    window.clearTimeout(lauf);
+    lauf = undefined;
+  };
+  langerDruck(knopf, {
+    ring: false,
+    aktion: () => {
+      if (zeitspiel) return false;
+      const takt = Math.max(90, 380 - Number($<HTMLInputElement>("tempo").value) * 28);
+      const weiter = () => {
+        const vorher = `${welt.niki.x},${welt.niki.y}`;
+        direkt("vorwaerts");
+        if (`${welt.niki.x},${welt.niki.y}` === vorher) return halt(); // Mauer oder Rand
+        lauf = window.setTimeout(weiter, takt);
+      };
+      weiter();
+    },
+  });
+  for (const ende of ["pointerup", "pointercancel", "pointerleave"]) knopf.addEventListener(ende, halt);
+}
+
+// Schwung: Blockauswahl und Programmfläche laufen nach dem Wischen aus
+{
+  type Rollbar = { scrollX: number; scrollY: number; scroll(x: number, y: number): void };
+  const rolle = (ws: Rollbar | null | undefined) => (dx: number, dy: number) => {
+    if (!ws) return false;
+    const [x, y] = [ws.scrollX, ws.scrollY];
+    ws.scroll(x + dx, y + dy);
+    return Math.abs(ws.scrollX - x) + Math.abs(ws.scrollY - y) > 0.1;
+  };
+  const flyoutWs = () => workspace.getFlyout()?.getWorkspace() as unknown as Rollbar | undefined;
+  const flyoutEl = document.querySelector(".blocklyFlyout");
+  if (flyoutEl) schwung(flyoutEl, (dx, dy) => rolle(flyoutWs())(dx, dy), { nurSenkrecht: true });
+  // Programmfläche: nur beim Wischen auf der leeren Fläche, nicht beim Ziehen eines Blocks
+  schwung(document.querySelector("#programm .blocklySvg")!, (dx, dy) => rolle(workspace as unknown as Rollbar)(dx, dy), {
+    darf: (e) => !!(e.target as Element).closest(".blocklyMainBackground"),
+  });
+}
+
+// Umbenannte Beispiel-Level: Bestzeiten und Lesezeichen auf die neuen Namen übertragen (ohne Anmeldung sofort, sonst nach dem Anmelden)
+konto.zieheLevelUm();

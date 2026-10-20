@@ -1,0 +1,1191 @@
+/* Farben wie in der Programmierumgebung auf niki.net-schulbuch.de. */
+:root {
+  --hintergrund: #ffffff;
+  --text: #333333;
+  --feld: #ffffff;
+  --gitter: #8a909a;
+  --rand: #8b1a1a;
+  --knopf: #337ab7;
+  --knopf-rand: #245580;
+  --knopf-aktiv: #265a88;
+  --steuern: #3e8e41;
+  --steuern-rand: #2d6a30;
+  --steuern-aktiv: #327535;
+  --regler: #5cb85c;
+  --aktion: #f0ad4e;
+  --aktion-rand: #e38d13;
+  --fehler: #b3261e;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: sans-serif;
+  font-size: 14px;
+  background: var(--hintergrund);
+  color: var(--text);
+  height: 100vh;
+  /* iPad/iPhone: sichtbare Höhe ohne Safari-Leisten, sonst rutscht die Kurzschrift unter den Rand */
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+header { display: flex; flex-wrap: nowrap; gap: 6px 14px; align-items: center; padding: 6px 12px; border-bottom: 1px solid #ddd; position: relative; z-index: 100; }
+header h1 { font-size: 1.3rem; font-weight: normal; margin: 0; }
+/* Schriftzug „Niki Neo“ mit dem Favicon davor */
+header h1.marke { display: inline-flex; align-items: center; gap: 7px; font-family: "Atkinson Hyperlegible", system-ui, sans-serif; font-weight: 700; font-size: 1.4rem; letter-spacing: -0.01em; white-space: nowrap; }
+header h1.marke img { display: block; border-radius: 7px; box-shadow: 0 2px 6px rgba(20, 40, 80, 0.25); }
+header h1.marke .neo { color: #fff; background: linear-gradient(135deg, #3a7bf0, #1a52c4); padding: 0 8px 1px; border-radius: 7px; font-size: 0.9em; }
+header.kompakt.eng h1.marke span:not(.neo) { display: none; }
+header > * { flex-shrink: 0; } /* nichts zusammenquetschen: passt es nicht, greift die nächste Stufe */
+/* letzte Stufe: noch kleiner, Logo nur als Symbol */
+header.mini { gap: 4px 8px; padding: 6px 8px; }
+header.mini .gruppe { gap: 4px; }
+header.mini button { min-width: 36px !important; min-height: 36px !important; padding: 4px 6px !important; }
+header.mini h1.marke span { display: none; }
+/* iPad: oben nur Symbole, kein Logo */
+@media (pointer: coarse) {
+  header h1.marke { display: none; }
+  header button:not(.immer-text) .btn-text { display: none !important; }
+  header button { min-width: 44px; padding-inline: 10px !important; }
+}
+.gruppe { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+/* Kopfleiste: Symbol plus Text; wird es eng, bleibt nur das Symbol (der Text steht als Tooltip) */
+/* Groß und im Fokus; main.ts verkleinert stufenweise („eng“, „kompakt“), nur wenn der Platz nicht reicht. */
+header { gap: 8px 22px; padding: 8px 14px; }
+header .gruppe { gap: 8px; flex-wrap: nowrap; }
+header button { padding: 8px 14px; min-height: 42px; font-size: 15px; display: inline-flex; align-items: center; justify-content: center; gap: 7px; border-radius: 8px; }
+header .sym { font-size: 1.2em; line-height: 1; }
+header .steuerung button { min-height: 48px; padding: 10px 18px; font-size: 16px; font-weight: 700; border-width: 2px;
+  box-shadow: 0 3px 8px rgba(30, 110, 50, 0.3); }
+header .steuerung #ausfuehren { padding-inline: 22px; }
+header.eng { gap: 6px 12px; padding: 6px 10px; }
+header.eng .gruppe { gap: 5px; }
+header.eng button { padding: 6px 10px; min-height: 38px; font-size: 14px; gap: 5px; }
+header.eng .steuerung button { min-height: 42px; padding: 7px 12px; font-size: 15px; }
+header.eng .steuerung #ausfuehren { padding-inline: 14px; }
+.einstellungen .einstellungen-liste .sym { display: none; }
+/* Passt die Leiste nicht in eine Zeile, setzt main.ts „kompakt“: dann nur Symbole (Text als Tooltip) */
+header.kompakt button:not(.immer-text) .btn-text { display: none; }
+header.kompakt button { min-width: 46px; }
+header.kompakt.eng button { min-width: 40px; }
+header.neben-kompakt .gruppe:not(.steuerung) button:not(.immer-text) .btn-text { display: none; }
+header.neben-kompakt .gruppe:not(.steuerung) button { min-width: 42px; }
+.tempo { display: inline-flex; align-items: center; gap: 4px; }
+.tempo input[type="range"] { width: 90px; }
+button {
+  font: inherit;
+  padding: 6px 12px;
+  border: 1px solid var(--knopf-rand);
+  border-radius: 4px;
+  background: var(--knopf);
+  color: #fff;
+  cursor: pointer;
+}
+button:hover, button:active { background: var(--knopf-aktiv); }
+/* Nach einem Unfall zählt „Zum Anfang“ bis zum automatischen Zurücksetzen herunter */
+.steuerung #anfang.countdown { background: var(--aktion); border-color: var(--aktion-rand); animation: rueckgaengig-puls 1s ease-in-out infinite; }
+.steuerung .bleiben { background: #6b7280; border-color: #4b5563; }
+.steuerung .bleiben[hidden] { display: none; }
+.steuerung #anfang.nachfragen { background: #d9534f; border-color: #b52b27; animation: rueckgaengig-puls 0.8s ease-in-out infinite; }
+#welt .auftauchen { animation: auftauchen 700ms ease-out; }
+@keyframes auftauchen { from { opacity: 0; filter: blur(2px); } }
+.steuerung #ausfuehren.pausieren { background: #e0a800; border-color: #b38600; color: #232c40; }
+#tempo-wert { display: inline-block; min-width: 1.6em; text-align: center; font-weight: 700; padding: 1px 6px; border-radius: 10px; background: #eaf2fb; color: #1f4f80; }
+[data-thema="dunkel"] #tempo-wert { background: #24344f; color: #bcd6ff; }
+/* „Neue Welt“ bietet 5 Sekunden lang Rückgängig an */
+#neu.rueckgaengig { background: var(--aktion); border-color: var(--aktion-rand); animation: rueckgaengig-puls 1s ease-in-out infinite; }
+#neu.rueckgaengig:hover { background: #ec971f; }
+@keyframes rueckgaengig-puls { 50% { box-shadow: 0 0 0 4px rgba(240, 173, 78, 0.35); } }
+/* Steuerung des Programms in Grün, Laden und Sichern im Blau des Originals */
+.steuerung button { background: var(--steuern); border-color: var(--steuern-rand); }
+.steuerung button:hover, .steuerung button:active { background: var(--steuern-aktiv); }
+input[type="range"] { accent-color: var(--regler); }
+main { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) auto; min-height: 0; }
+/* Ausgeblendet: nur Umschalter, Vorrat und Konsole bleiben stehen, so schmal wie der Umschalter */
+body.ohne-spielfeld #weltbereich > :not(.spielfeldleiste, #konsole) { display: none; }
+body.ohne-spielfeld #weltbereich { width: max-content; max-width: 272px; } /* 20 % schmaler als zuvor (340 px) */
+/* Bau-Ansicht („Spielfeld groß“): Dock oben, Steuerung links, Feld mittig, Ausgabe rechts */
+:root { --bau-grund: #eef1f5; --bau-flaeche: #fff; --bau-rand: #d3d9e3; --bau-wahl: #e3ecfb; --bau-akzent: #2f6fd6; }
+[data-thema="dunkel"] { --bau-grund: #1a2131; --bau-flaeche: #252e44; --bau-rand: #3a4560; --bau-wahl: #34405c; --bau-akzent: #8fb6ff; }
+body.max-spielfeld > header, body.max-spielfeld > main { display: none !important; }
+#bau { position: fixed; inset: 0; z-index: 30; /* Steuerkreuz (z 35) liegt darüber */ background: var(--bau-stich-hell, var(--bau-grund)); transition: background-color 0.3s; display: grid; gap: 14px 18px;
+  grid-template-columns: auto 1fr auto; grid-template-rows: auto 1fr; grid-template-areas: "dock dock rechts" "steuer feld ausgabe";
+  padding: max(12px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(14px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
+[data-thema="dunkel"] #bau { background: var(--bau-stich-dunkel, var(--bau-grund)); }
+.bau-dock { grid-area: dock; justify-self: center; display: flex; align-items: center; gap: 8px; padding: 6px 10px; background: var(--bau-flaeche);
+  border: 1px solid var(--bau-rand); border-radius: 18px; box-shadow: 0 6px 20px rgba(20, 40, 80, 0.12); max-width: 100%; overflow-x: auto; }
+#bau .werkzeuge { display: flex; gap: 6px; margin: 0; padding: 0; border: 0; background: none; flex-wrap: nowrap; }
+#bau .werkzeuge label { width: 50px !important; height: 50px !important; min-width: 0; padding: 2px !important; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 1px; border-radius: 12px; border: 2px solid transparent; background: transparent; font-size: 22px; }
+#bau .werkzeuge label .btn-text { display: block !important; font-size: 10px; line-height: 1.1; color: var(--text); white-space: nowrap; }
+#bau .werkzeuge label:has(input:checked) { background: var(--bau-wahl); border-color: var(--bau-akzent); }
+#bau .werkzeuge label:has(input:checked) .btn-text { color: var(--bau-akzent); font-weight: 700; }
+#bau .werkzeug-name, #bau .sperre { display: none !important; }
+.bau-trenner { width: 1px; align-self: stretch; margin: 6px 2px; background: var(--bau-rand); }
+#bau .vorrat-box { display: inline-flex; align-items: center; gap: 4px; font-size: 0; }
+#bau .vorrat-box > * { font-size: 16px; }
+#bau .vorrat-box .pfeil { min-width: 34px; min-height: 34px; border-radius: 10px; font-size: 20px; padding: 0; }
+.bau-rueckgaengig { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 64px; height: 50px; padding: 2px; border-radius: 12px;
+  background: transparent; color: var(--text); border: 2px solid transparent; font-size: 10px; }
+.bau-rueckgaengig span:first-child { font-size: 22px; line-height: 1; }
+.bau-rueckgaengig:hover { background: var(--bau-wahl); transform: none !important; box-shadow: none !important; }
+.bau-oben-rechts { grid-area: rechts; display: flex; align-items: center; gap: 10px; justify-self: end; }
+#bau .stoppuhr { border-radius: 999px; padding: 8px 14px; min-height: 44px; }
+.bau-verlassen { width: 44px; height: 44px; border-radius: 50%; padding: 0; font-size: 18px; background: var(--bau-flaeche); color: var(--text); border: 1px solid var(--bau-rand); }
+.bau-steuer { grid-area: steuer; align-self: center; }
+#bau .leiste { flex-direction: column; gap: 8px; margin: 0; padding: 10px; background: var(--bau-flaeche); border: 1px solid var(--bau-rand); border-radius: 16px; max-width: none; }
+#bau .leiste .direkt-knopf { width: 64px; height: 50px; }
+.bau-feld { grid-area: feld; display: grid; place-items: center; min-width: 0; min-height: 0; }
+#bau .welt-huelle { width: var(--spielfeld); max-width: 100%; }
+#bau #welt { border-radius: 14px; box-shadow: 0 10px 30px rgba(20, 40, 80, 0.18); }
+.bau-ausgabe { grid-area: ausgabe; width: 182px; display: flex; flex-direction: column; min-height: 0; background: var(--bau-flaeche); border: 1px solid var(--bau-rand); border-radius: 16px; padding: 10px; }
+/* iPad: Ausgabe halb so hoch, darunter hat das Steuerkreuz Platz */
+/* Großes Spielfeld: die Seite dahinter lässt sich nicht verschieben */
+body.max-spielfeld, html:has(body.max-spielfeld) { overflow: hidden; overscroll-behavior: none; }
+#bau { overscroll-behavior: none; touch-action: none; }
+#bau #konsole { touch-action: pan-y; overscroll-behavior: contain; }
+#bau .bau-dock { touch-action: pan-x; }
+@media (pointer: coarse) {
+  /* Ausgabe nutzt den freien Platz bis zum rechten Rand */
+  #bau { grid-template-columns: auto auto minmax(182px, 1fr); padding-right: max(8px, env(safe-area-inset-right, 0px)); }
+  #bau .bau-ausgabe { width: auto; min-width: 182px; }
+  #bau .bau-ausgabe { align-self: start; height: calc((100dvh - 120px) / 2) !important; max-height: calc((100dvh - 120px) / 2) !important; overflow: hidden; box-sizing: border-box; }
+  #bau .bau-ausgabe #konsole { flex: 1 1 0; height: auto !important; max-height: none !important; min-height: 0 !important; position: static !important; }
+}
+.bau-ausgabe h2 { margin: 0 0 6px; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.7; }
+/* neueste Meldung unten, die Liste scrollt */
+#bau #konsole { flex: 1; height: auto; max-height: none; min-height: 0; margin: 0; resize: none; display: flex; flex-direction: column-reverse; justify-content: flex-start; overflow-y: auto; gap: 6px; }
+#bau #konsole li { opacity: 1 !important; position: relative; padding: 2px 0 2px 14px; border: 0; background: none; color: var(--text); font-weight: 400; font-size: 12.5px; animation: none; }
+#bau #konsole li::before { content: ""; position: absolute; left: 0; top: 0.55em; width: 7px; height: 7px; border-radius: 50%; background: #9aa3b5; }
+#bau #konsole li.erfolg::before { background: #2e9e4f; }
+#bau #konsole li.fehler::before { background: #d0533f; }
+@media (max-width: 760px) {
+  #bau { grid-template-columns: 1fr; grid-template-rows: auto auto auto auto; grid-template-areas: "rechts" "dock" "feld" "steuer" "ausgabe"; overflow-y: auto; }
+  #bau .leiste { flex-direction: row; flex-wrap: wrap; justify-content: center; }
+  .bau-ausgabe { width: auto; max-height: 30vh; }
+}
+/* „max“: nur Spielfeld und Steuerung */
+body.max-spielfeld #programmbereich { display: none; }
+body.max-spielfeld main { grid-template-columns: 1fr; }
+body.max-spielfeld #weltbereich { width: auto; max-width: none; display: flex; flex-direction: column; align-items: center; }
+body.max-spielfeld #weltbereich > * { width: min(100%, var(--spielfeld)); }
+body.max-spielfeld #weltbereich > .spielfeldleiste, body.max-spielfeld .werkzeuge { width: min(100%, max(var(--spielfeld), 520px)); }
+.stoppuhr { display: inline-flex; align-items: center; gap: 6px; background: #e0a800; border-color: #b38600; color: #232c40; font-weight: 700; }
+.stoppuhr[hidden] { display: none; }
+.stoppuhr svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.stoppuhr.laeuft { background: #d9534f; border-color: #b52b27; color: #fff; }
+/* Countdown und laufende Zeit über dem Spielfeld */
+.zeit-anzeige { position: absolute; z-index: 15; pointer-events: none; }
+.zeit-countdown { inset: 0; display: grid; place-items: center; font: 800 clamp(64px, 18vw, 160px) "Atkinson Hyperlegible", system-ui, sans-serif; color: #fff;
+  text-shadow: 0 4px 24px rgba(0, 0, 0, 0.45); background: rgba(20, 30, 45, 0.25); border-radius: 12px; }
+.zeit-countdown span { animation: countdown 0.9s ease-out both; }
+@keyframes countdown { from { transform: scale(1.6); opacity: 0; } 30% { transform: scale(1); opacity: 1; } to { transform: scale(0.85); opacity: 0.9; } }
+.zeit-uhr { top: 10px; right: 10px; padding: 4px 12px; border-radius: 999px; background: rgba(20, 30, 45, 0.82); color: #fff; font: 700 20px ui-monospace, Consolas, monospace; font-variant-numeric: tabular-nums; }
+.umschalter { flex-wrap: nowrap; white-space: nowrap; }
+/* Umschalter normal / klein / ausblenden als Segmente */
+.umschalter { display: inline-flex; align-items: center; gap: 0; }
+.umschalter > span { margin-right: 8px; font-weight: 600; }
+.umschalter label { position: relative; padding: 4px 12px; border: 1px solid var(--knopf-rand); background: #fff; color: var(--knopf); cursor: pointer; }
+.umschalter label + label { border-left-width: 0; }
+.umschalter label:nth-of-type(1) { border-radius: 6px 0 0 6px; }
+.umschalter label:last-of-type { border-radius: 0 6px 6px 0; }
+.umschalter input { position: absolute; opacity: 0; pointer-events: none; }
+.umschalter label:has(input:checked) { background: var(--knopf); color: #fff; }
+.umschalter label:has(input:focus-visible) { outline: 2px solid var(--knopf); outline-offset: 2px; }
+/* Größe des Spielfelds als Fenster-Symbole (ohne Text, Name im Hinweis) */
+:root { --fs-rand: #c9d0dc; --fs-flaeche: #fff; --fs-wahl: #2f6fd6; --fs-symbol: #2a3140; --fs-symbol-wahl: #fff; }
+[data-thema="dunkel"] { --fs-rand: #46526e; --fs-flaeche: #252e44; --fs-wahl: #5d8fe6; --fs-symbol: #e6eaf2; --fs-symbol-wahl: #0f1626; }
+.umschalter.fenster label { width: 32px; height: 26px; padding: 0; display: grid; place-items: center; background: var(--fs-flaeche); border: 1px solid var(--fs-rand); color: var(--fs-symbol); }
+.umschalter.fenster label + label { border-left: 1px solid var(--fs-rand); margin-left: -1px; }
+.umschalter.fenster label:first-of-type { border-radius: 7px 0 0 7px; }
+.umschalter.fenster label:last-of-type { border-radius: 0 7px 7px 0; }
+.umschalter.fenster label:has(input:checked) { background: var(--fs-wahl); border-color: var(--fs-wahl); color: var(--fs-symbol-wahl); z-index: 1; }
+.umschalter.fenster svg { width: 20px; height: 20px; }
+.umschalter.fenster .fs-rahmen { fill: none; stroke: currentColor; stroke-width: 1.5; }
+.umschalter.fenster .fs-voll, .umschalter.fenster .fs-fuell { fill: currentColor; }
+.umschalter.fenster .fs-winkel { fill: none; stroke: var(--fs-flaeche); stroke-width: 1.5; stroke-linecap: round; }
+.umschalter.fenster label:has(input:checked) .fs-winkel { stroke: var(--fs-wahl); }
+.umschalter.fenster .fs-strich { stroke: currentColor; stroke-width: 1.5; stroke-dasharray: 1.6 1.6; }
+.umschalter.fenster .fs-pfeil { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+@media (pointer: coarse) { .umschalter.fenster label { width: 44px; height: 40px; min-height: 0; } .umschalter.fenster svg { width: 26px; height: 26px; } }
+.spielfeldleiste { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; margin-bottom: 3px; }
+#immer-label { display: flex; align-items: center; gap: 4px; padding: 6px 6px 8px; font-size: 12px; line-height: 1.2; border-bottom: 1px solid #c4c4c4; margin-bottom: 4px; cursor: pointer; }
+#programmbereich { display: flex; flex-direction: column; min-height: 300px; }
+#programm { flex: 1; min-height: 0; }
+.kurzschrift { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; padding: 8px; border-top: 1px solid #d6dce6; background: #f7f9fc; }
+.kurzschrift label { font-weight: 600; }
+/* Ein- und ausklappbar über eine Lasche am unteren Rand des Programmbereichs (Standard: eingeklappt) */
+.kurzschrift { position: relative; }
+.kurzschrift.zu { padding: 0; gap: 0; }
+.kurzschrift.zu > :not(.kurz-lasche) { display: none !important; }
+.kurz-lasche { position: absolute; left: var(--lasche-links, 8px); top: -28px; z-index: 40; width: 128px; height: 28px; padding: 0 9px; display: flex; align-items: center; gap: 6px; font-size: 13px !important;
+  border: 1px solid #d9dee6; border-bottom: 0; border-radius: 5px 5px 0 0; background: #f3f5f8; color: #2a3140; font: 700 11px "Atkinson Hyperlegible", system-ui, sans-serif; }
+.kurz-lasche:hover, .kurz-lasche:active { background: #e8edf4; }
+/* keine Knopf-Effekte (Schatten, Heben, Fokusring, Tipp-Hervorhebung) an der Lasche */
+.kurz-lasche, .kurz-lasche:hover, .kurz-lasche:active, .kurz-lasche:focus { transform: none !important; box-shadow: none !important; outline: none; -webkit-tap-highlight-color: transparent; -webkit-appearance: none; appearance: none; }
+.kurz-lasche:focus-visible { outline: 2px solid var(--knopf); outline-offset: 1px; }
+.kurzschrift:not(.zu) .kurz-lasche { background: #f7f9fc; border-color: #d6dce6; }
+.kurz-lasche svg { width: 18px; height: 15px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; opacity: 0.7; }
+.kurz-lasche .kurz-pfeil { margin-left: auto; font-size: 10px; }
+[data-thema="dunkel"] .kurz-lasche { background: #252e44; border-color: #3a4560; color: #e6eaf2; }
+[data-thema="dunkel"] .kurzschrift:not(.zu) .kurz-lasche { background: #2c3750; border-color: #3d4a66; }
+@media (pointer: coarse) { .kurz-lasche { height: 36px; top: -36px; width: 150px; font-size: 15px !important; } }
+/* Das Eingabefeld liegt durchsichtig über einem Spiegel, der den gerade ausgeführten Befehl hervorhebt */
+.kurz-feld { position: relative; flex: 1; min-width: 200px; background: #fff; border-radius: 6px; }
+/* Eingabe und Spiegel haben exakt dieselben Maße; der Spiegel zeigt den Text (Markierung fett, bei Monospace
+   gleich breit), die Eingabe darüber ist durchsichtig und zeigt nur den Cursor. */
+#kurz, #kurz-spiegel { box-sizing: border-box; height: var(--kurz-hoehe, 34px);
+  font: 15px ui-monospace, Consolas, monospace; font-size: var(--kurz-schrift, 15px); line-height: calc(var(--kurz-hoehe, 34px) - 2px); padding: 0 8px; border: 1px solid #b8c0cc; border-radius: 6px; letter-spacing: normal; margin: 0; }
+#kurz { position: relative; width: 100%; background: transparent; color: transparent; caret-color: var(--text); }
+#kurz::placeholder { color: #8a93a3; }
+#kurz::selection { background: rgba(31, 95, 214, 0.25); color: transparent; }
+#kurz-spiegel { position: absolute; inset: 0; white-space: pre; overflow: hidden; color: var(--text); border-color: transparent; pointer-events: none; }
+#kurz-spiegel mark { color: inherit; font-weight: 700; background: #ffe680; border-radius: 3px; box-shadow: 0 0 0 2px #ffe680; }
+#kurz-spiegel mark.warnung { background: #ffb3ab; box-shadow: 0 0 0 2px #d62828; }
+#kurz:focus { outline: 2px solid var(--knopf); outline-offset: 0; }
+#kurz-fehler { flex-basis: 100%; margin: 0; color: var(--fehler); font-weight: 600; }
+#kurz-fehler:empty { display: none; }
+/* Kategorie-Trenner: farbiges Etikett mit dem Namen, daneben eine dünne Linie in derselben Farbe */
+.nikiKategorie .blocklyFlyoutLabelText { fill: var(--trenner-hell) !important; font-weight: 700; letter-spacing: 1.1px; dominant-baseline: auto; font-family: "Atkinson Hyperlegible", system-ui, sans-serif; }
+[data-thema="dunkel"] .nikiKategorie .blocklyFlyoutLabelText { fill: var(--trenner-dunkel) !important; }
+.nikiTrennlinie { stroke-width: 1.6; stroke-linecap: round; opacity: 0.5; }
+#weltbereich { padding: 12px 16px; overflow-y: auto; overflow-x: hidden; }
+/* Werkzeuge: eine Zeile Symbol-Knöpfe (Name als Tooltip), daneben der Name des gewählten Werkzeugs */
+.werkzeuge { display: flex; flex-wrap: nowrap; align-items: center; gap: 4px; margin-bottom: 8px; }
+.werkzeuge label { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-width: 40px; height: 36px; padding: 0 8px; border: 1px solid var(--knopf-rand); border-radius: 8px; background: #fff; cursor: pointer; font-size: 18px; }
+.werkzeuge label input { position: absolute; opacity: 0; pointer-events: none; }
+.werkzeuge label:has(input:checked) { background: var(--knopf); box-shadow: inset 0 0 0 2px #fff; }
+.werkzeuge label:has(input:focus-visible) { outline: 2px solid var(--knopf); outline-offset: 2px; }
+.werkzeuge .btn-text { font-size: 13px; white-space: nowrap; }
+.werkzeuge label:has(input:checked) .btn-text { color: #fff; font-weight: 600; }
+.werkzeug-name { display: none; margin-left: 6px; font-weight: 600; white-space: nowrap; }
+.werkzeuge.kompakt .btn-text { display: none; }
+.werkzeuge.kompakt label { width: 40px; padding: 0; }
+.werkzeuge.kompakt .werkzeug-name { display: inline; }
+.werkzeuge.ohne-leer .werkzeug-name.leer { display: none !important; }
+[data-thema="dunkel"] .werkzeuge label { background: #2c3750; border-color: #56658a; }
+[data-thema="dunkel"] .werkzeuge label:has(input:checked) { background: var(--knopf); }
+.werkzeuge input[type="number"] { width: 4em; }
+#weltbereich { width: calc(var(--spielfeld, 524px) + 32px); max-width: 60vw; }
+#welt { width: 100%; aspect-ratio: 1; display: block; touch-action: manipulation; }
+#welt.mauer-zug { touch-action: none; }
+#welt .boden { fill: var(--feld); }
+#welt .gitter line { stroke: var(--gitter); stroke-width: 1.3; }
+#welt .rahmen { fill: none; stroke: var(--rand); stroke-width: 8; }
+#welt .rahmen-innen { fill: none; stroke: #b33a3a; stroke-width: 1; opacity: 0.6; }
+#welt .anzahl { fill: #fff; font-size: 14px; font-weight: 700; text-anchor: middle; }
+#welt .niki { pointer-events: none; transition-property: transform; transition-timing-function: ease-in-out; }
+/* Steht die Figur auf Zahnrädern, wird sie durchsichtig; Umriss, Visier, Augen und Pfeil bleiben voll deckend. */
+#welt .niki-koerper { transition: opacity 150ms ease-out; }
+#welt .niki.auf-zahnrad .niki-koerper { opacity: 0.45; }
+#welt .zahl-obenauf { pointer-events: none; }
+/* Steht die Figur auf Zahnrädern, blendet sie langsam aus und wieder ein (Scheinwerfer ausgenommen). */
+#welt .niki.blinkt .niki-blinken { animation: zahnrad-blinken 3.6s ease-in-out infinite; }
+/* Wechsel zwischen voll sichtbar und halb durchsichtig: Figur und Zahnrad sind immer beide zu erkennen. */
+@keyframes zahnrad-blinken { 0%, 38% { opacity: 1; } 50%, 88% { opacity: 0.45; } 100% { opacity: 1; } }
+#welt .niki-atmen { animation: atmen 1.6s ease-in-out infinite; }
+@keyframes atmen { 50% { transform: scale(1.035); } }
+#welt .niki-lachen { opacity: 0; }
+#welt .niki-schlaf { opacity: 0; }
+/* Demoliert nach dem Anprall: Dellen und Kratzer, leicht schief, Rauch steigt auf */
+#welt .niki-schaden { opacity: 0; transition: opacity 0.3s; }
+#welt .niki-figur.demoliert .niki-schaden { opacity: 1; }
+#welt .niki-figur.demoliert .niki-atmen { transform: rotate(-6deg); animation: wackelig 0.9s ease-in-out infinite; }
+@keyframes wackelig { 50% { transform: rotate(4deg) scale(0.97); } }
+#welt .rauchwolke { fill: #8a909a; opacity: 0; animation: rauch 1.6s ease-out infinite; }
+@keyframes rauch {
+  0% { opacity: 0.6; transform: translate(0, 0) scale(0.5); }
+  100% { opacity: 0; transform: translate(6px, -22px) scale(1.6); }
+}
+/* Die Stecknadel des Ziels wackelt alle paar Sekunden kurz */
+#welt .nadel-wackeln { transform-box: fill-box; transform-origin: 50% 100%; animation: nadel-wackeln 2.4s ease-in-out infinite; }
+@keyframes nadel-wackeln {
+  0%, 60%, 100% { transform: rotate(0deg); }
+  68% { transform: rotate(-10deg); }
+  76% { transform: rotate(8deg); }
+  84% { transform: rotate(-5deg); }
+  92% { transform: rotate(2deg); }
+}
+#welt .riss { animation: riss-auf 250ms ease-out; }
+@keyframes riss-auf { from { opacity: 0; } }
+/* Schlafen: Augen zu, ruhiges Atmen, aufsteigende „z“ */
+#welt .niki-figur.schlaeft .niki-schlaf { opacity: 1; }
+#welt .niki-figur.schlaeft .niki-augen { opacity: 0; animation: none; }
+#welt .niki-figur.schlaeft .niki-atmen { animation-duration: 3.2s; }
+#welt .zzz { fill: #5a6578; font: 700 13px sans-serif; opacity: 0; animation: zzz 2.4s ease-out infinite; }
+@keyframes zzz {
+  0% { opacity: 0; transform: translate(0, 0) scale(0.6); }
+  20% { opacity: 0.9; }
+  100% { opacity: 0; transform: translate(12px, -26px) scale(1.3); }
+}
+#welt .niki-figur:is(.freuen, .winken) .niki-lachen { opacity: 1; }
+#welt .niki-figur:is(.freuen, .winken) .niki-augen { opacity: 0; }
+#welt .niki-figur.winken { animation: winken 1200ms ease-in-out; }
+@keyframes winken {
+  0%, 100% { transform: none; }
+  15%, 45%, 75% { transform: rotate(-14deg) scale(1.1); }
+  30%, 60%, 90% { transform: rotate(14deg) scale(1.1); }
+}
+#welt .niki-augen { transform-box: fill-box; transform-origin: center; animation: blinzeln 4s infinite var(--blinzel-versatz, 0s); }
+@keyframes blinzeln {
+  0%, 92%, 100% { transform: scaleX(1); }
+  95% { transform: scaleX(0.15); }
+}
+.vorrat-box { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+/* Münze auf dem Flug zwischen Spielfeld und „Nikis Vorrat“ */
+.flug-muenze { position: fixed; left: 0; top: 0; z-index: 100; pointer-events: none; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #5b97ff, #1d58c9); border: 1.5px solid #173f86; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3); }
+[data-thema="dunkel"] .flug-muenze { background: radial-gradient(circle at 35% 30%, #8fbcff, #2f6ff0); border-color: #a9ccff; box-shadow: 0 0 10px rgba(90, 160, 255, 0.7); }
+.vorrat-box .pfeil { min-width: 32px; padding: 2px 6px; font-size: 12px; line-height: 1.4; touch-action: manipulation;
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+#vorrat-anzeige { display: inline-grid; place-items: center; min-width: 28px; height: 28px; padding: 0 6px; border-radius: 14px; color: #fff; font-weight: 700;
+  background: radial-gradient(circle at 35% 30%, #5b97ff, #1d58c9); border: 1.5px solid #173f86; }
+#vorrat-anzeige.geaendert { animation: vorrat-huepfen 400ms ease-out; }
+@keyframes vorrat-huepfen { 40% { transform: scale(1.35); } }
+#konsole li.tipp { border-left-color: #7fb0ff; font-style: italic; }
+#konsole li.begruessung { border-left-color: #f0ad4e; background: #fff6e5; color: #7a4b00; font-weight: 600; }
+#konsole li.statistik { border-left-color: #337ab7; background: #eaf2fb; color: #1f4f80; font-weight: 600; }
+/* Eigener Tooltip */
+.tooltipp { position: fixed; z-index: 200; max-width: 230px; padding: 8px 10px; border-radius: 7px; background: var(--tipp-flaeche); color: var(--tipp-name); font-size: 12px; line-height: 1.35;
+  pointer-events: none; opacity: 0; transform: translateY(-3px); transition: opacity 0.12s, transform 0.12s; text-align: left; left: 0; top: 0; }
+.tooltipp::before { content: ""; position: absolute; top: -5px; left: var(--tipp-pfeil, 50%); margin-left: -5px; border: 5px solid transparent; border-top: 0; border-bottom-color: var(--tipp-flaeche); }
+.tooltipp strong { display: block; font-size: 11px; }
+.tooltipp span { display: block; font-size: 10.5px; color: var(--tipp-satz); }
+.tooltipp.sichtbar { opacity: 1; transform: none; }
+:root { --tipp-flaeche: #1f2738; --tipp-name: #fff; --tipp-satz: #b8c2d6; }
+[data-thema="dunkel"] { --tipp-flaeche: #e6eaf2; --tipp-name: #11182a; --tipp-satz: #4a5674; }
+.werkzeug-name.leer { opacity: 0.55; font-style: italic; }
+/* Direkte Steuerung: Leiste unter dem Spielfeld (Rechner) und Steuerkreuz auf dem Spielfeld (iPad) */
+:root { --direkt: #f2a33a; --direkt-kante: #c27715; --direkt-text: #4a2a05; }
+[data-thema="dunkel"] { --direkt: #e8952e; --direkt-kante: #a8620f; --direkt-text: #2e1903; }
+.welt-huelle { position: relative; }
+.direkt[hidden] { display: none !important; }
+.direkt-knopf { background: var(--direkt); border: none; border-radius: 8px; color: #fff; box-shadow: 0 2px 0 var(--direkt-kante);
+  display: inline-flex; flex-direction: column; align-items: center; justify-content: center; padding: 0; margin-bottom: 2px; }
+.direkt-knopf:hover, .direkt-knopf:active { background: var(--direkt); filter: brightness(1.08); }
+.direkt-knopf:active, .direkt-knopf.gedrueckt { transform: translateY(2px); box-shadow: none; }
+.direkt-knopf:disabled { opacity: 0.45; cursor: not-allowed; filter: grayscale(0.4); transform: none; box-shadow: 0 2px 0 var(--direkt-kante); }
+.direkt-knopf svg { width: 24px; height: 24px; display: block; }
+.direkt-knopf .rad-nabe { fill: var(--direkt); }
+.leiste { display: flex; justify-content: center; gap: 6px; margin: 10px auto 4px; max-width: var(--spielfeld, 524px); }
+.leiste .direkt-knopf { width: 58px; height: 52px; gap: 1px; }
+.leiste .direkt-knopf span { font-size: 11px; font-weight: 700; color: var(--direkt-text); line-height: 1.1; white-space: nowrap; }
+.kreuz { position: fixed; right: calc(24px + env(safe-area-inset-right, 0px)); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 35; display: grid; grid-template-columns: repeat(3, 48px); grid-template-rows: repeat(3, 48px);
+  gap: 4px; padding: 12px 8px 8px; background: rgba(255, 255, 255, 0.88); border: 1px solid #c9cfda; border-radius: 14px;
+  box-shadow: 0 4px 14px rgba(20, 40, 80, 0.18); touch-action: none; }
+[data-thema="dunkel"] .kreuz { background: rgba(37, 46, 68, 0.9); border-color: #4a5674; }
+.kreuz .direkt-knopf { width: 48px; height: 48px; }
+.kreuz .d-vorwaerts { grid-area: 1 / 2; }
+.kreuz .d-drehelinks { grid-area: 2 / 1; }
+.kreuz .d-dreherechts { grid-area: 2 / 3; }
+.kreuz .d-nimmauf, .kreuz .d-legeab { border-radius: 24px; width: 74px; }
+.kreuz .d-nimmauf { grid-area: 3 / 1 / 4 / 3; justify-self: start; }
+.kreuz .d-legeab { grid-area: 3 / 2 / 4 / 4; justify-self: end; }
+.kreuz .griff { position: absolute; top: -10px; right: -10px; width: 40px; height: 40px; border-radius: 50%; cursor: grab; touch-action: none; background-color: var(--hintergrund, #fff) !important; border: 1px solid #c9d1de; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+  background: linear-gradient(#8a93a6, #8a93a6) center 13px / 14px 2px no-repeat, linear-gradient(#8a93a6, #8a93a6) center 18px / 14px 2px no-repeat, linear-gradient(#8a93a6, #8a93a6) center 23px / 14px 2px no-repeat; }
+.kreuz .griff:active { cursor: grabbing; }
+/* Levelwahl: Filter und empfohlene Bausteine in den Farben der Blockly-Kategorien */
+.levelfilter { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 10px 16px 0; }
+.levelfilter-label { font-weight: 600; font-size: 14px; margin-right: 2px; }
+.baustein-schild { display: inline-block; padding: 2px 10px; border-radius: 12px; color: #fff; font-size: 12.5px; font-weight: 700; line-height: 1.4; white-space: nowrap; }
+.baustein-schild.anweisungen { background: #f0ad4e; color: #4a2a05; }
+.baustein-schild.abfragen, .baustein-schild.verzweigungen { background: #5b80a5; }
+.baustein-schild.schleifen { background: #5ba55b; }
+.baustein-schild.eigene { background: #995ba5; }
+.baustein-schild.filter { border: 2px solid transparent; padding: 4px 12px; font-size: 13.5px; opacity: 0.55; }
+.baustein-schild.filter[aria-pressed="true"] { opacity: 1; border-color: #1d2733; box-shadow: 0 2px 6px rgba(20, 40, 80, 0.3); }
+.baustein-schild.filter[aria-pressed="true"]::before { content: "✓ "; }
+[data-thema="dunkel"] .baustein-schild.filter[aria-pressed="true"] { border-color: #fff; }
+.reiter button.ohne-treffer { opacity: 0.5; }
+.levelleer { grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; gap: 12px; padding: 30px 12px; color: #c2410c; font-size: 19px; font-weight: 700; text-align: left; }
+.levelleer-sym { flex: none; color: #ea7a12; }
+[data-thema="dunkel"] .levelleer { color: #ffa25a; }
+.levelbild { position: relative; }
+.karte-bausteine { position: absolute; left: 4px; right: 4px; bottom: 4px; display: flex; flex-wrap: wrap; justify-content: center; gap: 3px;
+  opacity: 0; transform: translateY(4px); transition: opacity 0.15s, transform 0.15s; pointer-events: none; }
+.karte-bausteine .baustein-schild { font-size: 11px; padding: 1px 7px; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3); }
+.levelkarte:hover .karte-bausteine, .levelkarte:focus-visible .karte-bausteine { opacity: 1; transform: none; }
+@media (pointer: coarse) {
+  .karte-bausteine { position: static; opacity: 1; transform: none; margin-top: 4px; }
+  .karte-bausteine .baustein-schild { font-size: 10px; padding: 0 6px; box-shadow: none; }
+  .baustein-schild.filter { min-height: 44px; }
+}
+/* Benutzer-Knopf mit Avatar */
+.konto-knopf { background: #eef2f6; color: var(--text); border-color: #c9cfda; padding-left: 6px !important; }
+.konto-knopf:hover, .konto-knopf:active { background: #e1e8f1; }
+[data-thema="dunkel"] .konto-knopf { background: #3a4764; border-color: #4a5674; }
+.avatar { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; flex: none;
+  background: #dfe5ee; color: #6b7487; border: 2px solid var(--avatar-linie, #9aa3b5); }
+.avatar svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.avatar.angemeldet { background: linear-gradient(135deg, var(--avatar-hell), var(--avatar-dunkel)); color: #fff; font-weight: 700; font-size: 16px; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35); }
+[data-thema="dunkel"] .avatar:not(.angemeldet) { background: #2c3750; color: #b8c2d6; }
+header.kompakt .konto-knopf { min-width: 46px; }
+.konto .einstellungen-liste { min-width: 230px; }
+/* Benutzer, Statistik, Meine Level */
+.konto-zeilen { display: flex; flex-direction: column; gap: 2px; }
+.konto-zeilen:empty { display: none; }
+.einstellungen-liste .konto-name strong { font-family: ui-monospace, monospace; letter-spacing: 0.05em; }
+.einstellungen-liste .gefahr span:first-child { color: #c0392b; }
+#konto { width: min(460px, calc(100vw - 32px)); max-height: calc(100vh - 48px); padding: 0; border: 0; border-radius: 16px; box-shadow: 0 20px 60px rgba(20, 40, 80, 0.3); overflow: hidden; }
+#konto[open] { display: flex; flex-direction: column; animation: dialog-auf 200ms ease-out; }
+#konto::backdrop { background: rgba(20, 30, 45, 0.45); }
+[data-thema="dunkel"] #konto { background: #2c3750; color: var(--text); }
+.konto-inhalt { padding: 10px 20px 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; line-height: 1.45; }
+.konto-inhalt p { margin: 0; }
+.konto-form { display: flex; flex-direction: column; gap: 10px; }
+.konto-form label { display: flex; flex-direction: column; gap: 4px; font-weight: 600; }
+.konto-eingabe { font: inherit; font-size: 18px; padding: 10px 12px; border: 1px solid #b9c3d3; border-radius: 10px; min-height: 48px; }
+[data-thema="dunkel"] .konto-eingabe { background: #232c40; color: var(--text); border-color: #4a5674; }
+.konto-haupt, .konto-zweit { min-height: 48px; font-size: 16px; border-radius: 10px; }
+.konto-zweit { background: #eef2f6; color: var(--text); border-color: #c9cfda; }
+[data-thema="dunkel"] .konto-zweit { background: #3a4764; border-color: #4a5674; }
+.konto-haupt.gefahr { background: #c0392b; border-color: #962d22; }
+.konto-link { background: transparent; border: 0; color: var(--knopf); padding: 4px 0; text-align: left; text-decoration: underline; }
+[data-thema="dunkel"] .konto-link { color: #8fb6ff; }
+.konto-meldung { color: var(--fehler); font-weight: 600; min-height: 1.2em; }
+.konto-meldung:empty { display: none; }
+.konto-klein { font-size: 14px; opacity: 0.8; }
+.konto-gross { font: 700 34px ui-monospace, monospace; letter-spacing: 0.08em; text-align: center; padding: 14px; border-radius: 12px; background: #fff6dc; color: #4a2a05; user-select: all; }
+.konto-knoepfe { display: flex; flex-direction: column; gap: 8px; }
+.konto-fakt { padding: 10px 12px; border-radius: 10px; background: #fff6e5; color: #7a4b00; font-weight: 600; }
+.statistik-reihe { display: flex; justify-content: space-between; gap: 12px; padding: 8px 2px; border-bottom: 1px solid #e3e7ee; }
+.konto-inhalt hr { border: 0; border-top: 1px solid #e3e7ee; width: 100%; margin: 4px 0; }
+.meine-level { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.meine-level li { display: flex; gap: 6px; }
+.meine-level-name { flex: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; background: #eef2f6; color: var(--text); border-color: #c9cfda; min-height: 48px; }
+.meine-level-name small { opacity: 0.7; font-size: 12px; }
+.meine-level-weg { min-width: 48px; background: #fdecea; border-color: #f2c4bf; color: #c0392b; }
+.meine-level-weg.nachfragen { background: #c0392b; color: #fff; }
+.statistik-zurueck { margin-top: 6px; }
+.statistik-zurueck.nachfragen { background: #d9534f; border-color: #b52b27; color: #fff; animation: rueckgaengig-puls 0.8s ease-in-out infinite; }
+[data-thema="dunkel"] .meine-level-name { background: #3a4764; border-color: #4a5674; }
+/* Beim Wischen in den Blöcken (Touch) erscheint ein Bewegungs-Symbol unter dem Finger */
+.bewegen-hinweis { position: fixed; z-index: 30; width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%; pointer-events: none;
+  display: grid; place-items: center; background: rgba(31, 95, 214, 0.85); color: #fff; box-shadow: 0 4px 14px rgba(20, 40, 80, 0.3);
+  opacity: 0; transform: scale(0.6); transition: opacity 0.15s, transform 0.15s; }
+.bewegen-hinweis.sichtbar { opacity: 1; transform: none; }
+.bewegen-hinweis svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+/* Auswahl der Anzahl (Touch): Zahlen zum Antippen und ein Feld mit Zahlentastatur */
+.zahlwahl { position: fixed; z-index: 60; padding: 8px; border-radius: 12px; background: #fff; border: 1px solid #d6dce6; box-shadow: 0 10px 30px rgba(20, 40, 80, 0.25);
+  display: grid; grid-template-columns: repeat(4, 48px); gap: 6px; }
+.zahlwahl button { min-height: 44px; font-size: 18px; font-weight: 700; border-radius: 8px; background: #5ba55b; border-color: #3b7d3b; }
+.zahlwahl .zahl-eingabe { grid-column: 1 / -1; display: flex; gap: 6px; }
+.zahlwahl input { flex: 1; min-width: 0; min-height: 44px; font-size: 18px; text-align: center; border: 1px solid #b9c3d3; border-radius: 8px; }
+.zahlwahl .zahl-ok { background: var(--knopf); border-color: var(--knopf-rand); min-width: 56px; }
+[data-thema="dunkel"] .zahlwahl { background: #2c3750; border-color: #3d4a66; }
+[data-thema="dunkel"] .zahlwahl input { background: #232c40; color: var(--text); border-color: #4a5674; }
+/* Kategorie in der linken Spalte leuchtet auf, wenn beim Scrollen die nächste erreicht wird */
+.blocklyToolboxCategory.erreicht .blocklyToolboxCategoryIcon, .blocklyToolboxCategory.erreicht .categoryBubble { animation: kategorie-erreicht 0.55s ease-out; }
+.blocklyToolboxCategory.erreicht { animation: kategorie-zeile 0.55s ease-out; }
+@keyframes kategorie-erreicht { 0% { transform: scale(1); } 40% { transform: scale(1.45); filter: brightness(1.25) drop-shadow(0 0 6px rgba(255, 255, 255, 0.9)); } 100% { transform: scale(1); } }
+@keyframes kategorie-zeile { 0% { background-color: transparent; } 35% { background-color: rgba(255, 214, 92, 0.45); } 100% { background-color: transparent; } }
+/* Kleines Spielfeld: Werkzeuge nur mit Symbol (Name als Hinweis bzw. beim langen Druck) */
+body.klein-spielfeld .werkzeuge label .btn-text { display: none !important; }
+body.klein-spielfeld .werkzeuge label { padding-inline: 6px !important; gap: 0 !important; }
+body.klein-spielfeld .werkzeuge { flex-wrap: nowrap; gap: 4px; }
+/* Werkzeug-Knöpfe: nicht stauchen, Schrift bleibt im Knopf; bei wenig Platz bricht die Leiste um */
+.werkzeuge label { flex-shrink: 0; white-space: nowrap; }
+/* Kleines Spielfeld: die Werkzeugknöpfe teilen sich genau die Breite der Spalte (iPad: nichts ragt hinaus, nichts scrollt) */
+body.klein-spielfeld .werkzeuge { min-width: 0; }
+body.klein-spielfeld .werkzeuge label { flex: 1 1 0; min-width: 0 !important; width: auto !important; padding: 0 !important; }
+body.klein-spielfeld .werkzeuge .werkzeug-name { display: none !important; }
+body.klein-spielfeld .werkzeuge .sperre { margin-left: 2px; }
+body.klein-spielfeld .werkzeuge .sym svg { max-width: 100%; height: auto; }
+/* Tempo-Regler: Kröte links, Hase rechts */
+.tempo-regler { display: inline-flex; align-items: center; gap: 4px; }
+.tempo-tier { display: inline-grid; place-items: center; color: color-mix(in srgb, var(--akzent) 65%, #000); --sym-fuell: var(--akzent); }
+[data-thema="dunkel"] .tempo-tier { color: color-mix(in srgb, var(--akzent-d) 40%, #fff); --sym-fuell: var(--akzent-d); }
+[data-thema="dunkel"] .tempo-tier .sym-f { fill-opacity: 0.45; }
+/* iPad: Rechtsklick-Menü (Blockly) mit großen, gut treffbaren Einträgen */
+@media (pointer: coarse) {
+  .blocklyWidgetDiv .blocklyMenu, .blocklyWidgetDiv .blocklyContextMenu { padding: 6px !important; border-radius: 14px !important; box-shadow: 0 10px 28px rgba(20, 40, 80, 0.28) !important; max-height: calc(100vh - 24px); overflow-y: auto; }
+  .blocklyWidgetDiv .blocklyMenuItem { min-height: 46px; padding: 0 18px 0 14px !important; display: flex !important; align-items: center; font-size: 17px !important; line-height: 1.2; border-radius: 9px; margin: 1px 0; }
+  .blocklyWidgetDiv .blocklyMenuItem + .blocklyMenuItem { border-top: 1px solid rgba(120, 130, 150, 0.15); }
+  .blocklyWidgetDiv .blocklyMenuItemContent { display: flex; align-items: center; gap: 12px; width: 100%; }
+  .blocklyWidgetDiv .blocklyShortcut { display: none !important; } /* nur die Tastenkürzel, der Text steht daneben im selben Behälter */
+  .blocklyWidgetDiv .blocklyShortcutContainer { display: flex !important; width: 100%; }
+  .blocklyWidgetDiv .blocklyMenuItemHighlight, .blocklyWidgetDiv .blocklyMenuItem:active { background: rgba(58, 123, 240, 0.16) !important; }
+}
+/* Keine Textauswahl in Spielfeld, Spalten und Steuerung (iPad: keine ungewollten Markierungen, keine Lupe) */
+body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+input, textarea, [contenteditable], #konsole, #konsole *, dialog p, dialog li, .impressum, #impressum, #impressum * { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
+/* Langer Druck: Ring an der Fingerstelle füllt sich */
+.druck-ring { position: fixed; z-index: 400; width: 56px; height: 56px; margin: -28px 0 0 -28px; border-radius: 50%; pointer-events: none; opacity: 0;
+  background: conic-gradient(var(--akzent-druck, #3a7bf0) calc(var(--p, 0) * 1%), transparent 0); -webkit-mask: radial-gradient(circle, transparent 20px, #000 21px); mask: radial-gradient(circle, transparent 20px, #000 21px); }
+@property --p { syntax: "<number>"; inherits: false; initial-value: 0; }
+.druck-ring.fuellt { opacity: 0.85; animation: druckFuellen var(--dauer, 500ms) linear forwards; }
+.druck-ring.fertig { --p: 100; opacity: 1; animation: druckPlopp 0.3s ease-out forwards; }
+@keyframes druckFuellen { from { --p: 0; transform: scale(0.7); } to { --p: 100; transform: scale(1); } }
+@keyframes druckPlopp { to { transform: scale(1.5); opacity: 0; } }
+.druck-blase { position: fixed; z-index: 410; max-width: min(280px, calc(100vw - 16px)); padding: 7px 11px; border-radius: 10px; background: #1f2a44; color: #fff; font-size: 14px; line-height: 1.35;
+  white-space: pre-line; pointer-events: none; opacity: 0; transform: translateY(-4px); transition: opacity 0.15s, transform 0.15s; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25); }
+.druck-blase.sichtbar { opacity: 1; transform: none; }
+.druck-menue { position: fixed; z-index: 405; display: flex; flex-direction: column; padding: 6px; border-radius: 12px; background: var(--hintergrund, #fff); border: 1px solid #d6dce6; box-shadow: 0 10px 28px rgba(20, 40, 80, 0.28); }
+[data-thema="dunkel"] .druck-menue { background: #252e44; border-color: #3d4a66; }
+.druck-menue button { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 4px 14px 4px 8px; border: 0; background: transparent; color: var(--text); font: inherit; text-align: left; border-radius: 8px; }
+.druck-menue button:active { background: rgba(58, 123, 240, 0.14); }
+.dm-sym { display: grid; place-items: center; width: 28px; height: 28px; }
+/* Lesezeichen R3: schmale Bänder als eigene Gruppe in der Kopfleiste, vor den Einstellungen; so hoch wie die Leiste */
+.lesezeichen { display: flex; gap: 2.5px; align-items: flex-start; align-self: stretch; flex: none; margin-block: -8px; padding: 0 5px; overflow: hidden;
+  border-left: 1px solid #ddd; border-right: 1px solid #ddd; }
+header.mini .lesezeichen { margin-block: -6px; }
+[data-thema="dunkel"] .lesezeichen { border-color: #3d4a66; }
+.lesezeichen[hidden] { display: none; }
+.lesezeichen button, .lesezeichen .lz-spiel { align-self: stretch; min-height: 44px; min-width: 0 !important; padding: 0 !important; margin: 0; border: 0; border-radius: 0; background: none !important; cursor: pointer; display: flex; align-items: flex-start; -webkit-tap-highlight-color: transparent; box-shadow: none !important; transform: none !important; animation: none !important; filter: none !important; }
+.lesezeichen .lz-spiel { cursor: default; }
+.lz-band { display: block; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.28)); transition: height 0.2s, width 0.2s; }
+.lesezeichen button:hover .lz-band { filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.35)) brightness(1.06); }
+.lz-neu { animation: lzNeu 0.7s cubic-bezier(0.3, 1.5, 0.5, 1) !important; transform-origin: top; }
+@keyframes lzNeu { 0% { transform: translateY(-30px) scaleY(0.4); opacity: 0; } 100% { transform: none; opacity: 1; } }
+body.max-spielfeld .lesezeichen { display: none; }
+/* Obere Spielfeldzeile: wird es eng, fällt erst „Nikis Vorrat“, dann „Gold ≤ … Blöcke“ als Text weg */
+.spielfeldleiste { flex-wrap: nowrap; }
+.spielfeldleiste.ohne-vorrat-text .vorrat-text { display: none; }
+.spielfeldleiste.gold-kurz .gold-text { display: none; }
+.gold-grenze { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 600; white-space: nowrap; }
+.gold-grenze input { width: 52px; padding: 2px 4px; font: inherit; }
+.gold-grenze[hidden] { display: none; }
+.baender-text { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
+.baender-text .lz-band { display: inline-block; vertical-align: middle; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.3)); }
+/* Lesezeichen in der Levelauswahl (K3) */
+.levelkarte { position: relative; }
+.levelkarte .karte-lz { position: absolute; top: -1px; right: 10px; display: flex; gap: 3px; align-items: flex-start; z-index: 2; pointer-events: none; }
+.levelkarte .karte-lz .lz-band { filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.3)); }
+.levelkarte.lz-gold { border-color: #d39a12 !important; box-shadow: 0 0 0 1px #d39a12 inset; }
+.reiter small { font-weight: 400; opacity: 0.85; margin-left: 3px; }
+.levelfilter.lz-filter { margin-top: -4px; }
+.f-lz { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 999px; border: 2px solid #c3cad6; background: var(--hintergrund, #fff); color: var(--text); font: inherit; font-size: 13px; cursor: pointer; }
+.f-lz .lz-band { filter: none; }
+/* gewählter Filter wie die Bausteine: ausgefüllt, mit Haken */
+.f-lz[aria-pressed="true"] { --lzf: #3e8e41; background: var(--lzf); border-color: var(--lzf); color: #fff; box-shadow: 0 2px 6px rgba(20, 40, 80, 0.3); font-weight: 700; }
+.f-lz[aria-pressed="true"]::before { content: "✓"; font-weight: 800; }
+.f-lz[aria-pressed="true"] .lz-band { display: none; }
+.f-lz-l[aria-pressed="true"] { --lzf: #f2b705; color: #3d2e00; }
+.f-lz-gold[aria-pressed="true"] { --lzf: #c58a0e; background: linear-gradient(135deg, #e7b52c, #b9800c); }
+.f-lz-silber[aria-pressed="true"] { --lzf: #7b8594; background: linear-gradient(135deg, #a3acb9, #6e7887); }
+@media (pointer: coarse) { .f-lz { min-height: 44px; } }
+/* Avatar mit Zahnradkranz (Rang aus Gold und Silber) */
+.kranz { position: relative; width: 40px; height: 40px; display: inline-grid; place-items: center; flex: none; margin: -4px 0 -4px -3px; }
+.kranz .kranz-svg { position: absolute; inset: 0; width: 40px; height: 40px; }
+.kranz.mit-kranz .avatar { width: 27px; height: 27px; font-size: 14px; border-width: 0; position: relative; }
+.feier-ebene { position: fixed; inset: 0; z-index: 420; pointer-events: none; }
+.feier-teil { position: fixed; width: 16px; height: 16px; margin: -8px 0 0 -8px; }
+.feier-toast { position: fixed; right: 10px; top: 60px; display: flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 12px; font-weight: 700; background: var(--hintergrund, #fff); color: var(--text); border: 1px solid #d6dce6; box-shadow: 0 8px 20px rgba(20, 40, 80, 0.25); }
+[data-thema="dunkel"] .feier-toast { background: #1b2333; border-color: #33405a; }
+.rang-zeile { display: flex; align-items: center; gap: 8px; padding: 4px 12px; font-size: 14px; }
+.rang-zeile b { margin-left: auto; }
+.rang-name { flex-wrap: wrap; }
+.rang-name > b { margin-left: 0; }
+.rang-leiste { flex-basis: 100%; height: 8px; border-radius: 4px; background: #dfe4ec; overflow: hidden; }
+[data-thema="dunkel"] .rang-leiste { background: #3a4764; }
+.rang-fuellung { height: 100%; }
+.rang-name small { opacity: 0.8; }
+/* Wegpunkte (Kontroll-LED W1): rot blinkt ruhig, grün blitzt ab und zu, alle grün leuchten zusammen auf, aus = dunkel */
+#welt .wegpunkte, #welt .wegpunkt-schein { pointer-events: none; }
+#welt .wp .glanz, #welt .wp .blitz { opacity: 0; transform-box: fill-box; transform-origin: center; }
+#welt .wp .gr { opacity: 0; }
+#welt .wp.gruen .gr { opacity: 1; }
+#welt .wp.gruen .rt { opacity: 0; }
+#welt .wp.rot .blink { animation: wpBlink 1.6s ease-in-out infinite; animation-delay: var(--wp-takt, 0s); }
+@keyframes wpBlink { 0%, 100% { opacity: 1; } 50% { opacity: 0.6; } }
+#welt .wp .off { display: none; }
+#welt .wp.aus .off { display: inline; }
+#welt .wp.aus .rt, #welt .wp.aus .gr, #welt .wp.aus .blitz, #welt .wp.aus .glanz { display: none; }
+#welt .wp.aus.neu .off { animation: wpAus 0.5s ease-out; }
+@keyframes wpAus { 0% { filter: brightness(2.2); } 100% { filter: none; } }
+#welt .wp .pop { transform-box: fill-box; transform-origin: center; }
+#welt .wp.gruen.neu .pop { animation: wpPop 0.45s cubic-bezier(0.3, 1.6, 0.5, 1); }
+@keyframes wpPop { 0% { transform: scale(0.4); } 100% { transform: none; } }
+#welt .wp.gruen .blitz { animation: wpBlitz 4.7s linear infinite; }
+@keyframes wpBlitz { 0%, 88% { opacity: 0; } 90% { opacity: 1; } 92% { opacity: 0.1; } 94% { opacity: 0.85; } 97%, 100% { opacity: 0; } }
+#welt .wegpunkte.alle .wp .blitz { animation: wpAlleBlitz 2.4s ease-out forwards; }
+@keyframes wpAlleBlitz { 0% { opacity: 0; } 12% { opacity: 1; } 30% { opacity: 0.4; } 45% { opacity: 1; } 100% { opacity: 0; } }
+#welt .wegpunkte.alle .wp .glanz.lgl { animation: wpLgl 2.4s ease-out forwards; }
+@keyframes wpLgl { 0% { opacity: 0; } 12% { opacity: 1; } 30% { opacity: 0.5; } 45% { opacity: 1; } 100% { opacity: 0.6; } }
+#welt .wp.flack { animation: wpFlack 0.55s linear; }
+@keyframes wpFlack { 0%, 100% { opacity: 1; } 12% { opacity: 0.15; } 24% { opacity: 0.9; } 36% { opacity: 0.25; } 50% { opacity: 1; } }
+#welt .wp.zuck { animation: wpZuck 0.4s ease-out; }
+@keyframes wpZuck { 0%, 100% { filter: none; } 20% { filter: brightness(1.9); } }
+#welt .wp.hover:not(.aus) { filter: brightness(1.4) saturate(1.2); }
+#welt .wp.aus.hover .off { filter: brightness(1.3); }
+#welt.wp-zeiger { cursor: pointer; }
+#welt .wp.unter-niki.gruen.neu .unter-pop { animation: wpUnterPop 0.6s ease-out; }
+@keyframes wpUnterPop { 0% { filter: brightness(2); } 100% { filter: none; } }
+/* Steuerungs-Lasche (L3): unten rechts in der Spielfeld-Spalte, Gegenstück zur Kurzschrift-Lasche.
+   Die Spalte hat die Höhe der Hauptfläche, die Konsole füllt den Rest; öffnet man die Lasche, wird sie kürzer. */
+body:not(.max-spielfeld) #weltbereich { display: flex; flex-direction: column; padding-bottom: 0; }
+body:not(.max-spielfeld) #weltbereich > * { flex: none; }
+body:not(.max-spielfeld) #weltbereich > #konsole { flex: 1 1 0; height: auto; min-height: 4.5em; max-height: none; resize: none; }
+/* iPad: die Lasche bleibt sichtbar, das Kreuz schwebt; „an“ färbt die Lasche wie offen */
+.steuer-unterteil.an .steuer-lasche { background: #f7f9fc; }
+.steuer-unterteil.an .steuer-lasche .pf { transform: rotate(180deg); }
+[data-thema="dunkel"] .steuer-unterteil.an .steuer-lasche { background: #2c3750; border-color: #3d4a66; }
+#konsole { margin-bottom: 0; }
+.steuer-unterteil { position: relative; margin: 0 -16px 0; display: grid; grid-template-rows: 1fr; transition: grid-template-rows 0.25s ease; background: #f7f9fc; border-top: 1px solid #d6dce6; margin-top: 30px; }
+.steuer-unterteil.zu { grid-template-rows: 0fr; background: transparent; border-top-color: transparent; }
+.steuer-unterteil > .steuer-innen { overflow: hidden; min-height: 0; display: flex; justify-content: center; }
+.steuer-unterteil:not(.zu) > .steuer-innen { padding: 8px 0 10px; }
+[data-thema="dunkel"] .steuer-unterteil:not(.zu) { background: #2c3750; border-top-color: #3d4a66; }
+.steuer-lasche { position: absolute; right: 8px; top: -28px; z-index: 5; width: 128px; height: 28px; padding: 0 9px; display: flex; align-items: center; gap: 6px; font-size: 13px !important; font-weight: 700;
+  border: 1px solid #d6dce6; border-bottom: 0; border-radius: 5px 5px 0 0; background: #eef2f6; color: var(--text); cursor: pointer; }
+.steuer-lasche, .steuer-lasche:hover, .steuer-lasche:active, .steuer-lasche:focus { transform: none !important; box-shadow: none !important; animation: none !important; outline: none; -webkit-tap-highlight-color: transparent; }
+.steuer-unterteil:not(.zu) .steuer-lasche { background: #f7f9fc; }
+.steuer-lasche svg { width: 18px; height: 15px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; opacity: 0.75; }
+.steuer-lasche .pf { margin-left: auto; font-size: 10px; transition: transform 0.2s; }
+.steuer-unterteil:not(.zu) .steuer-lasche .pf { transform: rotate(180deg); }
+[data-thema="dunkel"] .steuer-lasche { background: #252e44; border-color: #3a4560; color: #e6eaf2; }
+[data-thema="dunkel"] .steuer-unterteil:not(.zu) .steuer-lasche { background: #2c3750; border-color: #3d4a66; }
+@media (pointer: coarse) {
+  .steuer-lasche { height: 36px; top: -36px; width: 150px; font-size: 15px !important; }
+  .steuer-unterteil { margin-top: 38px; }
+  /* iPad: die Lasche klebt unten an der Spalte und ist immer zu sehen, auch wenn die Spalte scrollt */
+  body:not(.max-spielfeld) .steuer-unterteil { position: sticky; bottom: 0; z-index: 6; }
+  body:not(.max-spielfeld) #weltbereich > #konsole { min-height: 3em; }
+}
+/* Im Unterteil liegt das Steuerkreuz (iPad) fest, nicht mehr schwebend */
+body.max-spielfeld .steuer-unterteil { display: none; }
+/* Einstellungen O1: Gruppen, Trennlinien, ein einheitlicher Schalter */
+.menue-gruppe { font-size: 10.5px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; color: var(--text-zweit, #5f6b7d); padding: 8px 8px 2px; }
+[data-thema="dunkel"] .menue-gruppe { color: #a7b1c4; }
+.menue-trenner { height: 1px; background: #e3e8ef; margin: 4px 6px; }
+[data-thema="dunkel"] .menue-trenner { background: #33405a; }
+.mit-unter { display: inline-flex; flex-direction: column; line-height: 1.2; }
+.mit-unter small { font-size: 11.5px; color: #5f6b7d; font-weight: 400; }
+[data-thema="dunkel"] .mit-unter small { color: #a7b1c4; }
+.einstellungen-liste .zeile { cursor: pointer; }
+/* Schalter: das Kästchen ist unsichtbar (bleibt bedienbar), daneben Spur und Knopf */
+.einstellungen-liste input.schalter { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; pointer-events: none; }
+.schalter-spur { flex: none; position: relative; display: block; width: 46px; height: 26px; border-radius: 13px; background: #c6cdd8; transition: background 0.2s; margin-left: auto; }
+.schalter-knopf { position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3); transition: transform 0.2s; }
+input.schalter:checked + .schalter-spur { background: #337ab7; }
+input.schalter:checked + .schalter-spur .schalter-knopf { transform: translateX(20px); }
+input.schalter:focus-visible + .schalter-spur { outline: 2px solid #337ab7; outline-offset: 2px; }
+[data-thema="dunkel"] .schalter-spur { background: #4a5675; }
+[data-thema="dunkel"] input.schalter:checked + .schalter-spur { background: #5a95ff; }
+/* alle Bedienelemente der Zeilen bündig am rechten Rand */
+.einstellungen-liste .zeile > .thema-schalter, .einstellungen-liste .zeile > .tempo-regler, .einstellungen-liste .figur-zeile > span:last-child { margin-left: auto; }
+.einstellungen-liste .zeile-text { display: inline-flex; align-items: center; gap: 10px; }
+/* Dunkelmodus: derselbe Schalter, der Knopf trägt Sonne bzw. Mond */
+.einstellungen-liste .thema-schalter { flex: none; padding: 0; border: 0; width: 46px; height: 26px; min-height: 0; border-radius: 13px; background: #c6cdd8; box-shadow: none; }
+.einstellungen-liste .thema-schalter .schieber { display: grid; place-items: center; }
+.einstellungen-liste .thema-schalter:hover, .einstellungen-liste .thema-schalter:active { background: #c6cdd8; filter: none; }
+.einstellungen-liste .thema-schalter .spur { width: 46px; height: 26px; }
+.einstellungen-liste .thema-schalter .schieber { top: 3px; left: 3px; width: 20px; height: 20px; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3); transition: transform 0.2s; }
+.einstellungen-liste .thema-schalter .sonne, .einstellungen-liste .thema-schalter .mond { font-size: 12px; }
+.einstellungen-liste .thema-schalter .sonne { color: #b36b00; }
+.einstellungen-liste .thema-schalter .mond { color: #3a4a70; }
+[data-thema="dunkel"] .einstellungen-liste .thema-schalter { background: #5a95ff; }
+[data-thema="dunkel"] .einstellungen-liste .thema-schalter .schieber { transform: translateX(20px); background: #fff; }
+.einstellungen-liste .tempo-regler input[type="range"] { width: clamp(76px, 9vw, 110px); }
+/* Bewegung reduzieren: ruhige Knöpfe, LEDs, Lesezeichen und Kranz; kein Beben, kein Scheinwerfer-Flackern */
+.ruhig header button:hover, .ruhig .bau-oben-rechts button:hover { animation: none !important; transform: none !important; box-shadow: 0 0 0 4px var(--ring) !important; }
+.ruhig header button:hover .sym-svg, .ruhig .bau-oben-rechts button:hover .sym-svg { animation: none !important; transform: none !important; }
+.ruhig .mit-symbol:hover { transform: none !important; }
+.ruhig #welt .wp, .ruhig #welt .wp * { animation: none !important; }
+.ruhig #welt .wegpunkte.alle .wp .glanz.lgl { opacity: 0.6; }
+.ruhig .lz-neu, .ruhig .lz-band { animation: none !important; transition: none !important; }
+.ruhig #welt.beben { animation: none; }
+.ruhig #welt .niki-figur.flackert .scheinwerfer, .ruhig #welt .niki-figur.schlaeft .scheinwerfer { animation: none; }
+.ruhig #welt .nadel-wackeln, .ruhig #welt .ziel-erreicht { animation: none !important; }
+.ruhig .bau-anfang.nachfragen { animation: none; }
+/* Kopfleiste H1: volle Farbknöpfe (Hintergrund = Rand), weiße Schrift und Symbole, hell und dunkel gleich */
+header #neu, header #oeffnen, header #sichern { --kf: #1f5fae; }
+header #ausfuehren, header #schritt { --kf: #237a3b; }
+header #stopp { --kf: #c0392b; }
+header #anfang, header #bleiben, .bau-anfang, .bau-rueckgaengig { --kf: #b45309; }
+header #einstellungen, header #konto-knopf, .bau-verlassen { --kf: #4a5568; }
+header #neu, header #oeffnen, header #sichern, header #ausfuehren, header #schritt, header #stopp, header #anfang, header #bleiben, header #einstellungen, header #konto-knopf, .bau-anfang, .bau-verlassen,
+[data-thema="dunkel"] header #neu, [data-thema="dunkel"] header #oeffnen, [data-thema="dunkel"] header #sichern, [data-thema="dunkel"] header #ausfuehren, [data-thema="dunkel"] header #schritt, [data-thema="dunkel"] header #stopp, [data-thema="dunkel"] header #anfang, [data-thema="dunkel"] header #bleiben, [data-thema="dunkel"] header #einstellungen, [data-thema="dunkel"] header #konto-knopf, [data-thema="dunkel"] .bau-anfang, [data-thema="dunkel"] .bau-verlassen {
+  background: var(--kf) !important; border-color: var(--kf) !important; color: #fff !important; }
+header #neu:active, header #oeffnen:active, header #sichern:active, header #ausfuehren:active, header #schritt:active, header #stopp:active, header #anfang:active, header #bleiben:active, header #einstellungen:active, header #konto-knopf:active,
+header #oeffnen[aria-expanded="true"], header #sichern[aria-expanded="true"], header #einstellungen[aria-expanded="true"], header #konto-knopf[aria-expanded="true"] { background: color-mix(in srgb, var(--kf) 85%, #000) !important; }
+@media (hover: hover) { header #neu:hover, header #oeffnen:hover, header #sichern:hover, header #ausfuehren:hover, header #schritt:hover, header #stopp:hover, header #anfang:hover, header #bleiben:hover, header #einstellungen:hover, header #konto-knopf:hover { background: color-mix(in srgb, var(--kf) 85%, #000) !important; } }
+header .steuerung #ausfuehren.pausieren { --kf: #b38600; }
+/* Rückgängig nach „Neue Welt“ und „Zum Anfang“: derselbe Knopf, helleres Orange, pulsiert */
+header #neu.rueckgaengig, header #anfang.rueckgaengig, .bau-anfang.rueckgaengig { --kf: #d97706; animation: rueckgaengig-puls 1s ease-in-out infinite; }
+header #anfang.nachfragen, .bau-anfang.nachfragen { --kf: #c0392b; }
+header .kopf-sym, .bau-oben-rechts .kopf-sym { display: block; color: #fff; }
+.bau-rueckgaengig .kopf-sym { color: currentColor; }
+.bau-verlassen { color: #fff !important; }
+/* Einstellungen und Benutzer: helles Grau mit dunkler Schrift (Kontrast > 10:1) */
+header #einstellungen, header #konto-knopf, [data-thema="dunkel"] header #einstellungen, [data-thema="dunkel"] header #konto-knopf { --kf: #dfe4ec; color: #1f2937 !important; border-color: #c3cad6 !important; }
+[data-thema="dunkel"] header #einstellungen, [data-thema="dunkel"] header #konto-knopf { --kf: #c9d1dd; border-color: #c9d1dd !important; }
+header #einstellungen .kopf-sym, header #konto-knopf .kopf-sym { color: #1f2937; }
+/* Info-Fenster: nie seitlich scrollen, breite Inhalte brechen um */
+#infoseite, #infoseite .info-inhalt { overflow-x: hidden; max-width: 100%; }
+#infoseite .info-inhalt { overflow-wrap: anywhere; }
+#infoseite table { width: 100%; table-layout: fixed; }
+#infoseite .tasten td:first-child { white-space: normal; width: 42%; }
+#infoseite a { word-break: break-word; }
+/* Info: Tastenkürzel */
+.tasten { border-collapse: collapse; margin: 4px 0 8px; font-size: 14px; }
+.tasten td { padding: 4px 12px 4px 0; vertical-align: top; }
+.tasten td:first-child { white-space: nowrap; }
+kbd { display: inline-block; min-width: 1.6em; padding: 1px 6px; border: 1px solid #c3cad6; border-bottom-width: 2px; border-radius: 5px; background: #f6f8fb; font: 600 12px/1.4 inherit; text-align: center; color: #2a3346; }
+[data-thema="dunkel"] kbd { background: #2c3750; border-color: #4a5674; color: #e6ebf5; }
+/* Symbole „Linie mit Farbfläche“ */
+.sym-svg { display: block; overflow: visible; }
+.sym-svg .sym-l { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; }
+.sym-svg .sym-f { fill: var(--sym-fuell, currentColor); stroke: none; }
+.sym-svg .sym-p { fill: currentColor; }
+header .sym { display: inline-grid; place-items: center; }
+.chevron-feld { display: inline-grid; place-items: center; margin-left: 2px; }
+.chevron path { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+/* Menüeinträge mit Symbol auf Farbfeld */
+.mit-symbol { display: flex !important; align-items: center; justify-content: flex-start !important; text-align: left !important; gap: 10px; }
+.zeile.mit-symbol > span:first-child, .figur-zeile.mit-symbol > span:first-child { display: inline-flex; align-items: center; gap: 10px; }
+.m-sym { flex: none; width: 28px; height: 28px; border-radius: 7px; display: grid; place-items: center;
+  background: color-mix(in srgb, var(--akzent) 16%, transparent); color: color-mix(in srgb, var(--akzent) 65%, #000); --sym-fuell: var(--akzent); transition: background 0.15s, box-shadow 0.15s; }
+[data-thema="dunkel"] .m-sym { background: color-mix(in srgb, var(--akzent-d) 22%, transparent); color: color-mix(in srgb, var(--akzent-d) 40%, #fff); --sym-fuell: var(--akzent-d); }
+[data-thema="dunkel"] .m-sym .sym-f { fill-opacity: 0.45; }
+.meine-level-weg { display: grid; place-items: center; color: #b34433; --sym-fuell: #e8705d; }
+.meine-level-weg.nachfragen { color: #fff; }
+/* Werkzeuge als Pixelbilder in den Spielfeldfarben; das gewählte ist getönt, angehoben und glüht */
+.werkzeuge .sym { display: grid; place-items: center; }
+.pixel-sym { display: block; image-rendering: pixelated; }
+.werkzeuge label:has(input[name="werkzeug"]:checked) { background: color-mix(in srgb, var(--wf) 18%, var(--hintergrund)); border: 2.5px solid var(--wf);
+  transform: translateY(-2px); box-shadow: 0 0 14px color-mix(in srgb, var(--wf) 55%, transparent); }
+#bau .werkzeuge label:has(input[name="werkzeug"]:checked) { background: color-mix(in srgb, var(--wf) 18%, var(--bau-flaeche)); border-color: var(--wf); }
+.werkzeuge label:has(input[name="werkzeug"]:checked), .werkzeuge label:has(input[name="werkzeug"]:checked) .btn-text { color: color-mix(in srgb, var(--wf) 60%, #000) !important; }
+[data-thema="dunkel"] .werkzeuge label:has(input[name="werkzeug"]:checked), [data-thema="dunkel"] .werkzeuge label:has(input[name="werkzeug"]:checked) .btn-text { color: color-mix(in srgb, var(--wf) 40%, #fff) !important; }
+/* Feld unter der Maus glüht in der Werkzeugfarbe; die Vorschau etwas größer und halb durchsichtig */
+#welt .feld-hover { fill: color-mix(in srgb, var(--wf, #2f6fd6) 22%, transparent) !important; stroke: color-mix(in srgb, var(--wf, #2f6fd6) 70%, #fff) !important; stroke-width: 3 !important;
+  filter: drop-shadow(0 0 3.5px var(--wf, #2f6fd6)); }
+#welt.dunkel .feld-hover { stroke: color-mix(in srgb, var(--wf, #8fb6ff) 55%, #fff) !important; filter: drop-shadow(0 0 5px var(--wf, #8fb6ff)); }
+#welt.gesperrt .feld-hover { fill: none !important; stroke: rgba(120, 130, 145, 0.45) !important; stroke-width: 1.5 !important; filter: none; }
+/* Werkzeug am Mauszeiger */
+.zeiger-werkzeug { position: fixed; left: 0; top: 0; z-index: 150; width: 26px; height: 26px; border-radius: 6px; background: #fff; border: 2.5px solid var(--wf);
+  display: grid; place-items: center; pointer-events: none; opacity: 0; transition: opacity 0.1s; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25); }
+.zeiger-werkzeug.sichtbar { opacity: 1; }
+@media (hover: none) { .zeiger-werkzeug { display: none; } }
+/* Konsole: hochgezählte Zahnrad-Zeile leuchtet kurz auf */
+#konsole li.hochgezaehlt { animation: hochzaehlen 0.5s ease-out; }
+@keyframes hochzaehlen { 30% { filter: brightness(1.15); transform: scale(1.02); } }
+.bau-anfang .frage { font-size: 24px; font-weight: 800; line-height: 1; color: #fff; }
+.bau-anfang.nachfragen { background: #d9534f !important; border-color: #b52b27 !important; animation: puls 1.1s ease-in-out infinite; --ring: #ffb3ab; }
+.bau-anfang { width: 44px; height: 44px; border-radius: 50%; padding: 0; display: grid; place-items: center; background: var(--steuern); border-color: var(--steuern-rand); color: #fff; }
+/* Spielfeld sperren */
+.vorrat-box .pfeil:disabled { opacity: 0.35; cursor: not-allowed; filter: grayscale(0.6); transform: none; box-shadow: none; }
+.werkzeuge .sperre { margin-left: 6px; } /* direkt neben den Werkzeugen, nicht unter den Lesezeichen */
+.werkzeuge.gesperrt label:not(.sperre) { opacity: 0.4; filter: grayscale(0.6); }
+.werkzeuge.gesperrt .werkzeug-name { visibility: hidden; }
+.werkzeuge .sperre:has(input:checked) { background: #d9534f; border-color: #b52b27; }
+.werkzeuge .sperre:has(input:checked) .btn-text { color: #fff; }
+.tempo-regler { display: inline-flex; align-items: center; gap: 6px; }
+.tempo-regler input[type="range"] { width: 110px; }
+/* Einstellungen-Menü */
+.einstellungen-liste { position: absolute; top: calc(100% + 4px); right: 0; z-index: 200; display: flex; flex-direction: column; gap: 2px; padding: 6px;
+  background: #fff; color: var(--text); border: 1px solid #d6dce6; border-radius: 10px; box-shadow: 0 8px 24px rgba(20, 40, 80, 0.15); min-width: 230px; }
+.einstellungen-liste[hidden] { display: none; }
+.einstellungen-liste .zeile { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; padding: 4px 10px; border-radius: 8px; }
+.einstellungen-liste .zeile:hover { background: #eaf2fb; }
+.einstellungen-liste .figur-zeile { background: transparent; color: var(--text); border: 0; font: inherit; text-align: left; }
+.einstellungen-liste .figur-zeile:hover { transform: none; box-shadow: none; }
+#figur-name { color: #5a6578; }
+[data-thema="dunkel"] .einstellungen-liste { background: #2c3750; border-color: #3d4a66; }
+[data-thema="dunkel"] .einstellungen-liste .zeile:hover { background: #3a4764; }
+[data-thema="dunkel"] #figur-name { color: #b4bfd4; }
+/* Öffnen-Menü */
+.menue { position: relative; }
+#oeffnen-menue, #sichern-menue { position: absolute; top: calc(100% + 4px); left: 0; z-index: 200; display: flex; flex-direction: column; gap: 2px; padding: 6px;
+  background: #fff; border: 1px solid #d6dce6; border-radius: 10px; box-shadow: 0 8px 24px rgba(20, 40, 80, 0.15); min-width: 200px; }
+#oeffnen-menue[hidden], #sichern-menue[hidden] { display: none; }
+#oeffnen-menue button, #sichern-menue button { background: transparent; color: var(--text); border: 0; text-align: left; padding: 8px 12px; }
+#oeffnen-menue button:hover, #oeffnen-menue button:focus-visible, #sichern-menue button:hover, #sichern-menue button:focus-visible { background: #eaf2fb; }
+#sichern-menue button:disabled { opacity: 0.45; cursor: not-allowed; background: transparent; }
+
+/* Figurenwahl */
+#figurwahl { width: min(720px, calc(100vw - 32px)); max-height: calc(100vh - 48px); padding: 0; border: 0; border-radius: 16px; box-shadow: 0 20px 60px rgba(20, 40, 80, 0.3); overflow: hidden; }
+#figurwahl[open] { display: flex; flex-direction: column; animation: dialog-auf 200ms ease-out; }
+#figurwahl::backdrop { background: rgba(20, 30, 45, 0.45); }
+#infoseite { width: min(640px, calc(100vw - 32px)); max-height: calc(100vh - 48px); padding: 0; border: 0; border-radius: 16px; box-shadow: 0 20px 60px rgba(20, 40, 80, 0.3); overflow: hidden; }
+#infoseite[open] { display: flex; flex-direction: column; animation: dialog-auf 200ms ease-out; }
+#infoseite::backdrop { background: rgba(20, 30, 45, 0.45); }
+[data-thema="dunkel"] #infoseite { background: #2c3750; color: var(--text); }
+.info-inhalt { padding: 6px 20px 18px; overflow-y: auto; line-height: 1.5; }
+.info-inhalt h3 { margin: 16px 0 4px; font-size: 1rem; }
+.info-inhalt h4 { margin: 12px 0 2px; font-size: 0.95rem; }
+.info-inhalt p { margin: 4px 0; }
+.info-inhalt ul { margin: 6px 0; padding-left: 20px; }
+.info-inhalt li { margin: 3px 0; }
+.info-inhalt a { color: var(--knopf); }
+[data-thema="dunkel"] .info-inhalt a { color: #8fb6ff; }
+.info-klein { font-size: 13px; opacity: 0.75; }
+.info-mail-knopf { padding: 3px 10px; font-size: 14px; }
+.figurraster { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; padding: 16px; overflow-y: auto; }
+.figurkarte { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px; min-height: 48px; background: #fff; color: var(--text); border: 2px solid #d6dce6; border-radius: 14px; font-weight: 700; }
+.figurkarte[aria-pressed="true"] { border-color: var(--knopf); box-shadow: 0 0 0 3px rgba(51, 122, 183, 0.25); }
+.figurkarte svg { width: 100%; height: auto; }
+.figurbild .scheinwerfer { display: none !important; }
+[data-thema="dunkel"] #figurwahl { background: #2c3750; color: var(--text); }
+[data-thema="dunkel"] .figurkarte { background: #232c40; color: var(--text); border-color: #3d4a66; }
+/* Level-Auswahl */
+#levelwahl { width: min(960px, calc(100vw - 32px)); max-height: calc(100vh - 48px); padding: 0; border: 0; border-radius: 16px;
+  box-shadow: 0 20px 60px rgba(20, 40, 80, 0.3); overflow: hidden; }
+#levelwahl[open] { display: flex; flex-direction: column; animation: dialog-auf 200ms ease-out; }
+#levelwahl::backdrop { background: rgba(20, 30, 45, 0.45); }
+@keyframes dialog-auf { from { opacity: 0; transform: translateY(12px) scale(0.98); } }
+.levelkopf { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 14px 16px; border-bottom: 1px solid #e3e7ee; }
+.levelkopf h2 { margin: 0; font-size: 1.15rem; }
+.reiter { display: flex; flex-wrap: wrap; gap: 6px; flex: 1; }
+.reiter button { background: #eef2f6; color: var(--text); border: 0; }
+.reiter button[aria-selected="true"] { background: var(--knopf); color: #fff; }
+.levelkopf .schliessen { background: transparent; color: var(--text); border: 0; font-size: 18px; }
+.levelraster { display: grid; grid-auto-rows: max-content; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; padding: 16px; overflow-y: auto; }
+.levelkarte { display: flex; flex-direction: column; gap: 6px; padding: 8px; background: #fff; color: var(--text); border: 1px solid #d6dce6; border-radius: 12px; text-align: center; }
+.levelkarte:hover, .levelkarte:focus-visible { background: #f3f7fc; border-color: var(--knopf); }
+.levelbild { aspect-ratio: 1; display: grid; place-items: center; color: #99a; }
+.levelbild svg { width: 100%; height: 100%; }
+/* Vorschaubilder: dieselbe Grafik wie das Spielfeld, aber als Standbild */
+.weltbild .boden { fill: var(--feld); }
+.weltbild .gitter line { stroke: var(--gitter); stroke-width: 1.3; }
+.weltbild .rahmen { fill: none; stroke: var(--rand); stroke-width: 8; }
+.weltbild .anzahl { fill: #fff; font-size: 14px; font-weight: 700; text-anchor: middle; }
+.weltbild :is(.niki-schlaf, .niki-lachen, .niki-schaden, .glanz, .scheinwerfer) { display: none; }
+[data-thema="dunkel"] .weltbild .scheinwerfer { display: inline; mix-blend-mode: screen; }
+
+/* Konsole: neueste Meldung oben, Erfolge grün, Misserfolge rot; neue Einträge poppen auf */
+#konsole { list-style: none; margin: 10px 0 0; padding: 0 0 6px; height: 20em; min-height: 6em; max-height: 70vh; resize: vertical; overflow-y: auto; overflow-x: hidden; display: flex; flex-direction: column; gap: 4px; }
+#konsole li { padding: 4px 10px; border-radius: 8px; border-left: 4px solid #b8c0cc; background: #f3f5f8; transform-origin: left center; animation: aufpoppen 380ms cubic-bezier(.2, 1.4, .4, 1); }
+#konsole li.erfolg { border-left-color: #2e8b3e; background: #e8f5ea; color: #1e6b2b; font-weight: 600; }
+#konsole li.fehler { border-left-color: var(--fehler); background: #fdecea; color: var(--fehler); font-weight: 600; }
+#konsole li:not(:first-child) { opacity: 0.75; }
+@keyframes aufpoppen {
+  0% { opacity: 0; transform: translateX(-12px) scale(0.9); }
+  60% { opacity: 1; transform: translateX(2px) scale(1.04); }
+  100% { transform: none; }
+}
+/* Tablets und Touch-Geräte: alles groß genug zum Tippen (mindestens 44–48 px) */
+@media (pointer: coarse) {
+  button { min-height: 48px; min-width: 48px; padding: 0 16px; font-size: 16px; border-radius: 10px; }
+  header label, .werkzeuge label, .spielfeldleiste label { min-height: 44px; display: inline-flex; align-items: center; gap: 6px; }
+  input[type="checkbox"], input[type="radio"] { width: 22px; height: 22px; }
+  input[type="range"] { height: 32px; }
+  .werkzeuge input[type="number"] { min-height: 40px; font-size: 16px; }
+  #immer-label { min-height: 44px; }
+  .kurz-feld { --kurz-hoehe: 44px; --kurz-schrift: 16px; }
+  body .vorrat-box .pfeil { min-width: 48px; min-height: 48px; font-size: 18px; }
+}
+@media (max-width: 900px) {
+  body { height: auto; min-height: 100vh; min-height: 100dvh; }
+  main { grid-template-columns: 1fr; grid-template-rows: 60vh auto; }
+  #weltbereich { width: auto; max-width: none; }
+  #welt { max-width: var(--spielfeld, 524px); margin: 0 auto; }
+}
+.nikiKlappKnopf { cursor: pointer; }
+.nikiKlappFlaeche { fill: #fff; fill-opacity: 0.85; stroke: rgba(0, 0, 0, 0.35); }
+.nikiKlappZeichen { stroke: #333; stroke-width: 2; stroke-linecap: round; fill: none; }
+.nikiKlappKnopf:hover .nikiKlappFlaeche { fill-opacity: 1; }
+/* Effekte beim Aufnehmen und wenn die Aufgabe gelöst ist */
+#welt .effekt-scheibe { fill: url(#gMuenze); stroke: #173f86; stroke-width: 2; opacity: 0; }
+#welt .effekt-scheibe.aufnehmen { animation: aufnehmen 450ms ease-in forwards; }
+@keyframes aufnehmen {
+  0% { opacity: 1; transform: scale(1); }
+  35% { opacity: 1; transform: translateY(-10px) scale(1.25); }
+  100% { opacity: 0; transform: scale(0.1); }
+}
+#welt .effekt-plus { fill: #1f5fd6; stroke: #fff; stroke-width: 4; paint-order: stroke; font-size: 17px; font-weight: 700; text-anchor: middle; opacity: 0; }
+#welt .effekt-plus.aufsteigen { animation: aufsteigen 700ms ease-out forwards; }
+@keyframes aufsteigen {
+  0% { opacity: 1; transform: translateY(0); }
+  100% { opacity: 0; transform: translateY(-22px); }
+}
+#welt .niki-figur.schlucken { animation: schlucken 300ms ease-in-out 200ms; }
+@keyframes schlucken {
+  50% { transform: scale(1.15); }
+}
+/* Große Freude: Niki springt dreimal, wackelt, dreht eine Pirouette und landet federnd */
+#welt .niki-figur.freuen { animation: freuen 2200ms cubic-bezier(.35, 1.4, .5, 1); }
+@keyframes freuen {
+  0%, 100% { transform: scale(1) rotate(0); }
+  10% { transform: scale(1.55) rotate(-18deg); }
+  20% { transform: scale(1.05) rotate(14deg); }
+  30% { transform: scale(1.6) rotate(-18deg); }
+  40% { transform: scale(1.05) rotate(14deg); }
+  55% { transform: scale(1.65) rotate(180deg); }
+  70% { transform: scale(1.2) rotate(360deg); }
+  82% { transform: scale(1.4) rotate(360deg); }
+  92% { transform: scale(0.95) rotate(360deg); }
+}
+#welt .ziel-erreicht { animation: ziel-gruen 800ms ease-out; }
+@keyframes ziel-gruen { 0% { filter: brightness(1.35); } 100% { filter: none; } }
+/* Ankunft auf dem Ziel: die Nadel wackelt einmal um ihre Spitze */
+#welt .nadel-wackeln.nadel-ankommen { animation: nadel-ankommen 0.7s ease-out; }
+/* Zu früh am Ziel: Fläche und Nadel wackeln rot, fehlende Zahnräder und Wegpunkte blinken auf */
+#welt .ziel-falsch { transform-box: fill-box; transform-origin: center; animation: ziel-falsch 0.6s ease-out; }
+@keyframes ziel-falsch { 0%, 100% { transform: none; filter: none; } 15% { transform: translateX(-3px) rotate(-6deg); filter: brightness(1.3) saturate(1.6); } 35% { transform: translateX(3px) rotate(5deg); } 55% { transform: translateX(-2px) rotate(-3deg); } 75% { transform: translateX(1px); } }
+#welt .nadel-wackeln.nadel-falsch { animation: nadel-falsch 0.6s ease-out; }
+@keyframes nadel-falsch { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(-22deg); } 45% { transform: rotate(18deg); } 70% { transform: rotate(-9deg); } }
+#welt .fehlt-blink { transform-box: fill-box; transform-origin: center; animation: fehlt-blink 0.42s ease-in-out 3; }
+@keyframes fehlt-blink { 50% { transform: scale(1.3); filter: brightness(1.5) drop-shadow(0 0 4px #ff5a5a); } }
+.ruhig #welt .ziel-falsch, .ruhig #welt .nadel-falsch { animation: none !important; }
+.ruhig #welt .fehlt-blink { animation: fehlt-blink-ruhig 0.42s steps(1) 3; }
+@keyframes fehlt-blink-ruhig { 50% { filter: drop-shadow(0 0 4px #ff5a5a); } }
+@keyframes nadel-ankommen { 0% { transform: rotate(0); } 25% { transform: rotate(-14deg); } 55% { transform: rotate(10deg); } 80% { transform: rotate(-5deg); } 100% { transform: rotate(0); } }
+#welt .niki-figur.anstossen { animation: anstossen 500ms ease-out; }
+@keyframes anstossen {
+  0% { transform: translateX(0); }
+  20% { transform: translateX(7px) scale(0.92, 1.06); }
+  40% { transform: translateX(-3px) rotate(-6deg); }
+  60% { transform: translateX(1px) rotate(5deg); }
+  80% { transform: rotate(-2deg); }
+  100% { transform: none; }
+}
+/* Münzen blitzen selten und versetzt (Dauer und Versatz je Münze im style-Attribut) */
+#welt .zahnrad-zahl, .weltbild .zahnrad-zahl { fill: #fff; font: 700 19px "Atkinson Hyperlegible", system-ui, sans-serif; text-anchor: middle; }
+#welt .glanz { fill: #fff; opacity: 0; transform-box: fill-box; transform-origin: center; animation-name: glitzern; animation-iteration-count: infinite; animation-timing-function: ease-out; pointer-events: none; }
+@keyframes glitzern {
+  0%, 92%, 100% { opacity: 0; transform: scale(0.2) rotate(0deg); }
+  95% { opacity: 1; transform: scale(1.3) rotate(45deg); }
+  97% { opacity: 0.8; transform: scale(0.9) rotate(80deg); }
+}
+/* Niki wird von der Maus berührt: er kichert, darüber ein Tipp */
+#welt .niki-figur:is(.gekitzelt) .niki-lachen { opacity: 1; }
+#welt .niki-figur:is(.gekitzelt) .niki-augen { opacity: 0; }
+#welt .niki-figur.gekitzelt .niki-atmen { animation: kichern 0.35s ease-in-out infinite; }
+@keyframes kichern { 0%, 100% { transform: rotate(-4deg) scale(1.04); } 50% { transform: rotate(4deg) scale(1.08); } }
+#welt .sprechblase { opacity: 0; pointer-events: none; transition: opacity 0.2s; }
+#welt .sprechblase.sichtbar { opacity: 1; }
+#welt .blase-flaeche { fill: #fff; stroke: #1f5fd6; stroke-width: 1.5; }
+#welt .blase-text { font: 600 13px sans-serif; fill: #1f3a6e; text-anchor: middle; }
+#welt.dunkel .blase-flaeche { fill: #2c3750; stroke: #ffd84d; }
+#welt.dunkel .blase-text { fill: #ffe9a8; }
+/* Vorschau des Werkzeugs unter der Maus */
+#welt .vorschau { pointer-events: none; }
+#welt .vorschau > g > * { opacity: 0.7; }
+#welt .vorschau .glanz { display: none; }
+#welt .vorschau > g > .vorschau-weg { opacity: 0.85; }
+#konsole li.verblassen { opacity: 0 !important; transform: translateX(-8px); transition: opacity 0.5s, transform 0.5s; }
+/* Anprall: das Spielfeld bebt kurz */
+#welt.beben { animation: beben 420ms ease-out; }
+@keyframes beben {
+  0%, 100% { transform: none; }
+  15% { transform: translate(-4px, 1px) rotate(-0.4deg); }
+  30% { transform: translate(4px, -1px) rotate(0.4deg); }
+  45% { transform: translate(-3px, 0) rotate(-0.25deg); }
+  60% { transform: translate(2px, 1px); }
+  80% { transform: translate(-1px, 0); }
+}
+/* Nikis Fahrspur: gerade Punktlinie, Breite/Abstand/Deckkraft wachsen mit jeder Fahrt (Werte in view.ts) */
+#welt .spur path { fill: none; stroke: #3b3f9e; stroke-linecap: round; }
+#welt.dunkel .spur path { stroke: #c9cfff; }
+/* Feld unter der Maus */
+#welt .feld-hover { fill: rgba(31, 95, 214, 0.14); stroke: rgba(31, 95, 214, 0.75); stroke-width: 2.5; opacity: 0; pointer-events: none; transition: opacity 0.15s, x 0.08s, y 0.08s; }
+#welt .feld-hover.sichtbar { opacity: 1; }
+#welt.dunkel .feld-hover { fill: rgba(255, 230, 140, 0.16); stroke: rgba(255, 230, 140, 0.8); }
+#welt.gesperrt .feld-hover { fill: none; stroke: rgba(120, 130, 145, 0.45); stroke-width: 1.5; }
+/* Ungültiger Klick: Feld blitzt rot und wackelt */
+#welt .ungueltig { fill: rgba(214, 40, 40, 0.35); stroke: #d62828; stroke-width: 2.5; pointer-events: none;
+  transform-box: fill-box; transform-origin: center; animation: ungueltig 500ms ease-out forwards; }
+@keyframes ungueltig {
+  0% { opacity: 1; transform: translateX(0); }
+  20% { transform: translateX(-4px); }
+  40% { transform: translateX(4px); }
+  60% { transform: translateX(-2px); }
+  80% { opacity: 0.8; transform: translateX(1px); }
+  100% { opacity: 0; transform: none; }
+}
+/* Welt-Editor: Setzen und Einreißen */
+#welt .teil.einsetzen { transform-box: fill-box; transform-origin: 50% 100%; animation: einsetzen 420ms cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes einsetzen {
+  0% { opacity: 0; transform: translateY(-28px) scale(0.6); }
+  60% { opacity: 1; transform: translateY(2px) scale(1.08, 0.92); }
+  100% { transform: none; }
+}
+#welt .truemmer { transform-box: fill-box; transform-origin: center; animation: truemmer 700ms cubic-bezier(.5, 0, .9, .6) forwards; }
+@keyframes truemmer {
+  0% { transform: none; opacity: 1; }
+  15% { transform: translate(0, -4px); }
+  100% { transform: translate(var(--dx), var(--dy)) rotate(var(--dreh)) scale(0.6); opacity: 0; }
+}
+#welt .herausnehmen { transform-box: fill-box; transform-origin: center; animation: herausnehmen 380ms ease-in forwards; }
+@keyframes herausnehmen {
+  30% { transform: translateY(-8px) scale(1.15); opacity: 1; }
+  100% { transform: translateY(-14px) scale(0.2); opacity: 0; }
+}
+#welt .niki-figur.landen { animation: landen 450ms cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes landen {
+  0% { transform: scale(1.6); opacity: 0; }
+  60% { transform: scale(0.9); opacity: 1; }
+  100% { transform: none; }
+}
+#welt .effekt-stern { fill: #ffcc00; stroke: #b07900; stroke-width: 1; opacity: 0; transform: var(--start); }
+#welt .effekt-stern.funkeln { animation: funkeln 900ms ease-out forwards; }
+@keyframes funkeln {
+  0% { opacity: 1; transform: var(--start) scale(0.4); }
+  70% { opacity: 1; }
+  100% { opacity: 0; transform: var(--start) translate(var(--dx), var(--dy)) scale(1.2) rotate(90deg); }
+}
+/* Schmale Kategorienliste: kleine Schrift, lange Namen umbrechen */
+.blocklyToolbox .blocklyToolboxCategoryLabel { font-size: 12px; white-space: normal; width: 96px; line-height: 1.2; text-align: center; hyphens: auto; }
+.blocklyToolbox { overflow-x: hidden; }
+
+/* ---------- Scheinwerfer, Abschlussbild ---------- */
+#welt .scheinwerfer { display: none; mix-blend-mode: screen; pointer-events: none; opacity: var(--licht, 0.92); transition: opacity 1.2s ease-in-out; }
+/* wie ein alter Halogenscheinwerfer: selten kurzes Flackern (Klasse von view.ts gesetzt) */
+#welt .niki-figur.flackert .scheinwerfer { animation: halogen 0.7s steps(1, end); }
+@keyframes halogen { 0% { opacity: 0.9; } 12% { opacity: 0.35; } 22% { opacity: 0.95; } 34% { opacity: 0.5; } 46% { opacity: 1; } 70% { opacity: 0.7; } 100% { opacity: var(--licht, 0.92); } }
+/* schläft Niki: gedimmt und ruhig pulsierend */
+#welt .niki-figur.schlaeft .scheinwerfer { animation: licht-schlaf 4.5s ease-in-out infinite; }
+@keyframes licht-schlaf { 0%, 100% { opacity: 0.18; } 50% { opacity: 0.38; } }
+#welt.dunkel .scheinwerfer { display: inline; }
+@keyframes flackern { 0%, 100% { opacity: 0.85; } 50% { opacity: 1; } }
+/* Der Scheinwerfer reagiert: kurz heller beim Einsammeln, lang und stark am Ziel */
+#welt .niki-figur.licht-kurz .scheinwerfer { animation: licht-kurz 650ms ease-out; }
+#welt .niki-figur.licht-lang .scheinwerfer { animation: licht-lang 2100ms ease-in-out; }
+@keyframes licht-kurz {
+  0%, 100% { opacity: 0.85; filter: none; transform: none; }
+  30% { opacity: 1; filter: brightness(1.9) saturate(1.2); transform: scale(1.12); }
+}
+@keyframes licht-lang {
+  0%, 100% { opacity: 0.85; filter: none; transform: none; }
+  20%, 70% { opacity: 1; filter: brightness(2.4) saturate(1.3); transform: scale(1.3); }
+  45% { filter: brightness(2.8) saturate(1.4); transform: scale(1.4); }
+}
+#welt .mauer-licht { mix-blend-mode: screen; pointer-events: none; }
+#welt .teil.lit { filter: brightness(1.55) saturate(1.15) drop-shadow(0 0 4px rgba(255, 230, 140, 0.75)); }
+#welt .ziel-gluehen { transform-box: fill-box; transform-origin: center; animation: gluehen 2.2s ease-in-out infinite; }
+@keyframes gluehen { 0%, 100% { opacity: 0.45; transform: scale(0.9); } 50% { opacity: 0.9; transform: scale(1.12); } }
+#welt .geschafft { font: 800 56px sans-serif; text-anchor: middle; fill: #8b1a1a; stroke: #fff; stroke-width: 8; paint-order: stroke;
+  transform-box: fill-box; transform-origin: center; animation: geschafft 3.2s ease-out forwards; pointer-events: none; }
+#welt.dunkel .geschafft { fill: #ffd84d; stroke: #232c40; }
+@keyframes geschafft {
+  0% { opacity: 0; transform: scale(0.4); }
+  12% { opacity: 1; transform: scale(1.15); }
+  20% { transform: scale(1); }
+  80% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-10px); }
+}
+#welt .konfetti { transform: var(--start); animation: konfetti 2s cubic-bezier(.2, .7, .4, 1) forwards; pointer-events: none; }
+@keyframes konfetti {
+  0% { opacity: 1; transform: var(--start) scale(0.5); }
+  100% { opacity: 0; transform: var(--start) translate(var(--dx), var(--dy)) rotate(var(--dreh)); }
+}
+
+/* ---------- Dunkler Modus: mittleres Blaugrau, kein Schwarz ---------- */
+:root[data-thema="dunkel"] {
+  color-scheme: dark;
+  --hintergrund: #232c40;
+  --text: #eef2fa;
+  --feld: #323f5c;
+  --gitter: #56658a;
+  --rand: #a32b2b;
+  --fehler: #ff8a80;
+  --knopf: #3d6fb8;
+  --knopf-rand: #2b5390;
+  --knopf-aktiv: #335f9f;
+}
+[data-thema="dunkel"] header { border-bottom-color: #3d4a66; }
+[data-thema="dunkel"] #welt .rahmen-innen { stroke: #c4504f; }
+[data-thema="dunkel"] .kurzschrift { background: #2c3750; border-top-color: #3d4a66; }
+[data-thema="dunkel"] .kurz-feld { background: #232c40; }
+[data-thema="dunkel"] #kurz { color: var(--text); border-color: #56658a; }
+[data-thema="dunkel"] #kurz-spiegel mark { background: #6b5a1e; box-shadow: 0 0 0 2px #6b5a1e; }
+[data-thema="dunkel"] #kurz-spiegel mark.warnung { background: #7a2b2b; box-shadow: 0 0 0 2px #ff8a80; }
+[data-thema="dunkel"] .umschalter label { background: #2c3750; color: #b4bfd4; }
+[data-thema="dunkel"] .umschalter label:has(input:checked) { background: var(--knopf); color: #fff; }
+[data-thema="dunkel"] #immer-label { border-bottom-color: #3d4a66; color: var(--text); }
+[data-thema="dunkel"] .blocklyToolboxCategoryLabel { color: #eef2fa; }
+[data-thema="dunkel"] #konsole li { background: #2c3750; border-left-color: #56658a; color: #d6deec; }
+[data-thema="dunkel"] #konsole li.erfolg { background: #233d33; border-left-color: #4caf6a; color: #9be3b0; }
+[data-thema="dunkel"] #konsole li.fehler { background: #43262e; border-left-color: #ff8a80; color: #ffb3ab; }
+[data-thema="dunkel"] #konsole li.statistik { background: #24344f; border-left-color: #7fb0ff; color: #bcd6ff; }
+[data-thema="dunkel"] #konsole li.begruessung { background: #3f3524; border-left-color: #f0ad4e; color: #ffd38a; }
+[data-thema="dunkel"] #oeffnen-menue, [data-thema="dunkel"] #sichern-menue, [data-thema="dunkel"] #levelwahl { background: #2c3750; color: var(--text); border-color: #3d4a66; }
+[data-thema="dunkel"] #oeffnen-menue button:hover, [data-thema="dunkel"] #sichern-menue button:hover { background: #3a4764; }
+[data-thema="dunkel"] .levelkopf { border-bottom-color: #3d4a66; }
+[data-thema="dunkel"] .reiter button { background: #3a4764; color: var(--text); }
+[data-thema="dunkel"] .reiter button[aria-selected="true"] { background: var(--knopf); }
+[data-thema="dunkel"] .levelkarte { background: #232c40; color: var(--text); border-color: #3d4a66; }
+[data-thema="dunkel"] .levelkarte:hover { background: #2f3b56; }
+[data-thema="dunkel"] .levelkopf .schliessen { color: var(--text); }
+/* Hell/Dunkel-Schalter: der Knopf gleitet zur anderen Seite, dabei dreht sich die Sonne zum Mond */
+.thema-schalter { padding: 3px; border-radius: 999px; background: #cfe3ff; border: 1px solid #9dbfe8; }
+.thema-schalter:hover, .thema-schalter:active { background: #bcd6fb; }
+.thema-schalter .spur { display: block; position: relative; width: 52px; height: 26px; }
+.thema-schalter .schieber { position: absolute; top: 0; left: 0; width: 26px; height: 26px; border-radius: 50%; background: #ffd84d;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3); display: grid; place-items: center; transition: transform 0.45s cubic-bezier(.5, 1.6, .5, 1), background 0.45s; }
+.thema-schalter .sonne, .thema-schalter .mond { grid-area: 1 / 1; font-size: 16px; line-height: 1; color: #b36b00; transition: opacity 0.3s, transform 0.45s; }
+.thema-schalter .mond { opacity: 0; transform: rotate(-90deg) scale(0.5); color: #e8eefc; }
+[data-thema="dunkel"] .thema-schalter { background: #1b2234; border-color: #3d4a66; }
+[data-thema="dunkel"] .thema-schalter .schieber { transform: translateX(26px) rotate(360deg); background: #5a6b92; }
+[data-thema="dunkel"] .thema-schalter .sonne { opacity: 0; transform: rotate(90deg) scale(0.5); }
+[data-thema="dunkel"] .thema-schalter .mond { opacity: 1; transform: none; }
+
+/* Alle Knöpfe und Schalter reagieren beim Darüberfahren (Maus) bzw. beim Antippen (iPad) */
+button, .umschalter label, .werkzeuge label, header label, #immer-label, .levelkarte {
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease, filter 0.15s ease;
+}
+/* Darüberfahren L3 „Pulsieren“: Ring und Leuchten pulsieren, das Symbol hüpft (nur mit Maus) */
+header button, .bau-oben-rechts button, .stoppuhr { --kf: var(--knopf); --ring: color-mix(in srgb, var(--kf) 55%, #fff); transition: transform 0.15s, box-shadow 0.15s, filter 0.15s, background 0.15s; }
+header .steuerung button, .bau-anfang { --kf: var(--steuern); }
+.konto-knopf, .bau-verlassen { --kf: #8fb3f5; }
+.stoppuhr { --kf: #e0a800; }
+[data-thema="dunkel"] header button, [data-thema="dunkel"] .bau-oben-rechts button { --ring: color-mix(in srgb, var(--kf) 45%, #fff); }
+header .sym-svg, .bau-oben-rechts .sym-svg { transition: transform 0.18s cubic-bezier(0.3, 1.6, 0.5, 1); }
+@keyframes puls { 0%, 100% { box-shadow: 0 0 0 3px var(--ring), 0 0 10px 2px color-mix(in srgb, var(--ring) 60%, transparent); } 50% { box-shadow: 0 0 0 5px var(--ring), 0 0 30px 10px color-mix(in srgb, var(--ring) 80%, transparent); } }
+@keyframes pulsD { 0%, 100% { box-shadow: 0 0 0 3px var(--ring), 0 0 16px 4px color-mix(in srgb, var(--ring) 70%, transparent); } 50% { box-shadow: 0 0 0 5px #fff, 0 0 44px 16px color-mix(in srgb, var(--ring) 90%, transparent); } }
+@keyframes huepf { from { transform: scale(1); } to { transform: scale(1.22) translateY(-1px); } }
+.einstellungen-liste .zeile, #oeffnen-menue button, #sichern-menue button { transition: background 0.15s, transform 0.15s; }
+@media (hover: hover) {
+  header button:hover, .bau-oben-rechts button:hover { transform: translateY(-3px) scale(1.04); filter: brightness(1.15); animation: puls 1.1s ease-in-out infinite; }
+  [data-thema="dunkel"] header button:hover, [data-thema="dunkel"] .bau-oben-rechts button:hover { filter: brightness(1.25); animation-name: pulsD; }
+  header button:hover .sym-svg, .bau-oben-rechts button:hover .sym-svg { animation: huepf 0.55s cubic-bezier(0.3, 1.6, 0.5, 1) infinite alternate; }
+  .mit-symbol:not(:disabled):hover { background: color-mix(in srgb, var(--akzent) 24%, transparent) !important; font-weight: 700; transform: translateX(4px) !important; box-shadow: none !important; }
+  [data-thema="dunkel"] .mit-symbol:not(:disabled):hover { background: color-mix(in srgb, var(--akzent-d) 40%, transparent) !important; color: #fff; }
+  .mit-symbol:not(:disabled):hover .m-sym { background: var(--akzent); box-shadow: 0 0 16px 2px var(--akzent); color: #fff; }
+  [data-thema="dunkel"] .mit-symbol:not(:disabled):hover .m-sym { background: var(--akzent-d); box-shadow: 0 0 22px 4px var(--akzent-d); color: #fff; }
+  .mit-symbol:not(:disabled):hover .m-sym .sym-f { fill: #fff; fill-opacity: 0.4; }
+  button:hover { filter: brightness(1.08); }
+  .umschalter label:hover, .werkzeuge label:hover, header label:hover, #immer-label:hover { filter: brightness(1.12); transform: translateY(-2px) scale(1.05); }
+  .levelkarte:hover { transform: translateY(-4px) scale(1.02); box-shadow: 0 10px 22px rgba(20, 40, 80, 0.25); }
+  .thema-schalter:hover .schieber { box-shadow: 0 0 0 4px rgba(255, 216, 77, 0.35), 0 1px 3px rgba(0, 0, 0, 0.3); }
+}
+button:active, .umschalter label:active, .levelkarte:active { transform: scale(0.96); box-shadow: none; }
+
+/* Viel Platz: größere Knöpfe in der Kopfleiste und bei den Werkzeugen */
+@media (min-width: 1700px) {
+  .werkzeuge label { height: 42px; font-size: 21px; }
+  .werkzeuge.kompakt label { width: 48px; }
+}
+
+/* Kleines Fenster am Rechner: Kategorien schmal mit Kurznamen, enger gesetzt, damit die Programmfläche Platz hat */
+@media (max-width: 1400px) {
+  .blocklyToolbox .blocklyToolboxCategoryLabel[data-kurz] { width: 52px; font-size: 0 !important; }
+  .blocklyToolbox .blocklyToolboxCategoryLabel[data-kurz]::after { content: attr(data-kurz); font-size: 11px; }
+  #immer-label { font-size: 0; width: 52px; justify-content: center; padding: 4px 2px 6px; }
+  header { padding-inline: 8px; }
+  #weltbereich { padding: 8px 10px; }
+  .kurzschrift { padding: 6px; gap: 4px 6px; }
+}
+/* Touch-Geräte (iPad): Werkzeuge und Regler groß genug für den Finger */
+@media (pointer: coarse) {
+  /* Läuft ein Programm, liegen die neuesten Meldungen über den Knöpfen des Spielfelds (sonst außerhalb des Bildes) */
+  #weltbereich { position: relative; }
+  body.programm-laeuft #konsole { position: absolute; top: 8px; left: 12px; right: 12px; z-index: 20; margin: 0; height: auto; max-height: 132px; resize: none;
+    padding: 6px; border-radius: 12px; background: rgba(255, 255, 255, 0.96); box-shadow: 0 6px 20px rgba(20, 40, 80, 0.25); overflow: hidden; }
+  body.programm-laeuft #konsole li:nth-child(n + 4) { display: none; }
+  [data-thema="dunkel"] body.programm-laeuft #konsole { background: rgba(37, 46, 68, 0.96); }
+  /* nach „Geschafft“ 5 s oben, dann nach unten ausblenden; Tippen auf die Konsole vergrößert sie */
+  body.konsole-oben #konsole, body.konsole-gross #konsole { position: absolute; top: 8px; left: 12px; right: 12px; z-index: 20; margin: 0; height: auto; max-height: 132px; resize: none;
+    padding: 6px; border-radius: 12px; background: rgba(255, 255, 255, 0.96); box-shadow: 0 6px 20px rgba(20, 40, 80, 0.25); overflow: hidden; transition: transform 0.4s, opacity 0.4s; }
+  body.konsole-oben #konsole li:nth-child(n + 4) { display: none; }
+  body.konsole-gross #konsole { max-height: 60vh; overflow-y: auto; }
+  body.konsole-runter #konsole { transform: translateY(40px); opacity: 0; }
+  [data-thema="dunkel"] body.konsole-oben #konsole, [data-thema="dunkel"] body.konsole-gross #konsole { background: rgba(37, 46, 68, 0.96); }
+  /* Blockspalte: Wischen statt Scrollbalken */
+  /* nicht entfernen (Blockly braucht sie zum Scrollen, auch beim Wischen), nur unsichtbar machen */
+  #programm .blocklyFlyoutScrollbar, #programm .blocklyScrollbarVertical, #programm .blocklyScrollbarHorizontal { opacity: 0 !important; }
+  /* schmale Kategorienspalte mit Kurznamen, damit die Blockspalte mehr Platz hat */
+  .blocklyToolbox .blocklyToolboxCategoryLabel[data-kurz] { width: 52px; font-size: 0 !important; }
+  .blocklyToolbox .blocklyToolboxCategoryLabel[data-kurz]::after { content: attr(data-kurz); font-size: 11px; }
+  #immer-label { font-size: 0; width: 52px; justify-content: center; }
+  /* Werkzeuge am Spielfeld nur als Symbole, der Name steht daneben */
+  .werkzeuge label .btn-text { display: none; }
+  .werkzeuge label { width: 48px; padding: 0; justify-content: center; }
+  .werkzeuge label { min-width: 48px; height: 48px; font-size: 22px; }
+  .werkzeuge.kompakt label { width: 48px; }
+  .tempo input[type="range"] { width: 120px; height: 40px; }
+  .umschalter label { min-height: 44px; padding: 0 14px; }
+  #levelwahl .reiter button, .levelkopf .schliessen { min-height: 48px; min-width: 48px; }
+}

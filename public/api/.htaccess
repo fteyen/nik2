@@ -1,0 +1,8 @@
+# Zugangsdaten, Hilfsdateien und der Cronjob sind nicht über das Web abrufbar.
+<FilesMatch "^(config|config-example|lib|aufraeumen)\.php$">
+    Require all denied
+</FilesMatch>
+<FilesMatch "\.(sqlite|sql|md)$">
+    Require all denied
+</FilesMatch>
+Options -Indexes

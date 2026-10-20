@@ -1,0 +1,7 @@
+node_modules
+dist
+# Zugangsdaten des Servers nur auf dem Server (Vorlage: public/api/config-example.php)
+config.php
+*.sqlite
+.vscode/sftp.json# Eigene Upload-Einstellungen (Server, Benutzer) nicht ins Git
+.vscode/sftp.json

@@ -1,0 +1,42 @@
+# Changelog
+
+Buildnummer: yy.name, die Namen gehen alphabetisch von alex bis zoi und beginnen jedes Jahr neu. Sie steht in der App unter Einstellungen → Info.
+
+## 26.hugo
+- Lesezeichen als schmale Bänder in der Kopfleiste, sie verdecken nichts mehr (auch auf dem iPad).
+- Das Ziel wird erst grün, wenn alle Zahnräder und Wegpunkte erledigt sind; zu früh am Ziel wackelt es rot und das Fehlende blinkt.
+- „Zum Anfang“ wird selbst zu „Rückgängig“ wie „Neue Welt“; Lesezeichen-Filter einzeln wie die Bausteine.
+
+## 26.gina
+- Kopfleiste mit vollen Farbknöpfen und einheitlichen Symbolen.
+- Einstellungen mit neuen Schaltern, Datenschutz als kurze Liste.
+- Schlafzeit zählt nicht mehr für die Statistik.
+
+## 26.finn
+- Neue Einstellungen „Kurzschrift anzeigen“ und „Bewegung reduzieren“, Tastenkürzel Alt+K und Alt+L.
+- Lesezeichen „Merken“, „Gewicht“ entfernt.
+- Steuerungs-Lasche schiebt die Knöpfe von unten herauf.
+
+## 26.emil
+- Wegpunkte als Kontroll-LEDs, kompatibel zum Originalformat.
+- Neuer Ordner AB5: Verzweigung und eigene Anweisung.
+- Diamantkranz mit Kranz-Feier, Silber-Filter in der Levelauswahl.
+
+## 26.dan
+- Lesezeichen je Level: geschafft, Gold und Silber, mit Filter und Statistik.
+- Gold-Grenzen für alle lösbaren Level, jede mit Lösung getestet.
+- Zahnradkranz am Avatar als Rang.
+- Eigene Anweisungen online und auf dem Gerät speichern.
+
+## 26.cleo
+- Großes Spielfeld mit Spiel gegen die Zeit und Bau-Ansicht.
+- iPad: langer Druck, Schwung beim Wischen, verschiebbares Steuerkreuz.
+- Neue bildhafte Symbole und Pixel-Werkzeuge.
+
+## 26.ben
+- Kurzschrift als ausklappbare Lasche.
+- iPad: Zahlenauswahl bei „wiederhole“, Blockspalte ohne Scrollbalken.
+
+## 26.alex
+- Erste Fassung: Blöcke wie im Original, austauschbare Welt-Dateien, Level AB2 bis AB4.
+- Freiwilliges Benutzerkonto mit Statistik und „Meine Level“.
