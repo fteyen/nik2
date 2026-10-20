@@ -483,7 +483,6 @@ body.klein-spielfeld .werkzeuge label .btn-text { display: none !important; }
 body.klein-spielfeld .werkzeuge label { padding-inline: 6px !important; gap: 0 !important; }
 body.klein-spielfeld .werkzeuge { flex-wrap: nowrap; gap: 4px; }
 /* Werkzeug-Knöpfe: nicht stauchen, Schrift bleibt im Knopf; bei wenig Platz bricht die Leiste um */
-.werkzeuge { flex-wrap: wrap; }
 .werkzeuge label { flex-shrink: 0; white-space: nowrap; }
 /* Tempo-Regler: Kröte links, Hase rechts */
 .tempo-regler { display: inline-flex; align-items: center; gap: 4px; }
@@ -531,6 +530,10 @@ input, textarea, [contenteditable], #konsole, #konsole *, dialog p, dialog li, .
 body.max-spielfeld .lesezeichen { display: none; }
 /* Platz für die herabhängenden Bänder: die Werkzeugzeile rückt ein Stück nach unten */
 body.mit-lesezeichen:not(.max-spielfeld) #weltbereich .werkzeuge { margin-top: 28px; }
+/* Rechts in der oberen Spielfeldzeile Platz für die Bänder; wird es eng, fällt erst „Nikis Vorrat“, dann „Gold ≤ … Blöcke“ als Text weg */
+body.mit-lesezeichen:not(.max-spielfeld) .spielfeldleiste { flex-wrap: nowrap; } /* rechter Freiraum: passeLeistenAn */
+.spielfeldleiste.ohne-vorrat-text .vorrat-text { display: none; }
+.spielfeldleiste.gold-kurz .gold-text { display: none; }
 .gold-grenze { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 600; white-space: nowrap; }
 .gold-grenze input { width: 52px; padding: 2px 4px; font: inherit; }
 .gold-grenze[hidden] { display: none; }
@@ -547,6 +550,20 @@ body.mit-lesezeichen:not(.max-spielfeld) #weltbereich .werkzeuge { margin-top: 2
 .f-lz .lz-band { filter: none; }
 .f-lz[aria-pressed="true"] { border-color: currentColor; box-shadow: 0 2px 6px rgba(20, 40, 80, 0.3); font-weight: 700; }
 @media (pointer: coarse) { .f-lz { min-height: 44px; } }
+/* Avatar mit Zahnradkranz (Rang aus Gold und Silber) */
+.kranz { position: relative; width: 40px; height: 40px; display: inline-grid; place-items: center; flex: none; margin: -4px 0 -4px -3px; }
+.kranz .kranz-svg { position: absolute; inset: 0; width: 40px; height: 40px; }
+.kranz.mit-kranz .avatar { width: 27px; height: 27px; font-size: 14px; border-width: 0; position: relative; }
+.kranz .kranz-svg.pop { animation: kranzPop 0.5s cubic-bezier(0.3, 1.6, 0.5, 1); }
+@keyframes kranzPop { 0% { transform: scale(0.3) rotate(-90deg); } 100% { transform: none; } }
+.rang-zeile { display: flex; align-items: center; gap: 8px; padding: 4px 12px; font-size: 14px; }
+.rang-zeile b { margin-left: auto; }
+.rang-name { flex-wrap: wrap; }
+.rang-name > b { margin-left: 0; }
+.rang-leiste { flex-basis: 100%; height: 8px; border-radius: 4px; background: #dfe4ec; overflow: hidden; }
+[data-thema="dunkel"] .rang-leiste { background: #3a4764; }
+.rang-fuellung { height: 100%; }
+.rang-name small { opacity: 0.8; }
 /* Info: Tastenkürzel */
 .tasten { border-collapse: collapse; margin: 4px 0 8px; font-size: 14px; }
 .tasten td { padding: 4px 12px 4px 0; vertical-align: top; }

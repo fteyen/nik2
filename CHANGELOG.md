@@ -6,6 +6,7 @@ Buildnummer: yy.name, die Namen gehen alphabetisch von adam bis zoi und beginnen
 - Lesezeichen je Level: „geschafft“ und „schwer“ selbst setzen, Gold oder Silber vom Spiel (Gold mit wenigen Blöcken und Schleife); in der Levelauswahl mit Filter und Fortschritt, in der Statistik gezählt.
 - Eigene Anweisungen kommen nicht mehr automatisch mit, sondern werden wie Level gespeichert und geladen („Meine Anweisungen“, online oder auf dem Gerät).
 - Neue Symbole, Hover mit Pulsieren, Tastenkürzel in der Info, Kettenklackern im Spiel gegen die Zeit; Beispiel-Level „Zickzack“ und „Haken“.
+- Nachgereicht: Avatar mit Zahnradkranz als Rang (Silber ab 3, Gold ab 3, Glanz ab 10 Gold), Datenschutz listet alle gespeicherten Daten, Werkzeugzeile immer einreihig, Platz für die Lesezeichen, Filter „noch offen“ entfernt.
 - iPad: langer Druck (Kontextmenü, Namen, Feld-Menü), Schwung beim Wischen, Steuerkreuz verschiebbar und immer im Bild, großes Kontextmenü, kein Seiten-Zoom und keine Textauswahl, großes Spielfeld ohne Verrutschen mit breiter Ausgabe.
 
 ## 26.cleo
