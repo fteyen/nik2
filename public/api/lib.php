@@ -3,7 +3,8 @@
 declare(strict_types=1);
 
 const SECHS_MONATE = 183 * 24 * 3600;
-const MAX_LEVEL = 30;            // eigene Level pro Benutzer
+const MAX_LEVEL = 9;             // eigene Level pro Benutzer
+const MAX_ANWEISUNGEN = 9;       // gespeicherte eigene Anweisungen pro Benutzer
 const MAX_GROESSE = 200_000;     // Bytes pro Level bzw. für alle eigenen Anweisungen
 const SPERRSTUFEN = [10, 30, 300]; // Sekunden nach je 3 Fehlversuchen
 

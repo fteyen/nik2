@@ -61,7 +61,7 @@ export function metallZahnrad(art: "gold" | "silber", groesse: number, dunkel: b
   return `<svg class="metall-zahnrad" width="${groesse}" height="${groesse}" viewBox="-16 -16 32 32" aria-hidden="true"><defs><radialGradient id="${id}" cx=".32" cy=".28" r=".85"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></radialGradient></defs><path d="${zahnradPfad(10, 15, 12.2)}" fill="url(#${id})" stroke="${r}" stroke-width="1.2" stroke-linejoin="round"/><circle r="4.6" fill="${dunkel ? "#2c3750" : "#fff"}" stroke="${r}" stroke-width="1.2"/></svg>`;
 }
 
-/** Rang aus der Zahl der Bänder: kein Kranz, Silber ab 3 Silber, Gold ab 3 Gold, Glanz ab 10 Gold. */
+/** Rang aus der Zahl der Bänder (nur vorgegebene Level): Silberkranz ab 10 Leveln mit Band, Goldkranz ab 15 Gold, Glanzkranz ab 35 Gold (von 42 möglichen). */
 export interface Rang {
   art: "gold" | "silber" | null;
   glanz: boolean;
@@ -70,10 +70,11 @@ export interface Rang {
   weiter: [number, number, string] | null;
 }
 export function rang(gold: number, silber: number): Rang {
-  if (gold >= 10) return { art: "gold", glanz: true, name: "Goldener Glanzkranz", weiter: null };
-  if (gold >= 3) return { art: "gold", glanz: false, name: "Goldkranz", weiter: [gold, 10, "Glanzkranz ab 10 Gold"] };
-  if (silber >= 3) return { art: "silber", glanz: false, name: "Silberkranz", weiter: [gold, 3, "Goldkranz ab 3 Gold"] };
-  return { art: null, glanz: false, name: "noch kein Kranz", weiter: [silber, 3, "Silberkranz ab 3 Silber"] };
+  const baender = gold + silber;
+  if (gold >= 35) return { art: "gold", glanz: true, name: "Goldener Glanzkranz", weiter: null };
+  if (gold >= 15) return { art: "gold", glanz: false, name: "Goldkranz", weiter: [gold, 35, "Glanzkranz ab 35 Gold"] };
+  if (baender >= 10) return { art: "silber", glanz: false, name: "Silberkranz", weiter: [gold, 15, "Goldkranz ab 15 Gold"] };
+  return { art: null, glanz: false, name: "noch kein Kranz", weiter: [baender, 10, "Silberkranz ab 10 Leveln mit Lesezeichen"] };
 }
 /** Zahnradkranz (40 × 40) hinter dem Avatar. */
 export function kranz(r: Rang): string {

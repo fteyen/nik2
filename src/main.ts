@@ -1328,10 +1328,14 @@ let levelInfo: LevelInfo | null = null;
 /** Schlüssel des offenen Levels (wie bei den Bestzeiten); leer bei einer neuen Welt. */
 const lzLevel = () => aktuellesLevel;
 let goldTabelle: Record<string, number> = {};
+/** Level, in denen es Gold auch ohne Schleife gibt (nur Anweisungen geübt) */
+let ohneSchleife = new Set<string>();
+const brauchtSchleife = (level: string) => !(aktuellerPfad && ohneSchleife.has(level));
 const goldGeladen = fetch(`${import.meta.env.BASE_URL}levels/gold.json`)
   .then((a) => (a.ok ? a.json() : { grenzen: {} }))
-  .then((d: { grenzen?: Record<string, number> }) => {
+  .then((d: { grenzen?: Record<string, number>; ohneSchleife?: string[] }) => {
     goldTabelle = d.grenzen ?? {};
+    ohneSchleife = new Set(d.ohneSchleife ?? []);
     zeigeLesezeichen();
   })
   .catch(() => undefined);
@@ -1363,12 +1367,13 @@ function vergibBand(): void {
   if (!level) return;
   const { anzahl, schleife } = zaehleBloecke();
   const grenze = goldGrenze(level);
-  const gold = grenze !== undefined && anzahl <= grenze && schleife;
+  const mitSchleife = brauchtSchleife(level);
+  const gold = grenze !== undefined && anzahl <= grenze && (schleife || !mitSchleife);
   const vorher = konto.lesezeichen(level).p;
   konto.setzeLesezeichen(level, { p: gold ? "gold" : "silber" });
-  if (gold) melde(`Ziel erreicht! Gold-Lesezeichen: ${anzahl} ${anzahl === 1 ? "Block" : "Blöcke"} mit Schleife.`, "erfolg");
+  if (gold) melde(`Ziel erreicht! Gold-Lesezeichen: ${anzahl} ${anzahl === 1 ? "Block" : "Blöcke"}${schleife ? " mit Schleife" : ""}.`, "erfolg");
   else if (grenze === undefined) melde("Ziel erreicht! Silber-Lesezeichen. Für dieses Level gibt es noch keine Gold-Grenze.", "erfolg");
-  else melde(`Ziel erreicht! Silber-Lesezeichen. Gold gibt es mit höchstens ${grenze} ${grenze === 1 ? "Block" : "Blöcken"}${schleife ? "" : " und einer Schleife"}.`, "erfolg");
+  else melde(`Ziel erreicht! Silber-Lesezeichen. Gold gibt es mit höchstens ${grenze} ${grenze === 1 ? "Block" : "Blöcken"}${schleife || !mitSchleife ? "" : " und einer Schleife"}.`, "erfolg");
   zeigeLesezeichen(vorher !== konto.lesezeichen(level).p);
   document.dispatchEvent(new Event("niki-lesezeichen")); // Kranz am Avatar und Zahlen im Menü
 }
@@ -1433,7 +1438,7 @@ function meldeGoldHinweis(): void {
   const level = lzLevel();
   if (!level) return;
   const g = goldGrenze(level);
-  melde(g !== undefined ? `Gold-Lesezeichen: höchstens ${g} ${g === 1 ? "Block" : "Blöcke"} und mindestens eine Schleife. Silber gibt es fürs Erreichen des Ziels.` : "Lesezeichen: Silber gibt es fürs Erreichen des Ziels.", "info");
+  melde(g !== undefined ? `Gold-Lesezeichen: höchstens ${g} ${g === 1 ? "Block" : "Blöcke"}${brauchtSchleife(level) ? " und mindestens eine Schleife" : ""}. Silber gibt es fürs Erreichen des Ziels.` : "Lesezeichen: Silber gibt es fürs Erreichen des Ziels.", "info");
 }
 new MutationObserver(() => zeigeLesezeichen()).observe(document.documentElement, { attributes: true, attributeFilter: ["data-thema"] });
 function benutzteBausteine(): Set<Baustein> {
