@@ -7,6 +7,7 @@ Buildnummer: yy.name, die Namen gehen alphabetisch von adam bis zoi und beginnen
 - Eigene Anweisungen kommen nicht mehr automatisch mit, sondern werden wie Level gespeichert und geladen („Meine Anweisungen“, online oder auf dem Gerät).
 - Neue Symbole, Hover mit Pulsieren, Tastenkürzel in der Info, Kettenklackern im Spiel gegen die Zeit; Beispiel-Level „Zickzack“ und „Haken“.
 - Nachgereicht: Avatar mit Zahnradkranz als Rang (Silber ab 3, Gold ab 3, Glanz ab 10 Gold), Datenschutz listet alle gespeicherten Daten, Werkzeugzeile immer einreihig, Platz für die Lesezeichen, Filter „noch offen“ entfernt.
+- Gold-Grenzen für die Beispiel-Level mit Hinweis beim Öffnen; Gold-Grenze nur bei eigenen Leveln einstellbar; Statistik und Rang zählen nur vorgegebene Level; Rückgängig nach „Neue Welt“ bringt das Level samt Lesezeichen zurück.
 - iPad: langer Druck (Kontextmenü, Namen, Feld-Menü), Schwung beim Wischen, Steuerkreuz verschiebbar und immer im Bild, großes Kontextmenü, kein Seiten-Zoom und keine Textauswahl, großes Spielfeld ohne Verrutschen mit breiter Ausgabe.
 
 ## 26.cleo

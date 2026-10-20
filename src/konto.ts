@@ -281,8 +281,15 @@ export function setzeLesezeichen(level: string, aenderung: Lesezeichen): Lesezei
   return neu;
 }
 /** Anzahl goldener und silberner Lesezeichen (je Level zählt das beste Band). */
+/** Pfade der mitgelieferten Level (aus index.json); nur sie zählen für Gold, Silber und den Rang. */
+let vorgegeben: Set<string> | null = null;
+export function setzeVorgegebene(pfade: Set<string>): void {
+  vorgegeben = pfade;
+}
 export function baender(s: Statistik = statistik()): { gold: number; silber: number } {
-  const werte = Object.values(lzTabelle(s));
+  const werte = Object.entries(lzTabelle(s))
+    .filter(([level]) => vorgegeben?.has(level))
+    .map(([, l]) => l);
   return { gold: werte.filter((l) => l.p === "gold").length, silber: werte.filter((l) => l.p === "silber").length };
 }
 let neueLesezeichen: Record<string, Lesezeichen> = {};

@@ -1,6 +1,10 @@
 {
-  "hinweis": "Gold-Lesezeichen: höchstens so viele Blöcke (ohne den Block „Programm“, mit eigenen Anweisungen) und mindestens eine Schleife (wiederhole oder solange). Schlüssel = Pfad wie in index.json. Level ohne Eintrag geben nur Silber, außer bei eigenen Leveln mit im Editor eingetragener Grenze. Die Level-Dateien bleiben unverändert.",
+  "hinweis": "Gold-Lesezeichen: höchstens so viele Blöcke (ohne den Block „Programm“, die Zahl in „wiederhole“ zählt nicht, eigene Anweisungen zählen mit) und mindestens eine Schleife (wiederhole oder solange). Schlüssel = Pfad wie in index.json. Level ohne Eintrag geben nur Silber. Die Level-Dateien bleiben unverändert.",
   "grenzen": {
-    "Spielwiese-Schleife.xml": 5
+    "Spielwiese.xml": 15,
+    "Spielwiese-Loesung.xml": 15,
+    "Spielwiese-Schleife.xml": 5,
+    "Zickzack.xml": 20,
+    "Haken.xml": 23
   }
 }
