@@ -120,7 +120,9 @@ export async function zeigeLevelwahl(gewaehlt: (text: string, name: string, pfad
     if (!passende.length) {
       const leer = document.createElement("p");
       leer.className = "levelleer";
-      leer.textContent = lzFilter.size ? "Kein Level passt zu diesen Lesezeichen." : "In diesem Bereich gibt es kein Level mit diesen Bausteinen.";
+      // groß und orange mit Warnsymbol, damit man den leeren Ordner nicht übersieht
+      leer.innerHTML = `<svg class="levelleer-sym" viewBox="-12 -12 24 24" width="30" height="30" aria-hidden="true"><path d="M0 -9.5L10 8.5H-10Z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M0 -3V2.5" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><circle cy="5.6" r="1.4" fill="#fff"/></svg><span></span>`;
+      leer.querySelector("span")!.textContent = lzFilter.size ? "In diesem Ordner passt kein Level zu diesen Lesezeichen." : "In diesem Ordner gibt es kein Level mit diesen Bausteinen.";
       raster.append(leer);
     }
     for (const level of passende) {
@@ -253,18 +255,15 @@ export async function zeigeLevelwahl(gewaehlt: (text: string, name: string, pfad
     ] as [LzFilter, string, string][]).map(([wert, bild, text]) => {
       const knopf = document.createElement("button");
       knopf.type = "button";
-      knopf.className = "f-lz";
+      knopf.className = `f-lz f-lz-${wert}`;
       knopf.dataset.wert = wert;
       knopf.innerHTML = `${bild}<span>${text}</span>`;
       knopf.setAttribute("aria-pressed", String(lzFilter.has(wert)));
       knopf.addEventListener("click", () => {
-        if (lzFilter.has(wert)) lzFilter.delete(wert);
-        else {
-          // Gold und Silber schließen sich aus
-          if (wert === "gold") lzFilter.delete("silber");
-          if (wert === "silber") lzFilter.delete("gold");
-          lzFilter.add(wert);
-        }
+        // immer nur ein Lesezeichen-Filter; nochmal antippen schaltet ihn aus
+        const war = lzFilter.has(wert);
+        lzFilter.clear();
+        if (!war) lzFilter.add(wert);
         for (const k of lzLeiste!.querySelectorAll<HTMLButtonElement>("button.f-lz")) k.setAttribute("aria-pressed", String(lzFilter.has(k.dataset.wert as LzFilter)));
         beschrifteReiter();
         zeigeGruppe(letzteGruppe);

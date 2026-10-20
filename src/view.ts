@@ -313,19 +313,20 @@ function startpfeil(x: number, y: number, richtung: number): string {
     fill="none" stroke="${farben.startpfeil}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity=".45"/>`;
 }
 
-function zielFlaeche(x: number, y: number, erreicht = false, ankommen = false): string {
+function zielFlaeche(x: number, y: number, erreicht = false, ankommen = false, falsch = false): string {
   const fill = erreicht ? farben.zielErreicht : farben.ziel;
-  return `<rect x="${X(x) + 3}" y="${X(y) + 3}" width="34" height="34" rx="4" fill="${fill}"${erreicht && ankommen ? ' class="ziel-erreicht"' : ""}/>`;
+  const klasse = erreicht && ankommen ? "ziel-erreicht" : falsch ? "ziel-falsch" : "";
+  return `<rect x="${X(x) + 3}" y="${X(y) + 3}" width="34" height="34" rx="4" fill="${fill}"${klasse ? ` class="${klasse}"` : ""}/>`;
 }
 
 /** Stecknadel; steht etwas auf dem Ziel (Niki, Zahnrad), steckt sie in voller Größe schräg oben rechts (Z1), sonst in der Mitte. */
-function nadel(x: number, y: number, seitlich: boolean, erreicht = false, ankommen = false): string {
+function nadel(x: number, y: number, seitlich: boolean, erreicht = false, ankommen = false, falsch = false): string {
   const lage = seitlich ? `translate(${X(x) + 32} ${X(y) - 9}) rotate(20 0 21)` : `translate(${X(x) + 20} ${X(y) + 13})`;
   // Die innere Gruppe wackelt (um die Nadelspitze), die äußere bestimmt Lage und Größe.
   const gluehen = farben.dunkel ? `<circle class="ziel-gluehen" cy="3" r="17" fill="#ff5a5a" opacity=".5" filter="url(#leuchten)"/>` : "";
   return `<g transform="${lage}">${gluehen}
     ${seitlich ? "" : '<ellipse cx="1" cy="21" rx="6" ry="2" fill="#000" opacity=".15"/>'}
-    <g class="nadel-wackeln${ankommen ? " nadel-ankommen" : ""}">
+    <g class="nadel-wackeln${ankommen ? " nadel-ankommen" : falsch ? " nadel-falsch" : ""}">
       <path d="M0 21 L0 3" stroke="#6b7280" stroke-width="2.4" stroke-linecap="round"/>
       <circle r="8.5" fill="url(#${erreicht ? "gNadelGruen" : "gNadel"})" stroke="${erreicht ? "#14652a" : "#9b1515"}" stroke-width="1.4"/>
       <circle cx="-3" cy="-3" r="2.6" fill="#fff" opacity=".85"/>
@@ -435,6 +436,10 @@ export class WeltAnsicht {
   /** gerade auf dem Ziel angekommen: Nadel wackelt, Fläche leuchtet (nur bei diesem einen Zeichnen) */
   private zielAnkunft = false;
   private warAmZiel = false;
+  /** Ist alles erledigt (Zahnräder, Wegpunkte)? Sonst bleibt das Ziel rot und wackelt bei der Ankunft. */
+  zielBereit: () => boolean = () => true;
+  private zielFalsch = false;
+  private warAufZiel = false;
 
   constructor(private svg: SVGSVGElement) {
     svg.setAttribute("viewBox", `0 0 ${BREITE} ${BREITE}`);
@@ -491,6 +496,17 @@ export class WeltAnsicht {
     }
   }
   /** Felder mit Wegpunkt, die gerade an sind (für die zufälligen Variationen) */
+  /** Zu früh auf dem Ziel: liegende Zahnräder und fehlende Wegpunkte blinken kurz auf. */
+  zeigeFehlendes(): void {
+    const teile = [...this.svg.querySelectorAll<SVGGElement>('[data-teil^="scheibe-"]')];
+    if (!this.wpZustand.aus) teile.push(...[...this.svg.querySelectorAll<SVGGElement>(".wegpunkte .wp")].filter((g) => !this.wpZustand.gruen.has(g.dataset.feld ?? "")));
+    for (const g of teile) {
+      g.classList.remove("fehlt-blink");
+      void g.getBoundingClientRect();
+      g.classList.add("fehlt-blink");
+      window.setTimeout(() => g.classList.remove("fehlt-blink"), 1300);
+    }
+  }
   wegpunkteAn(): string[] {
     return this.wpZustand.aus ? [] : [...this.svg.querySelectorAll<SVGGElement>(".wegpunkte .wp")].map((g) => g.dataset.feld ?? "");
   }
@@ -554,9 +570,12 @@ export class WeltAnsicht {
   /** dauer: Länge der Bewegungsanimation in ms; 0 springt sofort. */
   zeichne(w: Welt, dauer = 0): void {
     this.letzteWelt = w;
-    const amZiel = w.felder[w.niki.x][w.niki.y].ziel && this.zielAktiv;
+    const aufZiel = w.felder[w.niki.x][w.niki.y].ziel && this.zielAktiv;
+    const amZiel = aufZiel && this.zielBereit();
     this.zielAnkunft = amZiel && !this.warAmZiel;
     this.warAmZiel = amZiel;
+    this.zielFalsch = aufZiel && !amZiel && !this.warAufZiel;
+    this.warAufZiel = aufZiel;
     let m = "";
     for (let x = 0; x < GROESSE; x++) for (let y = 0; y < GROESSE; y++) if (w.felder[x][y].markiert) m += markierung(x, y);
     this.markierungen.innerHTML = m;
@@ -567,7 +586,8 @@ export class WeltAnsicht {
         const f = w.felder[x][y];
         if (f.mauer) s += teil("mauer", x, y, mauer(x, y) + (this.risse.has(`${x},${y}`) ? riss(x, y) : ""));
         // Steht Niki auf dem Ziel, wird es grün.
-        if (f.ziel) s += teil("ziel", x, y, zielFlaeche(x, y, w.niki.x === x && w.niki.y === y && this.zielAktiv, this.zielAnkunft));
+        const hier = w.niki.x === x && w.niki.y === y;
+        if (f.ziel) s += teil("ziel", x, y, zielFlaeche(x, y, hier && amZiel, this.zielAnkunft, hier && this.zielFalsch));
         const unterNiki = w.niki.x === x && w.niki.y === y;
         if (f.scheiben > 0) s += teil("scheibe", x, y, muenze(x, y, f.scheiben, unterNiki && ruhigeBewegung(), unterNiki && BLAUE_FIGUREN.includes(figurNr)));
       }
@@ -580,7 +600,8 @@ export class WeltAnsicht {
         const f = w.felder[x][y];
         if (!f.ziel) continue;
         const belegt = f.scheiben > 0 || (w.niki.x === x && w.niki.y === y);
-        n += teil("ziel", x, y, nadel(x, y, belegt, w.niki.x === x && w.niki.y === y && this.zielAktiv, this.zielAnkunft));
+        const hier = w.niki.x === x && w.niki.y === y;
+        n += teil("ziel", x, y, nadel(x, y, belegt, hier && amZiel, this.zielAnkunft, hier && this.zielFalsch));
       }
     }
     this.nadeln.innerHTML = n;

@@ -91,28 +91,25 @@ function passeLeistenAn(): void {
     // dann auch den Hinweis „kein Werkzeug“ weglassen (der Name eines gewählten Werkzeugs bleibt)
     if (zuEng()) werkzeuge.classList.add("ohne-leer");
   }
-  // Obere Spielfeldzeile neben den Lesezeichen: erst „Nikis Vorrat“, dann „Gold ≤ … Blöcke“ als Text weglassen
+  // Obere Spielfeldzeile: wird es eng, erst „Nikis Vorrat“, dann „Gold ≤ … Blöcke“ als Text weglassen
   const leiste = document.querySelector<HTMLElement>(".spielfeldleiste");
   if (leiste) {
     leiste.classList.remove("ohne-vorrat-text", "gold-kurz");
-    // so viel Platz freihalten, wie die Bänder rechts wirklich brauchen
-    const lz = document.getElementById("lesezeichen");
-    const frei = lz && !lz.hidden && document.body.classList.contains("mit-lesezeichen") ? Math.max(0, leiste.getBoundingClientRect().right - lz.getBoundingClientRect().left + 8) : 0;
-    leiste.style.paddingRight = frei ? `${Math.round(frei)}px` : "";
-    // Inhalt, der in den freigehaltenen rechten Rand ragt, zählt als zu eng (scrollWidth sieht das Polster nicht)
     const eng = () => {
-      const grenze = leiste.getBoundingClientRect().right - parseFloat(getComputedStyle(leiste).paddingRight) + 1;
+      const grenze = leiste.getBoundingClientRect().right + 1;
       return [...leiste.children].some((k) => !(k as HTMLElement).hidden && k.getBoundingClientRect().right > grenze);
     };
-    document.body.classList.remove("lz-platz");
-    $("weltbereich").style.paddingTop = "";
     if (eng()) leiste.classList.add("ohne-vorrat-text");
     if (eng()) leiste.classList.add("gold-kurz");
-    // Reicht es immer noch nicht (kleine Fenster, Spielfeld klein oder ausgeblendet): Inhalt unter die Bänder rücken
-    if (frei && eng() && lz) {
-      document.body.classList.add("lz-platz");
-      leiste.style.paddingRight = "";
-      $("weltbereich").style.paddingTop = `${Math.min(62, Math.round(lz.getBoundingClientRect().height) + 8)}px`;
+  }
+  // Lesezeichen R3: Bänder nie länger als die Kopfleiste hoch ist
+  const lz = document.getElementById("lesezeichen");
+  if (lz && !lz.hidden) {
+    const hoehe = lz.clientHeight;
+    for (const svg of lz.querySelectorAll<SVGSVGElement>("svg.lz-band")) {
+      const L = Number(svg.dataset.l ?? svg.getAttribute("height"));
+      svg.dataset.l = String(L);
+      svg.style.height = hoehe && L > hoehe - 2 ? `${hoehe - 2}px` : "";
     }
   }
 }
@@ -254,17 +251,19 @@ function betreteBau(): void {
   $("bau-anfang").addEventListener("click", () => {
     // Das Rennen endet erst, wenn die Nachfrage bestätigt wird (oder es nichts zu fragen gibt)
     const anfang = $("anfang");
-    if (anfang.classList.contains("nachfragen") || istAmAnfang()) beendeZeitspiel();
+    if (!anfang.classList.contains("rueckgaengig") && (anfang.classList.contains("nachfragen") || istAmAnfang())) beendeZeitspiel();
     anfang.click();
   });
   const spiegeleAnfang = () => {
     const k = document.getElementById("bau-anfang");
     if (!k) return;
     const fragt = $("anfang").classList.contains("nachfragen");
+    const zurueck = $("anfang").classList.contains("rueckgaengig");
     k.classList.toggle("nachfragen", fragt);
-    k.title = fragt ? "Wirklich zum Anfang? Noch einmal drücken" : "Zum Anfang – Welt zurücksetzen";
+    k.classList.toggle("rueckgaengig", zurueck);
+    k.title = fragt ? "Wirklich zum Anfang? Noch einmal drücken" : zurueck ? "Rückgängig – Zustand vor dem Zurücksetzen" : "Zum Anfang – Welt zurücksetzen";
     const sym = k.querySelector(".sym")!;
-    sym.innerHTML = fragt ? '<span class="frage" aria-hidden="true">?</span>' : kopfSymbol("anfang", 20);
+    sym.innerHTML = fragt ? '<span class="frage" aria-hidden="true">?</span>' : kopfSymbol(zurueck ? "zurueck" : "anfang", 20);
   };
   anfangBeobachter?.disconnect();
   anfangBeobachter = new MutationObserver(spiegeleAnfang);
@@ -1043,6 +1042,7 @@ function beendeRuecksetzCountdown(): void {
   beschrifte(anfangKnopf, "⏮", "Zum Anfang");
 }
 function starteRuecksetzCountdown(): void {
+  beendeZurueck();
   beendeRuecksetzCountdown();
   let rest = 5;
   anfangKnopf.classList.add("countdown");
@@ -1389,6 +1389,16 @@ griff.addEventListener("pointerdown", (ev) => {
 function restScheiben(): number {
   return welt.felder.flat().reduce((summe, f) => summe + f.scheiben, 0);
 }
+/** Was vor dem Ziel noch fehlt (Zahnräder, Wegpunkte); leer = das Ziel darf grün werden. */
+function offeneAufgaben(): string[] {
+  const offen: string[] = [];
+  const rest = entwurf.felder.flat().some((f) => f.scheiben > 0) ? restScheiben() : 0;
+  if (rest > 0) offen.push(rest === 1 ? "1 Zahnrad liegt noch" : `${rest} Zahnräder liegen noch`);
+  const wp = fehlendeWegpunkte();
+  if (wp) offen.push(wp === 1 ? "1 Wegpunkt fehlt" : `${wp} Wegpunkte fehlen`);
+  return offen;
+}
+ansicht.zielBereit = () => offeneAufgaben().length === 0;
 
 /** Eine Münze fliegt im Bogen vom Feld (x, y) in „Nikis Vorrat“ (rein) oder von dort zurück aufs Feld (raus). */
 function fliegeMuenze(x: number, y: number, richtung: "rein" | "raus"): void {
@@ -1454,7 +1464,12 @@ function meldeSchritt(typ: string | undefined): void {
     tonSetzen("scheibe");
     melde(`Zahnrad abgelegt (Vorrat: ${vorrat}).`);
   } else if (typ === "vorwaerts" && welt.felder[x][y].ziel) {
-    melde("Ziel erreicht.", "erfolg");
+    const offen = offeneAufgaben();
+    if (!offen.length) melde("Ziel erreicht.", "erfolg");
+    else {
+      melde(`Zu früh am Ziel: ${offen.join(", ")}.`, "fehler");
+      ansicht.zeigeFehlendes();
+    }
   }
 }
 
@@ -1559,7 +1574,7 @@ function zeigeLesezeichen(neu = false): void {
     k.setAttribute("aria-pressed", String(an));
     k.title = `${text}: ${an ? "an" : "aus"} (zum Umschalten antippen)`;
     k.setAttribute("aria-label", text);
-    k.innerHTML = band(art, an, 48, 34, dunkel);
+    k.innerHTML = band(art, an, 40, 28, dunkel, 20);
     k.addEventListener("click", () => {
       konto.setzeLesezeichen(level, { [art]: !konto.lesezeichen(level)[art] });
       zeigeLesezeichen();
@@ -1571,7 +1586,7 @@ function zeigeLesezeichen(neu = false): void {
     const s = document.createElement("span");
     s.className = `lz-spiel${neu ? " lz-neu" : ""}`;
     s.title = `vom Spiel vergeben: ${lz.p === "gold" ? "Gold" : "Silber"}`;
-    s.innerHTML = band(lz.p, true, 54, 54, dunkel);
+    s.innerHTML = band(lz.p, true, 44, 44, dunkel, 20);
     teile.push(s);
   }
   lzBehaelter.replaceChildren(...teile);
@@ -2128,8 +2143,8 @@ $("stopp").addEventListener("click", () => {
   melde("Angehalten.");
 });
 // Selbst „Zum Anfang“ drücken: beim ersten Klick nachfragen, beim zweiten zurücksetzen; danach bietet
-// „Rückgängig“ 5 Sekunden lang an, den Zustand von vorher (Niki, Münzen, Vorrat, Spur) zurückzuholen.
-const zurueckKnopf = $<HTMLButtonElement>("anfang-zurueck");
+// wird der Knopf selbst 5 Sekunden lang zu „Rückgängig“ (wie bei „Neue Welt“) und holt den Zustand
+// von vorher (Niki, Münzen, Vorrat, Spur) zurück.
 let nachfrageTimer: number | undefined;
 let zurueckTimer: number | undefined;
 let vorDemZuruecksetzen: { welt: Welt; spur: string } | null = null;
@@ -2143,14 +2158,20 @@ function beendeNachfrage(): void {
   window.clearTimeout(nachfrageTimer);
   nachfrageTimer = undefined;
   anfangKnopf.classList.remove("nachfragen");
-  if (ruecksetzTimer === undefined) beschrifte(anfangKnopf, "⏮", "Zum Anfang");
+  if (ruecksetzTimer === undefined && !vorDemZuruecksetzen) beschrifte(anfangKnopf, "⏮", "Zum Anfang");
 }
 function beendeZurueck(): void {
   window.clearInterval(zurueckTimer);
-  zurueckKnopf.hidden = true;
+  if (!vorDemZuruecksetzen) return;
   vorDemZuruecksetzen = null;
+  anfangKnopf.classList.remove("rueckgaengig");
+  if (ruecksetzTimer === undefined) beschrifte(anfangKnopf, "⏮", "Zum Anfang");
 }
 anfangKnopf.addEventListener("click", () => {
+  if (vorDemZuruecksetzen) {
+    holeZurueck();
+    return;
+  }
   if (ruecksetzTimer !== undefined || istAmAnfang()) {
     beendeNachfrage();
     zumAnfang();
@@ -2167,16 +2188,16 @@ anfangKnopf.addEventListener("click", () => {
   zumAnfang();
   vorDemZuruecksetzen = gesichert;
   let rest = 5;
-  zurueckKnopf.hidden = false;
-  beschrifte(zurueckKnopf, "↶", `Rückgängig (${rest})`, true);
+  anfangKnopf.classList.add("rueckgaengig");
+  beschrifte(anfangKnopf, "↶", `Rückgängig (${rest})`, true);
   window.clearInterval(zurueckTimer);
   zurueckTimer = window.setInterval(() => {
     rest--;
     if (rest <= 0) beendeZurueck();
-    else beschrifte(zurueckKnopf, "↶", `Rückgängig (${rest})`, true);
+    else beschrifte(anfangKnopf, "↶", `Rückgängig (${rest})`, true);
   }, 1000);
 });
-zurueckKnopf.addEventListener("click", () => {
+function holeZurueck(): void {
   const alt = vorDemZuruecksetzen;
   beendeZurueck();
   if (!alt) return;
@@ -2187,7 +2208,7 @@ zurueckKnopf.addEventListener("click", () => {
   ansicht.wiederhergestellt();
   zeigeVorrat();
   melde("Zurücksetzen rückgängig gemacht.");
-});
+}
 
 // „Neue Welt“: Niki startet unten links mit Blick nach Osten. Danach ist der Knopf 5 Sekunden lang
 // orange und macht das Anlegen rückgängig.

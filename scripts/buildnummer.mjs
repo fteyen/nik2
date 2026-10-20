@@ -1,10 +1,10 @@
-// Zählt die Buildnummer hoch: yy.name (z. B. 26.ben). Die Namen gehen alphabetisch von adam bis zoi;
-// mit jedem neuen Jahr beginnt es wieder bei adam, nach zoi folgt adam2, ben2, …
+// Zählt die Buildnummer hoch: yy.name (z. B. 26.ben). Die Namen gehen alphabetisch von alex bis zoi;
+// mit jedem neuen Jahr beginnt es wieder bei alex, nach zoi folgt alex2, ben2, …
 // Die Nummer steht in buildnummer.txt und wird beim Build in die App übernommen.
 // Aufruf über `npm run build:neu` (zählt hoch; `npm run build` lässt die Nummer stehen) oder `node scripts/buildnummer.mjs --zeigen` (nur anzeigen).
 import { readFileSync, writeFileSync } from "node:fs";
 
-export const NAMEN = ["adam", "ben", "cleo", "dan", "emil", "finn", "gina", "hugo", "ida", "jan", "kai", "lea", "max",
+export const NAMEN = ["alex", "ben", "cleo", "dan", "emil", "finn", "gina", "hugo", "ida", "jan", "kai", "lea", "max",
   "nina", "otto", "paul", "quin", "rosa", "sam", "tom", "uwe", "vera", "wim", "xavi", "yara", "zoi"];
 
 const DATEI = new URL("../buildnummer.txt", import.meta.url);
@@ -32,7 +32,7 @@ if (treffer && treffer[1] === jahr) {
     neu = `${jahr}.${NAMEN[weiter ? i + 1 : 0]}${naechsteRunde > 1 ? naechsteRunde : ""}`;
   }
 } else if (/^\d{4}\.\d{2}\.a$/.test(alt) && alt.startsWith(`20${jahr}`)) {
-  // Umstellung vom alten Schema: 2026.10.a war der erste Build („adam“)
+  // Umstellung vom alten Schema: 2026.10.a war der erste Build („alex“)
   neu = `${jahr}.${NAMEN[1]}`;
 }
 writeFileSync(DATEI, `${neu}\n`);

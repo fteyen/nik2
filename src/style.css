@@ -87,8 +87,6 @@ button:hover, button:active { background: var(--knopf-aktiv); }
 .steuerung .bleiben { background: #6b7280; border-color: #4b5563; }
 .steuerung .bleiben[hidden] { display: none; }
 .steuerung #anfang.nachfragen { background: #d9534f; border-color: #b52b27; animation: rueckgaengig-puls 0.8s ease-in-out infinite; }
-.steuerung .anfang-zurueck { background: var(--aktion); border-color: var(--aktion-rand); animation: rueckgaengig-puls 1s ease-in-out infinite; }
-.steuerung .anfang-zurueck[hidden] { display: none; }
 #welt .auftauchen { animation: auftauchen 700ms ease-out; }
 @keyframes auftauchen { from { opacity: 0; filter: blur(2px); } }
 .steuerung #ausfuehren.pausieren { background: #e0a800; border-color: #b38600; color: #232c40; }
@@ -210,7 +208,7 @@ body.max-spielfeld #weltbereich > .spielfeldleiste, body.max-spielfeld .werkzeug
 .umschalter.fenster .fs-strich { stroke: currentColor; stroke-width: 1.5; stroke-dasharray: 1.6 1.6; }
 .umschalter.fenster .fs-pfeil { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 @media (pointer: coarse) { .umschalter.fenster label { width: 44px; height: 40px; min-height: 0; } .umschalter.fenster svg { width: 26px; height: 26px; } }
-.spielfeldleiste { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; margin-bottom: 8px; }
+.spielfeldleiste { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; margin-bottom: 3px; }
 #immer-label { display: flex; align-items: center; gap: 4px; padding: 6px 6px 8px; font-size: 12px; line-height: 1.2; border-bottom: 1px solid #c4c4c4; margin-bottom: 4px; cursor: pointer; }
 #programmbereich { display: flex; flex-direction: column; min-height: 300px; }
 #programm { flex: 1; min-height: 0; }
@@ -399,7 +397,9 @@ body.max-spielfeld #weltbereich > .spielfeldleiste, body.max-spielfeld .werkzeug
 .baustein-schild.filter[aria-pressed="true"]::before { content: "✓ "; }
 [data-thema="dunkel"] .baustein-schild.filter[aria-pressed="true"] { border-color: #fff; }
 .reiter button.ohne-treffer { opacity: 0.5; }
-.levelleer { grid-column: 1 / -1; color: var(--text); opacity: 0.7; text-align: center; padding: 30px 0; }
+.levelleer { grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; gap: 12px; padding: 30px 12px; color: #c2410c; font-size: 19px; font-weight: 700; text-align: left; }
+.levelleer-sym { flex: none; color: #ea7a12; }
+[data-thema="dunkel"] .levelleer { color: #ffa25a; }
 .levelbild { position: relative; }
 .karte-bausteine { position: absolute; left: 4px; right: 4px; bottom: 4px; display: flex; flex-wrap: wrap; justify-content: center; gap: 3px;
   opacity: 0; transform: translateY(4px); transition: opacity 0.15s, transform 0.15s; pointer-events: none; }
@@ -485,6 +485,12 @@ body.klein-spielfeld .werkzeuge label { padding-inline: 6px !important; gap: 0 !
 body.klein-spielfeld .werkzeuge { flex-wrap: nowrap; gap: 4px; }
 /* Werkzeug-Knöpfe: nicht stauchen, Schrift bleibt im Knopf; bei wenig Platz bricht die Leiste um */
 .werkzeuge label { flex-shrink: 0; white-space: nowrap; }
+/* Kleines Spielfeld: die Werkzeugknöpfe teilen sich genau die Breite der Spalte (iPad: nichts ragt hinaus, nichts scrollt) */
+body.klein-spielfeld .werkzeuge { min-width: 0; }
+body.klein-spielfeld .werkzeuge label { flex: 1 1 0; min-width: 0 !important; width: auto !important; padding: 0 !important; }
+body.klein-spielfeld .werkzeuge .werkzeug-name { display: none !important; }
+body.klein-spielfeld .werkzeuge .sperre { margin-left: 2px; }
+body.klein-spielfeld .werkzeuge .sym svg { max-width: 100%; height: auto; }
 /* Tempo-Regler: Kröte links, Hase rechts */
 .tempo-regler { display: inline-flex; align-items: center; gap: 4px; }
 .tempo-tier { display: inline-grid; place-items: center; color: color-mix(in srgb, var(--akzent) 65%, #000); --sym-fuell: var(--akzent); }
@@ -519,20 +525,21 @@ input, textarea, [contenteditable], #konsole, #konsole *, dialog p, dialog li, .
 .druck-menue button { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 4px 14px 4px 8px; border: 0; background: transparent; color: var(--text); font: inherit; text-align: left; border-radius: 8px; }
 .druck-menue button:active { background: rgba(58, 123, 240, 0.14); }
 .dm-sym { display: grid; place-items: center; width: 28px; height: 28px; }
-/* Lesezeichen (V3): hängen rechts von der Kopfleiste herab */
-.lesezeichen { position: absolute; right: 16px; top: 100%; display: flex; gap: 6px; align-items: flex-start; z-index: 101; pointer-events: none; }
+/* Lesezeichen R3: schmale Bänder als eigene Gruppe in der Kopfleiste, vor den Einstellungen; so hoch wie die Leiste */
+.lesezeichen { display: flex; gap: 2.5px; align-items: flex-start; align-self: stretch; flex: none; margin-block: -8px; padding: 0 5px; overflow: hidden;
+  border-left: 1px solid #ddd; border-right: 1px solid #ddd; }
+header.mini .lesezeichen { margin-block: -6px; }
+[data-thema="dunkel"] .lesezeichen { border-color: #3d4a66; }
 .lesezeichen[hidden] { display: none; }
-.lesezeichen button, .lesezeichen .lz-spiel { pointer-events: auto; padding: 0; border: 0; background: none; cursor: pointer; display: block; -webkit-tap-highlight-color: transparent; box-shadow: none !important; transform: none !important; animation: none !important; filter: none !important; }
+.lesezeichen button, .lesezeichen .lz-spiel { align-self: stretch; min-height: 44px; min-width: 0 !important; padding: 0 !important; margin: 0; border: 0; border-radius: 0; background: none !important; cursor: pointer; display: flex; align-items: flex-start; -webkit-tap-highlight-color: transparent; box-shadow: none !important; transform: none !important; animation: none !important; filter: none !important; }
 .lesezeichen .lz-spiel { cursor: default; }
 .lz-band { display: block; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.28)); transition: height 0.2s, width 0.2s; }
 .lesezeichen button:hover .lz-band { filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.35)) brightness(1.06); }
 .lz-neu { animation: lzNeu 0.7s cubic-bezier(0.3, 1.5, 0.5, 1) !important; transform-origin: top; }
 @keyframes lzNeu { 0% { transform: translateY(-30px) scaleY(0.4); opacity: 0; } 100% { transform: none; opacity: 1; } }
 body.max-spielfeld .lesezeichen { display: none; }
-/* Platz für die herabhängenden Bänder: die Werkzeugzeile rückt ein Stück nach unten */
-body.mit-lesezeichen:not(.max-spielfeld) #weltbereich .werkzeuge { margin-top: 28px; }
-/* Rechts in der oberen Spielfeldzeile Platz für die Bänder; wird es eng, fällt erst „Nikis Vorrat“, dann „Gold ≤ … Blöcke“ als Text weg */
-body.mit-lesezeichen:not(.max-spielfeld) .spielfeldleiste { flex-wrap: nowrap; } /* rechter Freiraum: passeLeistenAn */
+/* Obere Spielfeldzeile: wird es eng, fällt erst „Nikis Vorrat“, dann „Gold ≤ … Blöcke“ als Text weg */
+.spielfeldleiste { flex-wrap: nowrap; }
 .spielfeldleiste.ohne-vorrat-text .vorrat-text { display: none; }
 .spielfeldleiste.gold-kurz .gold-text { display: none; }
 .gold-grenze { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 600; white-space: nowrap; }
@@ -549,7 +556,13 @@ body.mit-lesezeichen:not(.max-spielfeld) .spielfeldleiste { flex-wrap: nowrap; }
 .levelfilter.lz-filter { margin-top: -4px; }
 .f-lz { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 999px; border: 2px solid #c3cad6; background: var(--hintergrund, #fff); color: var(--text); font: inherit; font-size: 13px; cursor: pointer; }
 .f-lz .lz-band { filter: none; }
-.f-lz[aria-pressed="true"] { border-color: currentColor; box-shadow: 0 2px 6px rgba(20, 40, 80, 0.3); font-weight: 700; }
+/* gewählter Filter wie die Bausteine: ausgefüllt, mit Haken */
+.f-lz[aria-pressed="true"] { --lzf: #3e8e41; background: var(--lzf); border-color: var(--lzf); color: #fff; box-shadow: 0 2px 6px rgba(20, 40, 80, 0.3); font-weight: 700; }
+.f-lz[aria-pressed="true"]::before { content: "✓"; font-weight: 800; }
+.f-lz[aria-pressed="true"] .lz-band { display: none; }
+.f-lz-l[aria-pressed="true"] { --lzf: #f2b705; color: #3d2e00; }
+.f-lz-gold[aria-pressed="true"] { --lzf: #c58a0e; background: linear-gradient(135deg, #e7b52c, #b9800c); }
+.f-lz-silber[aria-pressed="true"] { --lzf: #7b8594; background: linear-gradient(135deg, #a3acb9, #6e7887); }
 @media (pointer: coarse) { .f-lz { min-height: 44px; } }
 /* Avatar mit Zahnradkranz (Rang aus Gold und Silber) */
 .kranz { position: relative; width: 40px; height: 40px; display: inline-grid; place-items: center; flex: none; margin: -4px 0 -4px -3px; }
@@ -679,18 +692,25 @@ input.schalter:focus-visible + .schalter-spur { outline: 2px solid #337ab7; outl
 header #neu, header #oeffnen, header #sichern { --kf: #1f5fae; }
 header #ausfuehren, header #schritt { --kf: #237a3b; }
 header #stopp { --kf: #c0392b; }
-header #anfang, header #anfang-zurueck, header #bleiben, .bau-anfang, .bau-rueckgaengig { --kf: #b45309; }
+header #anfang, header #bleiben, .bau-anfang, .bau-rueckgaengig { --kf: #b45309; }
 header #einstellungen, header #konto-knopf, .bau-verlassen { --kf: #4a5568; }
-header #neu, header #oeffnen, header #sichern, header #ausfuehren, header #schritt, header #stopp, header #anfang, header #anfang-zurueck, header #bleiben, header #einstellungen, header #konto-knopf, .bau-anfang, .bau-verlassen,
-[data-thema="dunkel"] header #neu, [data-thema="dunkel"] header #oeffnen, [data-thema="dunkel"] header #sichern, [data-thema="dunkel"] header #ausfuehren, [data-thema="dunkel"] header #schritt, [data-thema="dunkel"] header #stopp, [data-thema="dunkel"] header #anfang, [data-thema="dunkel"] header #anfang-zurueck, [data-thema="dunkel"] header #bleiben, [data-thema="dunkel"] header #einstellungen, [data-thema="dunkel"] header #konto-knopf, [data-thema="dunkel"] .bau-anfang, [data-thema="dunkel"] .bau-verlassen {
+header #neu, header #oeffnen, header #sichern, header #ausfuehren, header #schritt, header #stopp, header #anfang, header #bleiben, header #einstellungen, header #konto-knopf, .bau-anfang, .bau-verlassen,
+[data-thema="dunkel"] header #neu, [data-thema="dunkel"] header #oeffnen, [data-thema="dunkel"] header #sichern, [data-thema="dunkel"] header #ausfuehren, [data-thema="dunkel"] header #schritt, [data-thema="dunkel"] header #stopp, [data-thema="dunkel"] header #anfang, [data-thema="dunkel"] header #bleiben, [data-thema="dunkel"] header #einstellungen, [data-thema="dunkel"] header #konto-knopf, [data-thema="dunkel"] .bau-anfang, [data-thema="dunkel"] .bau-verlassen {
   background: var(--kf) !important; border-color: var(--kf) !important; color: #fff !important; }
-header #neu:active, header #oeffnen:active, header #sichern:active, header #ausfuehren:active, header #schritt:active, header #stopp:active, header #anfang:active, header #anfang-zurueck:active, header #bleiben:active, header #einstellungen:active, header #konto-knopf:active,
+header #neu:active, header #oeffnen:active, header #sichern:active, header #ausfuehren:active, header #schritt:active, header #stopp:active, header #anfang:active, header #bleiben:active, header #einstellungen:active, header #konto-knopf:active,
 header #oeffnen[aria-expanded="true"], header #sichern[aria-expanded="true"], header #einstellungen[aria-expanded="true"], header #konto-knopf[aria-expanded="true"] { background: color-mix(in srgb, var(--kf) 85%, #000) !important; }
-@media (hover: hover) { header #neu:hover, header #oeffnen:hover, header #sichern:hover, header #ausfuehren:hover, header #schritt:hover, header #stopp:hover, header #anfang:hover, header #anfang-zurueck:hover, header #bleiben:hover, header #einstellungen:hover, header #konto-knopf:hover { background: color-mix(in srgb, var(--kf) 85%, #000) !important; } }
+@media (hover: hover) { header #neu:hover, header #oeffnen:hover, header #sichern:hover, header #ausfuehren:hover, header #schritt:hover, header #stopp:hover, header #anfang:hover, header #bleiben:hover, header #einstellungen:hover, header #konto-knopf:hover { background: color-mix(in srgb, var(--kf) 85%, #000) !important; } }
 header .steuerung #ausfuehren.pausieren { --kf: #b38600; }
+/* Rückgängig nach „Neue Welt“ und „Zum Anfang“: derselbe Knopf, helleres Orange, pulsiert */
+header #neu.rueckgaengig, header #anfang.rueckgaengig, .bau-anfang.rueckgaengig { --kf: #d97706; animation: rueckgaengig-puls 1s ease-in-out infinite; }
+header #anfang.nachfragen, .bau-anfang.nachfragen { --kf: #c0392b; }
 header .kopf-sym, .bau-oben-rechts .kopf-sym { display: block; color: #fff; }
 .bau-rueckgaengig .kopf-sym { color: currentColor; }
 .bau-verlassen { color: #fff !important; }
+/* Einstellungen und Benutzer: helles Grau mit dunkler Schrift (Kontrast > 10:1) */
+header #einstellungen, header #konto-knopf, [data-thema="dunkel"] header #einstellungen, [data-thema="dunkel"] header #konto-knopf { --kf: #dfe4ec; color: #1f2937 !important; border-color: #c3cad6 !important; }
+[data-thema="dunkel"] header #einstellungen, [data-thema="dunkel"] header #konto-knopf { --kf: #c9d1dd; border-color: #c9d1dd !important; }
+header #einstellungen .kopf-sym, header #konto-knopf .kopf-sym { color: #1f2937; }
 /* Info-Fenster: nie seitlich scrollen, breite Inhalte brechen um */
 #infoseite, #infoseite .info-inhalt { overflow-x: hidden; max-width: 100%; }
 #infoseite .info-inhalt { overflow-wrap: anywhere; }
@@ -891,6 +911,16 @@ header .sym { display: inline-grid; place-items: center; }
 @keyframes ziel-gruen { 0% { filter: brightness(1.35); } 100% { filter: none; } }
 /* Ankunft auf dem Ziel: die Nadel wackelt einmal um ihre Spitze */
 #welt .nadel-wackeln.nadel-ankommen { animation: nadel-ankommen 0.7s ease-out; }
+/* Zu früh am Ziel: Fläche und Nadel wackeln rot, fehlende Zahnräder und Wegpunkte blinken auf */
+#welt .ziel-falsch { transform-box: fill-box; transform-origin: center; animation: ziel-falsch 0.6s ease-out; }
+@keyframes ziel-falsch { 0%, 100% { transform: none; filter: none; } 15% { transform: translateX(-3px) rotate(-6deg); filter: brightness(1.3) saturate(1.6); } 35% { transform: translateX(3px) rotate(5deg); } 55% { transform: translateX(-2px) rotate(-3deg); } 75% { transform: translateX(1px); } }
+#welt .nadel-wackeln.nadel-falsch { animation: nadel-falsch 0.6s ease-out; }
+@keyframes nadel-falsch { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(-22deg); } 45% { transform: rotate(18deg); } 70% { transform: rotate(-9deg); } }
+#welt .fehlt-blink { transform-box: fill-box; transform-origin: center; animation: fehlt-blink 0.42s ease-in-out 3; }
+@keyframes fehlt-blink { 50% { transform: scale(1.3); filter: brightness(1.5) drop-shadow(0 0 4px #ff5a5a); } }
+.ruhig #welt .ziel-falsch, .ruhig #welt .nadel-falsch { animation: none !important; }
+.ruhig #welt .fehlt-blink { animation: fehlt-blink-ruhig 0.42s steps(1) 3; }
+@keyframes fehlt-blink-ruhig { 50% { filter: drop-shadow(0 0 4px #ff5a5a); } }
 @keyframes nadel-ankommen { 0% { transform: rotate(0); } 25% { transform: rotate(-14deg); } 55% { transform: rotate(10deg); } 80% { transform: rotate(-5deg); } 100% { transform: rotate(0); } }
 #welt .niki-figur.anstossen { animation: anstossen 500ms ease-out; }
 @keyframes anstossen {
