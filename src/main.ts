@@ -85,8 +85,11 @@ function passeLeistenAn(): void {
   // Werkzeugzeile immer einreihig: zu eng, dann nur Symbole
   const werkzeuge = document.querySelector<HTMLElement>(".werkzeuge");
   if (werkzeuge) {
-    werkzeuge.classList.remove("kompakt");
-    if (werkzeuge.scrollWidth > werkzeuge.clientWidth + 1) werkzeuge.classList.add("kompakt");
+    werkzeuge.classList.remove("kompakt", "ohne-leer");
+    const zuEng = () => werkzeuge.scrollWidth > werkzeuge.clientWidth + 1;
+    if (zuEng()) werkzeuge.classList.add("kompakt");
+    // dann auch den Hinweis „kein Werkzeug“ weglassen (der Name eines gewählten Werkzeugs bleibt)
+    if (zuEng()) werkzeuge.classList.add("ohne-leer");
   }
   // Obere Spielfeldzeile neben den Lesezeichen: erst „Nikis Vorrat“, dann „Gold ≤ … Blöcke“ als Text weglassen
   const leiste = document.querySelector<HTMLElement>(".spielfeldleiste");
@@ -101,8 +104,16 @@ function passeLeistenAn(): void {
       const grenze = leiste.getBoundingClientRect().right - parseFloat(getComputedStyle(leiste).paddingRight) + 1;
       return [...leiste.children].some((k) => !(k as HTMLElement).hidden && k.getBoundingClientRect().right > grenze);
     };
+    document.body.classList.remove("lz-platz");
+    $("weltbereich").style.paddingTop = "";
     if (eng()) leiste.classList.add("ohne-vorrat-text");
     if (eng()) leiste.classList.add("gold-kurz");
+    // Reicht es immer noch nicht (kleine Fenster, Spielfeld klein oder ausgeblendet): Inhalt unter die Bänder rücken
+    if (frei && eng() && lz) {
+      document.body.classList.add("lz-platz");
+      leiste.style.paddingRight = "";
+      $("weltbereich").style.paddingTop = `${Math.min(62, Math.round(lz.getBoundingClientRect().height) + 8)}px`;
+    }
   }
 }
 new ResizeObserver(() => passeLeistenAn()).observe(document.body);
@@ -491,6 +502,7 @@ svg.addEventListener("pointermove", (e) => {
 });
 svg.addEventListener("pointerleave", () => zeigerKachel.classList.remove("sichtbar"));
 let wpUnterMaus = "";
+let naechstesKnistern = 0;
 function wpHover(feld: [number, number] | null): void {
   const k = feld && entwurf.felder[feld[0]][feld[1]].wegpunkt ? `${feld[0]},${feld[1]}` : "";
   if (k === wpUnterMaus) return;
@@ -500,7 +512,11 @@ function wpHover(feld: [number, number] | null): void {
   if (!k) return;
   ansicht.wegpunktEffekt(k, "hover", true);
   ansicht.wegpunktEffekt(k, "zuck", true, 450);
-  tonKnistern(wegpunkte.aus);
+  // Knistern höchstens alle 1 bis 3 Sekunden
+  if (Date.now() >= naechstesKnistern) {
+    tonKnistern(wegpunkte.aus);
+    naechstesKnistern = Date.now() + 1000 + Math.random() * 2000;
+  }
 }
 svg.addEventListener("pointermove", (e) => e.pointerType === "mouse" && wpHover(ansicht.feldBei(e.clientX, e.clientY)));
 svg.addEventListener("pointerleave", () => wpHover(null));
@@ -609,18 +625,37 @@ menueSymbol(einstellZeile(".tempo"), "hase", einstellZeile(".tempo > span"));
   if (wert) regler?.append(wert);
 }
 menueSymbol($("toene").closest(".zeile"), "ton", $("toene").closest(".zeile")?.querySelector("span"));
-menueSymbol($("steuerung-zeigen").closest(".zeile"), "konsole", $("steuerung-zeigen").closest(".zeile")?.querySelector("span"));
+menueSymbol($("steuerung-zeigen").closest(".zeile"), "gamepad", $("steuerung-zeigen").closest(".zeile")?.querySelector("span"));
+menueSymbol($("kurz-zeigen").closest(".zeile"), "terminal", $("kurz-zeigen").closest(".zeile")?.querySelector("span"));
+menueSymbol($("ruhig").closest(".zeile"), "wellen", $("ruhig").closest(".zeile")?.querySelector("span"));
 menueSymbol($("thema").closest(".zeile"), "mond", $("thema").closest(".zeile")?.querySelector("span"));
 menueSymbol($("figur"), "figur", $("figur").querySelector("span"));
 menueSymbol($("info"), "blase", $("info").querySelector("span"));
 menueSymbol($("impressum-knopf"), "buch", $("impressum-knopf").querySelector("span"));
 
+// Bewegung reduzieren: Vorgabe aus der Systemeinstellung, die Wahl wird gemerkt
+{
+  const ruhig = $<HTMLInputElement>("ruhig");
+  const gemerkt = lies("niki.ruhig");
+  ruhig.checked = gemerkt ? gemerkt === "an" : matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const setze = () => document.documentElement.classList.toggle("ruhig", ruhig.checked);
+  setze();
+  ruhig.addEventListener("change", () => {
+    merke("niki.ruhig", ruhig.checked ? "an" : "aus");
+    setze();
+  });
+}
+/** Weniger Animationen gewünscht? */
+const ruhigeAnsicht = () => document.documentElement.classList.contains("ruhig");
+
 // Kurzschrift-Lasche: klappt die Zeile auf und zu, gemerkt pro Gerät (Standard: eingeklappt)
 {
   const zeile = $("kurzschrift");
   const lasche = $<HTMLButtonElement>("kurz-lasche");
+  const kurzZeigen = $<HTMLInputElement>("kurz-zeigen");
   const setze = (offen: boolean) => {
     zeile.classList.toggle("zu", !offen);
+    kurzZeigen.checked = offen;
     lasche.setAttribute("aria-expanded", String(offen));
     lasche.querySelector(".kurz-pfeil")!.textContent = offen ? "▾" : "▴";
     merke("niki.kurzschrift", offen ? "auf" : "zu");
@@ -635,6 +670,15 @@ menueSymbol($("impressum-knopf"), "buch", $("impressum-knopf").querySelector("sp
     else lasche.blur();
   });
   setze(lies("niki.kurzschrift") === "auf");
+  // Einstellung „Kurzschrift anzeigen“ und Tastenkürzel Alt+K schalten dasselbe wie die Lasche
+  kurzZeigen.addEventListener("change", () => {
+    setze(kurzZeigen.checked);
+    lageLasche();
+  });
+  document.addEventListener("niki-kurzschrift-umschalten", () => {
+    setze(zeile.classList.contains("zu"));
+    lageLasche();
+  });
   // links neben der Blockauswahl, über der Programmfläche
   const lageLasche = () => {
     const tb = workspace.getToolbox() as unknown as { getWidth(): number; getFlyout(): { getWidth(): number } } | null;
@@ -1010,6 +1054,8 @@ function zumAnfang(dauer = 0, konsoleBehalten = false): void {
   loescheWarnungen();
   if (!konsoleBehalten) leereKonsole();
   if (typeof wegpunkte !== "undefined") setzeWegpunkteZurueck();
+  // Beginnt Niki auf dem Ziel, ist es zunächst rot; grün erst nach dem Wegfahren und Wiederkommen
+  ansicht.zielAktiv = !welt.felder[welt.niki.x][welt.niki.y].ziel;
   ansicht.zeichne(welt, dauer);
   zeigeVorrat();
 }
@@ -1025,6 +1071,8 @@ function setzeWegpunkteZurueck(): void {
 }
 /** Nach jeder Bewegung: Steht Niki auf einem roten Wegpunkt, wird er grün. */
 function pruefeWegpunkt(): void {
+  // hat Niki das Startfeld verlassen, zählt das Ziel wieder (siehe zumAnfang)
+  if (!ansicht.zielAktiv && (welt.niki.x !== welt.start.x || welt.niki.y !== welt.start.y)) ansicht.zielAktiv = true;
   if (wegpunkte.aus) return;
   const k = `${welt.niki.x},${welt.niki.y}`;
   if (!welt.felder[welt.niki.x][welt.niki.y].wegpunkt || wegpunkte.gruen.has(k)) return;
@@ -1045,7 +1093,7 @@ function wegpunkteAus(stoss: boolean): void {
 const fehlendeWegpunkte = () => wegpunktFelder().filter((f) => !wegpunkte.gruen.has(f) || wegpunkte.aus).length;
 // Ab und zu flackert eine LED kurz oder zuckt hell auf
 window.setInterval(() => {
-  if (document.visibilityState !== "visible" || Math.random() > 0.22) return;
+  if (document.visibilityState !== "visible" || Math.random() > 0.22 || ruhigeAnsicht()) return;
   const an = ansicht.wegpunkteAn();
   if (!an.length) return;
   const f = an[Math.floor(Math.random() * an.length)];
@@ -1241,9 +1289,11 @@ function zeigeSteuerung(): void {
   }
   // Steuerungs-Lasche unten rechts: aufgeklappt sitzen Leiste bzw. Steuerkreuz (iPad) im Unterteil unter der Konsole
   const unterteil = document.getElementById("steuer-unterteil");
-  const innen = unterteil?.querySelector(".steuer-innen");
-  if (innen && steuerkreuz.parentElement !== innen) innen.append(steuerkreuz);
-  unterteil?.classList.toggle("zu", !an);
+  // Am iPad schaltet die Lasche das schwebende, verschiebbare Steuerkreuz; am Rechner klappt die Leiste unter der Konsole auf
+  if (steuerkreuz.parentElement !== document.body) document.body.append(steuerkreuz);
+  unterteil?.classList.toggle("zu", !an || touch.matches);
+  unterteil?.classList.toggle("an", an);
+  if (touch.matches) requestAnimationFrame(() => document.dispatchEvent(new Event("niki-bau")));
   document.getElementById("steuer-lasche")?.setAttribute("aria-expanded", String(an));
   steuerleiste.hidden = !an || touch.matches;
   steuerkreuz.hidden = !an || !touch.matches;
@@ -1322,6 +1372,7 @@ function restScheiben(): number {
 
 /** Eine Münze fliegt im Bogen vom Feld (x, y) in „Nikis Vorrat“ (rein) oder von dort zurück aufs Feld (raus). */
 function fliegeMuenze(x: number, y: number, richtung: "rein" | "raus"): void {
+  if (ruhigeAnsicht()) return; // Bewegung reduzieren: kein Münzflug
   const feld = svg.getBoundingClientRect();
   if (!feld.width) return; // Spielfeld ausgeblendet
   const massstab = feld.width / 640;
@@ -1481,7 +1532,7 @@ function zeigeLesezeichen(neu = false): void {
   if (!level) return lzBehaelter.replaceChildren();
   const lz = konto.lesezeichen(level);
   const dunkel = document.documentElement.dataset.thema === "dunkel";
-  const knopf = (art: "g" | "s" | "l", text: string) => {
+  const knopf = (art: "g" | "l", text: string) => {
     const k = document.createElement("button");
     k.type = "button";
     const an = !!lz[art];
@@ -1495,7 +1546,7 @@ function zeigeLesezeichen(neu = false): void {
     });
     return k;
   };
-  const teile: HTMLElement[] = [knopf("g", "geschafft"), knopf("s", "Gewicht"), knopf("l", "Lampe")];
+  const teile: HTMLElement[] = [knopf("g", "geschafft"), knopf("l", "Merken")];
   if (lz.p) {
     const s = document.createElement("span");
     s.className = `lz-spiel${neu ? " lz-neu" : ""}`;
@@ -2375,6 +2426,7 @@ const TIPPS_TASTEN = [
   "Tipp: Strg+Z macht bei den Blöcken den letzten Schritt rückgängig, Strg+Y wiederholt ihn.",
   "Tipp: Mit Strg+C und Strg+V kopierst du einen Block; Entf löscht den ausgewählten Block.",
   "Tipp: In der Kurzschrift wandelt Enter den Text in Blöcke um.",
+  "Tipp: Mit Alt+K blendest du die Kurzschrift ein und aus, mit Alt+L die Steuerung.",
   "Tipp: Alle Tastenkürzel stehen unter Einstellungen → Info.",
 ];
 const TIPPS = matchMedia("(pointer: coarse)").matches && !matchMedia("(any-pointer: fine)").matches ? TIPPS_ALLE : [...TIPPS_ALLE, ...TIPPS_TASTEN];
@@ -2533,6 +2585,18 @@ richteKontoEin({
     infoDialog.showModal();
     $("datenschutz").scrollIntoView({ block: "start" });
   },
+});
+
+// Tastenkürzel: Alt+K Kurzschrift, Alt+L Steuerung ein/aus (auch beim Tippen; e.code, weil Alt/Wahltaste Sonderzeichen erzeugt)
+document.addEventListener("keydown", (e) => {
+  if (!e.altKey || e.ctrlKey || e.metaKey || e.repeat) return;
+  if (e.code === "KeyK") {
+    e.preventDefault();
+    document.dispatchEvent(new Event("niki-kurzschrift-umschalten"));
+  } else if (e.code === "KeyL") {
+    e.preventDefault();
+    $("steuer-lasche").click();
+  }
 });
 
 // ---------- iPad: Seiten-Zoom aus, langer Druck, Schwung ----------

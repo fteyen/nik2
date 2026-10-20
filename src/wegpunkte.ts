@@ -59,6 +59,14 @@ export function led(a: number, b: number, belegt: boolean, dunkel: boolean): str
   </g>`;
 }
 
+/** Steht Niki auf dem Wegpunkt (N2): statt der LED ein Lichtschein unter ihm; cx, cy = Zellmitte. */
+export function scheinUnterNiki(cx: number, cy: number): string {
+  const id = `wn${nummer++}`;
+  const teil = (k: string, m: string, h: string, kl: string) =>
+    `<g class="${kl}"><radialGradient id="${id}${k}" gradientUnits="userSpaceOnUse" cx="${cx}" cy="${cy}" r="24"><stop offset=".45" stop-color="${m}" stop-opacity=".85"/><stop offset="1" stop-color="${m}" stop-opacity="0"/></radialGradient><circle cx="${cx}" cy="${cy}" r="24" fill="url(#${id}${k})"/><rect x="${cx - 16}" y="${cy - 17}" width="30" height="34" rx="9" fill="${h}" opacity=".9" style="filter:blur(2px)"/></g>`;
+  return teil("r", "#e23b3b", "#ffb3b3", "rt blink") + teil("g", "#2fbf55", "#c4ffd2", "gr unter-pop");
+}
+
 /** Schwacher Lichtschein auf Mauern und Zahnrädern in den 8 Nachbarfeldern; ziele: Rechtecke bzw. Zahnräder dort. */
 export function schein(cx: number, cy: number, ziele: string[], dunkel: boolean): string {
   if (!ziele.length) return "";

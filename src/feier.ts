@@ -10,11 +10,13 @@ export function feiereKranz(huelle: HTMLElement, r: Rang): void {
   const ebene = document.createElement("div");
   ebene.className = "feier-ebene";
   document.body.append(ebene);
+  // Bewegung reduzieren: kein Zahnrad-Regen, nur Ton und Hinweis
+  const ruhig = document.documentElement.classList.contains("ruhig");
   const k = huelle.getBoundingClientRect();
   const x0 = k.left + k.width / 2;
   const y0 = k.top + k.height / 2;
   tonKranz(art);
-  const n = { silber: 16, gold: 24, diamant: 40 }[art];
+  const n = ruhig ? 0 : { silber: 16, gold: 24, diamant: 40 }[art];
   for (let i = 0; i < n; i++) {
     const teil = document.createElement("div");
     teil.className = "feier-teil";
@@ -33,14 +35,14 @@ export function feiereKranz(huelle: HTMLElement, r: Rang): void {
     }
     teil.animate(bilder, { duration: 1600, delay: i * 25, easing: "linear", fill: "both" });
   }
-  const dauer = { silber: 950, gold: 1250, diamant: 1650 }[art];
+  const dauer = ruhig ? 0 : { silber: 950, gold: 1250, diamant: 1650 }[art];
   window.setTimeout(() => {
-    huelle.querySelector(".kranz-svg")?.animate([{ transform: "scale(.3) rotate(-90deg)" }, { transform: "scale(1.35)", offset: 0.6 }, { transform: "none" }], { duration: 550, easing: "cubic-bezier(.3,1.6,.5,1)" });
+    if (!ruhig) huelle.querySelector(".kranz-svg")?.animate([{ transform: "scale(.3) rotate(-90deg)" }, { transform: "scale(1.35)", offset: 0.6 }, { transform: "none" }], { duration: 550, easing: "cubic-bezier(.3,1.6,.5,1)" });
     const toast = document.createElement("div");
     toast.className = "feier-toast";
     toast.innerHTML = `${metallZahnrad(art, 20, dunkel)} <span>${r.name}!</span>`;
     ebene.append(toast);
-    toast.animate([{ transform: "translateY(-10px)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 250, fill: "forwards" });
+    toast.animate(ruhig ? [{ opacity: 0 }, { opacity: 1 }] : [{ transform: "translateY(-10px)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 250, fill: "forwards" });
     window.setTimeout(() => {
       toast.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, fill: "forwards" }).onfinish = () => ebene.remove();
     }, 2200);

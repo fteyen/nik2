@@ -379,8 +379,8 @@ export function tonKnistern(aus: boolean): void {
   const ctx = audio();
   if (!ctx) return;
   const t = ctx.currentTime + 0.01;
-  wpRausch(ctx, t, 0.03, 3400, 2800, aus ? 0.12 : 0.22, 4);
-  if (!aus) wpTon(ctx, 1400, 1500, t + 0.01, 0.12, 0.04);
+  wpRausch(ctx, t, 0.03, 3400, 2800, aus ? 0.06 : 0.11, 4);
+  if (!aus) wpTon(ctx, 1400, 1500, t + 0.01, 0.12, 0.02);
 }
 
 /** Aufstieg in einen neuen Kranz-Rang: Rattern, das schneller wird, dann ein Glocken-„Ding“ (Diamant mit Funkeln). */

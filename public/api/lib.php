@@ -209,7 +209,20 @@ const STATISTIK_LEER = ['level' => [], 'sekunden' => 0, 'bloecke' => 0, 'zahnrae
 function leseStatistik(?string $json): array
 {
     $s = json_decode($json ?? '', true);
-    return is_array($s) ? array_merge(STATISTIK_LEER, $s) : STATISTIK_LEER;
+    return is_array($s) ? entferneGewicht(array_merge(STATISTIK_LEER, $s)) : STATISTIK_LEER;
+}
+
+/** Das Lesezeichen „Gewicht“ (Schlüssel s) wurde abgeschafft: aus allen Lesezeichen entfernen, leere Einträge löschen. */
+function entferneGewicht(array $s): array
+{
+    if (!is_array($s['lesezeichen'] ?? null)) return $s;
+    foreach ($s['lesezeichen'] as $level => $e) {
+        if (!is_array($e)) continue;
+        unset($e['s']);
+        if ($e) $s['lesezeichen'][$level] = $e;
+        else unset($s['lesezeichen'][$level]);
+    }
+    return $s;
 }
 
 /** Zuwachs addieren (begrenzt, damit niemand Fantasiewerte einträgt); geschaffte Level vereinigen. */
@@ -225,13 +238,14 @@ function addiereStatistik(array $alt, mixed $neu): array
         }
         $alt['bestzeiten'] = array_slice($beste, 0, 500, true);
     }
-    // Lesezeichen je Level: geschafft/Gewicht/Lampe übernehmen, Gold ersetzt Silber (nie umgekehrt), Gold-Grenze 1–500
+    // Lesezeichen je Level: geschafft/Merken übernehmen, Gold ersetzt Silber (nie umgekehrt), Gold-Grenze 1–500
     if (isset($neu['lesezeichen']) && is_array($neu['lesezeichen'])) {
         $lz = is_array($alt['lesezeichen'] ?? null) ? $alt['lesezeichen'] : [];
         foreach ($neu['lesezeichen'] as $level => $z) {
             if (!is_string($level) || strlen($level) > 120 || !is_array($z)) continue;
             $e = is_array($lz[$level] ?? null) ? $lz[$level] : [];
-            foreach (['g', 's', 'l'] as $k) if (isset($z[$k]) && is_bool($z[$k])) { if ($z[$k]) $e[$k] = true; else unset($e[$k]); }
+            unset($e['s']); // Lesezeichen „Gewicht“ gibt es nicht mehr
+            foreach (['g', 'l'] as $k) if (isset($z[$k]) && is_bool($z[$k])) { if ($z[$k]) $e[$k] = true; else unset($e[$k]); }
             $p = $z['p'] ?? null;
             if ($p === 'gold' || ($p === 'silber' && ($e['p'] ?? '') !== 'gold')) $e['p'] = $p;
             if (isset($z['grenze']) && is_int($z['grenze']) && $z['grenze'] >= 1 && $z['grenze'] <= 500) $e['grenze'] = $z['grenze'];

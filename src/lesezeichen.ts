@@ -1,9 +1,9 @@
-// Lesezeichen je Level: „geschafft“, „Gewicht“ und „Lampe“ setzt man selbst, Gold oder Silber vergibt das Spiel.
+// Lesezeichen je Level: „geschafft“ und „Merken“ setzt man selbst, Gold oder Silber vergibt das Spiel.
 // Gezeichnet als Bänder mit Kerbe unten (senkrecht), wie in der Vorlage V3/K3.
 import type { Lesezeichen } from "./konto";
 
-/** g = geschafft, s = Gewicht (früher „schwer“, gleicher Schlüssel), l = Lampe */
-export type Band = "g" | "s" | "l" | "gold" | "silber";
+/** g = geschafft, l = Merken */
+export type Band = "g" | "l" | "gold" | "silber";
 
 const zahnradPfad = (z: number, ro: number, ri: number): string => {
   let s = "";
@@ -20,14 +20,9 @@ const zahnradPfad = (z: number, ro: number, ri: number): string => {
   return s + "Z";
 };
 const HAKEN = (c: string) => `<path d="M5 12.5l4.5 4.5L19 7" fill="none" stroke="${c}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>`;
-// Gewicht: Hantelscheibe mit Griff
-const GEWICHT = (c: string) =>
-  `<path d="M9 8.5h6l3.4 10.5H5.6Z" fill="${c}" stroke="${c}" stroke-width="1.2" stroke-linejoin="round"/><path d="M9.4 8.5a2.6 2.6 0 0 1 5.2 0" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round"/>`;
-// Lampe: Glühbirne mit Sockel
-const LAMPE = (c: string) =>
-  `<path d="M12 3.5a6 6 0 0 1 3.6 10.8c-.7.6-1.1 1.3-1.1 2.2v.5h-5v-.5c0-.9-.4-1.6-1.1-2.2A6 6 0 0 1 12 3.5z" fill="none" stroke="${c}" stroke-width="2" stroke-linejoin="round"/><path d="M9.6 19.5h4.8M10.4 21.5h3.2" stroke="${c}" stroke-width="1.8" stroke-linecap="round"/>`;
-const BERG = (c: string) =>
-  `<path d="M2.5 19.5L9.5 7l4 6.5 2.2-3.3 5.8 9.3Z" fill="none" stroke="${c}" stroke-width="2.2" stroke-linejoin="round"/><path d="M7.4 10.8l2.1 1.4 1.8-1.6" fill="none" stroke="${c}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>`;
+// Merken: Stern
+const MERKEN = (c: string) =>
+  `<path d="M12 3.6l2.5 5.2 5.7.8-4.1 4 1 5.7-5.1-2.7-5.1 2.7 1-5.7-4.1-4 5.7-.8z" fill="none" stroke="${c}" stroke-width="2" stroke-linejoin="round"/>`;
 const ZAHN = (c: string, h: string) => `<path d="${zahnradPfad(9, 9.5, 7.4)}" transform="translate(12 12)" fill="${c}"/><circle cx="12" cy="12" r="3.2" fill="${h}"/>`;
 const METALL: Record<"gold" | "silber" | "diamant", [string, string, string, string]> = {
   diamant: ["#f2fdff", "#6cc8f0", "#1f6fae", "#1f6fae"],
@@ -48,10 +43,10 @@ export function band(art: Band, an: boolean, lang: number, kurz: number, dunkel:
     fill = `url(#${id})`;
     symbol = ZAHN(metall[3], metall[0]);
   } else {
-    fill = an ? (art === "g" ? "#3e8e41" : art === "s" ? "#d9443b" : "#f2b705") : dunkel ? "#46536f" : "#d6dce6";
+    fill = an ? (art === "g" ? "#3e8e41" : "#f2b705") : dunkel ? "#46536f" : "#d6dce6";
     // auf Gelb ist ein dunkles Symbol besser zu sehen
     const c = an ? (art === "l" ? "#5a4300" : "#fff") : dunkel ? "#9aa3b8" : "#8a93a3";
-    symbol = art === "g" ? HAKEN(c) : art === "s" ? GEWICHT(c) : LAMPE(c);
+    symbol = art === "g" ? HAKEN(c) : MERKEN(c);
   }
   const defs = metall
     ? `<defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${metall[0]}"/><stop offset=".55" stop-color="${metall[1]}"/><stop offset="1" stop-color="${metall[0]}"/></linearGradient></defs>`
@@ -123,5 +118,5 @@ export const istGeschafft = (l: Lesezeichen | undefined): boolean => !!(l && (l.
 /** Text für ein title-Attribut, z. B. „geschafft, Gold“. */
 export function beschreibung(l: Lesezeichen | undefined): string {
   if (!l) return "";
-  return [l.g ? "geschafft" : "", l.s ? "Gewicht" : "", l.l ? "Lampe" : "", l.p === "gold" ? "Gold" : l.p === "silber" ? "Silber" : ""].filter(Boolean).join(", ");
+  return [l.g ? "geschafft" : "", l.l ? "Merken" : "", l.p === "gold" ? "Gold" : l.p === "silber" ? "Silber" : ""].filter(Boolean).join(", ");
 }

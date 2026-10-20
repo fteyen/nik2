@@ -2,6 +2,12 @@
 
 Buildnummer: yy.name, die Namen gehen alphabetisch von adam bis zoi und beginnen jedes Jahr neu (2026.10.a war der erste Build, also „adam“). Sie steht in der App unter Einstellungen → Info.
 
+## 26.finn
+- Einstellungen neu geordnet („Spielen“, „Anzeige“) mit einheitlichen Schaltern; neu „Kurzschrift anzeigen“ und „Bewegung reduzieren“ (übernimmt die Systemeinstellung, ruhigere Knöpfe, LEDs, Lesezeichen, Kranz-Feier, kein Münzflug, kein Beben). Tastenkürzel Alt+K (Kurzschrift) und Alt+L (Steuerung).
+- Lesezeichen „Merken“ (statt „Lampe“), „Gewicht“ entfernt und aus den gespeicherten Daten gelöscht.
+- Ziel bleibt gleich groß, Fähnchen schräg oben rechts, rot bis Niki es neu erreicht; Lichtschein unter Niki auf Wegpunkten; Knistern seltener und leiser.
+- Steuerungs-Lasche schiebt die Knöpfe von unten herauf (iPad: schwebendes Kreuz); „sperren“ neben den Werkzeugen, „kein Werkzeug“ verschwindet bei Platzmangel; auf kleinen Bildschirmen rückt der Inhalt unter die Lesezeichen.
+
 ## 26.emil
 - Wegpunkte als Kontroll-LEDs (gespeichert im Feld „pilz“ des Originalformats): rot blinkend, grün beim Darüberfahren, alle grün leuchten auf, nach Mauerstoß oder Stopp aus; mit Licht auf den Nachbarfeldern, Tönen und Werkzeug im Editor (höchstens 8).
 - Neuer Ordner AB5 mit vier Leveln zu Verzweigung und eigener Anweisung (Gold nur mit eigener Anweisung), Gold-Grenzen getestet.

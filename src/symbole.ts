@@ -53,7 +53,12 @@ Object.assign(FORMEN, {
  blase:{d:'M-7.5 -8.5h15a1.5 1.5 0 0 1 1.5 1.5v10a1.5 1.5 0 0 1-1.5 1.5h-8l-4.5 4v-4h-2.5a1.5 1.5 0 0 1-1.5-1.5v-10a1.5 1.5 0 0 1 1.5-1.5zM0 -2v4.5M0 -5h.01',f:'M-7.5 -8.5h15a1.5 1.5 0 0 1 1.5 1.5v10a1.5 1.5 0 0 1-1.5 1.5h-8l-4.5 4v-4h-2.5a1.5 1.5 0 0 1-1.5-1.5v-10a1.5 1.5 0 0 1 1.5-1.5z'},
  buch:{d:'M0 -6c-2.5-2-6-2.5-9-2v15c3-.5 6.5 0 9 2c2.5-2 6-2.5 9-2v-15c-3-.5-6.5 0-9 2zM0 -6v15',f:'M0 -6c-2.5-2-6-2.5-9-2v15c3-.5 6.5 0 9 2c2.5-2 6-2.5 9-2v-15c-3-.5-6.5 0-9 2z'},
 });
-Object.assign(AKZENT, {ordnerHoch:['#e0a020','#f2bd4d'],globus:['#3a7bf0','#6c9cf5'],schild:['#e8705d','#f08a79'],globusLevel:['#2cc4c0','#4fd6d2'],fuesse:['#4cc06c','#6fd98c'],flagge:['#8fb3f5','#a9c4f7'],hase:['#ff6a55','#ff8a79'],kroete:['#4cc06c','#6fd98c'],konsole:['#f2a33a','#ffbf66'],blase:['#2cc4c0','#4fd6d2'],buch:['#8a94a8','#a9b1c2']});
+Object.assign(FORMEN, {
+ terminal:{d:'M-9 -7h18a1.5 1.5 0 0 1 1.5 1.5v11a1.5 1.5 0 0 1-1.5 1.5h-18a1.5 1.5 0 0 1-1.5-1.5v-11a1.5 1.5 0 0 1 1.5-1.5zM-6 -2.5l3.5 3-3.5 3M0 4h5',f:'M-9 -7h18a1.5 1.5 0 0 1 1.5 1.5v11a1.5 1.5 0 0 1-1.5 1.5h-18a1.5 1.5 0 0 1-1.5-1.5v-11a1.5 1.5 0 0 1 1.5-1.5z'},
+ gamepad:{d:'M-5 -5.5h10a5.5 5.5 0 0 1 0 11h-10a5.5 5.5 0 0 1 0-11zM-7.5 0h4M-5.5 -2v4M3.5 -1h.01M6 1.5h.01',f:'M-5 -5.5h10a5.5 5.5 0 0 1 0 11h-10a5.5 5.5 0 0 1 0-11z',w:1.9},
+ wellen:{d:'M-9 -4c3-3 6 3 9 0s6-3 9 0M-9 2c3-3 6 3 9 0s6-3 9 0M-7 8h14',f:''},
+});
+Object.assign(AKZENT, {terminal:['#2cc4c0','#4fd6d2'],gamepad:['#f2a33a','#ffbf66'],wellen:['#c2477a','#e07aa4'],ordnerHoch:['#e0a020','#f2bd4d'],globus:['#3a7bf0','#6c9cf5'],schild:['#e8705d','#f08a79'],globusLevel:['#2cc4c0','#4fd6d2'],fuesse:['#4cc06c','#6fd98c'],flagge:['#8fb3f5','#a9c4f7'],hase:['#ff6a55','#ff8a79'],kroete:['#4cc06c','#6fd98c'],konsole:['#f2a33a','#ffbf66'],blase:['#2cc4c0','#4fd6d2'],buch:['#8a94a8','#a9b1c2']});
 
 /** SVG-Symbol: Linie in currentColor, Fläche in var(--sym-fuell). */
 export function symbol(name: string, groesse = 20): string {

@@ -1,11 +1,10 @@
 // Freiwilliger Benutzer auf dem Server: Anlegen, Anmelden (nur Benutzername, Sperre pro Gerät),
 // Statistik, eigene Level und eigene Anweisungen. Ohne Anmeldung liegt alles nur im Browser.
 
-/** Lesezeichen eines Levels: g = geschafft, s = Gewicht (früher „schwer“), l = Lampe (selbst gesetzt), p = vom Spiel vergeben,
+/** Lesezeichen eines Levels: g = geschafft, l = Merken (selbst gesetzt), p = vom Spiel vergeben,
  *  grenze = Gold-Grenze in Blöcken für eigene Level (im Editor eingetragen). */
 export interface Lesezeichen {
   g?: boolean;
-  s?: boolean;
   l?: boolean;
   p?: "gold" | "silber";
   grenze?: number;
@@ -260,7 +259,16 @@ export function setzeBestzeit(level: string, ms: number): void {
 let neueBestzeiten: Record<string, number> = {};
 
 // ---------- Lesezeichen ----------
-const lzTabelle = (s: Statistik): Record<string, Lesezeichen> => (s.lesezeichen && !Array.isArray(s.lesezeichen) ? s.lesezeichen : {});
+/** Lesezeichen des Benutzers bzw. Geräts; das abgeschaffte „Gewicht“ (früher „schwer“, Schlüssel s) wird dabei entfernt. */
+const lzTabelle = (s: Statistik): Record<string, Lesezeichen> => {
+  const t = s.lesezeichen && !Array.isArray(s.lesezeichen) ? s.lesezeichen : {};
+  for (const [level, e] of Object.entries(t) as [string, Lesezeichen & { s?: boolean }][]) {
+    if (!("s" in e)) continue;
+    delete e.s;
+    if (!Object.keys(e).length) delete t[level];
+  }
+  return t;
+};
 export function alleLesezeichen(): Record<string, Lesezeichen> {
   return lzTabelle(statistik());
 }
@@ -277,7 +285,7 @@ export function setzeLesezeichen(level: string, aenderung: Lesezeichen): Lesezei
   if (Object.keys(neu).length) alle[level] = neu;
   else delete alle[level];
   s.lesezeichen = alle;
-  if (konto) neueLesezeichen[level] = { g: !!neu.g, s: !!neu.s, l: !!neu.l, ...(neu.p ? { p: neu.p } : {}), ...(neu.grenze ? { grenze: neu.grenze } : {}) };
+  if (konto) neueLesezeichen[level] = { g: !!neu.g, l: !!neu.l, ...(neu.p ? { p: neu.p } : {}), ...(neu.grenze ? { grenze: neu.grenze } : {}) };
   else speichereLokal(s);
   return neu;
 }
