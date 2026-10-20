@@ -253,9 +253,9 @@ function zahlObenauf(x: number, y: number, n: number, nabe?: string): string {
   return `<g transform="translate(${X(x) + 20} ${X(y) + 20}) scale(${k}) translate(${1.5 * hinten} ${1.5 * hinten})">${zahnradNabe(n, nabe)}</g>`;
 }
 
-/** Wünscht das System weniger Bewegung, gibt es keine Blink-Animation. */
+/** Die Systemeinstellung „Bewegung reduzieren“ wird bewusst nicht abgefragt: Animationen laufen immer. */
 function ruhigeBewegung(): boolean {
-  return typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  return false;
 }
 
 /** Konvexe Hülle (monotone Kette) einer Punktmenge. */

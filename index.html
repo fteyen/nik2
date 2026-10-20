@@ -20,6 +20,7 @@
             <button id="oeffnen-rechner" role="menuitem">Vom Rechner öffnen …</button>
             <button id="oeffnen-anweisungen" role="menuitem">Anweisungen aus Datei laden …</button>
             <button id="oeffnen-meine" role="menuitem">Meine Level …</button>
+            <button id="oeffnen-meine-anweisungen" role="menuitem">Meine Anweisungen …</button>
           </div>
         </div>
         <div class="menue">
@@ -27,7 +28,8 @@
           <div id="sichern-menue" role="menu" hidden>
             <button id="sichern-datei" role="menuitem">Als Datei herunterladen</button>
             <button id="sichern-anweisungen" role="menuitem">Eigene Anweisungen als Datei herunterladen</button>
-            <button id="sichern-online" role="menuitem">Eigenes Level online speichern …</button>
+            <button id="sichern-online" role="menuitem">Level online speichern …</button>
+            <button id="sichern-anweisungen-online" role="menuitem">Eigene Anweisungen online speichern …</button>
           </div>
         </div>
         <input id="datei" type="file" accept=".xml,text/xml" hidden />
@@ -135,6 +137,20 @@
         <p class="info-klein">Version <span id="buildnummer"></span></p>
         <p>Niki Neo ist eine moderne Web-Fassung des Lernprogramms <strong>Niki der Roboter</strong>. Die Welt-Dateien sind mit dem Original austauschbar.</p>
         <p><strong>Niki Neo dient ausschließlich schulischen Zwecken</strong>: dem Informatikunterricht und dem Üben zu Hause. Es ist nicht kommerziell, enthält keine Werbung und erfordert keine Anmeldung.</p>
+        <h3 id="tastenkuerzel">Tastenkürzel</h3>
+        <table class="tasten">
+          <tr><td><kbd>W</kbd></td><td>Niki geht vor</td></tr>
+          <tr><td><kbd>A</kbd> / <kbd>D</kbd></td><td>Niki dreht sich nach links / rechts</td></tr>
+          <tr><td><kbd>S</kbd></td><td>Niki dreht sich um</td></tr>
+          <tr><td><kbd>E</kbd> oder <kbd>Leertaste</kbd></td><td>Zahnrad aufnehmen (im Spiel gegen die Zeit sammelt die Leertaste immer ein)</td></tr>
+          <tr><td><kbd>Q</kbd></td><td>Zahnrad ablegen</td></tr>
+          <tr><td><kbd>Enter</kbd></td><td>Kurzschrift in Blöcke umwandeln, in der Zahlenauswahl übernehmen</td></tr>
+          <tr><td><kbd>Esc</kbd></td><td>Menüs, Zahlenauswahl und Kurzschrift schließen</td></tr>
+          <tr><td><kbd>Strg</kbd>+<kbd>Z</kbd> / <kbd>Strg</kbd>+<kbd>Y</kbd></td><td>bei den Blöcken: rückgängig / wiederholen</td></tr>
+          <tr><td><kbd>Strg</kbd>+<kbd>C</kbd> / <kbd>Strg</kbd>+<kbd>V</kbd></td><td>Block kopieren / einfügen</td></tr>
+          <tr><td><kbd>Entf</kbd></td><td>ausgewählten Block löschen</td></tr>
+        </table>
+        <p class="info-klein">Die Tasten für Niki wirken, solange kein Eingabefeld aktiv ist. Auf dem Mac gilt <kbd>⌘</kbd> statt <kbd>Strg</kbd>.</p>
         <h3>Original</h3>
         <p>Niki der Roboter im Netz-Schulbuch: <a href="https://niki.net-schulbuch.de" target="_blank" rel="noopener">niki.net-schulbuch.de</a>. Die Farben der Blöcke, die Anweisungen und das Dateiformat folgen dem Original.</p>
         <h3>Arbeitsblätter und Unterrichtsmaterial</h3>

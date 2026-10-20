@@ -101,46 +101,55 @@ switch ($aktion) {
         antworte(['ok' => true]);
     }
 
-    case 'level_liste': {
+    // Meine Level und Meine Anweisungen: gleiche Aktionen, eigene Tabelle
+    case 'level_liste':
+    case 'anweisungen_liste': {
         $b = brauchtAnmeldung();
-        $s = $pdo->prepare('SELECT name, geaendert FROM niki_level WHERE benutzer_id = ? ORDER BY geaendert DESC');
+        [$t] = sammlung($aktion);
+        $s = $pdo->prepare("SELECT name, geaendert FROM $t WHERE benutzer_id = ? ORDER BY geaendert DESC");
         $s->execute([$b['id']]);
         antworte(['ok' => true, 'level' => $s->fetchAll(), 'max' => MAX_LEVEL]);
     }
 
-    case 'level_laden': {
+    case 'level_laden':
+    case 'anweisungen_laden': {
         $b = brauchtAnmeldung();
-        $s = $pdo->prepare('SELECT name, inhalt FROM niki_level WHERE benutzer_id = ? AND name = ?');
+        [$t, $wort] = sammlung($aktion);
+        $s = $pdo->prepare("SELECT name, inhalt FROM $t WHERE benutzer_id = ? AND name = ?");
         $s->execute([$b['id'], (string) ($a['name'] ?? '')]);
         $l = $s->fetch();
-        if (!$l) antworte(['ok' => false, 'fehler' => 'Dieses Level gibt es nicht mehr.']);
+        if (!$l) antworte(['ok' => false, 'fehler' => "$wort gibt es nicht mehr."]);
         antworte(['ok' => true] + $l);
     }
 
-    case 'level_speichern': {
+    case 'level_speichern':
+    case 'anweisungen_speichern': {
         $b = brauchtAnmeldung();
+        [$t, $wort, $viele] = sammlung($aktion);
         $name = trim((string) ($a['name'] ?? ''));
         $inhalt = (string) ($a['inhalt'] ?? '');
-        if ($name === '' || mb_strlen($name, 'UTF-8') > 80) antworte(['ok' => false, 'fehler' => 'Bitte gib dem Level einen Namen (höchstens 80 Zeichen).']);
-        if (strlen($inhalt) > MAX_GROESSE || !str_contains($inhalt, '</xml>')) antworte(['ok' => false, 'fehler' => 'Das Level kann so nicht gespeichert werden.']);
-        $s = $pdo->prepare('SELECT id FROM niki_level WHERE benutzer_id = ? AND name = ?');
+        if ($name === '' || mb_strlen($name, 'UTF-8') > 80) antworte(['ok' => false, 'fehler' => 'Bitte gib einen Namen ein (höchstens 80 Zeichen).']);
+        if (strlen($inhalt) > MAX_GROESSE || !str_contains($inhalt, '</xml>')) antworte(['ok' => false, 'fehler' => "$wort können so nicht gespeichert werden."]);
+        $s = $pdo->prepare("SELECT id FROM $t WHERE benutzer_id = ? AND name = ?");
         $s->execute([$b['id'], $name]);
         $id = $s->fetchColumn();
         if ($id) {
-            if (empty($a['ueberschreiben'])) antworte(['ok' => false, 'vorhanden' => true, 'fehler' => 'Ein Level mit diesem Namen gibt es schon.']);
-            $pdo->prepare('UPDATE niki_level SET inhalt = ?, geaendert = ? WHERE id = ?')->execute([$inhalt, time(), $id]);
+            if (empty($a['ueberschreiben'])) antworte(['ok' => false, 'vorhanden' => true, 'fehler' => 'Diesen Namen gibt es schon.']);
+            $pdo->prepare("UPDATE $t SET inhalt = ?, geaendert = ? WHERE id = ?")->execute([$inhalt, time(), $id]);
         } else {
-            $s = $pdo->prepare('SELECT COUNT(*) FROM niki_level WHERE benutzer_id = ?');
+            $s = $pdo->prepare("SELECT COUNT(*) FROM $t WHERE benutzer_id = ?");
             $s->execute([$b['id']]);
-            if ((int) $s->fetchColumn() >= MAX_LEVEL) antworte(['ok' => false, 'fehler' => 'Du hast schon ' . MAX_LEVEL . ' eigene Level. Lösche erst eines.']);
-            $pdo->prepare('INSERT INTO niki_level (benutzer_id, name, inhalt, geaendert) VALUES (?, ?, ?, ?)')->execute([$b['id'], $name, $inhalt, time()]);
+            if ((int) $s->fetchColumn() >= MAX_LEVEL) antworte(['ok' => false, 'fehler' => 'Du hast schon ' . MAX_LEVEL . " $viele. Lösche erst etwas."]);
+            $pdo->prepare("INSERT INTO $t (benutzer_id, name, inhalt, geaendert) VALUES (?, ?, ?, ?)")->execute([$b['id'], $name, $inhalt, time()]);
         }
         antworte(['ok' => true]);
     }
 
-    case 'level_loeschen': {
+    case 'level_loeschen':
+    case 'anweisungen_loeschen': {
         $b = brauchtAnmeldung();
-        $pdo->prepare('DELETE FROM niki_level WHERE benutzer_id = ? AND name = ?')->execute([$b['id'], (string) ($a['name'] ?? '')]);
+        [$t] = sammlung($aktion);
+        $pdo->prepare("DELETE FROM $t WHERE benutzer_id = ? AND name = ?")->execute([$b['id'], (string) ($a['name'] ?? '')]);
         antworte(['ok' => true]);
     }
 
@@ -158,6 +167,14 @@ switch ($aktion) {
 
     default:
         antworte(['ok' => false, 'fehler' => 'Unbekannte Aktion.'], 400);
+}
+
+/** Tabelle und Wörter zur Aktion (feste Liste, nie aus der Anfrage übernommen). */
+function sammlung(string $aktion): array
+{
+    return str_starts_with($aktion, 'anweisungen_')
+        ? ['niki_anweisungen', 'Diese Anweisungen', 'gespeicherte Anweisungen']
+        : ['niki_level', 'Dieses Level', 'eigene Level'];
 }
 
 /** Was die App nach dem Anmelden braucht. */
@@ -178,6 +195,7 @@ function loescheBenutzer(int $id): void
 {
     $pdo = db();
     $pdo->prepare('DELETE FROM niki_level WHERE benutzer_id = ?')->execute([$id]);
+    $pdo->prepare('DELETE FROM niki_anweisungen WHERE benutzer_id = ?')->execute([$id]);
     $pdo->prepare('DELETE FROM niki_zuletzt WHERE benutzer_id = ?')->execute([$id]);
     $pdo->prepare('DELETE FROM niki_benutzer WHERE id = ?')->execute([$id]);
 }

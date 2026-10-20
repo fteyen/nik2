@@ -241,6 +241,60 @@ export function tonUngueltig(): void {
   ton(ctx, t + 0.11, 150, 0.14, "square", 100);
 }
 
+/** Kettenklackern beim Fahren (nur im Spiel gegen die Zeit): Klicks aus gefiltertem Rauschen im Takt, darunter ein leises Rollen.
+ *  dauer in Sekunden (so lange wie die Bewegung), dreh: Drehung statt Schritt. */
+let rauschPuffer: AudioBuffer | null = null;
+function kettenRauschen(ctx: AudioContext): AudioBuffer {
+  if (rauschPuffer && rauschPuffer.sampleRate === ctx.sampleRate) return rauschPuffer;
+  rauschPuffer = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+  const d = rauschPuffer.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  return rauschPuffer;
+}
+export function tonKetten(dauer: number, dreh: boolean): void {
+  const ctx = audio();
+  if (!ctx || !ausgang) return;
+  const t = ctx.currentTime;
+  dauer = Math.max(0.12, dauer);
+  // eigener Pegel 0.25 (relativ zu den übrigen Tönen), über den gemeinsamen Ausgang
+  const pegel = ctx.createGain();
+  pegel.gain.value = 0.25 * LAUTSTAERKE;
+  pegel.connect(ausgang);
+  const n = dreh ? 4 : 7;
+  for (let i = 0; i < n; i++) {
+    const s = ctx.createBufferSource();
+    const f = ctx.createBiquadFilter();
+    const g = ctx.createGain();
+    const ti = t + (i * dauer) / n + (i % 2 ? 0.012 : 0);
+    s.buffer = kettenRauschen(ctx);
+    f.type = "bandpass";
+    f.frequency.value = (dreh ? 900 : 1300) + (i % 2 ? 220 : 0);
+    f.Q.value = 6;
+    g.gain.setValueAtTime(0, ti);
+    g.gain.linearRampToValueAtTime(0.55, ti + 0.004);
+    g.gain.exponentialRampToValueAtTime(0.001, ti + 0.05);
+    s.connect(f);
+    f.connect(g);
+    g.connect(pegel);
+    s.start(ti, Math.random() * 0.5, 0.07);
+  }
+  // Rollen: tiefes Rauschen mit weicher Hüllkurve
+  const s = ctx.createBufferSource();
+  const f = ctx.createBiquadFilter();
+  const g = ctx.createGain();
+  s.buffer = kettenRauschen(ctx);
+  f.type = "lowpass";
+  f.frequency.value = 260;
+  g.gain.setValueAtTime(0, t);
+  g.gain.linearRampToValueAtTime(0.25, t + 0.05);
+  g.gain.setValueAtTime(0.25, t + Math.max(0.05, dauer - 0.07));
+  g.gain.linearRampToValueAtTime(0, t + dauer);
+  s.connect(f);
+  f.connect(g);
+  g.connect(pegel);
+  s.start(t, 0, dauer + 0.05);
+}
+
 /** Leiser, kurzer Klick: langer Druck hat ausgelöst. */
 export function tonKlick(): void {
   const ctx = audio();
