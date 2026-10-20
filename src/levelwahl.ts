@@ -1,6 +1,7 @@
 // Auswahlbildschirm für die mitgelieferten Level (public/levels), mit Vorschaubild je Level.
 import { weltBild } from "./view";
-import { bestzeit } from "./konto";
+import { alleLesezeichen, bestzeit, type Lesezeichen } from "./konto";
+import { band, beschreibung, istGeschafft, miniBand } from "./lesezeichen";
 import { langerDruck, zeigeBlase } from "./druck";
 import { leseWeltDatei } from "./worldFile";
 
@@ -59,7 +60,13 @@ const FILTER: { wert: Filter; klasse: string }[] = [
 ];
 const klasseVon = (wert: Filter) => FILTER.find((f) => f.wert === wert)!.klasse;
 const aktiveFilter = new Set<Filter>();
-function passt(info: LevelInfo | undefined): boolean {
+type LzFilter = "g" | "s" | "gold" | "offen";
+const lzFilter = new Set<LzFilter>();
+function passtLz(l: Lesezeichen | undefined): boolean {
+  return [...lzFilter].every((f) => (f === "g" ? istGeschafft(l) : f === "s" ? !!l?.s : f === "gold" ? l?.p === "gold" : !istGeschafft(l)));
+}
+function passt(info: LevelInfo | undefined, pfad = ""): boolean {
+  if (lzFilter.size && !passtLz(alleLesezeichen()[pfad])) return false;
   if (!aktiveFilter.size) return true;
   if (!info) return false;
   return [...aktiveFilter].every((f) => (f === "Anweisungen" ? info.bausteine.length === 0 : info.bausteine.includes(f)));
@@ -105,11 +112,11 @@ export async function zeigeLevelwahl(gewaehlt: (text: string, name: string, pfad
     letzteGruppe = name;
     for (const knopf of reiter.querySelectorAll<HTMLButtonElement>("button")) knopf.setAttribute("aria-selected", String(knopf.dataset.gruppe === name));
     raster.replaceChildren();
-    const passende = (daten.gruppen.find((g) => g.name === name)?.levels ?? []).filter((l) => passt(info[l.pfad]));
+    const passende = (daten.gruppen.find((g) => g.name === name)?.levels ?? []).filter((l) => passt(info[l.pfad], l.pfad));
     if (!passende.length) {
       const leer = document.createElement("p");
       leer.className = "levelleer";
-      leer.textContent = "In diesem Bereich gibt es kein Level mit diesen Bausteinen.";
+      leer.textContent = lzFilter.size ? "Kein Level passt zu diesen Lesezeichen." : "In diesem Bereich gibt es kein Level mit diesen Bausteinen.";
       raster.append(leer);
     }
     for (const level of passende) {
@@ -131,6 +138,17 @@ export async function zeigeLevelwahl(gewaehlt: (text: string, name: string, pfad
       }
       bild.append(bausteine);
       karte.append(bild, unter);
+      // Gesetzte Lesezeichen oben rechts an der Karte
+      const lz = alleLesezeichen()[level.pfad];
+      if (lz && (lz.g || lz.s || lz.p)) {
+        const dunkel = document.documentElement.dataset.thema === "dunkel";
+        const baender = document.createElement("span");
+        baender.className = "karte-lz";
+        baender.innerHTML = (lz.g ? band("g", true, 26, 26, dunkel, 18) : "") + (lz.s ? band("s", true, 26, 26, dunkel, 18) : "") + (lz.p ? band(lz.p, true, 32, 32, dunkel, 18) : "");
+        karte.append(baender);
+        karte.title = [beschreibung(lz), karte.title].filter(Boolean).join(" · ");
+      }
+      karte.classList.toggle("lz-gold", lz?.p === "gold");
       raster.append(karte);
       ladeLevelText(level.pfad)
         .then((text) => bild.append(weltBild(leseWeltDatei(text).welt)))
@@ -155,9 +173,18 @@ export async function zeigeLevelwahl(gewaehlt: (text: string, name: string, pfad
   const beschrifteReiter = () => {
     for (const knopf of reiter.querySelectorAll<HTMLButtonElement>("button")) {
       const g = daten.gruppen.find((gr) => gr.name === knopf.dataset.gruppe)!;
-      const n = g.levels.filter((l) => passt(info[l.pfad])).length;
-      knopf.textContent = aktiveFilter.size ? `${g.name} (${n})` : g.name;
-      knopf.classList.toggle("ohne-treffer", aktiveFilter.size > 0 && n === 0);
+      const n = g.levels.filter((l) => passt(info[l.pfad], l.pfad)).length;
+      const gefiltert = aktiveFilter.size > 0 || lzFilter.size > 0;
+      const alle = alleLesezeichen();
+      const fertig = g.levels.filter((l) => istGeschafft(alle[l.pfad])).length;
+      knopf.textContent = gefiltert ? `${g.name} (${n})` : g.name;
+      // Fortschritt: geschafft/gesamt
+      if (g.levels.length) {
+        const klein = document.createElement("small");
+        klein.textContent = `${fertig}/${g.levels.length}${fertig ? " ✓" : ""}`;
+        knopf.append(" ", klein);
+      }
+      knopf.classList.toggle("ohne-treffer", gefiltert && n === 0);
     }
   };
   reiter.replaceChildren(
@@ -193,6 +220,50 @@ export async function zeigeLevelwahl(gewaehlt: (text: string, name: string, pfad
         }
         for (const k of filterLeiste.querySelectorAll<HTMLButtonElement>("button.filter"))
           k.setAttribute("aria-pressed", String(aktiveFilter.has(k.dataset.wert as Filter)));
+        beschrifteReiter();
+        zeigeGruppe(letzteGruppe);
+      });
+      return knopf;
+    }),
+  );
+  // Zweite Filterzeile: Lesezeichen
+  let lzLeiste = dialog.querySelector<HTMLDivElement>(".lz-filter");
+  if (!lzLeiste) {
+    lzLeiste = document.createElement("div");
+    lzLeiste.className = "levelfilter lz-filter";
+    lzLeiste.setAttribute("role", "group");
+    lzLeiste.setAttribute("aria-label", "Nach Lesezeichen filtern");
+    filterLeiste.after(lzLeiste);
+  }
+  const dunkel = document.documentElement.dataset.thema === "dunkel";
+  const lzTitel = document.createElement("span");
+  lzTitel.className = "levelfilter-label";
+  lzTitel.textContent = "Lesezeichen:";
+  lzLeiste.replaceChildren(
+    lzTitel,
+    ...([
+      ["g", miniBand("g", dunkel), "geschafft"],
+      ["s", miniBand("s", dunkel), "schwer"],
+      ["gold", miniBand("gold", dunkel, 12, 19), "Gold"],
+      ["offen", "", "noch offen"],
+    ] as [LzFilter, string, string][]).map(([wert, bild, text]) => {
+      const knopf = document.createElement("button");
+      knopf.type = "button";
+      knopf.className = "f-lz";
+      knopf.dataset.wert = wert;
+      knopf.innerHTML = `${bild}<span>${text}</span>`;
+      knopf.setAttribute("aria-pressed", String(lzFilter.has(wert)));
+      knopf.addEventListener("click", () => {
+        if (lzFilter.has(wert)) lzFilter.delete(wert);
+        else {
+          // „noch offen“ schließt geschafft und Gold aus und umgekehrt
+          if (wert === "offen") {
+            lzFilter.delete("g");
+            lzFilter.delete("gold");
+          } else if (wert === "g" || wert === "gold") lzFilter.delete("offen");
+          lzFilter.add(wert);
+        }
+        for (const k of lzLeiste!.querySelectorAll<HTMLButtonElement>("button.f-lz")) k.setAttribute("aria-pressed", String(lzFilter.has(k.dataset.wert as LzFilter)));
         beschrifteReiter();
         zeigeGruppe(letzteGruppe);
       });

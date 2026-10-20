@@ -16,16 +16,12 @@
           "pfad": "Spielwiese-Schleife.xml"
         },
         {
-          "titel": "Zeit-Tunnel: Knick",
-          "pfad": "Zeit-Tunnel-Knick.xml"
+          "titel": "Zickzack",
+          "pfad": "Zickzack.xml"
         },
         {
-          "titel": "Zeit-Tunnel: Zickzack",
-          "pfad": "Zeit-Tunnel-Zickzack.xml"
-        },
-        {
-          "titel": "Zeit-Tunnel: Haken",
-          "pfad": "Zeit-Tunnel-Haken.xml"
+          "titel": "Haken",
+          "pfad": "Haken.xml"
         }
       ]
     },

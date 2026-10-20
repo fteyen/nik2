@@ -2,6 +2,12 @@
 
 Buildnummer: yy.name, die Namen gehen alphabetisch von adam bis zoi und beginnen jedes Jahr neu (2026.10.a war der erste Build, also „adam“). Sie steht in der App unter Einstellungen → Info.
 
+## 26.dan
+- Lesezeichen je Level: „geschafft“ und „schwer“ selbst setzen, Gold oder Silber vom Spiel (Gold mit wenigen Blöcken und Schleife); in der Levelauswahl mit Filter und Fortschritt, in der Statistik gezählt.
+- Eigene Anweisungen kommen nicht mehr automatisch mit, sondern werden wie Level gespeichert und geladen („Meine Anweisungen“, online oder auf dem Gerät).
+- Neue Symbole, Hover mit Pulsieren, Tastenkürzel in der Info, Kettenklackern im Spiel gegen die Zeit; Beispiel-Level „Zickzack“ und „Haken“.
+- iPad: langer Druck (Kontextmenü, Namen, Feld-Menü), Schwung beim Wischen, Steuerkreuz verschiebbar und immer im Bild, großes Kontextmenü, kein Seiten-Zoom und keine Textauswahl, großes Spielfeld ohne Verrutschen mit breiter Ausgabe.
+
 ## 26.cleo
 - Neue Spielfeldgröße „groß“: nur Spielfeld und Steuerung, mit Stoppuhr für das Spiel gegen die Zeit (Countdown, Vergleich mit letzter Zeit und Bestzeit).
 - Größen-Umschalter mit Fenster-Symbolen und zweizeiligem Hinweis.

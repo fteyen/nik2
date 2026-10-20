@@ -519,6 +519,34 @@ input, textarea, [contenteditable], #konsole, #konsole *, dialog p, dialog li, .
 .druck-menue button { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 4px 14px 4px 8px; border: 0; background: transparent; color: var(--text); font: inherit; text-align: left; border-radius: 8px; }
 .druck-menue button:active { background: rgba(58, 123, 240, 0.14); }
 .dm-sym { display: grid; place-items: center; width: 28px; height: 28px; }
+/* Lesezeichen (V3): hängen rechts von der Kopfleiste herab */
+.lesezeichen { position: absolute; right: 16px; top: 100%; display: flex; gap: 6px; align-items: flex-start; z-index: 101; pointer-events: none; }
+.lesezeichen[hidden] { display: none; }
+.lesezeichen button, .lesezeichen .lz-spiel { pointer-events: auto; padding: 0; border: 0; background: none; cursor: pointer; display: block; -webkit-tap-highlight-color: transparent; box-shadow: none !important; transform: none !important; animation: none !important; filter: none !important; }
+.lesezeichen .lz-spiel { cursor: default; }
+.lz-band { display: block; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.28)); transition: height 0.2s, width 0.2s; }
+.lesezeichen button:hover .lz-band { filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.35)) brightness(1.06); }
+.lz-neu { animation: lzNeu 0.7s cubic-bezier(0.3, 1.5, 0.5, 1) !important; transform-origin: top; }
+@keyframes lzNeu { 0% { transform: translateY(-30px) scaleY(0.4); opacity: 0; } 100% { transform: none; opacity: 1; } }
+body.max-spielfeld .lesezeichen { display: none; }
+/* Platz für die herabhängenden Bänder: die Werkzeugzeile rückt ein Stück nach unten */
+body.mit-lesezeichen:not(.max-spielfeld) #weltbereich .werkzeuge { margin-top: 28px; }
+.gold-grenze { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 600; white-space: nowrap; }
+.gold-grenze input { width: 52px; padding: 2px 4px; font: inherit; }
+.gold-grenze[hidden] { display: none; }
+.baender-text { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
+.baender-text .lz-band { display: inline-block; vertical-align: middle; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.3)); }
+/* Lesezeichen in der Levelauswahl (K3) */
+.levelkarte { position: relative; }
+.levelkarte .karte-lz { position: absolute; top: -1px; right: 10px; display: flex; gap: 3px; align-items: flex-start; z-index: 2; pointer-events: none; }
+.levelkarte .karte-lz .lz-band { filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.3)); }
+.levelkarte.lz-gold { border-color: #d39a12 !important; box-shadow: 0 0 0 1px #d39a12 inset; }
+.reiter small { font-weight: 400; opacity: 0.85; margin-left: 3px; }
+.levelfilter.lz-filter { margin-top: -4px; }
+.f-lz { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 999px; border: 2px solid #c3cad6; background: var(--hintergrund, #fff); color: var(--text); font: inherit; font-size: 13px; cursor: pointer; }
+.f-lz .lz-band { filter: none; }
+.f-lz[aria-pressed="true"] { border-color: currentColor; box-shadow: 0 2px 6px rgba(20, 40, 80, 0.3); font-weight: 700; }
+@media (pointer: coarse) { .f-lz { min-height: 44px; } }
 /* Info: Tastenkürzel */
 .tasten { border-collapse: collapse; margin: 4px 0 8px; font-size: 14px; }
 .tasten td { padding: 4px 12px 4px 0; vertical-align: top; }

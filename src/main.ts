@@ -6,6 +6,7 @@ import { richteKontoEin } from "./kontoUi";
 import { AKZENT, CHEVRON, symbol, ZEICHEN } from "./symbole";
 import { pixelSymbol, werkzeugFarbe, WERKZEUG_SYMBOL } from "./pixel";
 import { langerDruck, schwung, zeigeBlase, zeigeDruckMenue } from "./druck";
+import { band, beschreibung } from "./lesezeichen";
 import * as De from "blockly/msg/de";
 import { definiereBloecke, passeBlockTexteAn, werkzeugkasten } from "./blocks";
 import { Interpreter, NikiFehler, type Schritt } from "./interpreter";
@@ -794,6 +795,8 @@ function ladeProgramm(xml: string, mitBibliothek = false): void {
 /** Nach An- oder Abmelden: Die eigenen Anweisungen im Arbeitsbereich bleiben, wie sie sind (sie werden nicht mehr mitgeführt). */
 function tauscheAnweisungen(): void {
   zeigeKurzschrift();
+  konto.zieheLevelUm();
+  if (typeof zeigeLesezeichen === "function") window.setTimeout(() => zeigeLesezeichen(), 0);
 }
 
 // Eigene Anweisungen werden über „Meine Anweisungen“ (online bzw. auf diesem Gerät) oder als Datei gespeichert und geladen.
@@ -1304,6 +1307,99 @@ function meldeStatistik(): void {
 // Level-Infos: Ziel und empfohlene Bausteine laut Arbeitsblatt; erscheinen nur in der Konsole.
 let levelInfo: LevelInfo | null = null;
 /** Welche Bausteinarten das Programm benutzt (nur aktive Blöcke im Programm und in eigenen Anweisungen). */
+// ---------- Lesezeichen ----------
+/** Schlüssel des offenen Levels (wie bei den Bestzeiten); leer bei einer neuen Welt. */
+const lzLevel = () => aktuellesLevel;
+let goldTabelle: Record<string, number> = {};
+void fetch(`${import.meta.env.BASE_URL}levels/gold.json`)
+  .then((a) => (a.ok ? a.json() : { grenzen: {} }))
+  .then((d: { grenzen?: Record<string, number> }) => {
+    goldTabelle = d.grenzen ?? {};
+    zeigeLesezeichen();
+  })
+  .catch(() => undefined);
+/** Gold-Grenze des Levels: aus der Tabelle der App, sonst die im Editor eingetragene. */
+function goldGrenze(level: string): number | undefined {
+  return goldTabelle[level] ?? konto.lesezeichen(level).grenze;
+}
+/** Blöcke im Programm (mit eigenen Anweisungen, ohne Schatten- und ausgeschaltete Blöcke) und ob eine Schleife dabei ist. */
+function zaehleBloecke(): { anzahl: number; schleife: boolean } {
+  let anzahl = 0;
+  let schleife = false;
+  for (const oben of workspace.getTopBlocks(false)) {
+    if (oben.type !== "programm" && oben.type !== "procedures_defnoreturn") continue;
+    for (const b of oben.getDescendants(false)) {
+      if (b.isShadow() || !b.isEnabled() || b.type === "programm") continue;
+      anzahl++;
+      if (b.type === "controls_repeat_ext" || b.type === "schleife") schleife = true;
+    }
+  }
+  return { anzahl, schleife };
+}
+function vergibBand(): void {
+  const level = lzLevel();
+  if (!level) return;
+  const { anzahl, schleife } = zaehleBloecke();
+  const grenze = goldGrenze(level);
+  const gold = grenze !== undefined && anzahl <= grenze && schleife;
+  const vorher = konto.lesezeichen(level).p;
+  konto.setzeLesezeichen(level, { p: gold ? "gold" : "silber" });
+  if (gold) melde(`Ziel erreicht! Gold-Lesezeichen: ${anzahl} ${anzahl === 1 ? "Block" : "Blöcke"} mit Schleife.`, "erfolg");
+  else if (grenze === undefined) melde("Ziel erreicht! Silber-Lesezeichen. Für dieses Level gibt es noch keine Gold-Grenze.", "erfolg");
+  else melde(`Ziel erreicht! Silber-Lesezeichen. Gold gibt es mit höchstens ${grenze} ${grenze === 1 ? "Block" : "Blöcken"}${schleife ? "" : " und einer Schleife"}.`, "erfolg");
+  zeigeLesezeichen(vorher !== konto.lesezeichen(level).p);
+}
+const lzBehaelter = $("lesezeichen");
+/** Zeichnet die Lesezeichen an der Kopfleiste; neu: das Band vom Spiel fällt herein. */
+function zeigeLesezeichen(neu = false): void {
+  const level = lzLevel();
+  lzBehaelter.hidden = !level;
+  document.body.classList.toggle("mit-lesezeichen", !!level);
+  zeigeGoldGrenze();
+  if (!level) return lzBehaelter.replaceChildren();
+  const lz = konto.lesezeichen(level);
+  const dunkel = document.documentElement.dataset.thema === "dunkel";
+  const knopf = (art: "g" | "s", text: string) => {
+    const k = document.createElement("button");
+    k.type = "button";
+    const an = !!lz[art];
+    k.setAttribute("aria-pressed", String(an));
+    k.title = `${text}: ${an ? "an" : "aus"} (zum Umschalten antippen)`;
+    k.setAttribute("aria-label", text);
+    k.innerHTML = band(art, an, 48, 34, dunkel);
+    k.addEventListener("click", () => {
+      konto.setzeLesezeichen(level, { [art]: !konto.lesezeichen(level)[art] });
+      zeigeLesezeichen();
+    });
+    return k;
+  };
+  const teile: HTMLElement[] = [knopf("g", "geschafft"), knopf("s", "schwer")];
+  if (lz.p) {
+    const s = document.createElement("span");
+    s.className = `lz-spiel${neu ? " lz-neu" : ""}`;
+    s.title = `vom Spiel vergeben: ${lz.p === "gold" ? "Gold" : "Silber"}`;
+    s.innerHTML = band(lz.p, true, 54, 54, dunkel);
+    teile.push(s);
+  }
+  lzBehaelter.replaceChildren(...teile);
+  lzBehaelter.title = beschreibung(lz);
+}
+/** Eingabe der Gold-Grenze: nur bei eigenen Leveln (nicht gesperrt, keine Grenze in der Tabelle). */
+const goldFeld = $<HTMLInputElement>("gold-grenze-wert");
+function zeigeGoldGrenze(): void {
+  const level = lzLevel();
+  const eigen = !!level && goldTabelle[level] === undefined && !sperreFeld.checked;
+  $("gold-grenze").hidden = !eigen;
+  if (eigen && document.activeElement !== goldFeld) goldFeld.value = String(konto.lesezeichen(level).grenze ?? "");
+}
+goldFeld.addEventListener("change", () => {
+  const level = lzLevel();
+  if (!level) return;
+  const n = Math.round(Number(goldFeld.value));
+  konto.setzeLesezeichen(level, { grenze: n >= 1 && n <= 500 ? n : undefined });
+  melde(n >= 1 ? `Gold-Grenze für dieses Level: höchstens ${n} Blöcke mit Schleife.` : "Gold-Grenze entfernt: hier gibt es nur Silber.");
+});
+new MutationObserver(() => zeigeLesezeichen()).observe(document.documentElement, { attributes: true, attributeFilter: ["data-thema"] });
 function benutzteBausteine(): Set<Baustein> {
   const art: Record<string, Baustein> = {
     vornefrei: "Abfragen", linksfrei: "Abfragen", rechtsfrei: "Abfragen", feldbelegt: "Abfragen", hatvorrat: "Abfragen", zielerreicht: "Abfragen",
@@ -1475,6 +1571,7 @@ function meldeEnde(mitBausteinen = true): void {
     tonZiel();
     melde("Geschafft! Niki freut sich.", "erfolg");
     if (mitBausteinen) {
+      vergibBand();
       meldeBausteine();
       konto.geschafft(aktuellesLevel || dateiname);
     }
@@ -1539,6 +1636,7 @@ function ausfuehren(): void {
 const sperreFeld = $<HTMLInputElement>("sperre");
 function setzeSperre(an: boolean): void {
   sperreFeld.checked = an;
+  window.setTimeout(() => zeigeGoldGrenze(), 0); // Gold-Grenze nur bei offenen, eigenen Leveln
   if (an) waehleWerkzeugAb(); // gesperrt: kein Werkzeug ausgewählt
   document.querySelector(".werkzeuge")?.classList.toggle("gesperrt", an);
   svg.classList.toggle("gesperrt", an); // nur noch ein schwacher grauer Rahmen beim Darüberfahren
@@ -1892,6 +1990,7 @@ function neueWelt(): void {
   aktuellerPfad = "";
   setzeSperre(false);
   levelInfo = null;
+  window.setTimeout(() => zeigeLesezeichen(), 0);
   ladeProgramm(LEERES_PROGRAMM);
   zumAnfang();
 }
@@ -2166,6 +2265,7 @@ function oeffneWelt(text: string, name: string, pfad = ""): void {
     if (muenzenAufZiel > 0) melde(`Auf dem Ziel lag${muenzenAufZiel === 1 ? " 1 Zahnrad" : `en ${muenzenAufZiel} Zahnräder`}. Das Ziel ist nur Ziel, ${muenzenAufZiel === 1 ? "es wurde" : "sie wurden"} entfernt.`, "fehler");
     if (ziele > 1) melde(`Die Datei hatte ${ziele} Ziele. Es gibt nur ein Ziel, das erste (oben links) bleibt.`, "fehler");
     begruesse(`Willkommen im Level „${levelName(name)}“.`);
+    window.setTimeout(() => zeigeLesezeichen(), 0);
   } catch (e) {
     melde(`Datei kann nicht geöffnet werden: ${(e as Error).message}`, "fehler");
   }
@@ -2392,3 +2492,6 @@ for (const knopf of document.querySelectorAll<HTMLButtonElement>(".d-vorwaerts")
     darf: (e) => !!(e.target as Element).closest(".blocklyMainBackground"),
   });
 }
+
+// Umbenannte Beispiel-Level: Bestzeiten und Lesezeichen auf die neuen Namen übertragen (ohne Anmeldung sofort, sonst nach dem Anmelden)
+konto.zieheLevelUm();
