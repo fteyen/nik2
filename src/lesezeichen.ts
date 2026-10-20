@@ -1,8 +1,9 @@
-// Lesezeichen je Level: „geschafft“ und „schwer“ setzt man selbst, Gold oder Silber vergibt das Spiel.
+// Lesezeichen je Level: „geschafft“, „Gewicht“ und „Lampe“ setzt man selbst, Gold oder Silber vergibt das Spiel.
 // Gezeichnet als Bänder mit Kerbe unten (senkrecht), wie in der Vorlage V3/K3.
 import type { Lesezeichen } from "./konto";
 
-export type Band = "g" | "s" | "gold" | "silber";
+/** g = geschafft, s = Gewicht (früher „schwer“, gleicher Schlüssel), l = Lampe */
+export type Band = "g" | "s" | "l" | "gold" | "silber";
 
 const zahnradPfad = (z: number, ro: number, ri: number): string => {
   let s = "";
@@ -19,10 +20,17 @@ const zahnradPfad = (z: number, ro: number, ri: number): string => {
   return s + "Z";
 };
 const HAKEN = (c: string) => `<path d="M5 12.5l4.5 4.5L19 7" fill="none" stroke="${c}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>`;
+// Gewicht: Hantelscheibe mit Griff
+const GEWICHT = (c: string) =>
+  `<path d="M9 8.5h6l3.4 10.5H5.6Z" fill="${c}" stroke="${c}" stroke-width="1.2" stroke-linejoin="round"/><path d="M9.4 8.5a2.6 2.6 0 0 1 5.2 0" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round"/>`;
+// Lampe: Glühbirne mit Sockel
+const LAMPE = (c: string) =>
+  `<path d="M12 3.5a6 6 0 0 1 3.6 10.8c-.7.6-1.1 1.3-1.1 2.2v.5h-5v-.5c0-.9-.4-1.6-1.1-2.2A6 6 0 0 1 12 3.5z" fill="none" stroke="${c}" stroke-width="2" stroke-linejoin="round"/><path d="M9.6 19.5h4.8M10.4 21.5h3.2" stroke="${c}" stroke-width="1.8" stroke-linecap="round"/>`;
 const BERG = (c: string) =>
   `<path d="M2.5 19.5L9.5 7l4 6.5 2.2-3.3 5.8 9.3Z" fill="none" stroke="${c}" stroke-width="2.2" stroke-linejoin="round"/><path d="M7.4 10.8l2.1 1.4 1.8-1.6" fill="none" stroke="${c}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>`;
 const ZAHN = (c: string, h: string) => `<path d="${zahnradPfad(9, 9.5, 7.4)}" transform="translate(12 12)" fill="${c}"/><circle cx="12" cy="12" r="3.2" fill="${h}"/>`;
-const METALL: Record<"gold" | "silber", [string, string, string, string]> = {
+const METALL: Record<"gold" | "silber" | "diamant", [string, string, string, string]> = {
+  diamant: ["#f2fdff", "#6cc8f0", "#1f6fae", "#1f6fae"],
   gold: ["#ffe680", "#d39a12", "#8f6508", "#7a5200"],
   silber: ["#ffffff", "#a3adbb", "#5f6876", "#4a5260"],
 };
@@ -40,9 +48,10 @@ export function band(art: Band, an: boolean, lang: number, kurz: number, dunkel:
     fill = `url(#${id})`;
     symbol = ZAHN(metall[3], metall[0]);
   } else {
-    fill = an ? (art === "g" ? "#3e8e41" : "#d4622f") : dunkel ? "#46536f" : "#d6dce6";
-    const c = an ? "#fff" : dunkel ? "#9aa3b8" : "#8a93a3";
-    symbol = art === "g" ? HAKEN(c) : BERG(c);
+    fill = an ? (art === "g" ? "#3e8e41" : art === "s" ? "#d9443b" : "#f2b705") : dunkel ? "#46536f" : "#d6dce6";
+    // auf Gelb ist ein dunkles Symbol besser zu sehen
+    const c = an ? (art === "l" ? "#5a4300" : "#fff") : dunkel ? "#9aa3b8" : "#8a93a3";
+    symbol = art === "g" ? HAKEN(c) : art === "s" ? GEWICHT(c) : LAMPE(c);
   }
   const defs = metall
     ? `<defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${metall[0]}"/><stop offset=".55" stop-color="${metall[1]}"/><stop offset="1" stop-color="${metall[0]}"/></linearGradient></defs>`
@@ -55,33 +64,52 @@ export function band(art: Band, an: boolean, lang: number, kurz: number, dunkel:
 }
 
 /** Metall-Zahnrad (z. B. 20 px im Benutzer-Menü). */
-export function metallZahnrad(art: "gold" | "silber", groesse: number, dunkel: boolean): string {
+export function metallZahnrad(art: "gold" | "silber" | "diamant", groesse: number, dunkel: boolean): string {
   const id = `lzz${nummer++}`;
   const [a, b, r] = METALL[art];
+  if (art === "diamant")
+    return `<svg class="metall-zahnrad" width="${groesse}" height="${groesse}" viewBox="-16 -16 32 32" aria-hidden="true" style="overflow:visible"><path d="${zahnradPfad(10, 15, 12)}" fill="${b}" stroke="${r}" stroke-width="1.2"/><path d="M-15 0L0 -15L15 0L0 15Z" fill="#fff" opacity=".25"/><circle r="4.5" fill="${a}"/>${stern(-8, -9, 4)}</svg>`;
   return `<svg class="metall-zahnrad" width="${groesse}" height="${groesse}" viewBox="-16 -16 32 32" aria-hidden="true"><defs><radialGradient id="${id}" cx=".32" cy=".28" r=".85"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></radialGradient></defs><path d="${zahnradPfad(10, 15, 12.2)}" fill="url(#${id})" stroke="${r}" stroke-width="1.2" stroke-linejoin="round"/><circle r="4.6" fill="${dunkel ? "#2c3750" : "#fff"}" stroke="${r}" stroke-width="1.2"/></svg>`;
 }
 
-/** Rang aus der Zahl der Bänder (nur vorgegebene Level): Silberkranz ab 10 Leveln mit Band, Goldkranz ab 15 Gold, Glanzkranz ab 35 Gold (von 42 möglichen). */
+// Diamant: vierzackiger Funkelstern und Facetten (helle Linien zu den Zahnmitten)
+const stern = (x: number, y: number, r: number) => `<path d="M${x} ${y - r}Q${x} ${y} ${x + r} ${y}Q${x} ${y} ${x} ${y + r}Q${x} ${y} ${x - r} ${y}Q${x} ${y} ${x} ${y - r}Z" fill="#fff"/>`;
+function facetten(z: number, ro: number, ri: number): string {
+  let s = "";
+  const st = (2 * Math.PI) / z;
+  for (let i = 0; i < z; i++) {
+    const a = i * st - Math.PI / 2 + 0.325 * st;
+    s += `M0 0L${(ro * Math.cos(a)).toFixed(2)} ${(ro * Math.sin(a)).toFixed(2)}`;
+  }
+  return `<path d="${s}" stroke="#fff" stroke-opacity=".45" stroke-width=".6"/><circle r="${ri * 0.82}" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width=".6"/>`;
+}
+
+/** Rang aus der Zahl der Bänder (nur vorgegebene Level): Silberkranz ab 10 Leveln mit Band, Goldkranz ab 15 Gold, Diamantkranz ab 35 Gold. */
 export interface Rang {
-  art: "gold" | "silber" | null;
-  glanz: boolean;
+  art: "gold" | "silber" | "diamant" | null;
+  /** Rangstufe 0–3 (für „einmal je Rang feiern“) */
+  stufe: number;
   name: string;
   /** Weg zum nächsten Rang: [jetzt, Ziel, Hinweis] */
   weiter: [number, number, string] | null;
 }
 export function rang(gold: number, silber: number): Rang {
   const baender = gold + silber;
-  if (gold >= 35) return { art: "gold", glanz: true, name: "Goldener Glanzkranz", weiter: null };
-  if (gold >= 15) return { art: "gold", glanz: false, name: "Goldkranz", weiter: [gold, 35, "Glanzkranz ab 35 Gold"] };
-  if (baender >= 10) return { art: "silber", glanz: false, name: "Silberkranz", weiter: [gold, 15, "Goldkranz ab 15 Gold"] };
-  return { art: null, glanz: false, name: "noch kein Kranz", weiter: [baender, 10, "Silberkranz ab 10 Leveln mit Lesezeichen"] };
+  if (gold >= 35) return { art: "diamant", stufe: 3, name: "Diamantkranz", weiter: null };
+  if (gold >= 15) return { art: "gold", stufe: 2, name: "Goldkranz", weiter: [gold, 35, "Diamantkranz ab 35 Gold"] };
+  if (baender >= 10) return { art: "silber", stufe: 1, name: "Silberkranz", weiter: [gold, 15, "Goldkranz ab 15 Gold"] };
+  return { art: null, stufe: 0, name: "noch kein Kranz", weiter: [baender, 10, "Silberkranz ab 10 Leveln mit Lesezeichen"] };
 }
 /** Zahnradkranz (40 × 40) hinter dem Avatar. */
 export function kranz(r: Rang): string {
   if (!r.art) return "";
   const id = `lzk${nummer++}`;
   const [a, b, rand] = METALL[r.art];
-  return `<svg class="kranz-svg" viewBox="-20 -20 40 40" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset=".5" stop-color="${b}"/><stop offset="1" stop-color="${a}"/></linearGradient></defs>${r.glanz ? '<circle r="19" fill="#ffe680" opacity=".45"/>' : ""}<path d="${zahnradPfad(14, 19.5, 16.4)}" fill="url(#${id})" stroke="${rand}" stroke-width="1"/></svg>`;
+  const d = r.art === "diamant";
+  const stops = d
+    ? `<stop offset="0" stop-color="#f2fdff"/><stop offset=".3" stop-color="#9fe3ff"/><stop offset=".55" stop-color="#6cc8f0"/><stop offset=".75" stop-color="#d9f6ff"/><stop offset="1" stop-color="#4aa8e0"/>`
+    : `<stop offset="0" stop-color="${a}"/><stop offset=".5" stop-color="${b}"/><stop offset="1" stop-color="${a}"/>`;
+  return `<svg class="kranz-svg" viewBox="-20 -20 40 40" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1">${stops}</linearGradient></defs>${d ? '<circle r="20" fill="#bfefff" opacity=".55"/>' : ""}<path d="${zahnradPfad(14, 19.5, 16.4)}" fill="url(#${id})" stroke="${rand}" stroke-width="1"/>${d ? facetten(14, 19.5, 16.4) + stern(-12, -13, 4.5) + stern(13, 9, 3) : ""}</svg>`;
 }
 
 /** Kleines Band (z. B. in Filtern und in der Statistik). */
@@ -95,5 +123,5 @@ export const istGeschafft = (l: Lesezeichen | undefined): boolean => !!(l && (l.
 /** Text für ein title-Attribut, z. B. „geschafft, Gold“. */
 export function beschreibung(l: Lesezeichen | undefined): string {
   if (!l) return "";
-  return [l.g ? "geschafft" : "", l.s ? "schwer" : "", l.p === "gold" ? "Gold" : l.p === "silber" ? "Silber" : ""].filter(Boolean).join(", ");
+  return [l.g ? "geschafft" : "", l.s ? "Gewicht" : "", l.l ? "Lampe" : "", l.p === "gold" ? "Gold" : l.p === "silber" ? "Silber" : ""].filter(Boolean).join(", ");
 }

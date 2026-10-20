@@ -1,6 +1,7 @@
 // Zeichnet die Welt als SVG im Stil „Klassisch klar“, leicht modernisiert: weißer Grund,
 // Farben des Originals, weicher und plastischer gezeichnet.
 import { GROESSE, nachbar, type Welt } from "./world";
+import { led, schein, scheinMauer, scheinZahnrad, type WegpunktZustand } from "./wegpunkte";
 
 const ZELLE = 40;
 const RAND = 20;
@@ -386,6 +387,7 @@ export function weltBild(w: Welt): SVGSVGElement {
       if (f.markiert) markiert += markierung(x, y);
       if (f.mauer) felder += mauer(x, y);
       if (f.ziel) felder += zielFlaeche(x, y);
+      if (f.wegpunkt) felder += `<circle cx="${X(x) + ZELLE / 2}" cy="${X(y) + ZELLE / 2}" r="${f.scheiben > 0 ? 5 : 9}" fill="#e23b3b" stroke="#9b1515" stroke-width="1.5"/>`;
       if (f.scheiben > 0) felder += muenze(x, y, f.scheiben);
       if (f.ziel) nadeln += nadel(x, y, f.scheiben > 0 || (w.start.x === x && w.start.y === y));
     }
@@ -423,6 +425,11 @@ export class WeltAnsicht {
   private blase: SVGElement;
   private blasenTimer: number | undefined;
   private letzteRichtung = 0;
+  // Wegpunkte: LEDs unter den Zahnrädern, ihr Schein über Mauern und Zahnrädern
+  private wpLeds: SVGElement;
+  private wpSchein: SVGElement;
+  private wpZustand: WegpunktZustand = { gruen: new Set(), aus: false, alle: false };
+  private wpSchluessel = "";
 
   constructor(private svg: SVGSVGElement) {
     svg.setAttribute("viewBox", `0 0 ${BREITE} ${BREITE}`);
@@ -438,6 +445,8 @@ export class WeltAnsicht {
     this.vorschau = el("g", { class: "vorschau" });
     this.markierungen = el("g");
     this.spur = el("g", { class: "spur" });
+    this.wpLeds = el("g", { class: "wegpunkte" });
+    this.wpSchein = el("g", { class: "wegpunkt-schein" });
     this.figur = svgTeil(figurMarkup());
     this.figur.classList.add("niki-figur");
     this.niki = el("g", { class: "niki" });
@@ -449,7 +458,80 @@ export class WeltAnsicht {
       <rect x="${RAND - 1.5}" y="${RAND - 1.5}" width="${GROESSE * ZELLE + 3}" height="${GROESSE * ZELLE + 3}" rx="6" class="rahmen-innen"/>`;
     this.defsEl = el("defs");
     this.defsEl.innerHTML = defs();
-    svg.replaceChildren(this.defsEl, svgTeil(`<rect x="${RAND - 6}" y="${RAND - 6}" width="${GROESSE * ZELLE + 12}" height="${GROESSE * ZELLE + 12}" rx="12" class="boden" filter="url(#schatten)"/>`), this.markierungen, svgTeil(gitter()), this.spur, this.felder, svgTeil(rahmen), this.hover, this.vorschau, this.niki, this.zahlen, this.effekte, this.nadeln, this.blase);
+    svg.replaceChildren(this.defsEl, svgTeil(`<rect x="${RAND - 6}" y="${RAND - 6}" width="${GROESSE * ZELLE + 12}" height="${GROESSE * ZELLE + 12}" rx="12" class="boden" filter="url(#schatten)"/>`), this.markierungen, svgTeil(gitter()), this.spur, this.wpLeds, this.felder, this.wpSchein, svgTeil(rahmen), this.hover, this.vorschau, this.niki, this.zahlen, this.effekte, this.nadeln, this.blase);
+  }
+
+  /** Neuer Zustand der Wegpunkte (grün, aus, alle); zeichnet sie neu. */
+  setzeWegpunkte(z: WegpunktZustand): void {
+    this.wpZustand = z;
+    this.wpSchluessel = "";
+    if (this.letzteWelt) this.zeichneWegpunkte(this.letzteWelt);
+    window.setTimeout(() => {
+      // „neu“ und „ausNeu“ gelten nur für das eine Aufploppen bzw. Aufblitzen
+      for (const g of this.svg.querySelectorAll(".wp.neu")) g.classList.remove("neu");
+    }, 700);
+  }
+  /** Kurzer Effekt an einer LED samt Schein (flack, zuck) oder Hervorhebung (hover). */
+  wegpunktEffekt(feld: string, klasse: "flack" | "zuck" | "hover", an = true, ms = 0): void {
+    const teile = this.svg.querySelectorAll(`.wp[data-feld="${feld}"]`);
+    for (const g of teile) {
+      if (klasse === "hover") {
+        g.classList.toggle("hover", an);
+        continue;
+      }
+      g.classList.remove(klasse);
+      void (g as SVGGraphicsElement).getBoundingClientRect();
+      g.classList.add(klasse);
+      window.setTimeout(() => g.classList.remove(klasse), ms || 600);
+    }
+  }
+  /** Felder mit Wegpunkt, die gerade an sind (für die zufälligen Variationen) */
+  wegpunkteAn(): string[] {
+    return this.wpZustand.aus ? [] : [...this.svg.querySelectorAll<SVGGElement>(".wegpunkte .wp")].map((g) => g.dataset.feld ?? "");
+  }
+  private zeichneWegpunkte(w: Welt): void {
+    const z = this.wpZustand;
+    const liste: [number, number][] = [];
+    for (let x = 0; x < GROESSE; x++) for (let y = 0; y < GROESSE; y++) if (w.felder[x][y].wegpunkt) liste.push([x, y]);
+    // Nachbarn mit Mauer oder Zahnrad bestimmen den Schein; nur neu zeichnen, wenn sich etwas geändert hat (sonst springt das Blinken)
+    const umgebung = liste.map(([x, y]) => {
+      let t = "";
+      for (let dx = -1; dx <= 1; dx++)
+        for (let dy = -1; dy <= 1; dy++) {
+          const a = x + dx, b = y + dy;
+          if ((dx || dy) && a >= 0 && b >= 0 && a < GROESSE && b < GROESSE) t += w.felder[a][b].mauer ? "m" : w.felder[a][b].scheiben > 0 ? "z" : ".";
+        }
+      return t + (w.felder[x][y].scheiben > 0 ? "Z" : "");
+    });
+    const schluessel = `${liste.join(";")}|${umgebung.join(",")}|${[...z.gruen].sort().join(";")}|${z.aus}|${z.alle}|${farben.dunkel}`;
+    if (schluessel === this.wpSchluessel) return;
+    this.wpSchluessel = schluessel;
+    const dunkel = farben.dunkel;
+    const zustand = (k: string) => (z.aus ? "aus" : z.gruen.has(k) ? "gruen" : "rot");
+    // Das rote Blinken läuft weiter im gleichen Takt, auch wenn neu gezeichnet wird
+    const takt = `--wp-takt:-${(performance.now() % 1600).toFixed(0)}ms`;
+    let leds = "";
+    let licht = "";
+    for (const [x, y] of liste) {
+      const k = `${x},${y}`;
+      const f = w.felder[x][y];
+      const neu = z.neu === k || (z.ausNeu && z.aus) ? " neu" : "";
+      leds += `<g class="wp ${zustand(k)}${neu}" data-feld="${k}" style="${takt}">${led(X(x), X(y), f.scheiben > 0, dunkel)}</g>`;
+      const ziele: string[] = [];
+      for (let dx = -1; dx <= 1; dx++)
+        for (let dy = -1; dy <= 1; dy++) {
+          const a = x + dx, b = y + dy;
+          if ((!dx && !dy) || a < 0 || b < 0 || a >= GROESSE || b >= GROESSE) continue;
+          const n = w.felder[a][b];
+          if (n.mauer) ziele.push(scheinMauer(X(a), X(b)));
+          else if (n.scheiben > 0) ziele.push(scheinZahnrad(X(a), X(b)));
+        }
+      const sch = schein(X(x) + ZELLE / 2, X(y) + ZELLE / 2, ziele, dunkel);
+      if (sch) licht += `<g class="wp ${zustand(k)}" data-feld="${k}" style="${takt}">${sch}</g>`;
+    }
+    this.wpLeds.innerHTML = leds;
+    this.wpSchein.innerHTML = licht;
+    this.wpLeds.classList.toggle("alle", z.alle && !z.aus);
   }
 
   /** Rechnet einen Klick in Feldkoordinaten um, oder null außerhalb der Welt. */
@@ -479,6 +561,7 @@ export class WeltAnsicht {
       }
     }
     this.felder.innerHTML = s;
+    this.zeichneWegpunkte(w);
     let n = "";
     for (let x = 0; x < GROESSE; x++) {
       for (let y = 0; y < GROESSE; y++) {
@@ -591,6 +674,9 @@ export class WeltAnsicht {
         break;
       case "markieren":
         if (!f.mauer) s = f.markiert ? weg("") : markierung(x, y);
+        break;
+      case "wegpunkt":
+        if (!f.mauer && !f.ziel) s = f.wegpunkt ? weg("") : `<g class="wp rot">${led(X(x), X(y), f.scheiben > 0, farben.dunkel)}</g>`;
         break;
       case "niki":
         if (!f.mauer && !aufNiki) {

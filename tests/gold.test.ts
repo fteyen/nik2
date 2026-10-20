@@ -6,12 +6,12 @@ import { Interpreter } from "../src/interpreter";
 import { vonKurzschrift } from "../src/kurzschrift";
 import { leseWeltDatei } from "../src/worldFile";
 
-const gold = JSON.parse(readFileSync("public/levels/gold.json", "utf8")) as { grenzen: Record<string, number>; ohneSchleife?: string[] };
+const gold = JSON.parse(readFileSync("public/levels/gold.json", "utf8")) as { grenzen: Record<string, number>; ohneSchleife?: string[]; mitEigenerAnweisung?: string[] };
 
 /** Beispiel-Lösungen in Kurzschrift (gleiche Zählweise wie in der App) */
 const LOESUNG: Record<string, string> = {
-  "Spielwiese.xml": "wh 2 [gv] na dl wh 2 [gv] dr wh 3 [gv] na wh 3 [gv] dr wh 2 [gv]",
-  "Spielwiese-Loesung.xml": "wh 2 [gv] na dl wh 2 [gv] dr wh 3 [gv] na wh 3 [gv] dr wh 2 [gv]",
+  "Spielwiese.xml": "wh 2 [gv] na gv dl wh 2 [gv] dr wh 2 [gv] dr wh 2 [gv] dl gv na wh 2 [gv]",
+  "Spielwiese-Loesung.xml": "wh 2 [gv] na gv dl wh 2 [gv] dr wh 2 [gv] dr wh 2 [gv] dl gv na wh 2 [gv]",
   "Spielwiese-Schleife.xml": "whs (nicht ze?) [na gv]",
   "Zickzack.xml": "wh 2 [gv] na wh 3 [gv] dl wh 3 [gv] na wh 3 [gv] dr wh 3 [gv] na wh 2 [gv] na wh 2 [gv]",
   "Haken.xml": "wh 3 [gv] na wh 3 [gv] na wh 2 [gv] dl wh 3 [gv] na wh 4 [gv] na wh 3 [gv] dl wh 3 [gv] na wh 3 [gv]",
@@ -56,6 +56,10 @@ LOESUNG["AB3/A_6_Vorrat_var.xml"] = RAUM;
 const LABYRINTH = "whs (nicht ze?) [whs (fb?) [na] falls (rf?) [dr gv] sonst [falls (vf?) [gv] sonst [dl]]]";
 LOESUNG["AB3/A_8_Labyrinth.xml"] = LABYRINTH;
 LOESUNG["AB4/A_1_Labyrinth.xml"] = LABYRINTH;
+LOESUNG["AB5/Staffellauf.xml"] = "anweisung schritt [falls (vf?) [gv] sonst [dl gv dr gv gv dr gv dl]] whs (nicht fb?) [schritt] na dl dl whs (nicht ze?) [schritt]";
+LOESUNG["AB5/Schnitzeljagd.xml"] = "anweisung abbiegen [falls (fb?) [na dl] sonst [dr]] whs (nicht ze?) [whs (vf?) [gv] abbiegen]";
+LOESUNG["AB5/Kletterpark.xml"] = "anweisung klettere [dl whs (nicht rf?) [gv] dr gv gv dr whs (vf?) [gv] dl] whs (nicht ze?) [falls (vf?) [gv] sonst [klettere]]";
+LOESUNG["AB5/Staffellauf-Fundstuecke.xml"] = "anweisung schritt [falls (fb?) [na] falls (vf?) [gv] sonst [dl gv dr gv gv dr gv dl]] whs (lf?) [schritt] dl dl whs (nicht ze?) [schritt]";
 LOESUNG["AB4/A_2_Vorratsammeln.xml"] = "anweisung Z [whs (fb?) [na]] anweisung R [Z wh 2 [gv Z]] R dl gv dl R dr gv dr R";
 
 /** Blöcke wie in der App: alles außer „Programm“ und Schatten (die Zahl in „wiederhole“). */
@@ -75,12 +79,20 @@ describe("Gold-Grenzen", () => {
       welt.niki = { ...welt.start };
       const gibtZiel = welt.felder.flat().some((f) => f.ziel);
       let schritte = 0;
-      for (const _ of new Interpreter(xml, welt).lauf()) if (++schritte > 20000) throw new Error("Endlosschleife");
+      // Wegpunkte: Niki muss über jeden fahren
+      const besucht = new Set([`${welt.niki.x},${welt.niki.y}`]);
+      for (const _ of new Interpreter(xml, welt).lauf()) {
+        if (++schritte > 20000) throw new Error("Endlosschleife");
+        besucht.add(`${welt.niki.x},${welt.niki.y}`);
+      }
+      const wegpunkte = welt.felder.flatMap((sp, x) => sp.map((f, y) => (f.wegpunkt ? `${x},${y}` : ""))).filter(Boolean);
+      expect(wegpunkte.filter((w) => !besucht.has(w))).toEqual([]);
       expect(welt.felder.flat().every((f) => f.scheiben === 0)).toBe(true);
       if (gibtZiel) expect(welt.felder[welt.niki.x][welt.niki.y].ziel).toBe(true);
       const { anzahl, schleife } = zaehle(xml);
       expect(anzahl).toBeLessThanOrEqual(grenze);
       if (!gold.ohneSchleife?.includes(pfad)) expect(schleife).toBe(true);
+      if (gold.mitEigenerAnweisung?.includes(pfad)) expect(xml).toContain("procedures_callnoreturn");
     });
   }
 });

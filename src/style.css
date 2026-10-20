@@ -554,8 +554,10 @@ body.mit-lesezeichen:not(.max-spielfeld) .spielfeldleiste { flex-wrap: nowrap; }
 .kranz { position: relative; width: 40px; height: 40px; display: inline-grid; place-items: center; flex: none; margin: -4px 0 -4px -3px; }
 .kranz .kranz-svg { position: absolute; inset: 0; width: 40px; height: 40px; }
 .kranz.mit-kranz .avatar { width: 27px; height: 27px; font-size: 14px; border-width: 0; position: relative; }
-.kranz .kranz-svg.pop { animation: kranzPop 0.5s cubic-bezier(0.3, 1.6, 0.5, 1); }
-@keyframes kranzPop { 0% { transform: scale(0.3) rotate(-90deg); } 100% { transform: none; } }
+.feier-ebene { position: fixed; inset: 0; z-index: 420; pointer-events: none; }
+.feier-teil { position: fixed; width: 16px; height: 16px; margin: -8px 0 0 -8px; }
+.feier-toast { position: fixed; right: 10px; top: 60px; display: flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 12px; font-weight: 700; background: var(--hintergrund, #fff); color: var(--text); border: 1px solid #d6dce6; box-shadow: 0 8px 20px rgba(20, 40, 80, 0.25); }
+[data-thema="dunkel"] .feier-toast { background: #1b2333; border-color: #33405a; }
 .rang-zeile { display: flex; align-items: center; gap: 8px; padding: 4px 12px; font-size: 14px; }
 .rang-zeile b { margin-left: auto; }
 .rang-name { flex-wrap: wrap; }
@@ -564,6 +566,56 @@ body.mit-lesezeichen:not(.max-spielfeld) .spielfeldleiste { flex-wrap: nowrap; }
 [data-thema="dunkel"] .rang-leiste { background: #3a4764; }
 .rang-fuellung { height: 100%; }
 .rang-name small { opacity: 0.8; }
+/* Wegpunkte (Kontroll-LED W1): rot blinkt ruhig, grün blitzt ab und zu, alle grün leuchten zusammen auf, aus = dunkel */
+#welt .wegpunkte, #welt .wegpunkt-schein { pointer-events: none; }
+#welt .wp .glanz, #welt .wp .blitz { opacity: 0; transform-box: fill-box; transform-origin: center; }
+#welt .wp .gr { opacity: 0; }
+#welt .wp.gruen .gr { opacity: 1; }
+#welt .wp.gruen .rt { opacity: 0; }
+#welt .wp.rot .blink { animation: wpBlink 1.6s ease-in-out infinite; animation-delay: var(--wp-takt, 0s); }
+@keyframes wpBlink { 0%, 100% { opacity: 1; } 50% { opacity: 0.6; } }
+#welt .wp .off { display: none; }
+#welt .wp.aus .off { display: inline; }
+#welt .wp.aus .rt, #welt .wp.aus .gr, #welt .wp.aus .blitz, #welt .wp.aus .glanz { display: none; }
+#welt .wp.aus.neu .off { animation: wpAus 0.5s ease-out; }
+@keyframes wpAus { 0% { filter: brightness(2.2); } 100% { filter: none; } }
+#welt .wp .pop { transform-box: fill-box; transform-origin: center; }
+#welt .wp.gruen.neu .pop { animation: wpPop 0.45s cubic-bezier(0.3, 1.6, 0.5, 1); }
+@keyframes wpPop { 0% { transform: scale(0.4); } 100% { transform: none; } }
+#welt .wp.gruen .blitz { animation: wpBlitz 4.7s linear infinite; }
+@keyframes wpBlitz { 0%, 88% { opacity: 0; } 90% { opacity: 1; } 92% { opacity: 0.1; } 94% { opacity: 0.85; } 97%, 100% { opacity: 0; } }
+#welt .wegpunkte.alle .wp .blitz { animation: wpAlleBlitz 2.4s ease-out forwards; }
+@keyframes wpAlleBlitz { 0% { opacity: 0; } 12% { opacity: 1; } 30% { opacity: 0.4; } 45% { opacity: 1; } 100% { opacity: 0; } }
+#welt .wegpunkte.alle .wp .glanz.lgl { animation: wpLgl 2.4s ease-out forwards; }
+@keyframes wpLgl { 0% { opacity: 0; } 12% { opacity: 1; } 30% { opacity: 0.5; } 45% { opacity: 1; } 100% { opacity: 0.6; } }
+#welt .wp.flack { animation: wpFlack 0.55s linear; }
+@keyframes wpFlack { 0%, 100% { opacity: 1; } 12% { opacity: 0.15; } 24% { opacity: 0.9; } 36% { opacity: 0.25; } 50% { opacity: 1; } }
+#welt .wp.zuck { animation: wpZuck 0.4s ease-out; }
+@keyframes wpZuck { 0%, 100% { filter: none; } 20% { filter: brightness(1.9); } }
+#welt .wp.hover:not(.aus) { filter: brightness(1.4) saturate(1.2); }
+#welt .wp.aus.hover .off { filter: brightness(1.3); }
+#welt.wp-zeiger { cursor: pointer; }
+/* Steuerungs-Lasche (L3): unten rechts in der Spielfeld-Spalte, Gegenstück zur Kurzschrift-Lasche */
+#konsole { margin-bottom: 0; }
+.steuer-unterteil { position: relative; margin: 0 -16px -12px; display: grid; grid-template-rows: 1fr; transition: grid-template-rows 0.25s ease; background: #f7f9fc; border-top: 1px solid #d6dce6; margin-top: 30px; }
+.steuer-unterteil.zu { grid-template-rows: 0fr; background: transparent; border-top-color: transparent; }
+.steuer-unterteil > .steuer-innen { overflow: hidden; min-height: 0; display: flex; justify-content: center; }
+.steuer-unterteil:not(.zu) > .steuer-innen { padding: 8px 0 10px; }
+[data-thema="dunkel"] .steuer-unterteil:not(.zu) { background: #2c3750; border-top-color: #3d4a66; }
+.steuer-lasche { position: absolute; right: 8px; top: -28px; z-index: 5; width: 128px; height: 28px; padding: 0 9px; display: flex; align-items: center; gap: 6px; font-size: 13px !important; font-weight: 700;
+  border: 1px solid #d6dce6; border-bottom: 0; border-radius: 5px 5px 0 0; background: #eef2f6; color: var(--text); cursor: pointer; }
+.steuer-lasche, .steuer-lasche:hover, .steuer-lasche:active, .steuer-lasche:focus { transform: none !important; box-shadow: none !important; animation: none !important; outline: none; -webkit-tap-highlight-color: transparent; }
+.steuer-unterteil:not(.zu) .steuer-lasche { background: #f7f9fc; }
+.steuer-lasche svg { width: 18px; height: 15px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; opacity: 0.75; }
+.steuer-lasche .pf { margin-left: auto; font-size: 10px; transition: transform 0.2s; }
+.steuer-unterteil:not(.zu) .steuer-lasche .pf { transform: rotate(180deg); }
+[data-thema="dunkel"] .steuer-lasche { background: #252e44; border-color: #3a4560; color: #e6eaf2; }
+[data-thema="dunkel"] .steuer-unterteil:not(.zu) .steuer-lasche { background: #2c3750; border-color: #3d4a66; }
+@media (pointer: coarse) { .steuer-lasche { height: 36px; top: -36px; width: 150px; font-size: 15px !important; } .steuer-unterteil { margin-top: 38px; } }
+/* Im Unterteil liegt das Steuerkreuz (iPad) fest, nicht mehr schwebend */
+.steuer-innen .kreuz { position: static !important; left: auto !important; top: auto !important; right: auto !important; bottom: auto !important; margin: 0 auto; }
+.steuer-innen .kreuz .griff { display: none; }
+body.max-spielfeld .steuer-unterteil { display: none; }
 /* Info: Tastenkürzel */
 .tasten { border-collapse: collapse; margin: 4px 0 8px; font-size: 14px; }
 .tasten td { padding: 4px 12px 4px 0; vertical-align: top; }
@@ -613,7 +665,7 @@ header .sym { display: inline-grid; place-items: center; }
 .bau-anfang { width: 44px; height: 44px; border-radius: 50%; padding: 0; display: grid; place-items: center; background: var(--steuern); border-color: var(--steuern-rand); color: #fff; }
 /* Spielfeld sperren */
 .vorrat-box .pfeil:disabled { opacity: 0.35; cursor: not-allowed; filter: grayscale(0.6); transform: none; box-shadow: none; }
-.werkzeuge .sperre { margin-left: auto; }
+.werkzeuge .sperre { margin-left: 6px; } /* direkt neben den Werkzeugen, nicht unter den Lesezeichen */
 .werkzeuge.gesperrt label:not(.sperre) { opacity: 0.4; filter: grayscale(0.6); }
 .werkzeuge.gesperrt .werkzeug-name { visibility: hidden; }
 .werkzeuge .sperre:has(input:checked) { background: #d9534f; border-color: #b52b27; }

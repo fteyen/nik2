@@ -219,6 +219,27 @@
           "pfad": "AB4/A_3_Spirale.xml"
         }
       ]
+    },
+    {
+      "name": "AB5",
+      "levels": [
+        {
+          "titel": "Staffellauf",
+          "pfad": "AB5/Staffellauf.xml"
+        },
+        {
+          "titel": "Schnitzeljagd",
+          "pfad": "AB5/Schnitzeljagd.xml"
+        },
+        {
+          "titel": "Kletterpark ★",
+          "pfad": "AB5/Kletterpark.xml"
+        },
+        {
+          "titel": "Staffellauf mit Fundstücken ★",
+          "pfad": "AB5/Staffellauf-Fundstuecke.xml"
+        }
+      ]
     }
   ]
 }

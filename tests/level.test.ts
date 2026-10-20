@@ -16,7 +16,7 @@ describe("Levelliste", () => {
   it("alle Level aus index.json lassen sich lesen", () => {
     const index = JSON.parse(readFileSync("public/levels/index.json", "utf8"));
     const pfade: string[] = index.gruppen.flatMap((g: { levels: { pfad: string }[] }) => g.levels.map((l) => l.pfad));
-    expect(pfade.length).toBe(50); // 5 Beispiele (davon 2 für das Spiel gegen die Zeit) und 45 AB-Level
+    expect(pfade.length).toBe(54); // 5 Beispiele (davon 2 für das Spiel gegen die Zeit), 45 AB-Level und 4 in AB5
     for (const pfad of pfade) expect(() => leseWeltDatei(readFileSync(`public/levels/${pfad}`, "utf8"))).not.toThrow();
   });
 });
@@ -35,11 +35,12 @@ describe("Richtungen wie im Original", () => {
 });
 
 describe("Spielwiese mit Wiederholschleifen", () => {
-  it("wird mit einer kurzen solange-Schleife gelöst, auf dem Ziel liegt keine Münze", () => {
+  it("startet ohne Blöcke und wird mit einer kurzen solange-Schleife gelöst, auf dem Ziel liegt keine Münze", async () => {
+    const { vonKurzschrift } = await import("../src/kurzschrift");
     const text = readFileSync("public/levels/Spielwiese-Schleife.xml", "utf8");
     const { programmXml, welt } = leseWeltDatei(text);
-    expect(programmXml).toContain('type="schleife"');
-    for (const _ of new Interpreter(programmXml, welt).lauf());
+    expect(programmXml).not.toContain('type="schleife"');
+    for (const _ of new Interpreter(vonKurzschrift("whs (nicht ze?) [na gv]"), welt).lauf());
     expect(welt.felder.flat().every((f) => f.scheiben === 0)).toBe(true);
     expect(welt.felder[welt.niki.x][welt.niki.y].ziel).toBe(true);
   });
@@ -68,5 +69,15 @@ describe("Level-Infos", () => {
       expect(level[pfad].bausteine.every((b) => erlaubt.includes(b)), pfad).toBe(true);
       expect(["belegt", "abgeleitet", "unklar"]).toContain(level[pfad].quelle);
     }
+  });
+});
+
+describe("Wegpunkte (Feld „pilz“)", () => {
+  it("Kletterpark hat 3 Wegpunkte, und Speichern behält sie", async () => {
+    const { schreibeWeltDatei } = await import("../src/worldFile");
+    const datei = leseWeltDatei(readFileSync("public/levels/AB5/Kletterpark.xml", "utf8"));
+    const punkte = (w: typeof datei.welt) => w.felder.flatMap((sp, x) => sp.map((f, y) => (f.wegpunkt ? `${x},${y}` : ""))).filter(Boolean);
+    expect(punkte(datei.welt)).toEqual(["5,10", "8,10", "11,10"]);
+    expect(punkte(leseWeltDatei(schreibeWeltDatei(datei)).welt)).toEqual(["5,10", "8,10", "11,10"]);
   });
 });

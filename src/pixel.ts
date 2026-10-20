@@ -7,6 +7,7 @@ const PX: Record<string, string[]> = {
   zahnrad: ["....oooo....", ".oo.offo.oo.", ".ofoffffofo.", ".offffffffo.", "offfnnnnfffo", "offfnwnnfffo", "offfnwnnfffo", "offfnnnnfffo", ".offffffffo.", ".ofoffffofo.", ".oo.offo.oo.", "....oooo...."],
   radierer: ["............", ".......oo...", "......ohho..", ".....ohhffo.", "....ooffffo.", "...owwoffo..", "..owwwgoo...", ".owwwggo....", ".owwggo.....", "..oggo..f.f.", "...oo.......", "............"],
   ziel: [".zzzzzzzzzz.", "zzzzoooozzzz", "zzzowhrrozzz", "zzohrrrrdozz", "zzorrrrrdozz", "zzzorrddozzz", "zzzzoooozzzz", "zzzzzgGzzzzz", "zzzzzgGzzzzz", "zzzzzgGzzzzz", "zzzzssssszzz", ".zzzzzzzzzz."],
+  wegpunkt: ["............", "....rrrr....", "..rRRRRRRr..", "..RRwwRRRR..", ".rRwwRRRRRr.", ".rRRRRRRRRr.", ".rRRRRRRRdr.", ".rRRRRRRddr.", "..RRRRRddR..", "..rRdddddr..", "....rrrr....", "............"],
   markieren: ["kkkkkkkkkkkk", "kmmmmmmmmmmk", "kmmmmmmmmmmk", "kmmmmmmmmmmk", "kmmmmmmmmcck", "kmmmmmmmccmk", "kmccmmmccmmk", "kmmccmccmmmk", "kmmmcccmmmmk", "kmmmmcmmmmmk", "kmmmmmmmmmmk", "kkkkkkkkkkkk"],
 };
 const RUND = ["...TtTtT....", "...ooooo....", "..ohhbbbo...", ".ohbbbbWWWo.", ".obbbbbWEWo.", ".obbbbbWWWoY", ".obbbbbWWWoY", ".obbbbbWEWo.", ".oBBBBBWWWo.", "..oBBBBBo...", "...ooooo....", "...TtTtT...."];
@@ -54,6 +55,7 @@ export function pixelSymbol(name: string, dunkel: boolean, figur = 0, groesse = 
       : name === "zahnrad" ? { o: t.muenzRand, f: t.muenze[0], n: t.nabe, w: "#ffffff" }
       : name === "radierer" ? { o: "#7a1d12", h: "#ff8a79", f: "#e8705d", w: "#ffffff", g: "#c9d0dc" }
       : name === "ziel" ? { z: t.ziel, o: "#9b1515", w: "#ffffff", h: "#ff8a8a", r: "#ff6b6b", d: "#c41e1e", g: "#6b7280", G: "#4b5260", s: mische(t.ziel, "#000000", 0.12) }
+      : name === "wegpunkt" ? { r: mische("#e23b3b", dunkel ? "#000000" : "#ffffff", 0.45), R: "#e23b3b", d: "#9b1515", w: "#ffffff" }
       : { k: gitter, m: t.markiert, c: "#2e9e4f" };
   }
   let s = "";
@@ -74,11 +76,11 @@ export function pixelSymbol(name: string, dunkel: boolean, figur = 0, groesse = 
 
 /** Werkzeugfarben (Akzent) [hell, dunkel]; die Figur nutzt ihre eigene Farbe. */
 export const WERKZEUG_FARBE: Record<string, [string, string]> = {
-  mauer: ["#c8553d", "#e07a62"], scheibe: ["#3a7bf0", "#6c9cf5"], loeschen: ["#e8705d", "#f08a79"], ziel: ["#2e9e4f", "#4cc06c"], markieren: ["#f2a33a", "#ffbf66"],
+  mauer: ["#c8553d", "#e07a62"], scheibe: ["#3a7bf0", "#6c9cf5"], loeschen: ["#e8705d", "#f08a79"], ziel: ["#2e9e4f", "#4cc06c"], markieren: ["#f2a33a", "#ffbf66"], wegpunkt: ["#e23b3b", "#ff6b6b"],
 };
 export function werkzeugFarbe(werkzeug: string, dunkel: boolean, figur = 0): string {
   if (werkzeug === "niki") return (FIGUREN[figur] ?? FIGUREN[0]).c0;
   return (WERKZEUG_FARBE[werkzeug] ?? ["#2f6fd6", "#8fb6ff"])[dunkel ? 1 : 0];
 }
 /** Werkzeug (value der Radios) → Pixel-Symbol */
-export const WERKZEUG_SYMBOL: Record<string, string> = { niki: "figur", mauer: "mauer", scheibe: "zahnrad", loeschen: "radierer", ziel: "ziel", markieren: "markieren" };
+export const WERKZEUG_SYMBOL: Record<string, string> = { niki: "figur", mauer: "mauer", scheibe: "zahnrad", loeschen: "radierer", ziel: "ziel", markieren: "markieren", wegpunkt: "wegpunkt" };
