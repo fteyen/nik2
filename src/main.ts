@@ -215,8 +215,10 @@ function betreteBau(): void {
   $("bau-verlassen").addEventListener("click", () => zeigeSpielfeld("normal"));
   // Wie der Knopf in der Kopfleiste: erster Klick fragt nach (Fragezeichen), der zweite setzt zurück
   $("bau-anfang").addEventListener("click", () => {
-    beendeZeitspiel();
-    $("anfang").click();
+    // Das Rennen endet erst, wenn die Nachfrage bestätigt wird (oder es nichts zu fragen gibt)
+    const anfang = $("anfang");
+    if (anfang.classList.contains("nachfragen") || istAmAnfang()) beendeZeitspiel();
+    anfang.click();
   });
   const spiegeleAnfang = () => {
     const k = document.getElementById("bau-anfang");
