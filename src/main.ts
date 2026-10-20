@@ -3,7 +3,7 @@ import "@fontsource/atkinson-hyperlegible/700.css";
 import * as Blockly from "blockly";
 import * as konto from "./konto";
 import { richteKontoEin } from "./kontoUi";
-import { AKZENT, CHEVRON, symbol, ZEICHEN } from "./symbole";
+import { AKZENT, CHEVRON, KOPF_ZEICHEN, kopfSymbol, symbol } from "./symbole";
 import { pixelSymbol, werkzeugFarbe, WERKZEUG_SYMBOL } from "./pixel";
 import { langerDruck, schwung, zeigeBlase, zeigeDruckMenue } from "./druck";
 import { band, beschreibung } from "./lesezeichen";
@@ -40,14 +40,14 @@ const SYMBOL_FUELLUNG: Record<string, string> = {
 };
 /** Setzt in einem .sym-Feld das gezeichnete Symbol statt des alten Zeichens. */
 function setzeSymbol(sym: HTMLElement, zeichen: string): void {
-  const name = ZEICHEN[zeichen.trim()];
+  // Kopfleiste H1: einheitliche weiße Symbole auf vollen Farbknöpfen
+  const name = KOPF_ZEICHEN[zeichen.trim()];
   if (!name) {
     sym.textContent = zeichen;
     return;
   }
-  sym.innerHTML = symbol(name);
+  sym.innerHTML = kopfSymbol(name);
   sym.dataset.sym = name;
-  sym.style.setProperty("--sym-fuell", SYMBOL_FUELLUNG[name] ?? "#ffe09a");
 }
 function beschrifte(knopf: HTMLButtonElement, zeichen: string, text: string, immerText = false): void {
   knopf.innerHTML = "";
@@ -116,7 +116,13 @@ function passeLeistenAn(): void {
     }
   }
 }
-new ResizeObserver(() => passeLeistenAn()).observe(document.body);
+// auch die Spielfeld-Spalte beobachten: Beim Wechsel der Spielfeldgröße ändert sich nur sie, nicht das Fenster
+{
+  const beobachter = new ResizeObserver(() => passeLeistenAn());
+  beobachter.observe(document.body);
+  const spalte = document.getElementById("weltbereich");
+  if (spalte) beobachter.observe(spalte);
+}
 
 // Eigener, schneller Tooltip beim Darüberfahren (auf dem iPad bei langem Drücken). Der Text kommt aus title,
 // das in data-tipp umgezogen wird, damit nicht zusätzlich der langsame Browser-Tooltip erscheint.
@@ -215,7 +221,7 @@ function betreteBau(): void {
   const bau = document.createElement("div");
   bau.id = "bau";
   bau.innerHTML = `<div class="bau-dock" id="bau-dock" role="toolbar" aria-label="Werkzeuge"></div>
-    <div class="bau-oben-rechts" id="bau-rechts"><button id="bau-anfang" class="bau-anfang" type="button" title="Zum Anfang – Welt zurücksetzen" aria-label="Zum Anfang"><span class="sym" data-sym="flagge" style="--sym-fuell:#cfe0ff">${symbol("flagge", 20)}</span></button><button id="bau-verlassen" class="bau-verlassen" type="button" title="Verlassen – Zurück zu Blöcken und Spielfeld" aria-label="Großes Spielfeld verlassen">✕</button></div>
+    <div class="bau-oben-rechts" id="bau-rechts"><button id="bau-anfang" class="bau-anfang" type="button" title="Zum Anfang – Welt zurücksetzen" aria-label="Zum Anfang"><span class="sym" data-sym="anfang">${kopfSymbol("anfang", 20)}</span></button><button id="bau-verlassen" class="bau-verlassen" type="button" title="Verlassen – Zurück zu Blöcken und Spielfeld" aria-label="Großes Spielfeld verlassen">✕</button></div>
     <div class="bau-steuer" id="bau-steuer"></div>
     <div class="bau-feld" id="bau-feld"></div>
     <section class="bau-ausgabe" id="bau-ausgabe" aria-label="Ausgabe"><h2>Ausgabe</h2></section>`;
@@ -231,7 +237,7 @@ function betreteBau(): void {
   zurueck.type = "button";
   zurueck.className = "bau-rueckgaengig";
   zurueck.title = "Rückgängig – Letzte Änderung an der Welt zurücknehmen";
-  zurueck.innerHTML = `<span class="sym" aria-hidden="true" data-sym="zurueck" style="--sym-fuell:#fff0c2">${symbol("zurueck", 22)}</span><span>Rückgängig</span>`;
+  zurueck.innerHTML = `<span class="sym" aria-hidden="true" data-sym="zurueck">${kopfSymbol("zurueck", 22)}</span><span>Rückgängig</span>`;
   zurueck.addEventListener("click", macheRueckgaengig);
   dock.append(zurueck);
   bauText = { weniger: $("vorrat-weniger").textContent ?? "", mehr: $("vorrat-mehr").textContent ?? "" };
@@ -258,7 +264,7 @@ function betreteBau(): void {
     k.classList.toggle("nachfragen", fragt);
     k.title = fragt ? "Wirklich zum Anfang? Noch einmal drücken" : "Zum Anfang – Welt zurücksetzen";
     const sym = k.querySelector(".sym")!;
-    sym.innerHTML = fragt ? '<span class="frage" aria-hidden="true">?</span>' : symbol("flagge", 20);
+    sym.innerHTML = fragt ? '<span class="frage" aria-hidden="true">?</span>' : kopfSymbol("anfang", 20);
   };
   anfangBeobachter?.disconnect();
   anfangBeobachter = new MutationObserver(spiegeleAnfang);
@@ -312,6 +318,9 @@ function zeigeSpielfeld(art: Spielfeld): void {
   }
   for (const feld of spielfeldWahl) feld.checked = feld.value === art;
   merke("niki.spielfeld", art);
+  // Lesezeichen und Spielfeldzeile nach dem Größenwechsel neu ausrichten
+  requestAnimationFrame(() => passeLeistenAn());
+  window.setTimeout(passeLeistenAn, 350);
   Blockly.svgResize(workspace);
 }
 /** Größe des Spielfelds im Modus „max“: so groß, wie Breite und Höhe es zulassen. */
@@ -569,8 +578,14 @@ for (const label of document.querySelectorAll<HTMLElement>(".blocklyToolboxCateg
 $("immer-label").title = "Blöcke immer anzeigen";
 
 // Symbole im Stil „Linie mit Farbfläche“: alte Zeichen in Kopfleiste ersetzen, ▾ wird ein Chevron
-for (const sym of document.querySelectorAll<HTMLElement>("header .sym, #steuerung .sym, #stoppuhr .sym")) setzeSymbol(sym, sym.textContent ?? "");
-$("stoppuhr").querySelector<HTMLElement>(".sym")?.style.setProperty("--sym-fuell", "#8fb3f5");
+for (const sym of document.querySelectorAll<HTMLElement>("header .sym, #steuerung .sym")) setzeSymbol(sym, sym.textContent ?? "");
+{
+  const uhrSym = $("stoppuhr").querySelector<HTMLElement>(".sym");
+  if (uhrSym) {
+    uhrSym.innerHTML = symbol("flagge");
+    uhrSym.style.setProperty("--sym-fuell", "#8fb3f5");
+  }
+}
 for (const knopf of document.querySelectorAll<HTMLButtonElement>("header button")) {
   for (const knoten of [...knopf.childNodes]) {
     if (knoten.nodeType === Node.TEXT_NODE && knoten.textContent?.includes("▾")) {
@@ -627,7 +642,12 @@ menueSymbol(einstellZeile(".tempo"), "hase", einstellZeile(".tempo > span"));
 menueSymbol($("toene").closest(".zeile"), "ton", $("toene").closest(".zeile")?.querySelector("span"));
 menueSymbol($("steuerung-zeigen").closest(".zeile"), "gamepad", $("steuerung-zeigen").closest(".zeile")?.querySelector("span"));
 menueSymbol($("kurz-zeigen").closest(".zeile"), "terminal", $("kurz-zeigen").closest(".zeile")?.querySelector("span"));
-menueSymbol($("ruhig").closest(".zeile"), "wellen", $("ruhig").closest(".zeile")?.querySelector("span"));
+menueSymbol($("ruhig").closest(".zeile"), "wellen", $("ruhig").closest(".zeile")?.querySelector(".zeile-text"));
+// Schalter: eigene Spur und eigener Knopf (Safari zeichnet ::after an Eingabefeldern nicht)
+for (const feld of document.querySelectorAll<HTMLInputElement>("input.schalter")) {
+  if (feld.nextElementSibling?.classList.contains("schalter-spur")) continue;
+  feld.insertAdjacentHTML("afterend", '<span class="schalter-spur" aria-hidden="true"><span class="schalter-knopf"></span></span>');
+}
 menueSymbol($("thema").closest(".zeile"), "mond", $("thema").closest(".zeile")?.querySelector("span"));
 menueSymbol($("figur"), "figur", $("figur").querySelector("span"));
 menueSymbol($("info"), "blase", $("info").querySelector("span"));
@@ -2553,7 +2573,8 @@ document.addEventListener("focusin", () => window.setTimeout(ueberTastatur, 300)
 
 // Statistik: aktive Zeit zählt nur, wenn die Seite sichtbar ist und in den letzten 2 Minuten etwas passiert ist.
 window.setInterval(() => {
-  if (document.visibilityState === "visible" && Date.now() - letzteAktivitaet < 120_000) konto.zaehle("sekunden", 15);
+  // solange Niki schläft, zählt die Zeit nicht
+  if (document.visibilityState === "visible" && !schlaeft && Date.now() - letzteAktivitaet < 120_000) konto.zaehle("sekunden", 15);
 }, 15_000);
 
 richteKontoEin({

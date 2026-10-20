@@ -2,6 +2,12 @@
 
 Buildnummer: yy.name, die Namen gehen alphabetisch von adam bis zoi und beginnen jedes Jahr neu (2026.10.a war der erste Build, also „adam“). Sie steht in der App unter Einstellungen → Info.
 
+## 26.gina
+- Kopfleiste mit vollen Farbknöpfen (Datei blau, Ausführen grün, Stopp rot, Zurück orange, Einstellungen grau) und einem neuen, einheitlichen Satz weißer Symbole.
+- Einstellungen: Schalter neu gebaut (auch auf dem iPad richtig), alle bündig rechts, Symbol bei „Bewegung reduzieren“ links neben dem Text.
+- Info: Datenschutz als kurze Liste statt Tabelle, kein seitliches Scrollen mehr.
+- Lesezeichen rücken beim Wechsel der Spielfeldgröße sofort an die richtige Stelle; Lasche „Steuerung“ auf dem iPad immer sichtbar; Schlafzeit zählt nicht für die Statistik.
+
 ## 26.finn
 - Einstellungen neu geordnet („Spielen“, „Anzeige“) mit einheitlichen Schaltern; neu „Kurzschrift anzeigen“ und „Bewegung reduzieren“ (übernimmt die Systemeinstellung, ruhigere Knöpfe, LEDs, Lesezeichen, Kranz-Feier, kein Münzflug, kein Beben). Tastenkürzel Alt+K (Kurzschrift) und Alt+L (Steuerung).
 - Lesezeichen „Merken“ (statt „Lampe“), „Gewicht“ entfernt und aus den gespeicherten Daten gelöscht.

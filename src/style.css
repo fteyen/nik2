@@ -622,7 +622,13 @@ body:not(.max-spielfeld) #weltbereich > #konsole { flex: 1 1 0; height: auto; mi
 .steuer-unterteil:not(.zu) .steuer-lasche .pf { transform: rotate(180deg); }
 [data-thema="dunkel"] .steuer-lasche { background: #252e44; border-color: #3a4560; color: #e6eaf2; }
 [data-thema="dunkel"] .steuer-unterteil:not(.zu) .steuer-lasche { background: #2c3750; border-color: #3d4a66; }
-@media (pointer: coarse) { .steuer-lasche { height: 36px; top: -36px; width: 150px; font-size: 15px !important; } .steuer-unterteil { margin-top: 38px; } }
+@media (pointer: coarse) {
+  .steuer-lasche { height: 36px; top: -36px; width: 150px; font-size: 15px !important; }
+  .steuer-unterteil { margin-top: 38px; }
+  /* iPad: die Lasche klebt unten an der Spalte und ist immer zu sehen, auch wenn die Spalte scrollt */
+  body:not(.max-spielfeld) .steuer-unterteil { position: sticky; bottom: 0; z-index: 6; }
+  body:not(.max-spielfeld) #weltbereich > #konsole { min-height: 3em; }
+}
 /* Im Unterteil liegt das Steuerkreuz (iPad) fest, nicht mehr schwebend */
 body.max-spielfeld .steuer-unterteil { display: none; }
 /* Einstellungen O1: Gruppen, Trennlinien, ein einheitlicher Schalter */
@@ -634,15 +640,21 @@ body.max-spielfeld .steuer-unterteil { display: none; }
 .mit-unter small { font-size: 11.5px; color: #5f6b7d; font-weight: 400; }
 [data-thema="dunkel"] .mit-unter small { color: #a7b1c4; }
 .einstellungen-liste .zeile { cursor: pointer; }
-input.schalter { -webkit-appearance: none; appearance: none; flex: none; position: relative; width: 46px; height: 26px; margin: 0; border-radius: 13px; background: #c6cdd8; cursor: pointer; transition: background 0.2s; }
-input.schalter::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3); transition: transform 0.2s; }
-input.schalter:checked { background: #337ab7; }
-input.schalter:checked::after { transform: translateX(20px); }
-input.schalter:focus-visible { outline: 2px solid #337ab7; outline-offset: 2px; }
-[data-thema="dunkel"] input.schalter { background: #4a5675; }
-[data-thema="dunkel"] input.schalter:checked { background: #5a95ff; }
+/* Schalter: das Kästchen ist unsichtbar (bleibt bedienbar), daneben Spur und Knopf */
+.einstellungen-liste input.schalter { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; pointer-events: none; }
+.schalter-spur { flex: none; position: relative; display: block; width: 46px; height: 26px; border-radius: 13px; background: #c6cdd8; transition: background 0.2s; margin-left: auto; }
+.schalter-knopf { position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3); transition: transform 0.2s; }
+input.schalter:checked + .schalter-spur { background: #337ab7; }
+input.schalter:checked + .schalter-spur .schalter-knopf { transform: translateX(20px); }
+input.schalter:focus-visible + .schalter-spur { outline: 2px solid #337ab7; outline-offset: 2px; }
+[data-thema="dunkel"] .schalter-spur { background: #4a5675; }
+[data-thema="dunkel"] input.schalter:checked + .schalter-spur { background: #5a95ff; }
+/* alle Bedienelemente der Zeilen bündig am rechten Rand */
+.einstellungen-liste .zeile > .thema-schalter, .einstellungen-liste .zeile > .tempo-regler, .einstellungen-liste .figur-zeile > span:last-child { margin-left: auto; }
+.einstellungen-liste .zeile-text { display: inline-flex; align-items: center; gap: 10px; }
 /* Dunkelmodus: derselbe Schalter, der Knopf trägt Sonne bzw. Mond */
-.einstellungen-liste .thema-schalter { padding: 0; border: 0; width: 46px; height: 26px; border-radius: 13px; background: #c6cdd8; }
+.einstellungen-liste .thema-schalter { flex: none; padding: 0; border: 0; width: 46px; height: 26px; min-height: 0; border-radius: 13px; background: #c6cdd8; box-shadow: none; }
+.einstellungen-liste .thema-schalter .schieber { display: grid; place-items: center; }
 .einstellungen-liste .thema-schalter:hover, .einstellungen-liste .thema-schalter:active { background: #c6cdd8; filter: none; }
 .einstellungen-liste .thema-schalter .spur { width: 46px; height: 26px; }
 .einstellungen-liste .thema-schalter .schieber { top: 3px; left: 3px; width: 20px; height: 20px; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3); transition: transform 0.2s; }
@@ -663,6 +675,28 @@ input.schalter:focus-visible { outline: 2px solid #337ab7; outline-offset: 2px; 
 .ruhig #welt .niki-figur.flackert .scheinwerfer, .ruhig #welt .niki-figur.schlaeft .scheinwerfer { animation: none; }
 .ruhig #welt .nadel-wackeln, .ruhig #welt .ziel-erreicht { animation: none !important; }
 .ruhig .bau-anfang.nachfragen { animation: none; }
+/* Kopfleiste H1: volle Farbknöpfe (Hintergrund = Rand), weiße Schrift und Symbole, hell und dunkel gleich */
+header #neu, header #oeffnen, header #sichern { --kf: #1f5fae; }
+header #ausfuehren, header #schritt { --kf: #237a3b; }
+header #stopp { --kf: #c0392b; }
+header #anfang, header #anfang-zurueck, header #bleiben, .bau-anfang, .bau-rueckgaengig { --kf: #b45309; }
+header #einstellungen, header #konto-knopf, .bau-verlassen { --kf: #4a5568; }
+header #neu, header #oeffnen, header #sichern, header #ausfuehren, header #schritt, header #stopp, header #anfang, header #anfang-zurueck, header #bleiben, header #einstellungen, header #konto-knopf, .bau-anfang, .bau-verlassen,
+[data-thema="dunkel"] header #neu, [data-thema="dunkel"] header #oeffnen, [data-thema="dunkel"] header #sichern, [data-thema="dunkel"] header #ausfuehren, [data-thema="dunkel"] header #schritt, [data-thema="dunkel"] header #stopp, [data-thema="dunkel"] header #anfang, [data-thema="dunkel"] header #anfang-zurueck, [data-thema="dunkel"] header #bleiben, [data-thema="dunkel"] header #einstellungen, [data-thema="dunkel"] header #konto-knopf, [data-thema="dunkel"] .bau-anfang, [data-thema="dunkel"] .bau-verlassen {
+  background: var(--kf) !important; border-color: var(--kf) !important; color: #fff !important; }
+header #neu:active, header #oeffnen:active, header #sichern:active, header #ausfuehren:active, header #schritt:active, header #stopp:active, header #anfang:active, header #anfang-zurueck:active, header #bleiben:active, header #einstellungen:active, header #konto-knopf:active,
+header #oeffnen[aria-expanded="true"], header #sichern[aria-expanded="true"], header #einstellungen[aria-expanded="true"], header #konto-knopf[aria-expanded="true"] { background: color-mix(in srgb, var(--kf) 85%, #000) !important; }
+@media (hover: hover) { header #neu:hover, header #oeffnen:hover, header #sichern:hover, header #ausfuehren:hover, header #schritt:hover, header #stopp:hover, header #anfang:hover, header #anfang-zurueck:hover, header #bleiben:hover, header #einstellungen:hover, header #konto-knopf:hover { background: color-mix(in srgb, var(--kf) 85%, #000) !important; } }
+header .steuerung #ausfuehren.pausieren { --kf: #b38600; }
+header .kopf-sym, .bau-oben-rechts .kopf-sym { display: block; color: #fff; }
+.bau-rueckgaengig .kopf-sym { color: currentColor; }
+.bau-verlassen { color: #fff !important; }
+/* Info-Fenster: nie seitlich scrollen, breite Inhalte brechen um */
+#infoseite, #infoseite .info-inhalt { overflow-x: hidden; max-width: 100%; }
+#infoseite .info-inhalt { overflow-wrap: anywhere; }
+#infoseite table { width: 100%; table-layout: fixed; }
+#infoseite .tasten td:first-child { white-space: normal; width: 42%; }
+#infoseite a { word-break: break-word; }
 /* Info: Tastenkürzel */
 .tasten { border-collapse: collapse; margin: 4px 0 8px; font-size: 14px; }
 .tasten td { padding: 4px 12px 4px 0; vertical-align: top; }
@@ -725,7 +759,6 @@ header .sym { display: inline-grid; place-items: center; }
 .einstellungen-liste[hidden] { display: none; }
 .einstellungen-liste .zeile { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; padding: 4px 10px; border-radius: 8px; }
 .einstellungen-liste .zeile:hover { background: #eaf2fb; }
-.einstellungen-liste input[type="checkbox"] { width: 20px; height: 20px; }
 .einstellungen-liste .figur-zeile { background: transparent; color: var(--text); border: 0; font: inherit; text-align: left; }
 .einstellungen-liste .figur-zeile:hover { transform: none; box-shadow: none; }
 #figur-name { color: #5a6578; }
