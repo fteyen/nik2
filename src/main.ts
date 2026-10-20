@@ -260,7 +260,10 @@ function verlasseBau(): void {
 
 function zeigeSpielfeld(art: Spielfeld): void {
   if (art === "max") betreteBau();
-  else verlasseBau();
+  else {
+    verlasseBau();
+    document.dispatchEvent(new Event("niki-bau-verlassen")); // bricht ein laufendes Spiel gegen die Zeit ab
+  }
   document.dispatchEvent(new Event("niki-bau"));
   document.body.classList.toggle("ohne-spielfeld", art === "aus");
   document.body.classList.toggle("max-spielfeld", art === "max"); // nur Spielfeld und Steuerung, fast Vollbild
@@ -1342,6 +1345,12 @@ let zeitspiel: { phase: "countdown" | "laeuft"; start: number; uhr: number | und
 function formatZeit(ms: number): string {
   return `${(ms / 1000).toFixed(3).replace(".", ",")} s`;
 }
+// Wer das große Spielfeld verlässt, bricht das Spiel gegen die Zeit ab (die Uhr läuft sonst weiter).
+document.addEventListener("niki-bau-verlassen", () => {
+  if (!zeitspiel) return;
+  beendeZeitspiel();
+  melde("Spiel gegen die Zeit abgebrochen.");
+});
 function beendeZeitspiel(): void {
   if (!zeitspiel) return;
   window.clearInterval(zeitspiel.uhr);
