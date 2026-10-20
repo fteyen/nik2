@@ -11,6 +11,8 @@ import * as De from "blockly/msg/de";
 import { definiereBloecke, passeBlockTexteAn, werkzeugkasten } from "./blocks";
 import { Interpreter, NikiFehler, type Schritt } from "./interpreter";
 import { registriereKlappKnopf } from "./klappen";
+import { tonKnistern, tonWegpunkt, tonWegpunkteAlle, tonWegpunkteAus } from "./toene";
+import { MAX_WEGPUNKTE, type WegpunktZustand } from "./wegpunkte";
 import { entsperreToene, tonKetten, setzeToene, tonUngueltig, tonAnstossen, tonHallo, tonAufnehmen, tonEntfernen, tonSetzen, tonZiel } from "./toene";
 import { KurzschriftFehler, vonKurzschrift, zuKurzschriftMitStellen } from "./kurzschrift";
 import { ladeLevelText, zeigeLevelwahl, ladeLevelInfo, vorgegebenePfade, type Baustein, type LevelInfo } from "./levelwahl";
@@ -488,6 +490,25 @@ svg.addEventListener("pointermove", (e) => {
   if (an) zeigerKachel.style.transform = `translate(${e.clientX + 7}px, ${e.clientY + 9}px)`;
 });
 svg.addEventListener("pointerleave", () => zeigerKachel.classList.remove("sichtbar"));
+let wpUnterMaus = "";
+function wpHover(feld: [number, number] | null): void {
+  const k = feld && entwurf.felder[feld[0]][feld[1]].wegpunkt ? `${feld[0]},${feld[1]}` : "";
+  if (k === wpUnterMaus) return;
+  if (wpUnterMaus) ansicht.wegpunktEffekt(wpUnterMaus, "hover", false);
+  wpUnterMaus = k;
+  svg.classList.toggle("wp-zeiger", !!k && !document.querySelector('input[name="werkzeug"]:checked'));
+  if (!k) return;
+  ansicht.wegpunktEffekt(k, "hover", true);
+  ansicht.wegpunktEffekt(k, "zuck", true, 450);
+  tonKnistern(wegpunkte.aus);
+}
+svg.addEventListener("pointermove", (e) => e.pointerType === "mouse" && wpHover(ansicht.feldBei(e.clientX, e.clientY)));
+svg.addEventListener("pointerleave", () => wpHover(null));
+svg.addEventListener("pointerdown", (e) => {
+  if (e.pointerType === "mouse") return;
+  wpHover(ansicht.feldBei(e.clientX, e.clientY));
+  window.setTimeout(() => wpHover(null), 700);
+});
 function zeigeWerkzeugName(): void {
   zeigeWerkzeugFarbe();
   const name = $("werkzeug-name");
@@ -988,9 +1009,49 @@ function zumAnfang(dauer = 0, konsoleBehalten = false): void {
   ansicht.loescheSpur();
   loescheWarnungen();
   if (!konsoleBehalten) leereKonsole();
+  if (typeof wegpunkte !== "undefined") setzeWegpunkteZurueck();
   ansicht.zeichne(welt, dauer);
   zeigeVorrat();
 }
+
+// ---------- Wegpunkte: rot am Anfang, grün beim Betreten, alle grün = Aufleuchten; aus nach Mauerstoß oder Stopp ----------
+// var: zumAnfang läuft beim Start schon vor dieser Zeile
+// eslint-disable-next-line no-var
+var wegpunkte: WegpunktZustand = { gruen: new Set(), aus: false, alle: false };
+const wegpunktFelder = (w: Welt = welt) => w.felder.flatMap((sp, x) => sp.map((f, y) => (f.wegpunkt ? `${x},${y}` : ""))).filter(Boolean);
+function setzeWegpunkteZurueck(): void {
+  wegpunkte = { gruen: new Set(), aus: false, alle: false };
+  ansicht.setzeWegpunkte(wegpunkte);
+}
+/** Nach jeder Bewegung: Steht Niki auf einem roten Wegpunkt, wird er grün. */
+function pruefeWegpunkt(): void {
+  if (wegpunkte.aus) return;
+  const k = `${welt.niki.x},${welt.niki.y}`;
+  if (!welt.felder[welt.niki.x][welt.niki.y].wegpunkt || wegpunkte.gruen.has(k)) return;
+  wegpunkte.gruen.add(k);
+  const alle = wegpunktFelder().every((f) => wegpunkte.gruen.has(f));
+  wegpunkte = { ...wegpunkte, alle, neu: k };
+  if (alle) tonWegpunkteAlle();
+  else tonWegpunkt();
+  ansicht.setzeWegpunkte(wegpunkte);
+}
+/** Alle Wegpunkte erlöschen (Mauerstoß oder Stopp), bis zum Zurücksetzen */
+function wegpunkteAus(stoss: boolean): void {
+  if (wegpunkte.aus || !wegpunktFelder().length) return;
+  wegpunkte = { ...wegpunkte, aus: true, alle: false, ausNeu: true, neu: undefined };
+  tonWegpunkteAus(stoss);
+  ansicht.setzeWegpunkte(wegpunkte);
+}
+const fehlendeWegpunkte = () => wegpunktFelder().filter((f) => !wegpunkte.gruen.has(f) || wegpunkte.aus).length;
+// Ab und zu flackert eine LED kurz oder zuckt hell auf
+window.setInterval(() => {
+  if (document.visibilityState !== "visible" || Math.random() > 0.22) return;
+  const an = ansicht.wegpunkteAn();
+  if (!an.length) return;
+  const f = an[Math.floor(Math.random() * an.length)];
+  if (Math.random() < 0.55) ansicht.wegpunktEffekt(f, "flack", true, 600);
+  else ansicht.wegpunktEffekt(f, "zuck", true, 450);
+}, 1100);
 
 /** Führt einen Schritt aus; gibt false zurück, wenn das Programm beendet ist. */
 function einSchritt(): boolean {
@@ -1007,6 +1068,7 @@ function einSchritt(): boolean {
     const r = lauf.next();
     if (welt.niki.x !== vorher[0] || welt.niki.y !== vorher[1]) ansicht.spurSchritt(vorher, [welt.niki.x, welt.niki.y]);
     zeichne(true);
+    pruefeWegpunkt();
     if (r.done) {
       stoppe();
       meldeEnde();
@@ -1031,6 +1093,7 @@ function einSchritt(): boolean {
       ansicht.beschaedige(welt, e.mauer);
       ansicht.beben();
       tonAnstossen();
+      wegpunkteAus(true);
       starteRuecksetzCountdown();
     }
     melde(e instanceof NikiFehler ? e.message : `Fehler: ${(e as Error).message}`, "fehler");
@@ -1114,6 +1177,7 @@ function direkt(typ: string): void {
     if (welt.niki.x !== vorher[0] || welt.niki.y !== vorher[1]) ansicht.spurSchritt(vorher, [welt.niki.x, welt.niki.y]);
     ansicht.heile(); // nach einem Anprall: Schäden verschwinden mit der nächsten Bewegung
     zeichne(true);
+    pruefeWegpunkt();
     // Im Spiel gegen die Zeit klackern die Ketten bei jedem Schritt und jeder Drehung
     if (zeitspiel?.phase === "laeuft" && typ !== "nimmauf" && typ !== "legeab") tonKetten(Math.min(300, pause() * 0.8) / 1000, typ !== "vorwaerts");
     meldeSchritt(typ);
@@ -1127,6 +1191,7 @@ function direkt(typ: string): void {
       ansicht.beschaedige(welt, e.mauer);
       ansicht.beben();
       tonAnstossen();
+      wegpunkteAus(true);
       if (zeitspiel?.phase === "laeuft") strafe = true;
       // wie beim Ausführen verschwinden die Schäden wieder (hier schon nach kurzer Zeit)
       window.setTimeout(() => ansicht.heile(), 2500);
@@ -1167,21 +1232,33 @@ function zeigeSteuerung(): void {
   const gross = document.body.classList.contains("max-spielfeld");
   const an = steuerungFeld.checked || gross; // in „max“ immer
   if (gross) {
-    // In der Bau-Ansicht: am Rechner die Leiste links, auf dem iPad dasselbe Steuerkreuz wie sonst
+    // In der Bau-Ansicht: am Rechner die Leiste links, auf dem iPad das schwebende Steuerkreuz
+    if (steuerkreuz.parentElement !== document.body) document.body.append(steuerkreuz);
     steuerleiste.hidden = touch.matches;
     steuerkreuz.hidden = !touch.matches;
     requestAnimationFrame(() => document.dispatchEvent(new Event("niki-bau")));
     return;
   }
+  // Steuerungs-Lasche unten rechts: aufgeklappt sitzen Leiste bzw. Steuerkreuz (iPad) im Unterteil unter der Konsole
+  const unterteil = document.getElementById("steuer-unterteil");
+  const innen = unterteil?.querySelector(".steuer-innen");
+  if (innen && steuerkreuz.parentElement !== innen) innen.append(steuerkreuz);
+  unterteil?.classList.toggle("zu", !an);
+  document.getElementById("steuer-lasche")?.setAttribute("aria-expanded", String(an));
   steuerleiste.hidden = !an || touch.matches;
   steuerkreuz.hidden = !an || !touch.matches;
-  // eingeblendet: die gemerkte Lage mit der echten Größe neu ins Bild setzen
-  requestAnimationFrame(() => document.dispatchEvent(new Event("niki-bau")));
 }
 steuerungFeld.checked = lies("niki.steuerung") === "an"; // standardmäßig ausgeblendet
 steuerungFeld.addEventListener("change", () => {
   merke("niki.steuerung", steuerungFeld.checked ? "an" : "aus");
   zeigeSteuerung();
+});
+// Die Lasche schaltet dieselbe Einstellung wie „Steuerung anzeigen“
+$("steuer-lasche").addEventListener("click", (e) => {
+  steuerungFeld.checked = !steuerungFeld.checked;
+  merke("niki.steuerung", steuerungFeld.checked ? "an" : "aus");
+  zeigeSteuerung();
+  (e.currentTarget as HTMLElement).blur();
 });
 touch.addEventListener("change", zeigeSteuerung);
 zeigeSteuerung();
@@ -1330,12 +1407,16 @@ const lzLevel = () => aktuellesLevel;
 let goldTabelle: Record<string, number> = {};
 /** Level, in denen es Gold auch ohne Schleife gibt (nur Anweisungen geübt) */
 let ohneSchleife = new Set<string>();
+/** Level, in denen es Gold nur mit einer eigenen Anweisung gibt (AB5) */
+let mitEigenerAnweisung = new Set<string>();
+const brauchtAnweisung = (level: string) => !!aktuellerPfad && mitEigenerAnweisung.has(level);
 const brauchtSchleife = (level: string) => !(aktuellerPfad && ohneSchleife.has(level));
 const goldGeladen = fetch(`${import.meta.env.BASE_URL}levels/gold.json`)
   .then((a) => (a.ok ? a.json() : { grenzen: {} }))
-  .then((d: { grenzen?: Record<string, number>; ohneSchleife?: string[] }) => {
+  .then((d: { grenzen?: Record<string, number>; ohneSchleife?: string[]; mitEigenerAnweisung?: string[] }) => {
     goldTabelle = d.grenzen ?? {};
     ohneSchleife = new Set(d.ohneSchleife ?? []);
+    mitEigenerAnweisung = new Set(d.mitEigenerAnweisung ?? []);
     zeigeLesezeichen();
   })
   .catch(() => undefined);
@@ -1349,29 +1430,41 @@ function goldGrenze(level: string): number | undefined {
   return aktuellerPfad ? goldTabelle[level] : konto.lesezeichen(level).grenze;
 }
 /** Blöcke im Programm (mit eigenen Anweisungen, ohne Schatten- und ausgeschaltete Blöcke) und ob eine Schleife dabei ist. */
-function zaehleBloecke(): { anzahl: number; schleife: boolean } {
+function zaehleBloecke(): { anzahl: number; schleife: boolean; anweisung: boolean } {
   let anzahl = 0;
   let schleife = false;
+  // eigene Anweisung zählt, wenn sie definiert ist und das Programm (auch über andere Anweisungen) sie aufruft
+  const definiert = new Set(definitionen().filter((b) => b.isEnabled()).map((b) => b.getFieldValue("NAME")));
+  let anweisung = false;
   for (const oben of workspace.getTopBlocks(false)) {
     if (oben.type !== "programm" && oben.type !== "procedures_defnoreturn") continue;
     for (const b of oben.getDescendants(false)) {
       if (b.isShadow() || !b.isEnabled() || b.type === "programm") continue;
       anzahl++;
       if (b.type === "controls_repeat_ext" || b.type === "schleife") schleife = true;
+      if (oben.type === "programm" && b.type === "procedures_callnoreturn" && definiert.has(b.getFieldValue("NAME"))) anweisung = true;
     }
   }
-  return { anzahl, schleife };
+  return { anzahl, schleife, anweisung };
 }
 function vergibBand(): void {
   const level = lzLevel();
   if (!level) return;
-  const { anzahl, schleife } = zaehleBloecke();
+  const { anzahl, schleife, anweisung } = zaehleBloecke();
   const grenze = goldGrenze(level);
   const mitSchleife = brauchtSchleife(level);
-  const gold = grenze !== undefined && anzahl <= grenze && (schleife || !mitSchleife);
+  const mitAnweisung = brauchtAnweisung(level);
+  const gold = grenze !== undefined && anzahl <= grenze && (schleife || !mitSchleife) && (anweisung || !mitAnweisung);
   const vorher = konto.lesezeichen(level).p;
   konto.setzeLesezeichen(level, { p: gold ? "gold" : "silber" });
-  if (gold) melde(`Ziel erreicht! Gold-Lesezeichen: ${anzahl} ${anzahl === 1 ? "Block" : "Blöcke"}${schleife ? " mit Schleife" : ""}.`, "erfolg");
+  if (gold) melde(`Ziel erreicht! Gold-Lesezeichen: ${anzahl} ${anzahl === 1 ? "Block" : "Blöcke"}${schleife ? " mit Schleife" : ""}${mitAnweisung ? " und eigener Anweisung" : ""}.`, "erfolg");
+  else if (grenze !== undefined && mitAnweisung) {
+    const zuViele = anzahl > grenze;
+    const bl = `${grenze} ${grenze === 1 ? "Block" : "Blöcken"}`;
+    if (!anweisung && !zuViele) melde("Ziel erreicht! Silber-Lesezeichen. Gold gibt es nur mit einer eigenen Anweisung: Fasse die Schritte, die sich wiederholen, unter einem Namen zusammen.", "erfolg");
+    else if (!anweisung) melde(`Ziel erreicht! Silber-Lesezeichen. Gold gibt es mit höchstens ${bl} und einer eigenen Anweisung.`, "erfolg");
+    else melde(`Ziel erreicht! Silber-Lesezeichen. Gold gibt es mit höchstens ${bl}${schleife || !mitSchleife ? "" : " und einer Schleife"}.`, "erfolg");
+  }
   else if (grenze === undefined) melde("Ziel erreicht! Silber-Lesezeichen. Für dieses Level gibt es noch keine Gold-Grenze.", "erfolg");
   else melde(`Ziel erreicht! Silber-Lesezeichen. Gold gibt es mit höchstens ${grenze} ${grenze === 1 ? "Block" : "Blöcken"}${schleife || !mitSchleife ? "" : " und einer Schleife"}.`, "erfolg");
   zeigeLesezeichen(vorher !== konto.lesezeichen(level).p);
@@ -1388,7 +1481,7 @@ function zeigeLesezeichen(neu = false): void {
   if (!level) return lzBehaelter.replaceChildren();
   const lz = konto.lesezeichen(level);
   const dunkel = document.documentElement.dataset.thema === "dunkel";
-  const knopf = (art: "g" | "s", text: string) => {
+  const knopf = (art: "g" | "s" | "l", text: string) => {
     const k = document.createElement("button");
     k.type = "button";
     const an = !!lz[art];
@@ -1402,7 +1495,7 @@ function zeigeLesezeichen(neu = false): void {
     });
     return k;
   };
-  const teile: HTMLElement[] = [knopf("g", "geschafft"), knopf("s", "schwer")];
+  const teile: HTMLElement[] = [knopf("g", "geschafft"), knopf("s", "Gewicht"), knopf("l", "Lampe")];
   if (lz.p) {
     const s = document.createElement("span");
     s.className = `lz-spiel${neu ? " lz-neu" : ""}`;
@@ -1438,7 +1531,9 @@ function meldeGoldHinweis(): void {
   const level = lzLevel();
   if (!level) return;
   const g = goldGrenze(level);
-  melde(g !== undefined ? `Gold-Lesezeichen: höchstens ${g} ${g === 1 ? "Block" : "Blöcke"}${brauchtSchleife(level) ? " und mindestens eine Schleife" : ""}. Silber gibt es fürs Erreichen des Ziels.` : "Lesezeichen: Silber gibt es fürs Erreichen des Ziels.", "info");
+  const teile = [brauchtSchleife(level) ? "mindestens eine Schleife" : "", brauchtAnweisung(level) ? "eine eigene Anweisung" : ""].filter(Boolean);
+  const extra = teile.length === 2 ? `, ${teile[0]} und ${teile[1]}` : teile.length ? ` und ${teile[0]}` : "";
+  melde(g !== undefined ? `Gold-Lesezeichen: höchstens ${g} ${g === 1 ? "Block" : "Blöcke"}${extra}. Silber gibt es fürs Erreichen des Ziels.` : "Lesezeichen: Silber gibt es fürs Erreichen des Ziels.", "info");
 }
 new MutationObserver(() => zeigeLesezeichen()).observe(document.documentElement, { attributes: true, attributeFilter: ["data-thema"] });
 function benutzteBausteine(): Set<Baustein> {
@@ -1624,6 +1719,8 @@ function meldeEnde(mitBausteinen = true): void {
   const rest = restScheiben();
   if (hatteScheiben && rest > 0) offen.push(rest === 1 ? "1 Zahnrad liegt noch" : `${rest} Zahnräder liegen noch`);
   if (gibtZiel && !welt.felder[welt.niki.x][welt.niki.y].ziel) offen.push("Niki steht nicht auf dem Ziel");
+  const wpOffen = fehlendeWegpunkte();
+  if (wpOffen) offen.push(wpOffen === 1 ? "1 Wegpunkt fehlt" : `${wpOffen} Wegpunkte fehlen`);
   if (offen.length) melde(`Programm beendet, aber noch nicht gelöst: ${offen.join(", ")}.`, "fehler");
   else melde("Programm beendet.");
 }
@@ -1634,10 +1731,11 @@ function aufgabeGeloest(): boolean {
   const jetzt = welt.felder.flat();
   const gibtZiel = start.some((f) => f.ziel);
   const hatteScheiben = start.some((f) => f.scheiben > 0);
-  if (!gibtZiel && !hatteScheiben) return false;
+  const hatWegpunkte = start.some((f) => f.wegpunkt);
+  if (!gibtZiel && !hatteScheiben && !hatWegpunkte) return false;
   const allesAufgenommen = jetzt.every((f) => f.scheiben === 0);
   const amZiel = !gibtZiel || welt.felder[welt.niki.x][welt.niki.y].ziel;
-  return allesAufgenommen && amZiel;
+  return allesAufgenommen && amZiel && fehlendeWegpunkte() === 0;
 }
 
 function pause(): number {
@@ -1739,7 +1837,7 @@ function bearbeiteFeld(x: number, y: number): void {
     case "mauer":
       if (s.x === x && s.y === y) return ungueltig(x, y);
       f.mauer = !f.mauer;
-      if (f.mauer) Object.assign(f, { ziel: false, scheiben: 0 });
+      if (f.mauer) Object.assign(f, { ziel: false, scheiben: 0, wegpunkt: false });
       break;
     case "scheibe":
       // Auf Mauern und dem Ziel liegen keine Münzen.
@@ -1748,12 +1846,22 @@ function bearbeiteFeld(x: number, y: number): void {
       break;
     case "loeschen":
       // Nimmt ein Zahnrad weg (bei Stapeln immer nur eines) oder eine Mauer; auf leeren Feldern passiert nichts.
-      if (!f.scheiben && !f.mauer) return;
+      if (!f.scheiben && !f.mauer && !f.wegpunkt) return;
       if (f.scheiben > 0) f.scheiben--;
-      else f.mauer = false;
+      else if (f.mauer) f.mauer = false;
+      else f.wegpunkt = false;
       break;
     case "markieren":
       if (!f.mauer) f.markiert = !f.markiert;
+      break;
+    case "wegpunkt":
+      // höchstens einer je Feld, nicht auf Mauer oder Ziel, höchstens 8 je Spielfeld
+      if (f.mauer || f.ziel) return ungueltig(x, y);
+      if (!f.wegpunkt && wegpunktFelder(entwurf).length >= MAX_WEGPUNKTE) {
+        melde(`Höchstens ${MAX_WEGPUNKTE} Wegpunkte pro Spielfeld. Lösche erst einen.`, "fehler");
+        return ungueltig(x, y);
+      }
+      f.wegpunkt = !f.wegpunkt;
       break;
     case "ziel":
       if (f.mauer) return ungueltig(x, y);
@@ -1769,7 +1877,7 @@ function bearbeiteFeld(x: number, y: number): void {
         );
       }
       f.ziel = !f.ziel;
-      if (f.ziel) f.scheiben = 0; // ein Ziel ist nur Ziel: Münzen auf dem Feld verschwinden
+      if (f.ziel) Object.assign(f, { scheiben: 0, wegpunkt: false }); // ein Ziel ist nur Ziel: Münzen und Wegpunkt verschwinden
       break;
   }
   entwurf.niki = { ...s };
@@ -1943,7 +2051,9 @@ $("schritt").addEventListener("click", () => {
   zeigeLaufzustand();
 });
 $("stopp").addEventListener("click", () => {
+  const liefEtwas = timer !== undefined || lauf !== null;
   stoppe();
+  if (liefEtwas) wegpunkteAus(false);
   melde("Angehalten.");
 });
 // Selbst „Zum Anfang“ drücken: beim ersten Klick nachfragen, beim zweiten zurücksetzen; danach bietet
@@ -2294,10 +2404,15 @@ function oeffneWelt(text: string, name: string, pfad = ""): void {
     // Es gibt nur ein Ziel; hat eine Datei mehrere, bleibt das erste (von links oben gezählt).
     let ziele = 0;
     let muenzenAufZiel = 0;
+    let wegpunkteWeg = 0;
     for (let zy = 0; zy < geladen.felder.length; zy++) {
       for (let zx = 0; zx < geladen.felder.length; zx++) {
         const z = geladen.felder[zx][zy];
         if (z.ziel && ++ziele > 1) z.ziel = false;
+        if (z.wegpunkt && (z.ziel || z.mauer)) {
+          z.wegpunkt = false;
+          wegpunkteWeg++;
+        }
         if (z.ziel && z.scheiben > 0) {
           muenzenAufZiel += z.scheiben;
           z.scheiben = 0;
@@ -2311,6 +2426,7 @@ function oeffneWelt(text: string, name: string, pfad = ""): void {
     melde(`„${name}“ geöffnet.`);
     if (muenzenAufZiel > 0) melde(`Auf dem Ziel lag${muenzenAufZiel === 1 ? " 1 Zahnrad" : `en ${muenzenAufZiel} Zahnräder`}. Das Ziel ist nur Ziel, ${muenzenAufZiel === 1 ? "es wurde" : "sie wurden"} entfernt.`, "fehler");
     if (ziele > 1) melde(`Die Datei hatte ${ziele} Ziele. Es gibt nur ein Ziel, das erste (oben links) bleibt.`, "fehler");
+    if (wegpunkteWeg) melde(`${wegpunkteWeg === 1 ? "Ein Wegpunkt lag" : `${wegpunkteWeg} Wegpunkte lagen`} auf dem Ziel oder einer Mauer und ${wegpunkteWeg === 1 ? "wurde" : "wurden"} entfernt.`, "fehler");
     begruesse(`Willkommen im Level „${levelName(name)}“.`);
     window.setTimeout(() => zeigeLesezeichen(), 0);
     void goldGeladen.then(() => window.setTimeout(meldeGoldHinweis, 0));
@@ -2492,6 +2608,7 @@ langerDruck(svg, {
       eintrag("scheibe", "Zahnrad dazu"),
       eintrag("ziel", f.ziel ? "Ziel weg" : "Ziel"),
       eintrag("markieren", f.markiert ? "Markierung weg" : "Markieren"),
+      ...(f.ziel ? [] : [eintrag("wegpunkt", f.wegpunkt ? "Wegpunkt weg" : "Wegpunkt")]),
       eintrag("niki", `${(FIGUREN[figur] ?? FIGUREN[0]).name} hierher`),
     ];
     if (f.scheiben > 0 || f.mauer) liste.push(eintrag("loeschen", f.scheiben > 0 ? "Ein Zahnrad weg" : "Löschen"));

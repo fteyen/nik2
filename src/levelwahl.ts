@@ -64,10 +64,10 @@ const FILTER: { wert: Filter; klasse: string }[] = [
 ];
 const klasseVon = (wert: Filter) => FILTER.find((f) => f.wert === wert)!.klasse;
 const aktiveFilter = new Set<Filter>();
-type LzFilter = "g" | "s" | "gold";
+type LzFilter = "g" | "s" | "l" | "gold" | "silber";
 const lzFilter = new Set<LzFilter>();
 function passtLz(l: Lesezeichen | undefined): boolean {
-  return [...lzFilter].every((f) => (f === "g" ? istGeschafft(l) : f === "s" ? !!l?.s : l?.p === "gold"));
+  return [...lzFilter].every((f) => (f === "g" ? istGeschafft(l) : f === "s" ? !!l?.s : f === "l" ? !!l?.l : l?.p === f));
 }
 function passt(info: LevelInfo | undefined, pfad = ""): boolean {
   if (lzFilter.size && !passtLz(alleLesezeichen()[pfad])) return false;
@@ -144,11 +144,11 @@ export async function zeigeLevelwahl(gewaehlt: (text: string, name: string, pfad
       karte.append(bild, unter);
       // Gesetzte Lesezeichen oben rechts an der Karte
       const lz = alleLesezeichen()[level.pfad];
-      if (lz && (lz.g || lz.s || lz.p)) {
+      if (lz && (lz.g || lz.s || lz.l || lz.p)) {
         const dunkel = document.documentElement.dataset.thema === "dunkel";
         const baender = document.createElement("span");
         baender.className = "karte-lz";
-        baender.innerHTML = (lz.g ? band("g", true, 26, 26, dunkel, 18) : "") + (lz.s ? band("s", true, 26, 26, dunkel, 18) : "") + (lz.p ? band(lz.p, true, 32, 32, dunkel, 18) : "");
+        baender.innerHTML = (lz.g ? band("g", true, 26, 26, dunkel, 18) : "") + (lz.s ? band("s", true, 26, 26, dunkel, 18) : "") + (lz.l ? band("l", true, 26, 26, dunkel, 18) : "") + (lz.p ? band(lz.p, true, 32, 32, dunkel, 18) : "");
         karte.append(baender);
         karte.title = [beschreibung(lz), karte.title].filter(Boolean).join(" · ");
       }
@@ -247,8 +247,10 @@ export async function zeigeLevelwahl(gewaehlt: (text: string, name: string, pfad
     lzTitel,
     ...([
       ["g", miniBand("g", dunkel), "geschafft"],
-      ["s", miniBand("s", dunkel), "schwer"],
+      ["s", miniBand("s", dunkel), "Gewicht"],
+      ["l", miniBand("l", dunkel), "Lampe"],
       ["gold", miniBand("gold", dunkel, 12, 19), "Gold"],
+      ["silber", miniBand("silber", dunkel, 12, 19), "Silber"],
     ] as [LzFilter, string, string][]).map(([wert, bild, text]) => {
       const knopf = document.createElement("button");
       knopf.type = "button";
@@ -258,7 +260,12 @@ export async function zeigeLevelwahl(gewaehlt: (text: string, name: string, pfad
       knopf.setAttribute("aria-pressed", String(lzFilter.has(wert)));
       knopf.addEventListener("click", () => {
         if (lzFilter.has(wert)) lzFilter.delete(wert);
-        else lzFilter.add(wert);
+        else {
+          // Gold und Silber schließen sich aus
+          if (wert === "gold") lzFilter.delete("silber");
+          if (wert === "silber") lzFilter.delete("gold");
+          lzFilter.add(wert);
+        }
         for (const k of lzLeiste!.querySelectorAll<HTMLButtonElement>("button.f-lz")) k.setAttribute("aria-pressed", String(lzFilter.has(k.dataset.wert as LzFilter)));
         beschrifteReiter();
         zeigeGruppe(letzteGruppe);

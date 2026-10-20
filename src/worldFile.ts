@@ -75,7 +75,7 @@ export function leseWeltDatei(text: string): WeltDatei {
       const x = zahl(f.xp, -1);
       const y = zahl(f.yp, -1);
       if (x < 0 || y < 0 || x >= GROESSE || y >= GROESSE) continue;
-      welt.felder[x][y] = { mauer: zahl(f.mauer) === 1, ziel: zahl(f.ziel) === 1, scheiben: zahl(f.scheiben), markiert: zahl(f.markiert) === 1 };
+      welt.felder[x][y] = { mauer: zahl(f.mauer) === 1, ziel: zahl(f.ziel) === 1, scheiben: zahl(f.scheiben), markiert: zahl(f.markiert) === 1, wegpunkt: zahl(f.pilz) === 1 };
     }
   }
   const vorrat = zahl(json.anzahl);
@@ -97,6 +97,7 @@ export function schreibeWeltDatei({ programmXml, welt }: WeltDatei): string {
       xp: x,
       yp: y,
       niki: x === niki.x && y === niki.y ? 1 : 0,
+      pilz: f.wegpunkt ? 1 : 0, // Wegpunkt; das Original kennt das Feld und ignoriert es
       mauer: f.mauer ? 1 : 0,
       ziel: f.ziel ? 1 : 0,
       scheiben: f.scheiben,

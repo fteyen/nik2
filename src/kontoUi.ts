@@ -3,6 +3,7 @@ import * as konto from "./konto";
 import { erkenneDatei } from "./worldFile";
 import { symbol } from "./symbole";
 import { kranz, metallZahnrad, miniBand, rang } from "./lesezeichen";
+import { feiereKranz } from "./feier";
 
 /** Text eines Menüeintrags ändern, ohne sein Symbol zu verlieren */
 function setzeMenueText(el: HTMLElement, text: string): void {
@@ -101,20 +102,34 @@ export function richteKontoEin(u: KontoUmgebung): void {
     }
     const { gold, silber } = konto.baender();
     const r = rang(gold, silber);
-    const schluessel = `${r.art}${r.glanz}`;
     huelle.querySelector(".kranz-svg")?.remove();
     huelle.classList.toggle("mit-kranz", !!r.art);
-    if (r.art) {
-      huelle.insertAdjacentHTML("afterbegin", kranz(r));
-      if (letzterRang !== null && letzterRang !== schluessel) huelle.querySelector(".kranz-svg")!.classList.add("pop");
+    if (r.art) huelle.insertAdjacentHTML("afterbegin", kranz(r));
+    // Aufstieg feiern, je Rang nur einmal (gemerkt je Benutzer bzw. Gerät); erst wenn die Level-Liste bekannt ist
+    if (konto.vorgegebeneBekannt()) {
+      const merkName = `niki.kranz.${k?.name ?? "geraet"}`;
+      let gefeiert = -1;
+      try {
+        gefeiert = Number(localStorage.getItem(merkName) ?? -1);
+      } catch {
+        /* ohne Speicher */
+      }
+      if (gefeiert < 0) gefeiert = r.stufe; // zum ersten Mal: der heutige Rang gilt als schon gefeiert
+      else if (r.stufe > gefeiert) {
+        feiereKranz(huelle, r);
+        gefeiert = r.stufe;
+      }
+      try {
+        localStorage.setItem(merkName, String(Math.max(gefeiert, r.stufe)));
+      } catch {
+        /* ohne Speicher */
+      }
     }
-    letzterRang = schluessel;
     $("konto-knopf-text").textContent = k ? k.vorname : "Anmelden";
     const titel = k ? `Angemeldet als ${k.vorname} (${k.name})` : "Benutzer: anmelden oder anlegen";
     knopf.title = titel;
     knopf.setAttribute("aria-label", titel);
   }
-  let letzterRang: string | null = null;
   // für main.ts: nach Figurwechsel neu einfärben, nach neuen Lesezeichen den Kranz prüfen
   document.addEventListener("niki-figur", zeigeAvatar);
   document.addEventListener("niki-lesezeichen", () => {

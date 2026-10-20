@@ -112,6 +112,7 @@
           <label title="Löschen: ein Zahnrad pro Klick oder eine Mauer entfernen, auch durch Ziehen"><input type="radio" name="werkzeug" value="loeschen" aria-label="Löschen" /><span class="sym" aria-hidden="true">🚫</span><span class="btn-text">Löschen</span></label>
           <label title="Ziel"><input type="radio" name="werkzeug" value="ziel" aria-label="Ziel" /><span class="sym" aria-hidden="true">📍</span><span class="btn-text">Ziel</span></label>
           <label title="Feld markieren"><input type="radio" name="werkzeug" value="markieren" aria-label="Feld markieren" /><span class="sym" aria-hidden="true">🟩</span><span class="btn-text">Feld markieren</span></label>
+          <label title="Wegpunkt – Niki muss darüberfahren (höchstens 8)"><input type="radio" name="werkzeug" value="wegpunkt" aria-label="Wegpunkt" /><span class="sym" aria-hidden="true">🔴</span><span class="btn-text">Wegpunkt</span></label>
           <span id="werkzeug-name" class="werkzeug-name leer">kein Werkzeug</span>
           <label class="sperre" title="Spielfeld sperren: keine Änderungen an der Welt"><input id="sperre" type="checkbox" aria-label="Spielfeld sperren" /><span class="sym" aria-hidden="true">🔒</span><span class="btn-text">sperren</span></label>
         </div>
@@ -119,8 +120,13 @@
           <svg id="welt" aria-label="Welt"></svg>
           <div id="steuerkreuz" class="direkt kreuz" role="group" aria-label="Niki direkt steuern" hidden></div>
         </div>
-        <div id="steuerleiste" class="direkt leiste" role="group" aria-label="Niki direkt steuern" hidden></div>
         <ol id="konsole" aria-live="polite" aria-label="Konsole"></ol>
+        <div id="steuer-unterteil" class="steuer-unterteil zu">
+          <button id="steuer-lasche" class="steuer-lasche" type="button" aria-expanded="false" aria-controls="steuer-unterteil" title="Steuerung ein- oder ausklappen">
+            <svg viewBox="0 0 20 16" aria-hidden="true"><rect x="1" y="2.5" width="18" height="11" rx="5"/><path d="M5.5 8h4M7.5 6v4"/><circle cx="13" cy="7" r=".6"/><circle cx="15" cy="9" r=".6"/></svg><span>Steuerung</span><span class="pf">▴</span>
+          </button>
+          <div class="steuer-innen"><div id="steuerleiste" class="direkt leiste" role="group" aria-label="Niki direkt steuern" hidden></div></div>
+        </div>
       </section>
     </main>
     <dialog id="figurwahl" aria-label="Figur auswählen">
@@ -195,7 +201,7 @@
           <tr><td>Zuletzt geöffnete Welt mit ihrem Stand</td><td>Browser</td><td>Server</td></tr>
           <tr><td>Statistik: geschaffte Level, aktive Zeit, gesetzte Blöcke, eingesammelte Zahnräder, gefahrene Strecke</td><td>Browser</td><td>Server</td></tr>
           <tr><td>Bestzeiten im Spiel gegen die Zeit</td><td>Browser</td><td>Server</td></tr>
-          <tr><td>Lesezeichen je Level (geschafft, schwer, Gold oder Silber, Gold-Grenze eigener Level)</td><td>Browser</td><td>Server</td></tr>
+          <tr><td>Lesezeichen je Level (geschafft, Gewicht, Lampe, Gold oder Silber, Gold-Grenze eigener Level)</td><td>Browser</td><td>Server</td></tr>
           <tr><td>Einstellungen: Tempo, Töne, Dunkelmodus, Figur, Spielfeldgröße, Steuerung, Lage des Steuerkreuzes, Kurzschrift</td><td>Browser</td><td>Browser</td></tr>
           <tr><td>Zufällige Gerätekennung für die Anmeldesperre</td><td>Browser</td><td>Browser</td></tr>
           <tr><td>Fehlversuche beim Anmelden je Internetanschluss (IP nur gehasht)</td><td>–</td><td>Server, nach 1 Stunde gelöscht</td></tr>

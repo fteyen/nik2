@@ -1,11 +1,12 @@
 // Freiwilliger Benutzer auf dem Server: Anlegen, Anmelden (nur Benutzername, Sperre pro Gerät),
 // Statistik, eigene Level und eigene Anweisungen. Ohne Anmeldung liegt alles nur im Browser.
 
-/** Lesezeichen eines Levels: g = geschafft, s = schwer (beide selbst gesetzt), p = vom Spiel vergeben,
+/** Lesezeichen eines Levels: g = geschafft, s = Gewicht (früher „schwer“), l = Lampe (selbst gesetzt), p = vom Spiel vergeben,
  *  grenze = Gold-Grenze in Blöcken für eigene Level (im Editor eingetragen). */
 export interface Lesezeichen {
   g?: boolean;
   s?: boolean;
+  l?: boolean;
   p?: "gold" | "silber";
   grenze?: number;
 }
@@ -276,7 +277,7 @@ export function setzeLesezeichen(level: string, aenderung: Lesezeichen): Lesezei
   if (Object.keys(neu).length) alle[level] = neu;
   else delete alle[level];
   s.lesezeichen = alle;
-  if (konto) neueLesezeichen[level] = { g: !!neu.g, s: !!neu.s, ...(neu.p ? { p: neu.p } : {}), ...(neu.grenze ? { grenze: neu.grenze } : {}) };
+  if (konto) neueLesezeichen[level] = { g: !!neu.g, s: !!neu.s, l: !!neu.l, ...(neu.p ? { p: neu.p } : {}), ...(neu.grenze ? { grenze: neu.grenze } : {}) };
   else speichereLokal(s);
   return neu;
 }
@@ -286,6 +287,7 @@ let vorgegeben: Set<string> | null = null;
 export function setzeVorgegebene(pfade: Set<string>): void {
   vorgegeben = pfade;
 }
+export const vorgegebeneBekannt = () => vorgegeben !== null;
 export function baender(s: Statistik = statistik()): { gold: number; silber: number } {
   const werte = Object.entries(lzTabelle(s))
     .filter(([level]) => vorgegeben?.has(level))

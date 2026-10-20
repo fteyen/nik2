@@ -2,11 +2,10 @@
   "hinweis": "Zusatzangaben zu den Leveln (die Level-Dateien selbst bleiben unverändert). bausteine: empfohlene Kategorien laut Anleitung, leer = nur Anweisungen. Werte: Abfragen, Verzweigungen, Zählschleife, Wiederholschleife, Eigene Anweisungen. quelle: belegt (im Material genannt), abgeleitet (passt nach Aufbau), unklar. Grundlage: Analyse/Level-Bausteine-Zuordnung.md vom 19.10.2026.",
   "level": {
     "Spielwiese.xml": { "aufgabe": "Beispiel", "ziel": "Baue dir eine eigene Welt und probiere die Anweisungen aus.", "bausteine": [], "quelle": "belegt" },
-    "Spielwiese-Loesung.xml": { "aufgabe": "Beispiel", "ziel": "Gehe um das Hindernis, sammle die Zahnräder ein und erreiche das Ziel.", "bausteine": [], "idee": "gv gv na gv dl …", "quelle": "belegt" },
+    "Spielwiese-Loesung.xml": { "aufgabe": "Beispiel", "ziel": "Gehe um das Hindernis, sammle die Zahnräder ein und erreiche das Ziel.", "bausteine": [], "idee": "gv gv na, um die Mauer herum, na, gv gv", "quelle": "belegt" },
     "Spielwiese-Schleife.xml": { "aufgabe": "Beispiel", "ziel": "Sammle im Gang alle Zahnräder ein, bis du am Ziel bist.", "bausteine": ["Abfragen", "Wiederholschleife"], "idee": "whs (nicht ze?) [na gv]", "quelle": "belegt" },
     "Zickzack.xml": { "aufgabe": "Spiel gegen die Zeit", "ziel": "Folge dem Zickzack-Tunnel, sammle alle 4 Zahnräder ein und erreiche das Ziel.", "bausteine": [], "quelle": "belegt" },
     "Haken.xml": { "aufgabe": "Spiel gegen die Zeit", "ziel": "Folge dem Haken nach unten, rechts und hoch, sammle alle 5 Zahnräder ein und erreiche das Ziel.", "bausteine": [], "quelle": "belegt" },
-
     "AB2/niki1.xml": { "aufgabe": "Kap. 2, Aufg. 1–2", "ziel": "Sammle die drei Zahnräder direkt vor dir ein.", "bausteine": [], "idee": "gv, na", "quelle": "belegt" },
     "AB2/niki2.xml": { "aufgabe": "Kap. 2, Aufg. 1–2", "ziel": "Sammle die Zahnräder ein, sie liegen auf jedem zweiten Feld.", "bausteine": [], "quelle": "belegt" },
     "AB2/niki3.xml": { "aufgabe": "Kap. 2, Aufg. 1–2", "ziel": "Sammle die acht Zahnräder rund um dich herum ein.", "bausteine": [], "idee": "Anweisungen mit Drehungen", "quelle": "belegt" },
@@ -40,7 +39,6 @@
     "AB2/niki31.xml": { "aufgabe": "Kap. 6/7", "ziel": "Gehe durch den Gang mit Abzweigen und sammle die Zahnräder ein.", "bausteine": ["Abfragen", "Verzweigungen", "Wiederholschleife"], "quelle": "abgeleitet" },
     "AB2/niki32.xml": { "aufgabe": "Kap. 6/7", "ziel": "Gehe durch den Gang mit Abzweigen und sammle die Zahnräder ein.", "bausteine": ["Abfragen", "Verzweigungen", "Wiederholschleife"], "quelle": "abgeleitet" },
     "AB2/niki33.xml": { "aufgabe": "Kap. 6/7", "ziel": "Finde die Lücke am Ende und sammle das Zahnrad ein.", "bausteine": ["Abfragen", "Verzweigungen", "Wiederholschleife"], "quelle": "abgeleitet" },
-
     "AB3/A_1_Gang.xml": { "aufgabe": "Bedingte Anweisung, Aufg. 3", "ziel": "Irgendwo im Gang liegt ein Zahnrad. Sammle es ein.", "bausteine": ["Abfragen", "Verzweigungen", "Wiederholschleife"], "idee": "whs (vf?) [falls (fb?) [na] gv]", "quelle": "abgeleitet" },
     "AB3/A_2_Gang.xml": { "aufgabe": "Schachtelungen", "ziel": "Räume den Stapel im Gang ganz ab.", "bausteine": ["Abfragen", "Wiederholschleife"], "idee": "whs (vf?) [whs (fb?) [na] gv]", "quelle": "abgeleitet" },
     "AB3/A_3_Gang.xml": { "aufgabe": "Schachtelungen, Aufg. 1", "ziel": "Sammle alle Zahnräder im Gang ein und gehe zum Ausgang.", "bausteine": ["Abfragen", "Verzweigungen", "Wiederholschleife"], "quelle": "abgeleitet" },
@@ -50,9 +48,12 @@
     "AB3/A_6_Vorrat_var.xml": { "aufgabe": "Übungen, Aufg. 3", "ziel": "Sammle alle Zahnräder im Raum ein, mit demselben Programm wie in den anderen Räumen.", "bausteine": ["Abfragen", "Verzweigungen", "Wiederholschleife", "Eigene Anweisungen"], "quelle": "abgeleitet" },
     "AB3/A_7_Gaenge.xml": { "aufgabe": "Eigene Befehle, ★ Aufg. 4", "ziel": "Gehe die Gänge unterschiedlicher Tiefe ab und lege dabei Zahnräder ab.", "bausteine": ["Abfragen", "Verzweigungen", "Wiederholschleife", "Eigene Anweisungen"], "quelle": "abgeleitet" },
     "AB3/A_8_Labyrinth.xml": { "aufgabe": "Übungen, Lager-Problem", "ziel": "Sammle im Labyrinth alle Zahnräder ein und erreiche das Ziel.", "bausteine": ["Abfragen", "Verzweigungen", "Wiederholschleife", "Eigene Anweisungen"], "quelle": "abgeleitet" },
-
     "AB4/A_1_Labyrinth.xml": { "aufgabe": "Übungen, Lager-Problem", "ziel": "Sammle im Labyrinth alle Zahnräder ein und erreiche das Ziel.", "bausteine": ["Abfragen", "Verzweigungen", "Wiederholschleife", "Eigene Anweisungen"], "quelle": "abgeleitet" },
     "AB4/A_2_Vorratsammeln.xml": { "aufgabe": "Schachtelung, Übungen", "ziel": "Räume den Raum leer: Sammle alle Zahnräder ein.", "bausteine": ["Abfragen", "Wiederholschleife"], "idee": "whs [whs (fb?) [na]] mit Zeilenwechsel", "quelle": "abgeleitet" },
-    "AB4/A_3_Spirale.xml": { "aufgabe": "ohne Arbeitsblatt", "ziel": "Lege mit deinem Vorrat eine Spirale aus Zahnrädern.", "bausteine": ["Zählschleife"], "quelle": "unklar" }
+    "AB4/A_3_Spirale.xml": { "aufgabe": "ohne Arbeitsblatt", "ziel": "Lege mit deinem Vorrat eine Spirale aus Zahnrädern.", "bausteine": ["Zählschleife"], "quelle": "unklar" },
+    "AB5/Staffellauf.xml": { "aufgabe": "Eigene Befehle, Übung", "ziel": "Hole den Staffelstab am Ende der Bahn und bringe ihn zurück zum Start. Springe über jede Hürde. Tipp: Schreibe eine eigene Anweisung „schritt“ und benutze sie auf dem Hin- und auf dem Rückweg.", "bausteine": ["Abfragen", "Verzweigungen", "Wiederholschleife", "Eigene Anweisungen"], "quelle": "abgeleitet" },
+    "AB5/Schnitzeljagd.xml": { "aufgabe": "Eigene Befehle, Übung", "ziel": "Folge den Wegweisern: Liegt vor der Mauer ein Zahnrad, nimm es auf und biege links ab, sonst biege rechts ab. Tipp: Pack das Abbiegen in eine eigene Anweisung „abbiegen“.", "bausteine": ["Abfragen", "Verzweigungen", "Wiederholschleife", "Eigene Anweisungen"], "quelle": "abgeleitet" },
+    "AB5/Kletterpark.xml": { "aufgabe": "Eigene Befehle, ★", "ziel": "Klettere über alle Hindernisse bis zum Ziel und schalte dabei alle Wegpunkte grün. Die Hindernisse sind unterschiedlich hoch. Tipp: Schreibe eine eigene Anweisung „klettere“.", "bausteine": ["Abfragen", "Verzweigungen", "Wiederholschleife", "Eigene Anweisungen"], "quelle": "abgeleitet" },
+    "AB5/Staffellauf-Fundstuecke.xml": { "aufgabe": "Eigene Befehle, ★", "ziel": "Sammle auf dem Hinweg alle Zahnräder ein. Am Ende der Bahn kehrst du um und läufst zurück zum Start. Tipp: Eine eigene Anweisung „schritt“ hilft dir auf beiden Wegen.", "bausteine": ["Abfragen", "Verzweigungen", "Wiederholschleife", "Eigene Anweisungen"], "quelle": "abgeleitet" }
   }
 }

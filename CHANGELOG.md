@@ -2,6 +2,12 @@
 
 Buildnummer: yy.name, die Namen gehen alphabetisch von adam bis zoi und beginnen jedes Jahr neu (2026.10.a war der erste Build, also „adam“). Sie steht in der App unter Einstellungen → Info.
 
+## 26.emil
+- Wegpunkte als Kontroll-LEDs (gespeichert im Feld „pilz“ des Originalformats): rot blinkend, grün beim Darüberfahren, alle grün leuchten auf, nach Mauerstoß oder Stopp aus; mit Licht auf den Nachbarfeldern, Tönen und Werkzeug im Editor (höchstens 8).
+- Neuer Ordner AB5 mit vier Leveln zu Verzweigung und eigener Anweisung (Gold nur mit eigener Anweisung), Gold-Grenzen getestet.
+- Lesezeichen „Gewicht“ (statt „schwer“) und neu „Lampe“, Silber-Filter in der Levelauswahl; Diamantkranz statt Glanzkranz und Kranz-Feier mit Zahnrad-Regen.
+- Steuerungs-Lasche unten rechts statt des schwebenden Steuerkreuzes; Beispiel-Level überarbeitet; „sperren“ neben den Werkzeugen.
+
 ## 26.dan
 - Lesezeichen je Level: „geschafft“ und „schwer“ selbst setzen, Gold oder Silber vom Spiel (Gold mit wenigen Blöcken und Schleife); in der Levelauswahl mit Filter und Fortschritt, in der Statistik gezählt.
 - Eigene Anweisungen kommen nicht mehr automatisch mit, sondern werden wie Level gespeichert und geladen („Meine Anweisungen“, online oder auf dem Gerät).

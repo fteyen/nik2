@@ -12,6 +12,8 @@ export interface Feld {
   scheiben: number;
   /** Vom Lehrer/Schüler markiertes Feld (grün); ohne Bedeutung für das Programm. */
   markiert: boolean;
+  /** Wegpunkt (Datei: "pilz"): Niki muss darüberfahren; ohne Einfluss auf das Laufen. */
+  wegpunkt: boolean;
 }
 
 export interface NikiZustand {
@@ -41,7 +43,7 @@ export function leereWelt(): Welt {
   const felder: Feld[][] = [];
   for (let x = 0; x < GROESSE; x++) {
     felder.push([]);
-    for (let y = 0; y < GROESSE; y++) felder[x].push({ mauer: false, ziel: false, scheiben: 0, markiert: false });
+    for (let y = 0; y < GROESSE; y++) felder[x].push({ mauer: false, ziel: false, scheiben: 0, markiert: false, wegpunkt: false });
   }
   const niki: NikiZustand = { x: 0, y: 0, richtung: 0, vorrat: 0 };
   return { felder, niki, start: { ...niki } };

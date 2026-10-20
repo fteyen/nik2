@@ -301,3 +301,129 @@ export function tonKlick(): void {
   if (!ctx) return;
   alsMuenze(() => ton(ctx, ctx.currentTime, 1400, 0.04, "sine", 900));
 }
+
+// ---------- Wegpunkte (Kontroll-LEDs): Lichtschalter, Hauptschalter, Ausschalten, Knistern ----------
+function wpRausch(ctx: AudioContext, t: number, d: number, f1: number, f2: number, p: number, q = 1.5): void {
+  const puffer = ctx.createBuffer(1, Math.max(1, Math.ceil(ctx.sampleRate * d)), ctx.sampleRate);
+  const a = puffer.getChannelData(0);
+  for (let i = 0; i < a.length; i++) a[i] = Math.random() * 2 - 1;
+  const s = ctx.createBufferSource();
+  const fl = ctx.createBiquadFilter();
+  const g = ctx.createGain();
+  s.buffer = puffer;
+  fl.type = "bandpass";
+  fl.Q.value = q;
+  fl.frequency.setValueAtTime(f1, t);
+  fl.frequency.exponentialRampToValueAtTime(f2, t + d);
+  g.gain.setValueAtTime(0, t);
+  g.gain.linearRampToValueAtTime(p * LAUTSTAERKE, t + 0.01);
+  g.gain.exponentialRampToValueAtTime(0.001, t + d);
+  s.connect(fl).connect(g).connect(ausgang!);
+  s.start(t);
+}
+function wpTon(ctx: AudioContext, f1: number, f2: number, t: number, d: number, p: number, typ: OscillatorType = "sine", tiefpass = 4000): void {
+  const o = ctx.createOscillator();
+  const fl = ctx.createBiquadFilter();
+  const g = ctx.createGain();
+  o.type = typ;
+  o.frequency.setValueAtTime(f1, t);
+  o.frequency.exponentialRampToValueAtTime(f2, t + d * 0.8);
+  fl.type = "lowpass";
+  fl.frequency.value = tiefpass;
+  g.gain.setValueAtTime(0, t);
+  g.gain.linearRampToValueAtTime(p * LAUTSTAERKE, t + 0.01);
+  g.gain.exponentialRampToValueAtTime(0.001, t + d);
+  o.connect(fl).connect(g).connect(ausgang!);
+  o.start(t);
+  o.stop(t + d + 0.05);
+}
+/** Wegpunkt betreten: Lichtschalter, kurzes Doppel-Klicken, leises Anlaufen der Lampe */
+export function tonWegpunkt(): void {
+  const ctx = audio();
+  if (!ctx) return;
+  const t = ctx.currentTime + 0.02;
+  wpRausch(ctx, t, 0.025, 3200, 2600, 0.9, 3);
+  wpRausch(ctx, t + 0.018, 0.03, 1800, 1500, 0.6, 3);
+  wpTon(ctx, 100, 100, t + 0.03, 0.35, 0.08, "sawtooth", 300);
+  wpTon(ctx, 1400, 1600, t + 0.05, 0.12, 0.05);
+}
+/** Alle Wegpunkte grün: Hauptschalter, Brummen, die Lampen ploppen an */
+export function tonWegpunkteAlle(): void {
+  const ctx = audio();
+  if (!ctx) return;
+  const t = ctx.currentTime + 0.05;
+  wpRausch(ctx, t, 0.05, 1200, 900, 1, 2.5);
+  wpTon(ctx, 120, 55, t, 0.25, 0.7);
+  wpRausch(ctx, t + 0.07, 0.06, 700, 500, 0.8, 2.5);
+  wpTon(ctx, 50, 100, t + 0.12, 1.2, 0.12, "sawtooth", 260);
+  wpTon(ctx, 100, 200, t + 0.12, 1.2, 0.06, "sawtooth", 500);
+  for (let i = 0; i < 3; i++) {
+    wpRausch(ctx, t + 0.35 + i * 0.13, 0.02, 3500, 3000, 0.6, 3);
+    wpTon(ctx, 1800 + i * 300, 1900 + i * 300, t + 0.36 + i * 0.13, 0.15, 0.06);
+  }
+}
+/** Wegpunkte erlöschen: Ausschalt-Klick und Absinken; stoss: vorher ein dumpfer Schlag */
+export function tonWegpunkteAus(stoss: boolean): void {
+  const ctx = audio();
+  if (!ctx) return;
+  const t = ctx.currentTime + 0.02;
+  if (stoss) {
+    wpRausch(ctx, t, 0.08, 500, 300, 1, 1.2);
+    wpTon(ctx, 90, 45, t, 0.25, 0.6);
+  }
+  wpRausch(ctx, t + 0.05, 0.025, 2600, 2200, 0.7, 3);
+  wpTon(ctx, 300, 60, t + 0.06, 0.35, 0.12, "sawtooth", 500);
+}
+/** Maus über einer LED: leises Knistern (ausgeschaltet leiser) */
+export function tonKnistern(aus: boolean): void {
+  const ctx = audio();
+  if (!ctx) return;
+  const t = ctx.currentTime + 0.01;
+  wpRausch(ctx, t, 0.03, 3400, 2800, aus ? 0.12 : 0.22, 4);
+  if (!aus) wpTon(ctx, 1400, 1500, t + 0.01, 0.12, 0.04);
+}
+
+/** Aufstieg in einen neuen Kranz-Rang: Rattern, das schneller wird, dann ein Glocken-„Ding“ (Diamant mit Funkeln). */
+export function tonKranz(art: "silber" | "gold" | "diamant"): void {
+  const ctx = audio();
+  if (!ctx || !ausgang) return;
+  const t = ctx.currentTime + 0.05;
+  const n = { silber: 10, gold: 14, diamant: 22 }[art];
+  let z = t;
+  for (let i = 0; i < n; i++) {
+    const s = ctx.createBufferSource();
+    const fl = ctx.createBiquadFilter();
+    const g = ctx.createGain();
+    s.buffer = kettenRauschen(ctx);
+    fl.type = "bandpass";
+    fl.frequency.value = i % 2 ? 1500 : 1250;
+    fl.Q.value = 7;
+    g.gain.setValueAtTime(0, z);
+    g.gain.linearRampToValueAtTime(0.8 * LAUTSTAERKE, z + 0.003);
+    g.gain.exponentialRampToValueAtTime(0.001, z + 0.045);
+    s.connect(fl).connect(g).connect(ausgang);
+    s.start(z, Math.random() * 0.1, 0.06);
+    z += 0.1 - (0.07 * i) / n;
+  }
+  const midi = (m: number) => 440 * 2 ** ((m - 69) / 12);
+  const glocke = (f: number, t0: number, d: number, p: number) => {
+    for (const [k, a] of [
+      [1, 1],
+      [2.76, 0.35],
+      [5.4, 0.12],
+    ]) {
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.frequency.value = f * k;
+      g.gain.setValueAtTime(0, t0);
+      g.gain.linearRampToValueAtTime(p * a * LAUTSTAERKE, t0 + 0.008);
+      g.gain.exponentialRampToValueAtTime(0.0005, t0 + d / k ** 0.3);
+      o.connect(g).connect(ausgang!);
+      o.start(t0);
+      o.stop(t0 + d + 0.05);
+    }
+  };
+  glocke(midi(art === "silber" ? 91 : 96), z + 0.05, 1.5, 0.55);
+  if (art !== "silber") glocke(midi(art === "diamant" ? 103 : 100), z + 0.05, 1.5, 0.3);
+  if (art === "diamant") for (let i = 0; i < 6; i++) glocke(3000 + Math.random() * 1500, z + 0.2 + i * 0.08, 0.4, 0.1);
+}
