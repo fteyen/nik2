@@ -57,7 +57,7 @@
               <span class="spur"><span class="schieber"><span class="sonne">☀</span><span class="mond">☾</span></span></span>
             </button>
           </div>
-          <label class="zeile"><span class="mit-unter">Bewegung reduzieren<small>weniger Animationen</small></span><input id="ruhig" class="schalter" type="checkbox" role="switch" /></label>
+          <label class="zeile"><span class="zeile-text"><span class="mit-unter">Bewegung reduzieren<small>weniger Animationen</small></span></span><input id="ruhig" class="schalter" type="checkbox" role="switch" /></label>
           <div class="menue-trenner" aria-hidden="true"></div>
           <button id="figur" class="zeile figur-zeile" type="button"><span>Figur</span><span id="figur-name">Niki ›</span></button>
           <button id="info" class="zeile figur-zeile" type="button"><span>Info</span><span>Über Niki Neo ›</span></button>
@@ -200,20 +200,19 @@
         <p>Zum Anmelden reicht der Benutzername. Damit niemand fremde Benutzernamen ausprobieren kann, wird die Anmeldung nach <strong>3 falschen Eingaben</strong> gesperrt: zuerst für 10 Sekunden, dann für 30 Sekunden, dann für 5 Minuten. Während der Sperre kannst du Niki ganz normal ohne Anmeldung benutzen. Gegen massenhaftes Ausprobieren zählt der Server Fehlversuche außerdem je Internetanschluss; die IP-Adresse wird dafür nur verschlüsselt (gehasht) gespeichert und nach einer Stunde gelöscht.</p>
         <p>Behalte deinen Benutzernamen für dich. Wer ihn kennt, kann deine Level sehen und ändern.</p>
         <h4>Welche Daten werden genau gespeichert?</h4>
-        <table class="tasten">
-          <tr><td><strong>Daten</strong></td><td><strong>ohne Anmeldung</strong></td><td><strong>mit Benutzernamen</strong></td></tr>
-          <tr><td>Vorname, Benutzername</td><td>–</td><td>Server</td></tr>
-          <tr><td>Tag der letzten Anmeldung</td><td>–</td><td>Server</td></tr>
-          <tr><td>Meine Level (Welt und Programm)</td><td>Browser</td><td>Server</td></tr>
-          <tr><td>Meine Anweisungen (gespeicherte eigene Anweisungen)</td><td>Browser</td><td>Server</td></tr>
-          <tr><td>Zuletzt geöffnete Welt mit ihrem Stand</td><td>Browser</td><td>Server</td></tr>
-          <tr><td>Statistik: geschaffte Level, aktive Zeit, gesetzte Blöcke, eingesammelte Zahnräder, gefahrene Strecke</td><td>Browser</td><td>Server</td></tr>
-          <tr><td>Bestzeiten im Spiel gegen die Zeit</td><td>Browser</td><td>Server</td></tr>
-          <tr><td>Lesezeichen je Level (geschafft, Merken, Gold oder Silber, Gold-Grenze eigener Level)</td><td>Browser</td><td>Server</td></tr>
-          <tr><td>Einstellungen: Tempo, Töne, Dunkelmodus, Bewegung reduzieren, Figur, Spielfeldgröße, Steuerung, Lage des Steuerkreuzes, Kurzschrift</td><td>Browser</td><td>Browser</td></tr>
-          <tr><td>Zufällige Gerätekennung für die Anmeldesperre</td><td>Browser</td><td>Browser</td></tr>
-          <tr><td>Fehlversuche beim Anmelden je Internetanschluss (IP nur gehasht)</td><td>–</td><td>Server, nach 1 Stunde gelöscht</td></tr>
-        </table>
+        <p><strong>Im Browser auf deinem Gerät</strong> (ohne und mit Anmeldung):</p>
+        <ul>
+          <li>deine Einstellungen: Tempo, Töne, Dunkelmodus, Bewegung reduzieren, Figur, Spielfeldgröße, Steuerung, Lage des Steuerkreuzes, Kurzschrift</li>
+          <li>eine zufällige Gerätekennung für die Anmeldesperre</li>
+          <li>ohne Anmeldung außerdem: Meine Level, Meine Anweisungen, die zuletzt geöffnete Welt, die Statistik, die Bestzeiten und die Lesezeichen (geschafft, Merken, Gold oder Silber, Gold-Grenzen eigener Level)</li>
+        </ul>
+        <p><strong>Zusätzlich auf dem Server, nur mit Benutzernamen:</strong></p>
+        <ul>
+          <li>Vorname, Benutzername und der Tag der letzten Anmeldung</li>
+          <li>Meine Level, Meine Anweisungen und die zuletzt geöffnete Welt mit ihrem Stand</li>
+          <li>Statistik (geschaffte Level, aktive Zeit, gesetzte Blöcke, eingesammelte Zahnräder, gefahrene Strecke), Bestzeiten und Lesezeichen</li>
+          <li>Fehlversuche beim Anmelden je Internetanschluss, die IP-Adresse nur gehasht, nach einer Stunde gelöscht</li>
+        </ul>
         <p class="info-klein">Mehr wird nicht gespeichert: keine Nachnamen, keine E-Mail-Adressen, keine Passwörter, keine Klassen, keine Analyse- oder Werbedaten.</p>
         <h4>Wann werden deine Daten gelöscht?</h4>
         <ul>

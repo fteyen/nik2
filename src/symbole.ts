@@ -60,6 +60,28 @@ Object.assign(FORMEN, {
 });
 Object.assign(AKZENT, {terminal:['#2cc4c0','#4fd6d2'],gamepad:['#f2a33a','#ffbf66'],wellen:['#c2477a','#e07aa4'],ordnerHoch:['#e0a020','#f2bd4d'],globus:['#3a7bf0','#6c9cf5'],schild:['#e8705d','#f08a79'],globusLevel:['#2cc4c0','#4fd6d2'],fuesse:['#4cc06c','#6fd98c'],flagge:['#8fb3f5','#a9c4f7'],hase:['#ff6a55','#ff8a79'],kroete:['#4cc06c','#6fd98c'],konsole:['#f2a33a','#ffbf66'],blase:['#2cc4c0','#4fd6d2'],buch:['#8a94a8','#a9b1c2']});
 
+/** Kopfleiste H1: einheitliche weiße Symbole (24er-Box, Linie 2.2, nur Dreiecke und Stopp-Quadrat gefüllt). */
+const KOPF: Record<string, { d: string; s?: string }> = {
+ neu:{d:'M-5.5 -9.5h7l5 5v13a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1v-17a1 1 0 0 1 1-1zM1.5 -9.5v5h5M0 -1v7M-3.5 2.5h7'},
+ oeffnen:{d:'M-9.5 7.5v-14a1 1 0 0 1 1-1h5l2 2.5h8a1 1 0 0 1 1 1v2M-9.5 7.5l3-8.5h16.5l-3 8.5z'},
+ sichern:{d:'M0 -9.5v11M-4.5 -3l4.5 4.5l4.5-4.5M-9.5 4v4a1 1 0 0 0 1 1h17a1 1 0 0 0 1-1v-4'},
+ start:{s:'M-6 -8.5v17l14-8.5z',d:'M-6 -8.5v17l14-8.5z'},
+ pause:{s:'M-6.5 -8h3.5v16h-3.5zM3 -8h3.5v16h-3.5z',d:'M-6.5 -8h3.5v16h-3.5zM3 -8h3.5v16h-3.5z'},
+ schritt:{s:'M-8 -7.5v15l10.5-7.5z',d:'M-8 -7.5v15l10.5-7.5zM7 -7.5v15'},
+ stopp:{s:'M-6.5 -7h13a.5.5 0 0 1 .5.5v13a.5.5 0 0 1-.5.5h-13a.5.5 0 0 1-.5-.5v-13a.5.5 0 0 1 .5-.5z',d:'M-6.5 -7h13a.5.5 0 0 1 .5.5v13a.5.5 0 0 1-.5.5h-13a.5.5 0 0 1-.5-.5v-13a.5.5 0 0 1 .5-.5z'},
+ anfang:{s:'M8 -7.5v15l-10.5-7.5z',d:'M-7 -7.5v15M8 -7.5v15l-10.5-7.5z'},
+ zurueck:{d:'M-8 -3h10a5.5 5.5 0 0 1 0 11h-5M-4 -7.5l-4 4.5l4 4.5'},
+ bleiben:{d:'M0 -9.5a5 5 0 0 1 5 5c0 4-5 10-5 10s-5-6-5-10a5 5 0 0 1 5-5zM0 9.5h.01M0 -4.5h.01'},
+ regler:{d:'M-9 -5h6M3 -5h6M-9 5h11M8 5h1M0 -5a3 3 0 1 1-6 0a3 3 0 1 1 6 0M8 5a3 3 0 1 1-6 0a3 3 0 1 1 6 0'},
+};
+/** Altes Zeichen der Kopfleiste → Symbol des Satzes H1 */
+export const KOPF_ZEICHEN: Record<string, string> = { "✚": "neu", "📂": "oeffnen", "💾": "sichern", "▶": "start", "❚❚": "pause", "⏯": "schritt", "■": "stopp", "⏮": "anfang", "↶": "zurueck", "✕": "bleiben", "⚙": "regler" };
+export function kopfSymbol(name: string, groesse = 20): string {
+  const I = KOPF[name];
+  if (!I) return "";
+  return `<svg class="sym-svg kopf-sym" viewBox="-12 -12 24 24" width="${groesse}" height="${groesse}" aria-hidden="true">${I.s ? `<path d="${I.s}" fill="currentColor"/>` : ""}<path d="${I.d}" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+}
+
 /** SVG-Symbol: Linie in currentColor, Fläche in var(--sym-fuell). */
 export function symbol(name: string, groesse = 20): string {
   const I = FORMEN[name];
