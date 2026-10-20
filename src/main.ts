@@ -6,7 +6,7 @@ import { richteKontoEin } from "./kontoUi";
 import { AKZENT, CHEVRON, KOPF_ZEICHEN, kopfSymbol, symbol } from "./symbole";
 import { pixelSymbol, werkzeugFarbe, WERKZEUG_SYMBOL } from "./pixel";
 import { langerDruck, schwung, zeigeBlase, zeigeDruckMenue } from "./druck";
-import { band, beschreibung } from "./lesezeichen";
+import { bandKopf, beschreibung } from "./lesezeichen";
 import * as De from "blockly/msg/de";
 import { definiereBloecke, passeBlockTexteAn, werkzeugkasten } from "./blocks";
 import { Interpreter, NikiFehler, type Schritt } from "./interpreter";
@@ -69,10 +69,24 @@ function beschrifte(knopf: HTMLButtonElement, zeichen: string, text: string, imm
  *  (nur Symbole). Wird bei jeder Größenänderung und nach jeder Beschriftung neu geprüft. */
 function passeLeistenAn(): void {
   const kopf = document.querySelector("header");
+  const lz = document.getElementById("lesezeichen");
+  if (kopf && lz) {
+    const sichtbar = !lz.hidden && !document.body.classList.contains("max-spielfeld");
+    // Bänder je 34 px, Abstand 5 px, rechts 14 px (fest, damit Übergänge der Bänder nicht mitmessen)
+    const n = lz.children.length;
+    const reihe = sichtbar && n ? n * 34 + (n - 1) * 5 + 14 : 0;
+    const spalte = document.getElementById("weltbereich")?.getBoundingClientRect().width ?? 0;
+    kopf.style.paddingRight = sichtbar ? `${Math.round(reihe + 24)}px` : "";
+    // Spalte untereinander (schmale Fenster): nur so breit wie die Bänder
+    const breit = spalte > window.innerWidth * 0.7 ? 0 : spalte;
+    lz.style.setProperty("--lz-breite", `${Math.round(Math.max(breit, reihe + 24))}px`);
+  }
   if (kopf) {
     // Stufenweise kleiner: groß mit Text, kleiner mit Text, nur Symbole, kleine Symbole.
     // Die Leiste bricht nie um; sie passt, wenn nichts über den rechten Rand hinausragt.
-    const passt = () => kopf.scrollWidth <= kopf.clientWidth + 1;
+    // rechts liegen die Lesezeichen (Polster), das zählt scrollWidth nicht mit: die letzte Gruppe muss davor enden
+    const letzte = kopf.querySelector(".figur-insel");
+    const passt = () => kopf.scrollWidth <= kopf.clientWidth + 1 && (!letzte || letzte.getBoundingClientRect().right <= kopf.getBoundingClientRect().right - parseFloat(getComputedStyle(kopf).paddingRight) + 1);
     // Dazwischen: Datei- und Einstellungsknöpfe nur als Symbol, die Steuerung behält ihre Beschriftung.
     const touch = matchMedia("(pointer: coarse)").matches; // iPad: gleich nur Symbole
     const stufen = touch ? [["kompakt"], ["kompakt", "eng"], ["kompakt", "eng", "mini"]] : [[], ["eng"], ["eng", "neben-kompakt"], ["kompakt"], ["kompakt", "eng"], ["kompakt", "eng", "mini"]];
@@ -102,16 +116,7 @@ function passeLeistenAn(): void {
     if (eng()) leiste.classList.add("ohne-vorrat-text");
     if (eng()) leiste.classList.add("gold-kurz");
   }
-  // Lesezeichen R3: Bänder nie länger als die Kopfleiste hoch ist
-  const lz = document.getElementById("lesezeichen");
-  if (lz && !lz.hidden) {
-    const hoehe = lz.clientHeight;
-    for (const svg of lz.querySelectorAll<SVGSVGElement>("svg.lz-band")) {
-      const L = Number(svg.dataset.l ?? svg.getAttribute("height"));
-      svg.dataset.l = String(L);
-      svg.style.height = hoehe && L > hoehe - 2 ? `${hoehe - 2}px` : "";
-    }
-  }
+
 }
 // auch die Spielfeld-Spalte beobachten: Beim Wechsel der Spielfeldgröße ändert sich nur sie, nicht das Fenster
 {
@@ -279,6 +284,17 @@ function faerbeBau(): void {
   bau.style.setProperty("--bau-stich-dunkel", dunkel);
 }
 document.addEventListener("niki-figur", faerbeBau);
+/** G1: Einstellungen und Benutzer im Ton der Spielfigur */
+function faerbeKopf(): void {
+  const f = FIGUREN[Number(lies("niki-figur") ?? 0)] ?? FIGUREN[0];
+  const kopf = document.querySelector<HTMLElement>("header");
+  if (!kopf) return;
+  kopf.style.setProperty("--fig-c0", f.c0);
+  kopf.style.setProperty("--fig-c1", f.c1);
+  kopf.style.setProperty("--fig-linie", f.linie);
+}
+faerbeKopf();
+document.addEventListener("niki-figur", faerbeKopf);
 let anfangBeobachter: MutationObserver | undefined;
 function verlasseBau(): void {
   anfangBeobachter?.disconnect();
@@ -1574,7 +1590,7 @@ function zeigeLesezeichen(neu = false): void {
     k.setAttribute("aria-pressed", String(an));
     k.title = `${text}: ${an ? "an" : "aus"} (zum Umschalten antippen)`;
     k.setAttribute("aria-label", text);
-    k.innerHTML = band(art, an, 40, 28, dunkel, 20);
+    k.innerHTML = bandKopf(art, an, an ? 38 : 22, 34, dunkel);
     k.addEventListener("click", () => {
       konto.setzeLesezeichen(level, { [art]: !konto.lesezeichen(level)[art] });
       zeigeLesezeichen();
@@ -1586,7 +1602,7 @@ function zeigeLesezeichen(neu = false): void {
     const s = document.createElement("span");
     s.className = `lz-spiel${neu ? " lz-neu" : ""}`;
     s.title = `vom Spiel vergeben: ${lz.p === "gold" ? "Gold" : "Silber"}`;
-    s.innerHTML = band(lz.p, true, 44, 44, dunkel, 20);
+    s.innerHTML = bandKopf(lz.p, true, 46, 34, dunkel);
     teile.push(s);
   }
   lzBehaelter.replaceChildren(...teile);

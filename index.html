@@ -41,9 +41,9 @@
         <button id="anfang" title="Zum Anfang" aria-label="Zum Anfang"><span class="sym" aria-hidden="true">⏮</span><span class="btn-text">Zum Anfang</span></button>
         <button id="bleiben" class="bleiben immer-text" type="button" hidden title="Nicht automatisch zurücksetzen, der Zustand bleibt"><span class="sym">✕</span><span class="btn-text">Hier bleiben</span></button>
       </div>
-      <div id="lesezeichen" class="lesezeichen" role="group" aria-label="Lesezeichen dieses Levels" hidden></div>
+      <div class="figur-insel">
       <div class="gruppe einstellungen menue">
-        <button id="einstellungen" type="button" aria-haspopup="true" aria-expanded="false" title="Einstellungen" aria-label="Einstellungen"><span class="sym" aria-hidden="true">⚙</span><span class="btn-text">Einstellungen</span> ▾</button>
+        <button id="einstellungen" type="button" aria-haspopup="true" aria-expanded="false" title="Einstellungen" aria-label="Einstellungen"><span class="sym" aria-hidden="true">⚙</span><span class="btn-text">Einstellungen</span><span class="pfeil"> ▾</span></button>
         <div id="einstellungen-menue" class="einstellungen-liste" hidden>
           <div class="menue-gruppe" aria-hidden="true">Spielen</div>
           <label class="zeile tempo" title="Tempo"><span>Tempo</span><span class="tempo-regler"><input id="tempo" type="range" min="0" max="10" value="3" aria-label="Tempo" /><output id="tempo-wert" for="tempo">3</output></span></label>
@@ -66,12 +66,15 @@
       </div>
       <div class="gruppe konto menue">
         <button id="konto-knopf" class="konto-knopf" type="button" aria-haspopup="true" aria-expanded="false" title="Benutzer" aria-label="Benutzer">
-          <span id="avatar" class="avatar" aria-hidden="true"></span><span id="konto-knopf-text" class="btn-text">Anmelden</span> ▾
+          <span id="avatar" class="avatar" aria-hidden="true"></span><span id="konto-knopf-text" class="btn-text">Anmelden</span><span class="pfeil"> ▾</span>
         </button>
         <div id="konto-menue" class="einstellungen-liste" hidden>
           <div id="konto-zeilen" class="konto-zeilen"></div>
         </div>
       </div>
+      </div>
+      <span class="kopf-platz" aria-hidden="true"></span>
+      <div id="lesezeichen" class="lesezeichen" role="group" aria-label="Lesezeichen dieses Levels" hidden></div>
     </header>
     <main>
       <section id="programmbereich">
