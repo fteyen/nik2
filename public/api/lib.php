@@ -203,7 +203,7 @@ function geraetSchluessel(mixed $geraet): string
 
 // ---------- Statistik ----------
 
-const STATISTIK_LEER = ['level' => [], 'sekunden' => 0, 'bloecke' => 0, 'zahnraeder' => 0, 'meter' => 0, 'bestzeiten' => []];
+const STATISTIK_LEER = ['level' => [], 'sekunden' => 0, 'bloecke' => 0, 'zahnraeder' => 0, 'meter' => 0, 'bestzeiten' => [], 'lesezeichen' => []];
 
 function leseStatistik(?string $json): array
 {
@@ -223,6 +223,20 @@ function addiereStatistik(array $alt, mixed $neu): array
             if (!isset($beste[$level]) || $ms < (int) $beste[$level]) $beste[$level] = $ms;
         }
         $alt['bestzeiten'] = array_slice($beste, 0, 500, true);
+    }
+    // Lesezeichen je Level: geschafft/schwer übernehmen, Gold ersetzt Silber (nie umgekehrt), Gold-Grenze 1–500
+    if (isset($neu['lesezeichen']) && is_array($neu['lesezeichen'])) {
+        $lz = is_array($alt['lesezeichen'] ?? null) ? $alt['lesezeichen'] : [];
+        foreach ($neu['lesezeichen'] as $level => $z) {
+            if (!is_string($level) || strlen($level) > 120 || !is_array($z)) continue;
+            $e = is_array($lz[$level] ?? null) ? $lz[$level] : [];
+            foreach (['g', 's'] as $k) if (isset($z[$k]) && is_bool($z[$k])) { if ($z[$k]) $e[$k] = true; else unset($e[$k]); }
+            $p = $z['p'] ?? null;
+            if ($p === 'gold' || ($p === 'silber' && ($e['p'] ?? '') !== 'gold')) $e['p'] = $p;
+            if (isset($z['grenze']) && is_int($z['grenze']) && $z['grenze'] >= 1 && $z['grenze'] <= 500) $e['grenze'] = $z['grenze'];
+            if ($e) $lz[$level] = $e; else unset($lz[$level]);
+        }
+        $alt['lesezeichen'] = array_slice($lz, 0, 1000, true);
     }
     $grenzen = ['sekunden' => 86_400, 'bloecke' => 100_000, 'zahnraeder' => 100_000, 'meter' => 1_000_000];
     foreach ($grenzen as $feld => $max) {

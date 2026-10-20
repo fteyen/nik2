@@ -1,9 +1,18 @@
 // Freiwilliger Benutzer auf dem Server: Anlegen, Anmelden (nur Benutzername, Sperre pro Gerät),
 // Statistik, eigene Level und eigene Anweisungen. Ohne Anmeldung liegt alles nur im Browser.
 
+/** Lesezeichen eines Levels: g = geschafft, s = schwer (beide selbst gesetzt), p = vom Spiel vergeben,
+ *  grenze = Gold-Grenze in Blöcken für eigene Level (im Editor eingetragen). */
+export interface Lesezeichen {
+  g?: boolean;
+  s?: boolean;
+  p?: "gold" | "silber";
+  grenze?: number;
+}
 export interface Statistik {
   /** Bestzeit je Level in Millisekunden (Spiel gegen die Zeit) */
   bestzeiten?: Record<string, number>;
+  lesezeichen?: Record<string, Lesezeichen>;
   level: string[];
   sekunden: number;
   bloecke: number;
@@ -249,6 +258,48 @@ export function setzeBestzeit(level: string, ms: number): void {
 }
 let neueBestzeiten: Record<string, number> = {};
 
+// ---------- Lesezeichen ----------
+const lzTabelle = (s: Statistik): Record<string, Lesezeichen> => (s.lesezeichen && !Array.isArray(s.lesezeichen) ? s.lesezeichen : {});
+export function alleLesezeichen(): Record<string, Lesezeichen> {
+  return lzTabelle(statistik());
+}
+export function lesezeichen(level: string): Lesezeichen {
+  return { ...(alleLesezeichen()[level] ?? {}) };
+}
+/** Ändert Lesezeichen; Gold ersetzt Silber, nie umgekehrt. Angemeldet geht es mit dem nächsten Speichern an den Server. */
+export function setzeLesezeichen(level: string, aenderung: Lesezeichen): Lesezeichen {
+  const s = statistik();
+  const alle = { ...lzTabelle(s) };
+  const neu: Lesezeichen = { ...(alle[level] ?? {}), ...aenderung };
+  if (alle[level]?.p === "gold" && aenderung.p === "silber") neu.p = "gold";
+  for (const k of Object.keys(neu) as (keyof Lesezeichen)[]) if (neu[k] === undefined || neu[k] === false) delete neu[k];
+  if (Object.keys(neu).length) alle[level] = neu;
+  else delete alle[level];
+  s.lesezeichen = alle;
+  if (konto) neueLesezeichen[level] = { g: !!neu.g, s: !!neu.s, ...(neu.p ? { p: neu.p } : {}), ...(neu.grenze ? { grenze: neu.grenze } : {}) };
+  else speichereLokal(s);
+  return neu;
+}
+/** Anzahl goldener und silberner Lesezeichen (je Level zählt das beste Band). */
+export function baender(s: Statistik = statistik()): { gold: number; silber: number } {
+  const werte = Object.values(lzTabelle(s));
+  return { gold: werte.filter((l) => l.p === "gold").length, silber: werte.filter((l) => l.p === "silber").length };
+}
+let neueLesezeichen: Record<string, Lesezeichen> = {};
+
+/** Umbenannte Beispiel-Level: Bestzeiten und Lesezeichen ziehen auf den neuen Pfad um. */
+const UMBENANNT: Record<string, string> = { "Zeit-Tunnel-Zickzack.xml": "Zickzack.xml", "Zeit-Tunnel-Haken.xml": "Haken.xml" };
+export function zieheLevelUm(): void {
+  const s = statistik();
+  const b = s.bestzeiten && !Array.isArray(s.bestzeiten) ? s.bestzeiten : {};
+  const lz = lzTabelle(s);
+  for (const [alt, neu] of Object.entries(UMBENANNT)) {
+    if (b[alt] !== undefined && (b[neu] === undefined || b[alt] < b[neu])) setzeBestzeit(neu, b[alt]);
+    if (lz[alt] && !lz[neu]) setzeLesezeichen(neu, lz[alt]);
+    if (s.level.includes(alt)) geschafft(neu);
+  }
+}
+
 /** Zuwachs und geänderte Anweisungen an den Server schicken (nur angemeldet). */
 export async function sende(beimVerlassen = false): Promise<void> {
   if (!konto) return;
@@ -256,7 +307,10 @@ export async function sende(beimVerlassen = false): Promise<void> {
   const bestzeiten = neueBestzeiten;
   neueBestzeiten = {};
   if (Object.keys(bestzeiten).length) zuwachs.bestzeiten = bestzeiten;
-  const etwas = ZAEHLER.some((f) => zuwachs[f] > 0) || zuwachs.level.length > 0 || anweisungenGeaendert || zuletztNeu || Object.keys(bestzeiten).length > 0;
+  const lz = neueLesezeichen;
+  neueLesezeichen = {};
+  if (Object.keys(lz).length) zuwachs.lesezeichen = lz;
+  const etwas = ZAEHLER.some((f) => zuwachs[f] > 0) || zuwachs.level.length > 0 || anweisungenGeaendert || zuletztNeu || Object.keys(bestzeiten).length > 0 || Object.keys(lz).length > 0;
   if (!etwas) return;
   ausstehend = { ...LEER, level: [] };
   const mitAnweisungen = anweisungenGeaendert;
@@ -277,6 +331,7 @@ export async function sende(beimVerlassen = false): Promise<void> {
     anweisungenGeaendert ||= mitAnweisungen;
     zuletztNeu ??= zuletzt;
     neueBestzeiten = { ...bestzeiten, ...neueBestzeiten };
+    neueLesezeichen = { ...lz, ...neueLesezeichen };
     throw e;
   }
 }
@@ -299,6 +354,9 @@ export function spassFakt(s: Statistik): string | null {
   if (min >= 45) fakten.push(`Du hast schon ${min} Minuten mit Niki programmiert, das sind ${(min / 45).toFixed(1).replace(".", ",")} Schulstunden.`);
   else if (min > 0) fakten.push(`Du hast schon ${min} ${min === 1 ? "Minute" : "Minuten"} mit Niki programmiert.`);
   if (s.level.length > 0) fakten.push(`Du hast schon ${s.level.length} ${s.level.length === 1 ? "Level" : "Level"} geschafft.`);
+  const { gold, silber } = baender(s);
+  if (gold > 0) fakten.push(`Du hast schon ${gold} ${gold === 1 ? "goldenes Lesezeichen" : "goldene Lesezeichen"}.`);
+  else if (silber > 0) fakten.push(`Du hast schon ${silber} ${silber === 1 ? "silbernes Lesezeichen" : "silberne Lesezeichen"}. Mit weniger Blöcken und einer Schleife gibt es Gold.`);
   return fakten.length ? fakten[Math.floor(Math.random() * fakten.length)] : null;
 }
 
@@ -440,6 +498,7 @@ export async function uebernimmLokaleDaten(): Promise<{ level: number; fehler: s
   const s = liesJson<Partial<Statistik>>("niki.statistik", {});
   for (const f of ZAEHLER) zaehle(f, Math.max(0, Math.floor(s[f] ?? 0)));
   for (const l of s.level ?? []) geschafft(l);
+  for (const [l, lz] of Object.entries(s.lesezeichen && !Array.isArray(s.lesezeichen) ? s.lesezeichen : {})) setzeLesezeichen(l, lz);
   for (const [l, ms] of Object.entries(s.bestzeiten && !Array.isArray(s.bestzeiten) ? s.bestzeiten : {})) {
     const jetzt = bestzeit(l);
     if (jetzt === undefined || ms < jetzt) setzeBestzeit(l, ms);

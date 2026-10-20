@@ -2,6 +2,7 @@
 import * as konto from "./konto";
 import { erkenneDatei } from "./worldFile";
 import { symbol } from "./symbole";
+import { miniBand } from "./lesezeichen";
 
 /** Text eines Menüeintrags ändern, ohne sein Symbol zu verlieren */
 function setzeMenueText(el: HTMLElement, text: string): void {
@@ -125,7 +126,9 @@ export function richteKontoEin(u: KontoUmgebung): void {
     }
     else teile.push(el("p", { klasse: "zeile konto-klein" }, "Anmelden geht nur auf der Website mit Server."));
     teile.push(zeile("Meine Level", "›", () => void zeigeMeineLevel()));
-    teile.push(zeile("Meine Statistik", "›", zeigeStatistik));
+    const statZeile = zeile("Meine Statistik", "›", zeigeStatistik);
+    statZeile.lastElementChild?.prepend(baenderText(), " ");
+    teile.push(statZeile);
     zeilen.replaceChildren(...teile);
     zeigeAvatar();
   }
@@ -339,11 +342,23 @@ export function richteKontoEin(u: KontoUmgebung): void {
       reihe("Gesetzte Blöcke", String(s.bloecke)),
       reihe("Eingesammelte Zahnräder", String(s.zahnraeder)),
       reihe("Gefahrene Strecke (1 Feld = 1 m)", km),
+      baenderReihe(),
       ...(fakt ? [el("p", { klasse: "konto-fakt" }, fakt)] : []),
       zuruecksetzenKnopf(),
     );
   }
 
+  /** „Gold 4 · Silber 7“ mit kleinen Bändern */
+  function baenderText(): HTMLSpanElement {
+    const { gold, silber } = konto.baender();
+    const dunkel = document.documentElement.dataset.thema === "dunkel";
+    const t = el("span", { klasse: "baender-text" });
+    t.innerHTML = `${miniBand("gold", dunkel)} Gold ${gold} · ${miniBand("silber", dunkel)} Silber ${silber}`;
+    return t;
+  }
+  function baenderReihe(): HTMLDivElement {
+    return el("div", { klasse: "statistik-reihe" }, el("span", {}, "Lesezeichen vom Spiel"), el("strong", {}, baenderText()));
+  }
   /** Wie „Zum Anfang“: erster Klick fragt nach (rot, pulsierend), erst der zweite setzt zurück. */
   function zuruecksetzenKnopf(): HTMLButtonElement {
     const k = el("button", { type: "button", klasse: "konto-zweit statistik-zurueck" }, "Statistik zurücksetzen");
