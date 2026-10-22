@@ -94,11 +94,29 @@ function treffer(text: string, liste: Namensliste): string | null {
   return null;
 }
 
-/** Festes Ersatzwort oder eines aus der Liste, aus dem Listenwort berechnet (immer gleich). */
-function ersatzFuer(eintrag: string, liste: Namensliste): string {
+/** Festes Ersatzwort, sonst ein freundliches Wort mit demselben Anfangsbuchstaben, das möglichst ähnlich klingt
+ *  (längster gleicher Anfang, dann ähnliche Länge). Dasselbe Wort bekommt immer denselben Ersatz. */
+function ersatzFuer(eintrag: string, liste: Namensliste, eingabe = eintrag): string {
   const rein = eintrag.replace(/^[=^]/, "");
   const fest = liste.fest?.[rein];
   if (fest) return fest;
+  // ähnlich klingen soll es wie das, was eingegeben wurde
+  const ziel = vergleichsform(eingabe) || vergleichsform(rein);
+  let bestes = "";
+  let wert = -1;
+  for (const w of liste.ersatz) {
+    const f = vergleichsform(w);
+    if (!f || f[0] !== ziel[0]) continue;
+    let gleich = 0;
+    while (gleich < f.length && gleich < ziel.length && f[gleich] === ziel[gleich]) gleich++;
+    const p = gleich * 100 - Math.abs(f.length - ziel.length);
+    if (p > wert) {
+      wert = p;
+      bestes = w;
+    }
+  }
+  if (bestes) return bestes;
+  // kein Wort mit diesem Anfangsbuchstaben: aus dem Wort berechnet
   let h = 0;
   for (const z of rein) h = (h * 31 + z.charCodeAt(0)) % 1_000_003;
   return liste.ersatz[h % liste.ersatz.length] ?? "Sonne";
@@ -113,12 +131,12 @@ export function ersetzeWoerter(text: string, liste: Namensliste): string {
     const e = treffer(t, liste);
     if (!e) return t;
     geaendert = true;
-    return ersatzFuer(e, liste);
+    return ersatzFuer(e, liste, t);
   });
   if (geaendert) return neu.join("");
   if (teile.length > 1) {
     const e = treffer(text, liste);
-    if (e) return ersatzFuer(e, liste);
+    if (e) return ersatzFuer(e, liste, text);
   }
   return text;
 }
