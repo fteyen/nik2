@@ -16,7 +16,7 @@ import { MAX_WEGPUNKTE, type WegpunktZustand } from "./wegpunkte";
 import { entsperreToene, tonKetten, setzeToene, tonUngueltig, tonAnstossen, tonHallo, tonAufnehmen, tonEntfernen, tonSetzen, tonZiel } from "./toene";
 import { KurzschriftFehler, vonKurzschrift, zuKurzschriftMitStellen } from "./kurzschrift";
 import { anweisungsName, MAX_WIEDERHOLUNGEN } from "./namen";
-import { ladeLevelText, zeigeLevelwahl, ladeLevelInfo, vorgegebenePfade, type Baustein, type LevelInfo } from "./levelwahl";
+import { ladeLevelText, zeigeLevelwahl, ladeLevelInfo, vorgegebenePfade, ladeKnobelPfade, type Baustein, type LevelInfo } from "./levelwahl";
 import { registriereToolbox, setzeImmerAnzeigen, toolboxPlugins } from "./toolbox";
 import { figurBild, FIGUREN, WeltAnsicht, faviconSvg } from "./view";
 import { type Feld, GROESSE, kopiereWelt, leereWelt, linksVon, MAX_VORRAT, type NikiZustand, type Welt } from "./world";
@@ -345,6 +345,24 @@ function zeigeSpielfeld(art: Spielfeld): void {
 /** Spielfeld „mittel“/„klein“: nie höher, als die Spalte Platz hat (niedrige Fenster, z. B. Edge mit Leisten),
  *  damit Konsole und aufgeklappte Steuerung ohne Scrollen sichtbar bleiben. */
 let spielfeldBasis = 0;
+/** Konsolen-Lasche K1: auf/zu (gemerkt pro Gerät, Standard zu); die Oberkante liegt bei 2/3 der Spielfeldhöhe. */
+const konsoleLasche = $<HTMLButtonElement>("konsole-lasche");
+function setzeKonsole(auf: boolean): void {
+  document.body.classList.toggle("konsole-zu", !auf);
+  konsoleLasche.setAttribute("aria-expanded", String(auf));
+  merke("niki.konsole", auf ? "auf" : "zu");
+  messeKonsole();
+}
+function messeKonsole(): void {
+  const huelle = document.querySelector<HTMLElement>("#weltbereich > .welt-huelle");
+  if (!huelle) return;
+  $("weltbereich").style.setProperty("--konsole-oben", `${Math.round(huelle.offsetTop + (huelle.offsetHeight * 2) / 3)}px`);
+}
+konsoleLasche.addEventListener("click", () => {
+  setzeKonsole(document.body.classList.contains("konsole-zu"));
+  konsoleLasche.blur();
+});
+setzeKonsole(lies("niki.konsole") === "auf");
 function passeSpielfeldHoeheAn(): void {
   const spalte = document.getElementById("weltbereich");
   const huelle = document.querySelector<HTMLElement>("#weltbereich > .welt-huelle");
@@ -355,7 +373,7 @@ function passeSpielfeldHoeheAn(): void {
     if (k === huelle || (k as HTMLElement).hidden) continue;
     const ks = getComputedStyle(k);
     if (ks.display === "none" || ks.position === "absolute" || ks.position === "fixed") continue;
-    const h = k.id === "konsole" ? Math.max(72, parseFloat(ks.minHeight) || 0) : k.getBoundingClientRect().height;
+    const h = k.id === "konsole" ? Math.max(72, parseFloat(ks.minHeight) || 0) : k.classList.contains("konsole-platz") ? parseFloat(ks.minHeight) || 0 : k.getBoundingClientRect().height;
     rest += h + parseFloat(ks.marginTop) + parseFloat(ks.marginBottom);
   }
   // höchstens bis zum unteren Fensterrand (auch wenn die Spalte selbst mitwachsen würde)
@@ -371,6 +389,7 @@ function passeSpielfeldHoeheAn(): void {
     groesse = Math.max(240, groesse - ueber - 2);
     setze(groesse);
   }
+  window.setTimeout(messeKonsole, 0);
 }
 window.addEventListener("resize", () => window.setTimeout(passeSpielfeldHoeheAn, 30));
 /** Größe des Spielfelds im Modus „max“: so groß, wie Breite und Höhe es zulassen. */
@@ -717,6 +736,29 @@ menueSymbol($("impressum-knopf"), "buch", $("impressum-knopf").querySelector("sp
 }
 /** Weniger Animationen gewünscht? */
 const ruhigeAnsicht = () => document.documentElement.classList.contains("ruhig");
+// Funkenschweif S2: frei, wenn alle Knobel-Level geschafft sind; an/aus in den Einstellungen; aus bei „Bewegung reduzieren“
+{
+  const feld = $<HTMLInputElement>("funken");
+  const zeile = $("funken-zeile");
+  const pruefe = () => {
+    void ladeKnobelPfade().then((pfade) => {
+      const geschafft = new Set(konto.statistik().level);
+      const frei = pfade.length > 0 && pfade.every((p) => geschafft.has(p));
+      zeile.hidden = !frei;
+      if (frei && lies("niki.funken") === null) merke("niki.funken", "an"); // beim Freischalten gleich an
+      feld.checked = frei && lies("niki.funken") === "an";
+      ansicht.funken.an = feld.checked && !ruhigeAnsicht();
+      if (!ansicht.funken.an) ansicht.funken.leeren();
+    });
+  };
+  feld.addEventListener("change", () => {
+    merke("niki.funken", feld.checked ? "an" : "aus");
+    pruefe();
+  });
+  document.addEventListener("niki-lesezeichen", pruefe);
+  $<HTMLInputElement>("ruhig").addEventListener("change", pruefe);
+  window.setTimeout(pruefe, 0);
+}
 
 // Kurzschrift-Lasche: klappt die Zeile auf und zu, gemerkt pro Gerät (Standard: eingeklappt)
 {
@@ -907,7 +949,7 @@ function melde(text: string, art: Art = "info"): HTMLLIElement {
   }
   const eintrag = document.createElement("li");
   eintrag.className = art;
-  if (text.includes("[[")) eintrag.append(...mitEtiketten(text));
+  if (/\[\[|\*\*|\n/.test(text)) eintrag.append(...mitEtiketten(text));
   else eintrag.textContent = text;
   konsole.prepend(eintrag);
   while (konsole.children.length > MAX_EINTRAEGE) konsole.lastElementChild!.remove();
@@ -921,8 +963,25 @@ function melde(text: string, art: Art = "info"): HTMLLIElement {
   return eintrag;
 }
 
-/** Blocknamen in [[…]] erscheinen wie die Blöcke: kleines Etikett in Blockfarbe mit weißer Schrift. */
-function mitEtiketten(text: string): (string | HTMLElement)[] {
+/** Blocknamen in [[…]] erscheinen wie die Blöcke: kleines Etikett in Blockfarbe mit weißer Schrift.
+ *  Dazu **fett** und Zeilenumbrüche (\n) für mehrzeilige Meldungen. */
+function mitEtiketten(text: string): (string | Node)[] {
+  if (text.includes("\n")) {
+    return text.split("\n").flatMap((z, i) => {
+      const zeile = document.createElement("span");
+      zeile.className = i === 0 ? "zeile kopf" : "zeile";
+      zeile.append(...mitEtiketten(z));
+      return [zeile];
+    });
+  }
+  if (text.includes("**")) {
+    return text.split(/\*\*(.+?)\*\*/).flatMap((t, i) => {
+      if (i % 2 === 0) return t ? mitEtiketten(t) : [];
+      const b = document.createElement("strong");
+      b.append(...mitEtiketten(t));
+      return [b];
+    });
+  }
   return text.split(/\[\[(.+?)\]\]/).map((t, i) => {
     if (i % 2 === 0) return t;
     const s = document.createElement("span");
@@ -1662,10 +1721,11 @@ function zaehleBloecke(): { anzahl: number; schleife: boolean; anweisung: boolea
   }
   return { anzahl, schleife, anweisung };
 }
-function vergibBand(): void {
+/** Vergibt Silber oder Gold; gibt Kopfzeile und Gold-Hinweis für die Erfolgsmeldung zurück (null: kein Band). */
+function vergibBand(): { kopf: string; zeile?: string; neu: boolean } | null {
   const level = lzLevel();
   // Silber und Gold nur in den vorgegebenen Leveln (nicht in eigenen Leveln und nicht in den Beispielen)
-  if (!level || !gibtBand()) return;
+  if (!level || !gibtBand()) return null;
   const { anzahl, schleife, anweisung } = zaehleBloecke();
   const grenze = goldGrenze(level);
   const mitSchleife = brauchtSchleife(level);
@@ -1673,21 +1733,20 @@ function vergibBand(): void {
   const gold = grenze !== undefined && anzahl <= grenze && (schleife || !mitSchleife) && (anweisung || !mitAnweisung);
   const vorher = konto.lesezeichen(level).p;
   konto.setzeLesezeichen(level, { p: gold ? "gold" : "silber" });
-  if (gold) melde(`Ziel erreicht! Gold-Lesezeichen: ${anzahl} ${anzahl === 1 ? "Block" : "Blöcke"}${schleife ? " mit Schleife" : ""}${mitAnweisung ? " und eigener Anweisung" : ""}.`, "erfolg");
-  else if (grenze === undefined) melde("Ziel erreicht! Silber-Lesezeichen.", "erfolg"); // einfache Level: kein Gold, keine Gold-Hinweise
-  else {
-    melde("Ziel erreicht! Silber-Lesezeichen.", "erfolg");
-    // Tipps: woran es für Gold noch fehlt
-    if (anzahl > grenze) melde(`Tipp für Gold: Zu viele Blöcke, ${anzahl} von höchstens ${grenze}.`, "tipp");
-    if (mitSchleife && !schleife) {
-      // „solange“, wenn das Level sie vorsieht, sonst die Zählschleife
-      const zaehl = !levelInfo?.bausteine.includes("Wiederholschleife");
-      melde(`Tipp für Gold: Verwende die Schleife [[${zaehl ? "wiederhole … mal" : "solange … wiederhole"}]].`, "tipp");
-    }
-    if (mitAnweisung && !anweisung) melde("Tipp für Gold: Fasse die Schritte, die sich wiederholen, in einer [[eigenen Anweisung]] zusammen.", "tipp");
+  const neu = vorher !== konto.lesezeichen(level).p;
+  const bl = (n: number) => `${n} ${n === 1 ? "Block" : "Blöcke"}`;
+  if (gold) return { kopf: "Geschafft! Gold-Lesezeichen", zeile: `${bl(anzahl)}${schleife ? " mit [[Schleife]]" : ""}${mitAnweisung ? " und [[eigener Anweisung]]" : ""}`, neu };
+  if (grenze === undefined) return { kopf: "Geschafft! Silber-Lesezeichen", neu }; // einfache Level: kein Gold, keine Gold-Hinweise
+  // woran es für Gold noch fehlt
+  const fehlt: string[] = [];
+  if (anzahl > grenze) fehlt.push(`höchstens ${bl(grenze)} (du hast ${anzahl})`);
+  if (mitSchleife && !schleife) {
+    // „solange“, wenn das Level sie vorsieht, sonst die Zählschleife
+    const zaehl = !levelInfo?.bausteine.includes("Wiederholschleife");
+    fehlt.push(`eine Schleife [[${zaehl ? "wiederhole … mal" : "solange … wiederhole"}]]`);
   }
-  zeigeLesezeichen(vorher !== konto.lesezeichen(level).p);
-  document.dispatchEvent(new Event("niki-lesezeichen")); // Kranz am Avatar und Zahlen im Menü
+  if (mitAnweisung && !anweisung) fehlt.push("eine [[eigene Anweisung]]");
+  return { kopf: "Geschafft! Silber-Lesezeichen", zeile: fehlt.length ? `Für Gold: ${fehlt.join(" und ")}` : undefined, neu };
 }
 const lzBehaelter = $("lesezeichen");
 /** Zeichnet die Lesezeichen an der Kopfleiste; neu: das Band vom Spiel fällt herein. */
@@ -1729,7 +1788,7 @@ function meldeGoldHinweis(): void {
   const level = lzLevel();
   if (!level || !gibtBand()) return;
   const g = goldGrenze(level);
-  const teile = [brauchtSchleife(level) ? "mindestens eine Schleife" : "", brauchtAnweisung(level) ? "eine eigene Anweisung" : ""].filter(Boolean);
+  const teile = [brauchtSchleife(level) ? "mindestens eine [[Schleife]]" : "", brauchtAnweisung(level) ? "eine [[eigene Anweisung]]" : ""].filter(Boolean);
   const extra = teile.length === 2 ? `, ${teile[0]} und ${teile[1]}` : teile.length ? ` und ${teile[0]}` : "";
   melde(g !== undefined ? `Gold-Lesezeichen: höchstens ${g} ${g === 1 ? "Block" : "Blöcke"}${extra}. Silber gibt es fürs Erreichen des Ziels.` : "Lesezeichen: Silber gibt es fürs Erreichen des Ziels.", "info");
 }
@@ -1749,22 +1808,20 @@ function benutzteBausteine(): Set<Baustein> {
 }
 
 /** Freundliche Rückmeldung nach dem Lösen: Wurden die laut Arbeitsblatt vorgesehenen Bausteine benutzt? */
-function meldeBausteine(): void {
-  if (!levelInfo) return;
+/** Zeile zu den Bausteinen für die Erfolgsmeldung (laut Arbeitsblatt), oder null. */
+function bausteinZeile(): string | null {
+  if (!levelInfo) return null;
   const benutzt = benutzteBausteine();
   const erwartet = levelInfo.bausteine;
   const hat = (b: Baustein) => benutzt.has(b) || (b === "Zählschleife" && benutzt.has("Wiederholschleife"));
   const fehlt = erwartet.filter((b) => !hat(b));
   if (!erwartet.length) {
     const extra = [...benutzt];
-    // ohne Schleife gibt es nur Silber, dazu kommt schon der Tipp
-    if (extra.length) melde(`Gelöst! Hier reichen laut Arbeitsblatt die Anweisungen, du hast sogar schon ${extra.map((b) => `[[${b}]]`).join(", ")} benutzt.`, "info");
-  } else if (!fehlt.length) {
-    melde(`Ideal gelöst: mit den vorgesehenen Bausteinen (${erwartet.map((b) => `[[${b}]]`).join(", ")}).`, "erfolg");
-  } else {
-    const kuerzer = fehlt.some((b) => b === "Zählschleife" || b === "Wiederholschleife" || b === "Eigene Anweisungen");
-    melde(`Ziel erreicht! Laut Arbeitsblatt geht es auch mit ${fehlt.map((b) => `[[${b}]]`).join(" und ")}${kuerzer ? ", damit wird dein Programm kürzer" : ""}. Probier es doch mal aus.`, "info");
+    return extra.length ? `Hier reichen laut Arbeitsblatt die [[Anweisungen]], du hast sogar schon ${extra.map((b) => `[[${b}]]`).join(" ")} benutzt.` : null;
   }
+  if (!fehlt.length) return `Ideal gelöst mit den vorgesehenen Bausteinen ${erwartet.map((b) => `[[${b}]]`).join(" ")}`;
+  const kuerzer = fehlt.some((b) => b === "Zählschleife" || b === "Wiederholschleife" || b === "Eigene Anweisungen");
+  return `Laut Arbeitsblatt geht es auch mit ${fehlt.map((b) => `[[${b}]]`).join(" und ")}${kuerzer ? ", damit wird dein Programm kürzer" : ""}.`;
 }
 
 // ---------- Spiel gegen die Zeit (nur in „max“) ----------
@@ -1914,11 +1971,14 @@ function meldeEnde(mitBausteinen = true): void {
     zeitspielGeschafft();
     ansicht.freuen(welt.niki.x, welt.niki.y);
     tonZiel();
-    melde("Geschafft! Niki freut sich.", "erfolg");
-    if (mitBausteinen) {
-      vergibBand();
-      meldeBausteine();
-      konto.geschafft(aktuellesLevel || dateiname);
+    // eine Meldung: fette Kopfzeile (mit Lesezeichen), darunter Gold-Hinweis und Bausteine
+    const band = mitBausteinen ? vergibBand() : null;
+    const zeilen = [`**${band?.kopf ?? "Geschafft! Niki freut sich."}**`, band?.zeile, mitBausteinen ? bausteinZeile() : null].filter(Boolean);
+    melde(zeilen.join("\n"), "erfolg");
+    if (mitBausteinen) konto.geschafft(aktuellesLevel || dateiname);
+    if (band) {
+      zeigeLesezeichen(band.neu);
+      document.dispatchEvent(new Event("niki-lesezeichen")); // Meisterstufe am Avatar und Zahlen im Menü
     }
     return;
   }
@@ -2596,7 +2656,7 @@ function levelName(datei: string): string {
     .replace(/^niki(d+)$/i, "Niki $1")
     .replace(/Loesung/g, "Lösung")
     .replace(/[_-]+/g, " ")
-    .replace(/^Spielwiese Schleife$/, "Spielwiese mit Schleifen");
+    .replace(/^Lange Schatzkammer$/, "Lange Schatzkammer");
 }
 
 const GRUESSE = ["Hallo! Ich bin Niki.", "Hi, schön dass du da bist!", "Hallo! Niki ist bereit.", "Servus! Los geht's."];
@@ -2646,7 +2706,7 @@ function oeffneWelt(text: string, name: string, pfad = ""): void {
   if (pfad) {
     void ladeLevelInfo(pfad).then((info) => {
       levelInfo = info;
-      if (info) melde(`Ziel: ${info.ziel} ${info.bausteine.length ? `Empfohlene Bausteine: ${info.bausteine.join(", ")}.` : "Dafür reichen die Anweisungen."}`, "info");
+      if (info) melde(`Ziel: ${info.ziel} ${info.bausteine.length ? `Empfohlene Bausteine: ${info.bausteine.map((b) => `[[${b}]]`).join(" ")}` : "Dafür reichen die [[Anweisungen]]."}`, "info");
     });
   }
   try {

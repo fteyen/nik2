@@ -7,7 +7,7 @@ describe("Levelliste", () => {
   it("alle Level aus index.json lassen sich lesen", () => {
     const index = JSON.parse(readFileSync("public/levels/index.json", "utf8"));
     const pfade: string[] = index.gruppen.flatMap((g: { levels: { pfad: string }[] }) => g.levels.map((l) => l.pfad));
-    expect(pfade.length).toBe(63); // 4 Beispiele (davon 2 für das Spiel gegen die Zeit), 45 AB-Level, 4 in AB5 und 10 im Labyrinth
+    expect(pfade.length).toBe(68); // 4 Beispiele (davon 2 für das Spiel gegen die Zeit), 45 AB-Level, 4 in AB5, 10 im Labyrinth und 5 zum Knobeln
     for (const pfad of pfade) expect(() => leseWeltDatei(readFileSync(`public/levels/${pfad}`, "utf8"))).not.toThrow();
   });
 });
@@ -25,10 +25,10 @@ describe("Richtungen wie im Original", () => {
   });
 });
 
-describe("Spielwiese mit Wiederholschleifen", () => {
+describe("Lange Schatzkammer (Wiederholschleifen)", () => {
   it("startet ohne Blöcke und wird mit einer kurzen solange-Schleife gelöst, auf dem Ziel liegt keine Münze", async () => {
     const { vonKurzschrift } = await import("../src/kurzschrift");
-    const text = readFileSync("public/levels/Spielwiese-Schleife.xml", "utf8");
+    const text = readFileSync("public/levels/Lange-Schatzkammer.xml", "utf8");
     const { programmXml, welt } = leseWeltDatei(text);
     expect(programmXml).not.toContain('type="schleife"');
     for (const _ of new Interpreter(vonKurzschrift("whs (nicht ze?) [na gv]"), welt).lauf());

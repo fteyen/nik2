@@ -102,7 +102,7 @@ foreach (is_array($index['gruppen'] ?? null) ? $index['gruppen'] : [] as $g) {
 
 $summe = ['bloecke' => 0, 'zahnraeder' => 0, 'meter' => 0, 'sekunden' => 0];
 $jeLevel = []; // pfad => [geschafft, silber, gold]
-$kraenze = ['Silberkranz' => 0, 'Goldkranz' => 0, 'Diamantkranz' => 0];
+$kraenze = ['Lehrling' => 0, 'Geselle' => 0, 'Meister' => 0];
 foreach ($pdo->query('SELECT statistik FROM niki_benutzer')->fetchAll(PDO::FETCH_COLUMN) as $roh) {
     $s = leseStatistik($roh);
     foreach ($summe as $f => $_) $summe[$f] += (int) ($s[$f] ?? 0);
@@ -116,10 +116,10 @@ foreach ($pdo->query('SELECT statistik FROM niki_benutzer')->fetchAll(PDO::FETCH
         if (($z['p'] ?? '') === 'gold') { $gold++; $baender++; $jeLevel[$p][2] = ($jeLevel[$p][2] ?? 0) + 1; }
         elseif (($z['p'] ?? '') === 'silber') { $baender++; $jeLevel[$p][1] = ($jeLevel[$p][1] ?? 0) + 1; }
     }
-    // Ränge wie in der App: Silber ab 10 Leveln mit Band, Gold ab 15 Gold, Diamant ab 35 Gold
-    if ($gold >= 35) $kraenze['Diamantkranz']++;
-    elseif ($gold >= 15) $kraenze['Goldkranz']++;
-    elseif ($baender >= 10) $kraenze['Silberkranz']++;
+    // Meisterstufe wie in der App: Lehrling ab 10 Leveln mit Band, Geselle ab 15 Gold, Meister ab 30 Gold
+    if ($gold >= 30) $kraenze['Meister']++;
+    elseif ($gold >= 15) $kraenze['Geselle']++;
+    elseif ($baender >= 10) $kraenze['Lehrling']++;
 }
 uasort($jeLevel, fn ($a, $b) => ($b[0] ?? 0) <=> ($a[0] ?? 0));
 $top = array_slice($jeLevel, 0, 10, true);
@@ -157,7 +157,7 @@ foreach ($top as $p => $z) {
 if (!$top) $html .= '<tr><td colspan="5" class="klein">Noch kein Level geschafft.</td></tr>';
 $html .= '</table></section>';
 
-$html .= '<section><h2>Kränze</h2><div class="zahlen">';
+$html .= '<section><h2>Meisterstufe</h2><div class="zahlen">';
 foreach ($kraenze as $n => $k) $html .= $kachel($de($k), $n);
 $html .= '</div></section>';
 

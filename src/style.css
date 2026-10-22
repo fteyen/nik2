@@ -343,6 +343,8 @@ body.max-spielfeld #weltbereich > .spielfeldleiste, body.max-spielfeld .werkzeug
 #vorrat-anzeige.geaendert { animation: vorrat-huepfen 400ms ease-out; }
 @keyframes vorrat-huepfen { 40% { transform: scale(1.35); } }
 /* Blocknamen in der Konsole wie die Blöcke (Farben aus src/blocks.ts) */
+#konsole li .zeile { display: block; }
+#konsole li .zeile + .zeile { margin-top: 2px; font-weight: 400; }
 #konsole .etikett { display: inline-block; padding: 0 7px; margin: 0 1px; border-radius: 5px; color: #fff; font-weight: 700; font-style: normal; line-height: 1.45; white-space: nowrap; }
 #konsole .etikett-schleife { background: #5ba55b; }
 #konsole .etikett-abfrage { background: #5b80a5; }
@@ -635,6 +637,30 @@ body.programm-laeuft #welt .wp.flack, body.programm-laeuft #welt .wp.zuck { opac
 body:not(.max-spielfeld) #weltbereich { display: flex; flex-direction: column; padding-bottom: 0; }
 body:not(.max-spielfeld) #weltbereich > * { flex: none; }
 body:not(.max-spielfeld) #weltbereich > #konsole { flex: 1 1 0; height: auto; min-height: 4.5em; max-height: none; resize: none; }
+/* Konsolen-Lasche K1: Die Konsole liegt über der Spalte, vom unteren Rand bis über das untere Drittel des Spielfelds
+   (--konsole-oben misst main.ts). Zu: ausgeblendet. Das Spielfeld behält seine Größe, die Laschen bleiben darüber sichtbar. */
+.konsole-platz { display: none; }
+body:not(.max-spielfeld):not(.ohne-spielfeld) #weltbereich { position: relative; }
+body:not(.max-spielfeld):not(.ohne-spielfeld) .konsole-platz { display: block; flex: 1 1 0; min-height: 30px; }
+body:not(.max-spielfeld):not(.ohne-spielfeld) .steuer-unterteil { margin-top: 0; z-index: 6; }
+body:not(.max-spielfeld):not(.ohne-spielfeld) #weltbereich > #konsole { position: absolute; left: 0; right: 0; bottom: 0; top: var(--konsole-oben, 60%); z-index: 4; margin: 0; min-height: 0;
+  padding: 8px 14px 44px; background: color-mix(in srgb, #f7f9fc 94%, transparent); border: 1px solid #d6dce6; border-bottom: 0; border-radius: 6px 6px 0 0;
+  box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.18); overflow-y: auto; transition: transform 0.35s cubic-bezier(0.3, 1.2, 0.5, 1), opacity 0.35s; }
+[data-thema="dunkel"] body:not(.max-spielfeld):not(.ohne-spielfeld) #weltbereich > #konsole { background: color-mix(in srgb, #2c3750 94%, transparent); border-color: #3d4a66; }
+body.konsole-zu:not(.max-spielfeld):not(.ohne-spielfeld) #weltbereich > #konsole { transform: translateY(102%); opacity: 0; pointer-events: none; }
+.ruhig body #weltbereich > #konsole, html.ruhig #weltbereich > #konsole { transition: opacity 0.2s; }
+html.ruhig body.konsole-zu:not(.max-spielfeld):not(.ohne-spielfeld) #weltbereich > #konsole { transform: none; }
+.steuer-lasche.konsole-lasche { right: 142px; }
+body.ohne-spielfeld .konsole-lasche { display: none; }
+.konsole-lasche[aria-expanded="true"] { background: #f7f9fc; }
+.konsole-lasche[aria-expanded="true"] .pf { transform: rotate(180deg); }
+[data-thema="dunkel"] .konsole-lasche[aria-expanded="true"] { background: #2c3750; border-color: #3d4a66; }
+/* Aktiviert-Punkt an allen Laschen: grau, aktiv grün leuchtend und sanft pulsierend */
+.lasche-punkt { flex: none; width: 9px; height: 9px; border-radius: 50%; background: #9aa3b0; opacity: 0.45; margin-left: auto; transition: background 0.2s, opacity 0.2s, box-shadow 0.2s; }
+.steuer-lasche .lasche-punkt + .pf, .kurz-lasche .lasche-punkt + .kurz-pfeil { margin-left: 0; }
+[aria-expanded="true"] > .lasche-punkt { background: #2fd35a; opacity: 1; box-shadow: 0 0 3.5px #2fd35a, 0 0 9px rgba(47, 211, 90, 0.7); animation: laschePunkt 2.4s ease-in-out infinite; }
+@keyframes laschePunkt { 50% { box-shadow: 0 0 2px #2fd35a, 0 0 4px rgba(47, 211, 90, 0.35); } }
+html.ruhig [aria-expanded="true"] > .lasche-punkt { animation: none; }
 /* iPad: die Lasche bleibt sichtbar, das Kreuz schwebt; „an“ färbt die Lasche wie offen */
 .steuer-unterteil.an .steuer-lasche { background: #f7f9fc; }
 .steuer-unterteil.an .steuer-lasche .pf { transform: rotate(180deg); }
@@ -657,6 +683,10 @@ body:not(.max-spielfeld) #weltbereich > #konsole { flex: 1 1 0; height: auto; mi
 @media (pointer: coarse) {
   .steuer-lasche { height: 36px; top: -36px; width: 150px; font-size: 15px !important; }
   .steuer-unterteil { margin-top: 38px; }
+  .steuer-lasche.konsole-lasche { right: 164px; }
+  body:not(.max-spielfeld):not(.ohne-spielfeld) .konsole-platz { min-height: 38px; }
+  /* iPad: beim Laufen und nach „Geschafft“ erscheinen die Meldungen oben, auch wenn die Konsole zu ist */
+  body.programm-laeuft #weltbereich > #konsole, body.konsole-oben #weltbereich > #konsole, body.konsole-gross #weltbereich > #konsole { transform: none !important; opacity: 1 !important; pointer-events: auto !important; bottom: auto !important; padding: 6px !important; }
   /* iPad: die Lasche klebt unten an der Spalte und ist immer zu sehen, auch wenn die Spalte scrollt */
   body:not(.max-spielfeld) .steuer-unterteil { position: sticky; bottom: 0; z-index: 6; }
   body:not(.max-spielfeld) #weltbereich > #konsole { min-height: 3em; }

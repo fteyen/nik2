@@ -8,8 +8,8 @@
           "pfad": "Die-Mauer.xml"
         },
         {
-          "titel": "Spielwiese mit Schleifen",
-          "pfad": "Spielwiese-Schleife.xml"
+          "titel": "Lange Schatzkammer",
+          "pfad": "Lange-Schatzkammer.xml"
         },
         {
           "titel": "Zickzack",
@@ -279,6 +279,31 @@
         {
           "titel": "10 Irrgarten",
           "pfad": "Labyrinth/10_Irrgarten.xml"
+        }
+      ]
+    },
+    {
+      "name": "Knobeln",
+      "levels": [
+        {
+          "titel": "1 Nischen",
+          "pfad": "Knobeln/1_Nischen.xml"
+        },
+        {
+          "titel": "2 Schneckenhaus",
+          "pfad": "Knobeln/2_Schneckenhaus.xml"
+        },
+        {
+          "titel": "3 Strudel",
+          "pfad": "Knobeln/3_Strudel.xml"
+        },
+        {
+          "titel": "4 Serpentinen",
+          "pfad": "Knobeln/4_Serpentinen.xml"
+        },
+        {
+          "titel": "5 Holzwege",
+          "pfad": "Knobeln/5_Holzwege.xml"
         }
       ]
     }

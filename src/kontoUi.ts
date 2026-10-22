@@ -421,7 +421,7 @@ export function richteKontoEin(u: KontoUmgebung): void {
       z.innerHTML = `${metallZahnrad(art, 20, dunkel)}<span>${name}</span><b>${n}</b>`;
       return z;
     };
-    const rz = el("div", { klasse: "zeile rang-zeile rang-name" }, el("b", {}, r.name));
+    const rz = el("div", { klasse: "zeile rang-zeile rang-name" }, el("b", {}, r.stufe ? `Meisterstufe: ${r.name}` : r.name));
     if (r.weiter) {
       const [jetzt, ziel, hinweis] = r.weiter;
       const leiste = el("div", { klasse: "rang-leiste" });

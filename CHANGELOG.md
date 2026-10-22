@@ -2,6 +2,12 @@
 
 Buildnummer: yy.name, die Namen gehen alphabetisch von alex bis zoi und beginnen jedes Jahr neu. Sie steht in der App unter Einstellungen → Info.
 
+## 26.lea
+- Neuer Ordner „Knobeln“ mit 5 Leveln; wer alle schafft, bekommt den Funkenschweif.
+- Meisterstufe statt Kranz: Lehrling, Geselle und Meister (ab 30 Gold).
+- Konsole als Lasche über dem Spielfeld; aktive Laschen mit grünem Punkt.
+- Eine zusammengefasste Erfolgsmeldung, Bausteine in der Konsole farbig.
+
 ## 26.kai
 - Neuer Ordner „Labyrinth“ mit 10 Leveln von „Kurzer Weg“ bis „Irrgarten“.
 - Gold gibt es nur noch mit Schleife, einfache Level, Beispiele und eigene Level geben kein Gold; Tipps in der Konsole, was für Gold fehlt.
