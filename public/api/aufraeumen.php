@@ -21,6 +21,7 @@ foreach ($ids as $id) {
     $pdo->prepare('DELETE FROM niki_zuletzt WHERE benutzer_id = ?')->execute([$id]);
     $pdo->prepare('DELETE FROM niki_benutzer WHERE id = ?')->execute([$id]);
 }
+if ($ids) for ($i = 0; $i < count($ids); $i++) zaehleWerkstatt('geloescht');
 // Lesezeichen „Gewicht“ abgeschafft: bei allen Benutzern aus der Statistik entfernen (danach findet der Lauf nichts mehr).
 $bereinigt = 0;
 foreach ($pdo->query('SELECT id, statistik FROM niki_benutzer')->fetchAll() as $b) {

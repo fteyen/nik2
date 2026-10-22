@@ -12,4 +12,9 @@ return [
     // Beliebige lange Zeichenkette; damit werden IP-Adressen für die Bremse gegen Durchprobieren
     // nur gehasht gespeichert (nach einer Stunde gelöscht).
     'salz' => 'hier-eine-lange-zufaellige-zeichenkette-eintragen',
+
+    // Werkstatt (Statistik-Seite, nicht verlinkt): Aufruf über api/werkstatt.php?k=SCHLUESSEL.
+    // schluessel: lange zufällige Zeichenkette (mindestens 16 Zeichen). hash: zuerst leer lassen, dann zeigt die Seite
+    // eine Hilfe, die aus deinem Passwort die fertige hash-Zeile erzeugt; sie danach hier eintragen.
+    'werkstatt' => ['schluessel' => '', 'hash' => ''],
 ];
