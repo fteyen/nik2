@@ -2588,7 +2588,7 @@ $<HTMLInputElement>("datei").addEventListener("change", async (ev) => {
 });
 $("oeffnen-anweisungen").addEventListener("click", () => anweisungenDatei.click());
 
-/** Lesbarer Levelname aus dem Dateinamen, z. B. „Spielwiese-Loesung.xml“ → „Spielwiese Lösung“. */
+/** Lesbarer Levelname aus dem Dateinamen, z. B. „Die-Mauer.xml“ → „Die Mauer“. */
 function levelName(datei: string): string {
   return datei
     .replace(/.xml$/i, "")
@@ -2596,7 +2596,6 @@ function levelName(datei: string): string {
     .replace(/^niki(d+)$/i, "Niki $1")
     .replace(/Loesung/g, "Lösung")
     .replace(/[_-]+/g, " ")
-    .replace(/^Spielwiese Lösung$/, "Spielwiese mit Lösung")
     .replace(/^Spielwiese Schleife$/, "Spielwiese mit Schleifen");
 }
 
