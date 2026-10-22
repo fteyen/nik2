@@ -1328,7 +1328,7 @@ function einSchritt(): boolean {
       ansicht.beschaedige(welt, e.mauer);
       ansicht.beben();
       tonAnstossen();
-      wegpunkteAus(true);
+      // Wegpunkte bleiben nach einem Anprall aktiv (zurück nur mit „Zum Anfang“)
       starteRuecksetzCountdown();
     }
     melde(e instanceof NikiFehler ? e.message : `Fehler: ${(e as Error).message}`, "fehler");
@@ -1432,7 +1432,7 @@ function direkt(typ: string): void {
       ansicht.beschaedige(welt, e.mauer);
       ansicht.beben();
       tonAnstossen();
-      wegpunkteAus(true);
+      // Wegpunkte bleiben nach einem Anprall aktiv (zurück nur mit „Zum Anfang“)
       if (zeitspiel?.phase === "laeuft") strafe = true;
       // wie beim Ausführen verschwinden die Schäden wieder (hier schon nach kurzer Zeit)
       window.setTimeout(() => ansicht.heile(), 2500);
@@ -1775,6 +1775,7 @@ function zeigeLesezeichen(neu = false): void {
     k.title = `${text}: ${an ? "an" : "aus"} (zum Umschalten antippen)`;
     k.setAttribute("aria-label", text);
     k.innerHTML = bandKopf(art, an, an ? 38 : 22, 34, dunkel);
+    k.dataset.art = art;
     k.addEventListener("click", () => {
       konto.setzeLesezeichen(level, { [art]: !konto.lesezeichen(level)[art] });
       zeigeLesezeichen();
@@ -1785,6 +1786,7 @@ function zeigeLesezeichen(neu = false): void {
   if (lz.p && gibtBand()) {
     const s = document.createElement("span");
     s.className = `lz-spiel${neu ? " lz-neu" : ""}`;
+    s.dataset.art = lz.p;
     s.title = `vom Spiel vergeben: ${lz.p === "gold" ? "Gold" : "Silber"}`;
     s.innerHTML = bandKopf(lz.p, true, 46, 34, dunkel);
     teile.push(s);
