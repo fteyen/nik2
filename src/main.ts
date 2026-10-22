@@ -1776,7 +1776,7 @@ function zeigeLesezeichen(neu = false): void {
     k.setAttribute("aria-pressed", String(an));
     k.title = `${text}: ${an ? "an" : "aus"} (zum Umschalten antippen)`;
     k.setAttribute("aria-label", text);
-    k.innerHTML = bandKopf(art, an, an ? 38 : 22, 34, dunkel);
+    k.innerHTML = bandKopf(art, an, an ? 50 : 34, 34, dunkel) // 16 px stecken hinter dem roten Rand;
     k.dataset.art = art;
     k.addEventListener("click", () => {
       konto.setzeLesezeichen(level, { [art]: !konto.lesezeichen(level)[art] });
@@ -1790,7 +1790,7 @@ function zeigeLesezeichen(neu = false): void {
     s.className = `lz-spiel${neu ? " lz-neu" : ""}`;
     s.dataset.art = lz.p;
     s.title = `vom Spiel vergeben: ${lz.p === "gold" ? "Gold" : "Silber"}`;
-    s.innerHTML = bandKopf(lz.p, true, 46, 34, dunkel);
+    s.innerHTML = bandKopf(lz.p, true, 58, 34, dunkel);
     teile.push(s);
   }
   lzBehaelter.replaceChildren(...teile);

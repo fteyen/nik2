@@ -539,13 +539,15 @@ input, textarea, [contenteditable], #konsole, #konsole *, dialog p, dialog li, .
    (Rot des Spielfeldrahmens) hervor, wie Bänder aus einem Buch. Breite der Fläche = Spielfeld-Spalte (passeLeistenAn). */
 .lz-band { display: block; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.28)); transition: height 0.2s, width 0.2s; }
 header .lesezeichen { position: absolute; right: 0; bottom: -1px; height: 100%; width: var(--lz-breite, 200px); box-sizing: border-box; display: flex; justify-content: flex-end; align-items: flex-end;
-  gap: 5px; padding-right: 14px; pointer-events: none; z-index: 1; }
+  gap: 5px; padding-right: 14px; pointer-events: none; z-index: 1; overflow: hidden; }
+/* die Bänder beginnen weiter unten hinter dem roten Rand; beim Herausfahren entsteht so keine Lücke */
+header .lesezeichen button, header .lesezeichen .lz-spiel { margin-bottom: -12px !important; }
 header .lesezeichen::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: #8b1a1a; z-index: 2; pointer-events: none; }
 header .lesezeichen[hidden] { display: none; }
 header .lesezeichen button, header .lesezeichen .lz-spiel { pointer-events: auto; display: block; min-width: 0 !important; min-height: 0 !important; padding: 0 !important; margin: 0; border: 0; border-radius: 0; background: none !important;
   cursor: pointer; -webkit-tap-highlight-color: transparent; box-shadow: none !important; filter: none !important; transition: transform 0.25s cubic-bezier(0.3, 1.5, 0.5, 1); }
 header .lesezeichen .lz-spiel { cursor: default; }
-header .lesezeichen .lz-band { filter: drop-shadow(0 -1px 1.5px rgba(0, 0, 0, 0.25)); }
+header .lesezeichen .lz-band { filter: none; }
 @media (hover: hover) { header .lesezeichen button:hover { transform: translateY(-4px); } }
 header .lesezeichen button:active { transform: translateY(-4px); }
 .lz-neu { animation: lzNeu 0.7s cubic-bezier(0.3, 1.5, 0.5, 1) !important; }
@@ -1318,7 +1320,7 @@ header .lesezeichen [data-art="gold"] { --lz-glanz: rgba(255, 205, 60, 0.95); }
 header .lesezeichen [data-art="silber"] { --lz-glanz: rgba(210, 220, 235, 0.95); }
 @media (hover: hover) {
   header .lesezeichen button:hover, header .lesezeichen .lz-spiel:hover { transform: translateY(-6px) !important; }
-  header .lesezeichen button:hover .lz-band, header .lesezeichen .lz-spiel:hover .lz-band { filter: drop-shadow(0 0 4px var(--lz-glanz)) drop-shadow(0 0 10px var(--lz-glanz)) !important; }
+  header .lesezeichen button:hover .lz-band, header .lesezeichen .lz-spiel:hover .lz-band { filter: drop-shadow(0 -2px 12px var(--lz-glanz)) !important; }
 }
-header .lesezeichen button:focus-visible .lz-band { filter: drop-shadow(0 0 4px var(--lz-glanz)) drop-shadow(0 0 10px var(--lz-glanz)) !important; }
+header .lesezeichen button:focus-visible .lz-band { filter: drop-shadow(0 -2px 12px var(--lz-glanz)) !important; }
 html.ruhig header .lesezeichen button:hover, html.ruhig header .lesezeichen .lz-spiel:hover { transform: none !important; }
