@@ -640,11 +640,14 @@ body:not(.max-spielfeld) #weltbereich > #konsole { flex: 1 1 0; height: auto; mi
 /* Konsolen-Lasche K1: Die Konsole liegt über der Spalte, vom unteren Rand bis über das untere Drittel des Spielfelds
    (--konsole-oben misst main.ts). Zu: ausgeblendet. Das Spielfeld behält seine Größe, die Laschen bleiben darüber sichtbar. */
 .konsole-platz { display: none; }
-body:not(.max-spielfeld):not(.ohne-spielfeld) #weltbereich { position: relative; }
-body:not(.max-spielfeld):not(.ohne-spielfeld) .konsole-platz { display: block; flex: 1 1 0; min-height: 30px; }
-body:not(.max-spielfeld):not(.ohne-spielfeld) .steuer-unterteil { margin-top: 0; z-index: 6; }
-body:not(.max-spielfeld):not(.ohne-spielfeld) #weltbereich > #konsole { position: absolute; left: 0; right: 0; bottom: 0; top: var(--konsole-oben, 60%); z-index: 4; margin: 0; min-height: 0;
-  padding: 8px 14px 44px; background: color-mix(in srgb, #f7f9fc 94%, transparent); border: 1px solid #d6dce6; border-bottom: 0; border-radius: 6px 6px 0 0;
+body:not(.max-spielfeld):not(.ohne-spielfeld) #weltbereich { position: relative; overflow: hidden; }
+body:not(.max-spielfeld):not(.ohne-spielfeld) #weltbereich > .konsole-platz { display: block; flex: 1 1 0; min-height: 4px; }
+/* Unterteil ganz unten: unten die Laschenleiste (28 px), darüber klappt die Steuerleiste auf */
+body:not(.max-spielfeld):not(.ohne-spielfeld) .steuer-unterteil { margin-top: 0; z-index: 6; padding-bottom: 28px; }
+body:not(.max-spielfeld):not(.ohne-spielfeld) .steuer-lasche { top: auto; bottom: 0; border-radius: 0 0 5px 5px; border: 1px solid #d6dce6; border-top: 0; }
+[data-thema="dunkel"] body:not(.max-spielfeld):not(.ohne-spielfeld) .steuer-lasche { border-color: #3a4560; }
+body:not(.max-spielfeld):not(.ohne-spielfeld) #weltbereich > #konsole { position: absolute; left: 0; right: 0; bottom: var(--konsole-unten, 28px); top: var(--konsole-oben, 60%); z-index: 4; margin: 0; min-height: 0;
+  padding: 8px 14px 10px; background: color-mix(in srgb, #f7f9fc 94%, transparent); border: 1px solid #d6dce6; border-bottom: 0; border-radius: 6px 6px 0 0;
   box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.18); overflow-y: auto; transition: transform 0.35s cubic-bezier(0.3, 1.2, 0.5, 1), opacity 0.35s; }
 [data-thema="dunkel"] body:not(.max-spielfeld):not(.ohne-spielfeld) #weltbereich > #konsole { background: color-mix(in srgb, #2c3750 94%, transparent); border-color: #3d4a66; }
 body.konsole-zu:not(.max-spielfeld):not(.ohne-spielfeld) #weltbereich > #konsole { transform: translateY(102%); opacity: 0; pointer-events: none; }
@@ -684,9 +687,14 @@ html.ruhig [aria-expanded="true"] > .lasche-punkt { animation: none; }
   .steuer-lasche { height: 36px; top: -36px; width: 150px; font-size: 15px !important; }
   .steuer-unterteil { margin-top: 38px; }
   .steuer-lasche.konsole-lasche { right: 164px; }
-  body:not(.max-spielfeld):not(.ohne-spielfeld) .konsole-platz { min-height: 38px; }
+  body:not(.max-spielfeld):not(.ohne-spielfeld) .steuer-unterteil { padding-bottom: 36px; }
   /* iPad: beim Laufen und nach „Geschafft“ erscheinen die Meldungen oben, auch wenn die Konsole zu ist */
-  body.programm-laeuft #weltbereich > #konsole, body.konsole-oben #weltbereich > #konsole, body.konsole-gross #weltbereich > #konsole { transform: none !important; opacity: 1 !important; pointer-events: auto !important; bottom: auto !important; padding: 6px !important; }
+  body.programm-laeuft #weltbereich > #konsole, body.konsole-oben #weltbereich > #konsole, body.konsole-gross #weltbereich > #konsole {
+    transform: none !important; opacity: 1 !important; pointer-events: auto !important; top: 8px !important; left: 12px !important; right: 12px !important; bottom: auto !important;
+    max-height: 132px; padding: 6px !important; border: 0 !important; border-radius: 12px !important; background: rgba(255, 255, 255, 0.96) !important; box-shadow: 0 6px 20px rgba(20, 40, 80, 0.25) !important; z-index: 20 !important; overflow: hidden !important; }
+  [data-thema="dunkel"] body.programm-laeuft #weltbereich > #konsole, [data-thema="dunkel"] body.konsole-oben #weltbereich > #konsole, [data-thema="dunkel"] body.konsole-gross #weltbereich > #konsole { background: rgba(37, 46, 68, 0.96) !important; }
+  body.konsole-gross #weltbereich > #konsole { max-height: 60vh; overflow-y: auto !important; }
+  body.konsole-runter #weltbereich > #konsole { transform: translateY(40px) !important; opacity: 0 !important; }
   /* iPad: die Lasche klebt unten an der Spalte und ist immer zu sehen, auch wenn die Spalte scrollt */
   body:not(.max-spielfeld) .steuer-unterteil { position: sticky; bottom: 0; z-index: 6; }
   body:not(.max-spielfeld) #weltbereich > #konsole { min-height: 3em; }
@@ -1264,7 +1272,26 @@ button:active, .umschalter label:active, .levelkarte:active { transform: scale(0
 }
 
 /* Levelauswahl: langer Druck markiert keinen Text und öffnet kein iOS-Menü */
+/* Knobeln V2: verhüllte Karten bis Geselle */
+.knobel-sperre { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 10px 14px; border: 1px solid #d39a12; border-radius: 12px; background: #fff3c4; font-size: 14px; color: #5a4300; }
+[data-thema="dunkel"] .knobel-sperre { background: #3a3220; border-color: #e8b030; color: #ffe7a6; }
+.knobel-balken { flex: 1 1 120px; max-width: 240px; height: 10px; border-radius: 5px; background: rgba(0, 0, 0, 0.1); overflow: hidden; }
+.knobel-balken > span { display: block; height: 100%; border-radius: 5px; background: linear-gradient(90deg, #f5c542, #d39a12); }
+.knobel-zahl { font-weight: 700; font-variant-numeric: tabular-nums; }
+.levelkarte.verhuellt { cursor: not-allowed; }
+.levelkarte.verhuellt .levelbild > svg:not(.karte-schloss), .levelkarte.verhuellt .levelbild > canvas, .levelkarte.verhuellt .levelbild > img { filter: blur(6px) grayscale(0.7); opacity: 0.7; }
+.levelkarte.verhuellt > span:not(.karte-lz) { filter: blur(4px); }
+.levelkarte.verhuellt .karte-bausteine { display: none; }
+.levelkarte .levelbild { position: relative; }
+.karte-schloss { position: absolute; left: 50%; top: 50%; width: 44%; height: auto; transform: translate(-50%, -50%); filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3)); pointer-events: none; }
+.levelkarte.ploppt-auf { animation: knobelAuf 0.7s cubic-bezier(0.3, 1.5, 0.5, 1) both, knobelGlanz 1.6s ease-out both; }
+@keyframes knobelAuf { from { transform: scale(0.85); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes knobelGlanz { 0%, 40% { box-shadow: 0 0 0 2px #f2c23a, 0 0 18px rgba(242, 194, 58, 0.8); } 100% { box-shadow: none; } }
+html.ruhig .levelkarte.ploppt-auf { animation: none; }
 #levelwahl, #levelwahl * { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 #levelwahl img { -webkit-user-drag: none; }
 .konto-vorname { display: inline-block; padding: 1px 8px; border-radius: 6px; background: #fdecea; color: #b52b27; font-size: 1.1em; }
 [data-thema="dunkel"] .konto-vorname { background: #4a2326; color: #ffb3ad; }
+
+/* Funkenschweif-Schalter erst nach dem Freischalten */
+#funken-zeile[hidden] { display: none !important; }
