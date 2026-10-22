@@ -302,7 +302,8 @@ export function richteKontoEin(u: KontoUmgebung): void {
       if (k.zuletzt && u.istUnberuehrt()) u.oeffneZuletzt(k.zuletzt);
     };
     const lokal = konto.lokaleDaten();
-    if (!lokal.level && !lokal.anweisungen && !lokal.statistik) return fertig();
+    // nur fragen, wenn auf dem Gerät Silber oder Gold erspielt wurde; sonst bleibt alles auf dem Gerät und der Benutzer, wie er ist
+    if (!lokal.baender) return fertig();
     const teile = [
       lokal.level ? `${lokal.level} ${lokal.level === 1 ? "eigenes Level" : "eigene Level"}` : "",
       lokal.anweisungen ? `${lokal.anweisungen} ${lokal.anweisungen === 1 ? "eigene Anweisung" : "eigene Anweisungen"}` : "",
@@ -347,15 +348,21 @@ export function richteKontoEin(u: KontoUmgebung): void {
       "form",
       { klasse: "konto-form" },
       el("p", {}, `Damit werden dein Benutzer ${k.name}, deine Level, eigenen Anweisungen und deine Statistik sofort und endgültig vom Server gelöscht.`),
-      el("label", {}, "Gib zur Bestätigung deinen Vornamen ein", feld),
+      // der vollständige Vorname hervorgehoben; Groß- und Kleinschreibung zählen nicht
+      el("p", { klasse: "konto-bestaetigung" }, "Gib zur Bestätigung deinen Vornamen ein: ", el("strong", { klasse: "konto-vorname" }, k.vorname)),
+      el("label", {}, "Vorname", feld),
       knopf,
       meldung,
     );
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
+      if (feld.value.trim().replace(/s+/g, " ").toLocaleLowerCase("de") !== k.vorname.trim().toLocaleLowerCase("de")) {
+        meldung.textContent = "Der Vorname stimmt nicht. Es wurde nichts gelöscht.";
+        return;
+      }
       knopf.disabled = true;
       try {
-        const r = await konto.loeschen(feld.value);
+        const r = await konto.loeschen(k.vorname);
         if (!r.ok) {
           meldung.textContent = r.fehler ?? "";
           knopf.disabled = false;

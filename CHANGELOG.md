@@ -2,6 +2,12 @@
 
 Buildnummer: yy.name, die Namen gehen alphabetisch von alex bis zoi und beginnen jedes Jahr neu. Sie steht in der App unter Einstellungen → Info.
 
+## 26.kai
+- Neuer Ordner „Labyrinth“ mit 10 Leveln von „Kurzer Weg“ bis „Irrgarten“.
+- Gold gibt es nur noch mit Schleife; Beispiele und eigene Level geben kein Silber und kein Gold; Tipps in der Konsole, was für Gold fehlt.
+- Blöcke sind gesperrt, solange das Programm läuft; „Neue Welt“ fragt nach.
+- Schließen-Knopf in allen Fenstern oben rechts, ruhigere Wegpunkte, „Geschafft“ nur einmal.
+
 ## 26.jan
 - Programme und das Spiel gegen die Zeit halten nach 5 Minuten an; am Ziel geht das Rennen nach 10 Sekunden zum Anfang.
 - Pro Gerät höchstens ein neuer Benutzer pro Minute und fünf am Tag.

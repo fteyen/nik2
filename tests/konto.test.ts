@@ -89,7 +89,7 @@ describe("Benutzer", () => {
     k.setzeAnweisungen({ Hin: "<block/>", Ecke: "<lokal/>" });
     const r = await k.anmelden("fab123456");
     expect(r.ok).toBe(true);
-    expect(k.lokaleDaten()).toEqual({ level: 1, anweisungen: 1, statistik: true }); // bisherige Anweisungen zählen als eine Sammlung
+    expect(k.lokaleDaten()).toEqual({ level: 1, anweisungen: 1, statistik: true, baender: 0 }); // bisherige Anweisungen zählen als eine Sammlung
     const u = await k.uebernimmLokaleDaten();
     expect(u.level).toBe(1);
     const b = benutzer.get("fab123456")!;
@@ -99,7 +99,7 @@ describe("Benutzer", () => {
     expect([...b.sammlung.keys()].sort()).toEqual(["Bisherige Anweisungen", "Bisherige Anweisungen (2)"]);
     expect(b.sammlung.get("Bisherige Anweisungen (2)")).toContain("<lokal/>");
     expect(k.statistik().level).toContain("AB2/niki5.xml");
-    expect(k.lokaleDaten()).toEqual({ level: 0, anweisungen: 0, statistik: false });
+    expect(k.lokaleDaten()).toEqual({ level: 0, anweisungen: 0, statistik: false, baender: 0 });
   });
 
   it("begrüßt mit Datum und einem Fakt aus der eigenen Statistik", async () => {

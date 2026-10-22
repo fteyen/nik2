@@ -16,7 +16,7 @@ describe("Levelliste", () => {
   it("alle Level aus index.json lassen sich lesen", () => {
     const index = JSON.parse(readFileSync("public/levels/index.json", "utf8"));
     const pfade: string[] = index.gruppen.flatMap((g: { levels: { pfad: string }[] }) => g.levels.map((l) => l.pfad));
-    expect(pfade.length).toBe(54); // 5 Beispiele (davon 2 für das Spiel gegen die Zeit), 45 AB-Level und 4 in AB5
+    expect(pfade.length).toBe(64); // 5 Beispiele (davon 2 für das Spiel gegen die Zeit), 45 AB-Level, 4 in AB5 und 10 im Labyrinth
     for (const pfad of pfade) expect(() => leseWeltDatei(readFileSync(`public/levels/${pfad}`, "utf8"))).not.toThrow();
   });
 });

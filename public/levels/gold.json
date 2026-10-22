@@ -1,11 +1,6 @@
 {
-  "hinweis": "Gold-Lesezeichen: höchstens so viele Blöcke (ohne den Block „Programm“, die Zahl in „wiederhole“ zählt nicht, eigene Anweisungen zählen mit) und mindestens eine Schleife (wiederhole oder solange). Schlüssel = Pfad wie in index.json. Level ohne Eintrag geben nur Silber. Die Level-Dateien bleiben unverändert. ohneSchleife: Level, in denen es Gold auch ohne Schleife gibt (AB2 niki1–12 üben nur Anweisungen). Level ohne Ziel und ohne Zahnräder (AB2 niki19–22, 24, 28; AB3 A_7; AB4 A_3) gelten nie als geschafft und haben deshalb keine Grenze. Jede Grenze prüft tests/gold.test.ts mit einer Beispiel-Lösung. mitEigenerAnweisung: Level, in denen es Gold nur mit einer eigenen Anweisung gibt (AB5).",
+  "hinweis": "Gold-Lesezeichen: höchstens so viele Blöcke (ohne den Block „Programm“, die Zahl in „wiederhole“ zählt nicht, eigene Anweisungen zählen mit) und immer mindestens eine Schleife (wiederhole oder solange). Schlüssel = Pfad wie in index.json. Vorgegebene Level ohne Eintrag geben nur Silber; Beispiele und eigene Level geben weder Silber noch Gold. Die Level-Dateien bleiben unverändert. Level ohne Ziel und ohne Zahnräder (AB2 niki19–22, 24, 28; AB3 A_7; AB4 A_3) gelten nie als geschafft und haben deshalb keine Grenze. Jede Grenze prüft tests/gold.test.ts mit einer Beispiel-Lösung. mitEigenerAnweisung: Level, in denen es Gold nur mit einer eigenen Anweisung gibt (AB5).",
   "grenzen": {
-    "Spielwiese.xml": 18,
-    "Spielwiese-Loesung.xml": 18,
-    "Spielwiese-Schleife.xml": 5,
-    "Zickzack.xml": 20,
-    "Haken.xml": 23,
     "AB2/niki1.xml": 6,
     "AB2/niki2.xml": 8,
     "AB2/niki3.xml": 20,
@@ -46,22 +41,19 @@
     "AB5/Staffellauf.xml": 23,
     "AB5/Schnitzeljagd.xml": 13,
     "AB5/Kletterpark.xml": 21,
-    "AB5/Staffellauf-Fundstuecke.xml": 24
+    "AB5/Staffellauf-Fundstuecke.xml": 24,
+    "Labyrinth/1_Kurzer_Weg.xml": 2,
+    "Labyrinth/2_Ausweichen.xml": 5,
+    "Labyrinth/3_Geradeaus.xml": 4,
+    "Labyrinth/4_Stufen.xml": 7,
+    "Labyrinth/5_Links_abbiegen.xml": 7,
+    "Labyrinth/6_Spirale.xml": 7,
+    "Labyrinth/7_Rechts_abbiegen.xml": 7,
+    "Labyrinth/8_Links-Rechts.xml": 10,
+    "Labyrinth/9_Kreuzungen.xml": 10,
+    "Labyrinth/10_Irrgarten.xml": 10
   },
-  "ohneSchleife": [
-    "AB2/niki1.xml",
-    "AB2/niki2.xml",
-    "AB2/niki3.xml",
-    "AB2/niki4.xml",
-    "AB2/niki5.xml",
-    "AB2/niki6.xml",
-    "AB2/niki7.xml",
-    "AB2/niki8.xml",
-    "AB2/niki9.xml",
-    "AB2/niki10.xml",
-    "AB2/niki11.xml",
-    "AB2/niki12.xml"
-  ],
+  "ohneSchleife": [],
   "mitEigenerAnweisung": [
     "AB5/Staffellauf.xml",
     "AB5/Schnitzeljagd.xml",
