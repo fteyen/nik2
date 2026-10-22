@@ -17,7 +17,7 @@ switch ($aktion) {
 
     case 'anlegen': {
         $vorname = sauberVorname((string) ($a['vorname'] ?? ''));
-        if (!preg_match('/\p{L}/u', $vorname)) antworte(['ok' => false, 'fehler' => 'Bitte gib deinen Vornamen ein.']);
+        if ($vorname === null) antworte(['ok' => false, 'fehler' => 'Bitte nur Buchstaben verwenden (mindestens 2, höchstens 30).']);
         // Bremse: höchstens 60 neue Benutzer pro Stunde und IP (eine ganze Schule teilt sich oft eine IP).
         $ip = 'anlegen:' . ipSchluessel();
         if (gesperrt($ip) > 0) antworte(['ok' => false, 'fehler' => 'Gerade wurden sehr viele Benutzer angelegt. Versuche es später noch einmal.']);
@@ -89,7 +89,7 @@ switch ($aktion) {
         if (is_array($z) && is_string($z['inhalt'] ?? null) && strlen($z['inhalt']) <= MAX_GROESSE && str_contains($z['inhalt'], '</xml>')) {
             $pdo->prepare('DELETE FROM niki_zuletzt WHERE benutzer_id = ?')->execute([$b['id']]);
             $pdo->prepare('INSERT INTO niki_zuletzt (benutzer_id, name, pfad, inhalt, geaendert) VALUES (?, ?, ?, ?, ?)')->execute([
-                $b['id'], mb_substr((string) ($z['name'] ?? 'welt.xml'), 0, 120, 'UTF-8'), mb_substr((string) ($z['pfad'] ?? ''), 0, 120, 'UTF-8'), $z['inhalt'], time(),
+                $b['id'], mb_substr(ohneUnsichtbare((string) ($z['name'] ?? 'welt.xml')), 0, 120, 'UTF-8'), mb_substr(ohneUnsichtbare((string) ($z['pfad'] ?? '')), 0, 120, 'UTF-8'), $z['inhalt'], time(),
             ]);
         }
         antworte(['ok' => true, 'statistik' => $statistik]);
@@ -126,7 +126,8 @@ switch ($aktion) {
     case 'anweisungen_speichern': {
         $b = brauchtAnmeldung();
         [$t, $wort, $viele, $max, $ort, $ein] = sammlung($aktion);
-        $name = trim((string) ($a['name'] ?? ''));
+        // ohne unsichtbare Zeichen, unpassende Wörter durch freundliche ersetzt
+        $name = sauberName((string) ($a['name'] ?? ''));
         $inhalt = (string) ($a['inhalt'] ?? '');
         if ($name === '' || mb_strlen($name, 'UTF-8') > 80) antworte(['ok' => false, 'fehler' => 'Bitte gib einen Namen ein (höchstens 80 Zeichen).']);
         if (strlen($inhalt) > MAX_GROESSE || !str_contains($inhalt, '</xml>')) antworte(['ok' => false, 'fehler' => "$wort können so nicht gespeichert werden."]);
@@ -142,7 +143,7 @@ switch ($aktion) {
             if ((int) $s->fetchColumn() >= $max) antworte(['ok' => false, 'fehler' => "Du hast schon $max $viele. Lösche erst $ein in „{$ort}“, dann kannst du Neues speichern. Einen vorhandenen Namen kannst du überschreiben."]);
             $pdo->prepare("INSERT INTO $t (benutzer_id, name, inhalt, geaendert) VALUES (?, ?, ?, ?)")->execute([$b['id'], $name, $inhalt, time()]);
         }
-        antworte(['ok' => true]);
+        antworte(['ok' => true, 'name' => $name]);
     }
 
     case 'level_loeschen':

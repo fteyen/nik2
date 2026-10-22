@@ -15,6 +15,7 @@ import { tonKnistern, tonWegpunkt, tonWegpunkteAlle, tonWegpunkteAus } from "./t
 import { MAX_WEGPUNKTE, type WegpunktZustand } from "./wegpunkte";
 import { entsperreToene, tonKetten, setzeToene, tonUngueltig, tonAnstossen, tonHallo, tonAufnehmen, tonEntfernen, tonSetzen, tonZiel } from "./toene";
 import { KurzschriftFehler, vonKurzschrift, zuKurzschriftMitStellen } from "./kurzschrift";
+import { anweisungsName, MAX_WIEDERHOLUNGEN } from "./namen";
 import { ladeLevelText, zeigeLevelwahl, ladeLevelInfo, vorgegebenePfade, type Baustein, type LevelInfo } from "./levelwahl";
 import { registriereToolbox, setzeImmerAnzeigen, toolboxPlugins } from "./toolbox";
 import { figurBild, FIGUREN, WeltAnsicht, faviconSvg } from "./view";
@@ -99,11 +100,13 @@ function passeLeistenAn(): void {
   // Werkzeugzeile immer einreihig: zu eng, dann nur Symbole
   const werkzeuge = document.querySelector<HTMLElement>(".werkzeuge");
   if (werkzeuge) {
-    werkzeuge.classList.remove("kompakt", "ohne-leer");
+    werkzeuge.classList.remove("kompakt", "ohne-leer", "schmal");
     const zuEng = () => werkzeuge.scrollWidth > werkzeuge.clientWidth + 1;
     if (zuEng()) werkzeuge.classList.add("kompakt");
     // dann auch den Hinweis „kein Werkzeug“ weglassen (der Name eines gewählten Werkzeugs bleibt)
     if (zuEng()) werkzeuge.classList.add("ohne-leer");
+    // reicht es immer noch nicht (schmale Spalte): die Knöpfe teilen sich die Breite wie im kleinen Spielfeld
+    if (zuEng()) werkzeuge.classList.add("schmal");
   }
   // Obere Spielfeldzeile: wird es eng, erst „Nikis Vorrat“, dann „Gold ≤ … Blöcke“ als Text weglassen
   const leiste = document.querySelector<HTMLElement>(".spielfeldleiste");
@@ -163,18 +166,14 @@ function versteckeTipp(): void {
   tipp.classList.remove("sichtbar");
 }
 document.addEventListener("pointerover", (e) => {
-  if ((e as PointerEvent).pointerType !== "mouse") return;
+  if ((e as PointerEvent).pointerType !== "mouse" || matchMedia("(pointer: coarse)").matches) return;
   const el = tippZiel(e);
   window.clearTimeout(tippTimer);
   if (el) tippTimer = window.setTimeout(() => zeigeTipp(el), 250);
   else versteckeTipp();
 });
-document.addEventListener("pointerdown", (e) => {
-  versteckeTipp();
-  if ((e as PointerEvent).pointerType === "mouse") return;
-  const el = tippZiel(e);
-  if (el) tippTimer = window.setTimeout(() => zeigeTipp(el), 500); // langes Drücken
-});
+// Auf dem iPad keine Tooltips (sie kamen verspätet und an falscher Stelle); der lange Druck hat eigene Menüs und Blasen.
+document.addEventListener("pointerdown", versteckeTipp);
 document.addEventListener("pointerup", () => window.setTimeout(versteckeTipp, 1200));
 document.addEventListener("scroll", versteckeTipp, true);
 const svg = document.getElementById("welt") as unknown as SVGSVGElement;
@@ -323,7 +322,9 @@ function zeigeSpielfeld(art: Spielfeld): void {
   // Auf dem iPad (Finger) 15 % kleiner, damit die Blöcke mehr Platz haben
   const faktor = matchMedia("(pointer: coarse)").matches ? 0.85 : 1;
   const groesse = art === "max" ? maxGroesse() : Math.round((art === "klein" ? 300 : 524) * faktor);
+  spielfeldBasis = art === "max" || art === "aus" ? 0 : groesse;
   document.documentElement.style.setProperty("--spielfeld", `${groesse}px`);
+  window.setTimeout(passeSpielfeldHoeheAn, 30);
   window.setTimeout(() => zeigeSteuerung(), 0); // nach dem Start, wenn die Steuerung angelegt ist
   window.setTimeout(zeigeStoppuhr, 0);
   // Beim Wechsel ins große Spielfeld die Tastenbelegung in der Konsole zeigen
@@ -338,6 +339,28 @@ function zeigeSpielfeld(art: Spielfeld): void {
   window.setTimeout(passeLeistenAn, 350);
   Blockly.svgResize(workspace);
 }
+/** Spielfeld „mittel“/„klein“: nie höher, als die Spalte Platz hat (niedrige Fenster, z. B. Edge mit Leisten),
+ *  damit Konsole und aufgeklappte Steuerung ohne Scrollen sichtbar bleiben. */
+let spielfeldBasis = 0;
+function passeSpielfeldHoeheAn(): void {
+  const spalte = document.getElementById("weltbereich");
+  const huelle = document.querySelector<HTMLElement>("#weltbereich > .welt-huelle");
+  if (!spalte || !huelle || !spielfeldBasis || window.innerWidth <= 900) return;
+  const st = getComputedStyle(spalte);
+  let rest = parseFloat(st.paddingTop) + parseFloat(st.paddingBottom);
+  for (const k of spalte.children) {
+    if (k === huelle || (k as HTMLElement).hidden) continue;
+    const ks = getComputedStyle(k);
+    if (ks.display === "none" || ks.position === "absolute" || ks.position === "fixed") continue;
+    const h = k.id === "konsole" ? Math.max(72, parseFloat(ks.minHeight) || 0) : k.getBoundingClientRect().height;
+    rest += h + parseFloat(ks.marginTop) + parseFloat(ks.marginBottom);
+  }
+  const frei = Math.floor(spalte.clientHeight - rest);
+  const groesse = Math.max(240, Math.min(spielfeldBasis, frei));
+  if (getComputedStyle(document.documentElement).getPropertyValue("--spielfeld").trim() !== `${groesse}px`)
+    document.documentElement.style.setProperty("--spielfeld", `${groesse}px`);
+}
+window.addEventListener("resize", () => window.setTimeout(passeSpielfeldHoeheAn, 30));
 /** Größe des Spielfelds im Modus „max“: so groß, wie Breite und Höhe es zulassen. */
 function maxGroesse(): number {
   // Platz zwischen Dock oben, Steuerung links (ca. 110 px) und Ausgabe rechts (ca. 200 px)
@@ -901,8 +924,19 @@ function zeichne(animiert = false): void {
 function ladeProgramm(xml: string, mitBibliothek = false): void {
   // Geladene Blöcke zählen nicht als „gesetzt“ in der Statistik (Ereignisgruppe niki-laden).
   Blockly.Events.setGroup("niki-laden");
-  workspace.clear();
-  Blockly.Xml.domToWorkspace(Blockly.utils.xml.textToDom(xml), workspace);
+  // erst prüfen, dann leeren: Geht das Laden schief, kommt das alte Programm zurück
+  const alt = Blockly.Xml.workspaceToDom(workspace);
+  try {
+    const neu = Blockly.utils.xml.textToDom(xml);
+    workspace.clear();
+    Blockly.Xml.domToWorkspace(neu, workspace);
+  } catch {
+    workspace.clear();
+    Blockly.Xml.domToWorkspace(alt, workspace);
+    Blockly.Events.setGroup(false);
+    melde("Diese Blöcke konnten nicht geladen werden, das Programm bleibt, wie es war.", "fehler");
+    return;
+  }
   if (mitBibliothek) fuegeAnweisungenEin(Object.values(gemerkteAnweisungen()), false);
   Blockly.Events.setGroup(false);
   kurzGeaendert = false;
@@ -923,6 +957,29 @@ function gemerkteAnweisungen(): Record<string, string> {
 function definitionen(): Blockly.BlockSvg[] {
   return workspace.getTopBlocks(true).filter((b) => b.type === "procedures_defnoreturn");
 }
+// Eingabeprüfung am Block: neue Namen eigener Anweisungen nur Buchstaben, höchstens 10 (wie in der Kurzschrift);
+// „wiederhole n mal“ höchstens 99. Vorhandene Namen bleiben, bis man sie ändert.
+workspace.addChangeListener((e) => {
+  if (e.type !== Blockly.Events.BLOCK_CREATE) return;
+  for (const id of (e as Blockly.Events.BlockCreate).ids ?? []) {
+    const b = workspace.getBlockById(id);
+    if (b?.type === "procedures_defnoreturn") {
+      const feld = b.getField("NAME");
+      const alt = feld?.getValidator();
+      if (feld && alt && !(alt as { niki?: boolean }).niki) {
+        const pruefe = function (this: Blockly.Field, text: string) {
+          return alt.call(this, anweisungsName(text) || text);
+        } as Blockly.FieldValidator & { niki?: boolean };
+        pruefe.niki = true;
+        feld.setValidator(pruefe);
+      }
+    }
+    if (b?.type === "math_number" && b.getParent()?.type === "controls_repeat_ext") {
+      const feld = b.getField("NUM");
+      if (feld && !feld.getValidator()) feld.setValidator((t: string) => String(Math.min(MAX_WIEDERHOLUNGEN, Math.max(0, Math.round(Number(t) || 0)))));
+    }
+  }
+});
 /** Fügt Definitionen (Block-XML) ein; ersetzen: gleichnamige vorhandene Anweisungen werden ersetzt, sonst übersprungen. */
 function fuegeAnweisungenEin(xmls: string[], ersetzen: boolean): Blockly.BlockSvg[] {
   const eingefuegt: Blockly.BlockSvg[] = [];
@@ -1333,6 +1390,7 @@ function zeigeSteuerung(): void {
   document.getElementById("steuer-lasche")?.setAttribute("aria-expanded", String(an));
   steuerleiste.hidden = !an || touch.matches;
   steuerkreuz.hidden = !an || !touch.matches;
+  window.setTimeout(passeSpielfeldHoeheAn, 30); // aufgeklappte Leiste braucht Platz
 }
 steuerungFeld.checked = lies("niki.steuerung") === "an"; // standardmäßig ausgeblendet
 steuerungFeld.addEventListener("change", () => {
@@ -2337,7 +2395,7 @@ function markiereKurz(blockId: string | null, warnung = false): void {
 }
 function uebernimmKurzschrift(): void {
   try {
-    const xml = vonKurzschrift(kurzFeld.value);
+    const xml = vonKurzschrift(kurzFeld.value, definitionen().map((b) => b.getFieldValue("NAME") as string));
     stoppe();
     ladeProgramm(xml, false); // die Kurzschrift enthält die eigenen Anweisungen schon
     melde("Kurzschrift in Blöcke umgewandelt.");
