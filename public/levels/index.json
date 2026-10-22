@@ -4,12 +4,8 @@
       "name": "Beispiele",
       "levels": [
         {
-          "titel": "Spielwiese",
-          "pfad": "Spielwiese.xml"
-        },
-        {
-          "titel": "Spielwiese mit Lösung",
-          "pfad": "Spielwiese-Loesung.xml"
+          "titel": "Die Mauer",
+          "pfad": "Die-Mauer.xml"
         },
         {
           "titel": "Spielwiese mit Schleifen",

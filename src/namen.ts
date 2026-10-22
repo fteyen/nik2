@@ -12,7 +12,8 @@ const UNSICHTBAR = /[\p{C}]/gu;
 /** Vorname: nur Buchstaben (auch mit Akzent), Leerzeichen, Bindestrich, Apostroph; 2–30 Zeichen.
  *  Jeder Namensteil beginnt groß, der Rest ist klein (ANNA-lena → Anna-Lena). null = ungültig. */
 export function pruefeVorname(eingabe: string): string | null {
-  const v = eingabe.replace(UNSICHTBAR, "").replace(/\s+/gu, " ").trim();
+  // bei mehreren Namen (Vor- und Nachname) nur der erste; Namen mit Bindestrich bleiben ganz
+  const v = eingabe.replace(UNSICHTBAR, "").trim().split(/\s+/u)[0] ?? "";
   if (!/^\p{L}[\p{L}\p{M} '-]{1,29}$/u.test(v)) return null;
   return grossAnfang(v);
 }

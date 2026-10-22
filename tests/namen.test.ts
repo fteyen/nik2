@@ -13,6 +13,7 @@ describe("Vorname", () => {
     expect(pruefeVorname("Max1")).toBeNull();
     expect(pruefeVorname("<b>")).toBeNull();
     expect(pruefeVorname("A")).toBeNull();
+    expect(pruefeVorname("anna maria Keiner")).toBe("Anna"); // nur der erste Name
     expect(pruefeVorname("Li​sa")).toBe("Lisa");
   });
   it("Akzente im Benutzernamen umgeschrieben", () => {

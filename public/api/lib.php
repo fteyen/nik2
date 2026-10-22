@@ -171,7 +171,8 @@ function ohneUnsichtbare(string $s): string
  *  jeder Namensteil beginnt groß (wie pruefeVorname in src/namen.ts). null = ungültig. */
 function sauberVorname(string $vorname): ?string
 {
-    $v = trim(preg_replace('/\s+/u', ' ', ohneUnsichtbare($vorname)) ?? '');
+    // bei mehreren Namen (Vor- und Nachname) nur der erste; Namen mit Bindestrich bleiben ganz
+    $v = preg_split('/\s+/u', trim(ohneUnsichtbare($vorname)))[0] ?? '';
     if (!preg_match('/^\p{L}[\p{L}\p{M} \'-]{1,29}$/u', $v)) return null;
     return grossAnfang(ersetzeWoerter($v));
 }
