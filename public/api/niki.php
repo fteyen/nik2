@@ -38,9 +38,10 @@ switch ($aktion) {
         $jetzt = time();
         $pdo->prepare('INSERT INTO niki_benutzer (name, vorname, angelegt, zuletzt, statistik, anweisungen) VALUES (?, ?, ?, ?, ?, ?)')
             ->execute([$name, $vorname, $jetzt, $jetzt, json_encode(STATISTIK_LEER), '{}']);
+        $neueId = (int) $pdo->lastInsertId(); // vor zaehleAnlegen: danach gehört lastInsertId zur Sperr-Tabelle
         zaehleAnlegen($geraete);
         session_regenerate_id(true);
-        $_SESSION['benutzer'] = (int) $pdo->lastInsertId();
+        $_SESSION['benutzer'] = $neueId;
         antworte(['ok' => true, 'neu' => true] + daten(angemeldet()));
     }
 
