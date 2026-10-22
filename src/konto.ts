@@ -173,7 +173,7 @@ export async function anmelden(name: string): Promise<Ergebnis> {
 }
 
 export async function anlegen(vorname: string): Promise<Ergebnis> {
-  const a = await rufe("anlegen", { vorname });
+  const a = await rufe("anlegen", { vorname, geraet: geraetId() });
   if (a.ok !== true) return { ok: false, fehler: String(a.fehler ?? "Das Anlegen hat nicht geklappt.") };
   konto = alsKonto(a);
   return { ok: true, konto };

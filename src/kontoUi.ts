@@ -23,6 +23,8 @@ export interface KontoUmgebung {
   /** aktuelle Welt samt Programm im Dateiformat und ihr Name */
   aktuellerStand(): { text: string; name: string };
   herunterladen(): void;
+  /** Level wurde online unter diesem Namen gespeichert: wird zum Dateinamen beim Herunterladen */
+  gespeichertAls(name: string): void;
   anzahlAnweisungen(): number;
   sichereAnweisungen(): void;
   /** alle eigenen Anweisungen im Arbeitsbereich als Blockly-XML */
@@ -566,6 +568,7 @@ export function richteKontoEin(u: KontoUmgebung): void {
           return;
         }
         dialog.close();
+        if (!anw && konto.angemeldet()) u.gespeichertAls(r.name ?? levelName);
         u.melde(`„${r.name ?? levelName}“ in ${anw ? "Meine Anweisungen" : "Meine Level"} gespeichert.`, "erfolg");
       } catch (fehler) {
         knopf.disabled = false;

@@ -2,6 +2,12 @@
 
 Buildnummer: yy.name, die Namen gehen alphabetisch von alex bis zoi und beginnen jedes Jahr neu. Sie steht in der App unter Einstellungen → Info.
 
+## 26.jan
+- Programme und das Spiel gegen die Zeit halten nach 5 Minuten an; am Ziel geht das Rennen nach 10 Sekunden zum Anfang.
+- Pro Gerät höchstens ein neuer Benutzer pro Minute und fünf am Tag.
+- Wegpunkte lassen sich zuverlässig löschen, auch auf dem iPad.
+- Dateien ohne Feld-Markierung (näher am Original), Download mit dem Namen des Online-Levels.
+
 ## 26.ida
 - Eingabeprüfung für Vornamen, Namen eigener Anweisungen und Level, mit Sicherheitskopf für die Seite.
 - Fehler behoben: bestimmte Wörter in der Kurzschrift löschten das Programm.
