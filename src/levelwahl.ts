@@ -72,6 +72,8 @@ const FILTER: { wert: Filter; klasse: string }[] = [
   { wert: "Eigene Anweisungen", klasse: "eigene" },
 ];
 const klasseVon = (wert: Filter) => FILTER.find((f) => f.wert === wert)!.klasse;
+/** Kürzel der Bausteine auf den Karten, angelehnt an die Kurzschrift */
+const KUERZEL: Record<Filter, string> = { Anweisungen: "Anw", Abfragen: "?", Verzweigungen: "falls", Zählschleife: "wh", Wiederholschleife: "whs", "Eigene Anweisungen": "eA" };
 const aktiveFilter = new Set<Filter>();
 type LzFilter = "g" | "l" | "gold" | "silber";
 const lzFilter = new Set<LzFilter>();
@@ -169,17 +171,20 @@ export async function zeigeLevelwahl(gewaehlt: (text: string, name: string, pfad
       bild.className = "levelbild";
       const unter = document.createElement("span");
       unter.textContent = level.titel;
-      // Empfohlene Bausteine: beim Darüberfahren über der Vorschau, auf Touch-Geräten klein darunter.
+      // Empfohlene Bausteine: farbige Kreise mit Kürzel unter dem Titel (der volle Name steht im Tooltip)
       const bausteine = document.createElement("span");
       bausteine.className = "karte-bausteine";
       const empfohlen = info[level.pfad]?.bausteine;
       if (empfohlen) {
         const liste: Filter[] = empfohlen.length ? empfohlen : ["Anweisungen"];
-        bausteine.append(...liste.map((b) => schild(b, klasseVon(b))));
+        bausteine.append(...liste.map((b) => {
+          const k = schild(KUERZEL[b], `kreis ${klasseVon(b)}`);
+          k.title = b === "Anweisungen" ? "nur Anweisungen" : b;
+          return k;
+        }));
         karte.title = `Empfohlene Bausteine: ${empfohlen.length ? empfohlen.join(", ") : "nur Anweisungen"}`;
       }
-      bild.append(bausteine);
-      karte.append(bild, unter);
+      karte.append(bild, unter, bausteine);
       // Gesetzte Lesezeichen oben rechts an der Karte
       const lz = alleLesezeichen()[level.pfad];
       if (lz && (lz.g || lz.l || lz.p)) {

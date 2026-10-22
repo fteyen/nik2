@@ -407,13 +407,9 @@ body.max-spielfeld #weltbereich > .spielfeldleiste, body.max-spielfeld .werkzeug
 .levelleer-sym { flex: none; color: #ea7a12; }
 [data-thema="dunkel"] .levelleer { color: #ffa25a; }
 .levelbild { position: relative; }
-.karte-bausteine { position: absolute; left: 4px; right: 4px; bottom: 4px; display: flex; flex-wrap: wrap; justify-content: center; gap: 3px;
-  opacity: 0; transform: translateY(4px); transition: opacity 0.15s, transform 0.15s; pointer-events: none; }
-.karte-bausteine .baustein-schild { font-size: 11px; padding: 1px 7px; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3); }
-.levelkarte:hover .karte-bausteine, .levelkarte:focus-visible .karte-bausteine { opacity: 1; transform: none; }
+.karte-bausteine { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; min-height: 22px; }
+.karte-bausteine .baustein-schild.kreis { min-width: 22px; height: 22px; padding: 0 5px; border-radius: 11px; font-size: 11px; line-height: 22px; text-align: center; box-sizing: border-box; }
 @media (pointer: coarse) {
-  .karte-bausteine { position: static; opacity: 1; transform: none; margin-top: 4px; }
-  .karte-bausteine .baustein-schild { font-size: 10px; padding: 0 6px; box-shadow: none; }
   .baustein-schild.filter { min-height: 44px; }
 }
 /* Benutzer-Knopf mit Avatar */
