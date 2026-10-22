@@ -356,15 +356,20 @@ function setzeKonsole(auf: boolean): void {
 function messeKonsole(): void {
   const huelle = document.querySelector<HTMLElement>("#weltbereich > .welt-huelle");
   if (!huelle) return;
-  $("weltbereich").style.setProperty("--konsole-oben", `${Math.round(huelle.offsetTop + (huelle.offsetHeight * 2) / 3)}px`);
+  const spalte = $("weltbereich");
+  spalte.style.setProperty("--konsole-oben", `${Math.round(huelle.offsetTop + (huelle.offsetHeight * 2) / 3)}px`);
+  spalte.style.setProperty("--konsole-zu-oben", `${Math.round(huelle.offsetTop + huelle.offsetHeight + 4)}px`);
   const unten = document.getElementById("steuer-unterteil");
-  if (unten) $("weltbereich").style.setProperty("--konsole-unten", `${Math.round(unten.offsetHeight)}px`);
+  const innen = unten?.querySelector<HTMLElement>(".steuer-innen");
+  if (unten) spalte.style.setProperty("--konsole-unten", `${Math.round(unten.offsetHeight + (unten.classList.contains("zu") || !innen ? 0 : innen.offsetHeight))}px`);
 }
 konsoleLasche.addEventListener("click", () => {
   setzeKonsole(document.body.classList.contains("konsole-zu"));
   konsoleLasche.blur();
 });
 setzeKonsole(lies("niki.konsole") === "auf");
+window.addEventListener("load", () => window.setTimeout(passeSpielfeldHoeheAn, 50));
+window.setTimeout(passeSpielfeldHoeheAn, 600);
 // Klappt die Steuerleiste auf oder zu, erst nach dem Übergang neu messen (Spielfeldhöhe und Konsolenkante)
 document.getElementById("steuer-unterteil")?.addEventListener("transitionend", () => passeSpielfeldHoeheAn());
 function passeSpielfeldHoeheAn(): void {

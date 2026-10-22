@@ -641,18 +641,30 @@ body:not(.max-spielfeld) #weltbereich > #konsole { flex: 1 1 0; height: auto; mi
    (--konsole-oben misst main.ts). Zu: ausgeblendet. Das Spielfeld behält seine Größe, die Laschen bleiben darüber sichtbar. */
 .konsole-platz { display: none; }
 body:not(.max-spielfeld):not(.ohne-spielfeld) #weltbereich { position: relative; overflow: hidden; }
-body:not(.max-spielfeld):not(.ohne-spielfeld) #weltbereich > .konsole-platz { display: block; flex: 1 1 0; min-height: 4px; }
+body:not(.max-spielfeld):not(.ohne-spielfeld) #weltbereich > .konsole-platz { display: block; flex: 1 1 0; min-height: 64px; }
 /* Unterteil ganz unten: unten die Laschenleiste (28 px), darüber klappt die Steuerleiste auf */
-body:not(.max-spielfeld):not(.ohne-spielfeld) .steuer-unterteil { margin-top: 0; z-index: 6; padding-bottom: 28px; }
+body:not(.max-spielfeld):not(.ohne-spielfeld) .steuer-unterteil { margin-top: 0; z-index: 6; padding-bottom: 28px; display: block; }
+body:not(.max-spielfeld):not(.ohne-spielfeld) .steuer-unterteil > .steuer-innen { position: absolute; left: 0; right: 0; bottom: 28px; padding: 6px 0 !important; background: #f7f9fc; border-top: 1px solid #d6dce6; }
+[data-thema="dunkel"] body:not(.max-spielfeld):not(.ohne-spielfeld) .steuer-unterteil > .steuer-innen { background: #2c3750; border-top-color: #3d4a66; }
+body:not(.max-spielfeld):not(.ohne-spielfeld) .steuer-unterteil.zu > .steuer-innen { display: none; }
+body:not(.max-spielfeld):not(.ohne-spielfeld) .steuer-unterteil:not(.zu) { background: transparent; border-top-color: transparent; }
+/* kleinere Knöpfe, damit die Leiste in den Platz unter dem Spielfeld passt */
+body:not(.max-spielfeld):not(.ohne-spielfeld) .steuer-innen .leiste { margin: 0 auto; }
+body:not(.max-spielfeld):not(.ohne-spielfeld) .steuer-innen .leiste .direkt-knopf { width: 50px; height: 40px; }
+body:not(.max-spielfeld):not(.ohne-spielfeld) .steuer-innen .leiste .direkt-knopf span { font-size: 10px; }
+/* Kleines Spielfeld: Laschen halb so breit, nur Symbol und Punkt */
+body.klein-spielfeld .steuer-lasche { width: 64px; padding: 0 7px; }
+body.klein-spielfeld .steuer-lasche > span:not(.lasche-punkt):not(.pf) { display: none; }
+body.klein-spielfeld .steuer-lasche.konsole-lasche { right: 78px; }
 body:not(.max-spielfeld):not(.ohne-spielfeld) .steuer-lasche { top: auto; bottom: 0; border-radius: 0 0 5px 5px; border: 1px solid #d6dce6; border-top: 0; }
 [data-thema="dunkel"] body:not(.max-spielfeld):not(.ohne-spielfeld) .steuer-lasche { border-color: #3a4560; }
 body:not(.max-spielfeld):not(.ohne-spielfeld) #weltbereich > #konsole { position: absolute; left: 0; right: 0; bottom: var(--konsole-unten, 28px); top: var(--konsole-oben, 60%); z-index: 4; margin: 0; min-height: 0;
-  padding: 8px 14px 10px; background: color-mix(in srgb, #f7f9fc 94%, transparent); border: 1px solid #d6dce6; border-bottom: 0; border-radius: 6px 6px 0 0;
+  padding: 6px 14px 6px; background: color-mix(in srgb, #f7f9fc 94%, transparent); transition: top 0.35s cubic-bezier(0.3, 1.2, 0.5, 1); border: 1px solid #d6dce6; border-bottom: 0; border-radius: 6px 6px 0 0;
   box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.18); overflow-y: auto; transition: transform 0.35s cubic-bezier(0.3, 1.2, 0.5, 1), opacity 0.35s; }
 [data-thema="dunkel"] body:not(.max-spielfeld):not(.ohne-spielfeld) #weltbereich > #konsole { background: color-mix(in srgb, #2c3750 94%, transparent); border-color: #3d4a66; }
-body.konsole-zu:not(.max-spielfeld):not(.ohne-spielfeld) #weltbereich > #konsole { transform: translateY(102%); opacity: 0; pointer-events: none; }
+body.konsole-zu:not(.max-spielfeld):not(.ohne-spielfeld) #weltbereich > #konsole { top: var(--konsole-zu-oben, 70%); box-shadow: none; border-radius: 0; border-left: 0; border-right: 0; }
 .ruhig body #weltbereich > #konsole, html.ruhig #weltbereich > #konsole { transition: opacity 0.2s; }
-html.ruhig body.konsole-zu:not(.max-spielfeld):not(.ohne-spielfeld) #weltbereich > #konsole { transform: none; }
+
 .steuer-lasche.konsole-lasche { right: 142px; }
 body.ohne-spielfeld .konsole-lasche { display: none; }
 .konsole-lasche[aria-expanded="true"] { background: #f7f9fc; }
@@ -688,6 +700,9 @@ html.ruhig [aria-expanded="true"] > .lasche-punkt { animation: none; }
   .steuer-unterteil { margin-top: 38px; }
   .steuer-lasche.konsole-lasche { right: 164px; }
   body:not(.max-spielfeld):not(.ohne-spielfeld) .steuer-unterteil { padding-bottom: 36px; }
+  body:not(.max-spielfeld):not(.ohne-spielfeld) .steuer-unterteil > .steuer-innen { bottom: 36px; }
+  body.klein-spielfeld .steuer-lasche { width: 75px; }
+  body.klein-spielfeld .steuer-lasche.konsole-lasche { right: 89px; }
   /* iPad: beim Laufen und nach „Geschafft“ erscheinen die Meldungen oben, auch wenn die Konsole zu ist */
   body.programm-laeuft #weltbereich > #konsole, body.konsole-oben #weltbereich > #konsole, body.konsole-gross #weltbereich > #konsole {
     transform: none !important; opacity: 1 !important; pointer-events: auto !important; top: 8px !important; left: 12px !important; right: 12px !important; bottom: auto !important;
