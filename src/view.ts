@@ -1,5 +1,6 @@
 // Zeichnet die Welt als SVG im Stil „Klassisch klar“, leicht modernisiert: weißer Grund,
 // Farben des Originals, weicher und plastischer gezeichnet.
+import { Funkenschweif } from "./funken";
 import { GROESSE, nachbar, type Welt } from "./world";
 import { led, schein, scheinMauer, scheinUnterNiki, scheinZahnrad, type WegpunktZustand } from "./wegpunkte";
 
@@ -64,6 +65,7 @@ export function palette(dunkel: boolean): typeof HELL {
 function defs(): string {
   const f = farben;
   return `${koerperVerlauf()}
+<filter id="funkenGlut" filterUnits="userSpaceOnUse" x="0" y="0" width="${BREITE}" height="${BREITE}"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
 <radialGradient id="gMuenze" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="${f.muenze[0]}"/><stop offset="1" stop-color="${f.muenze[1]}"/></radialGradient>
 ${[[0, 0, 1, 0], [0, 0, 0, 1], [1, 0, 0, 0], [0, 1, 0, 0]].map(([x1, y1, x2, y2], r) => `<linearGradient id="mauerLicht${r}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"><stop offset="0" stop-color="#fff1a8" stop-opacity=".8"/><stop offset=".35" stop-color="#ffe680" stop-opacity=".3"/><stop offset="1" stop-color="#ffe680" stop-opacity="0"/></linearGradient>`).join("")}
 <radialGradient id="gMuenzeGold" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="${GOLD[f.dunkel ? 1 : 0].hi}"/><stop offset="1" stop-color="${GOLD[f.dunkel ? 1 : 0].lo}"/></radialGradient>
@@ -423,6 +425,10 @@ export class WeltAnsicht {
   private vorschau: SVGElement;
   private markierungen: SVGElement;
   private spur: SVGElement;
+  /** Funkenschweif (Belohnung für alle Knobel-Level) */
+  readonly funken: Funkenschweif;
+  private funkenEbene: SVGGElement;
+  private letzterOrt = "";
   private blase: SVGElement;
   private blasenTimer: number | undefined;
   private letzteRichtung = 0;
@@ -461,6 +467,12 @@ export class WeltAnsicht {
     this.figur.classList.add("niki-figur");
     this.niki = el("g", { class: "niki" });
     this.niki.append(this.figur);
+    this.funkenEbene = el("g", { class: "funken", filter: "url(#funkenGlut)" }) as SVGGElement;
+    this.funken = new Funkenschweif(this.funkenEbene, () => {
+      // Lage während der Fahrt aus der laufenden CSS-Bewegung
+      const m = new DOMMatrixReadOnly(getComputedStyle(this.niki).transform);
+      return { x: m.e, y: m.f, winkel: (Math.atan2(m.b, m.a) * 180) / Math.PI };
+    });
     this.starteHalogen();
     // Jeder Niki blinzelt in einem etwas anderen Takt.
     this.niki.style.setProperty("--blinzel-versatz", `${-Math.random() * 4}s`);
@@ -468,7 +480,7 @@ export class WeltAnsicht {
       <rect x="${RAND - 1.5}" y="${RAND - 1.5}" width="${GROESSE * ZELLE + 3}" height="${GROESSE * ZELLE + 3}" rx="6" class="rahmen-innen"/>`;
     this.defsEl = el("defs");
     this.defsEl.innerHTML = defs();
-    svg.replaceChildren(this.defsEl, svgTeil(`<rect x="${RAND - 6}" y="${RAND - 6}" width="${GROESSE * ZELLE + 12}" height="${GROESSE * ZELLE + 12}" rx="12" class="boden" filter="url(#schatten)"/>`), this.markierungen, svgTeil(gitter()), this.spur, this.wpLeds, this.felder, this.wpSchein, svgTeil(rahmen), this.hover, this.vorschau, this.niki, this.zahlen, this.effekte, this.nadeln, this.blase);
+    svg.replaceChildren(this.defsEl, svgTeil(`<rect x="${RAND - 6}" y="${RAND - 6}" width="${GROESSE * ZELLE + 12}" height="${GROESSE * ZELLE + 12}" rx="12" class="boden" filter="url(#schatten)"/>`), this.markierungen, svgTeil(gitter()), this.spur, this.wpLeds, this.felder, this.wpSchein, svgTeil(rahmen), this.hover, this.vorschau, this.funkenEbene, this.niki, this.zahlen, this.effekte, this.nadeln, this.blase);
   }
 
   /** Neuer Zustand der Wegpunkte (grün, aus, alle); zeichnet sie neu. */
@@ -618,6 +630,10 @@ export class WeltAnsicht {
     this.letzteRichtung = richtung;
     this.niki.style.transitionDuration = `${dauer}ms`;
     this.niki.style.transform = `translate(${X(x) + ZELLE / 2}px, ${X(y) + ZELLE / 2}px) rotate(${this.winkel}deg)`;
+    // Funkenschweif nur beim Fahren (nicht beim Drehen und nicht beim Springen)
+    const ort = `${x},${y}`;
+    if (this.letzterOrt && ort !== this.letzterOrt && dauer > 0) this.funken.fahre(dauer);
+    this.letzterOrt = ort;
 
     // Auf Zahnrädern blendet die Figur langsam aus und wieder ein, sodass das Zahnrad darunter zu sehen ist.
     // Während der Fahrt oder Drehung ruht das, im Stillstand beginnt es von vorn. Bei reduzierter Bewegung
@@ -794,6 +810,7 @@ export class WeltAnsicht {
   /** Andere Figur wählen (nur Darstellung). */
   setzeFigur(nr: number): void {
     figurNr = FIGUREN[nr] ? nr : 0;
+    this.funken.setzeFigur(FIGUREN[figurNr].name, FIGUREN[figurNr].c0, farben.dunkel);
     this.defsEl.innerHTML = defs();
     this.figur.innerHTML = figurMarkup();
     if (this.letzteWelt) this.zeichne(this.letzteWelt);
@@ -802,6 +819,7 @@ export class WeltAnsicht {
   /** Hell oder dunkel; zeichnet die Welt sofort neu. */
   setzeThema(dunkel: boolean): void {
     farben = dunkel ? DUNKEL : HELL;
+    this.funken.setzeFigur(FIGUREN[figurNr].name, FIGUREN[figurNr].c0, dunkel);
     this.defsEl.innerHTML = defs();
     this.svg.classList.toggle("dunkel", dunkel);
     if (this.letzteWelt) this.zeichne(this.letzteWelt);

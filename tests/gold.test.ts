@@ -69,6 +69,13 @@ LOESUNG["Labyrinth/8_Links-Rechts.xml"] = "whs (nicht ze?) [gv falls (lf?) [dl] 
 LOESUNG["Labyrinth/9_Kreuzungen.xml"] = "whs (nicht ze?) [falls (vf?) [gv] sonst [falls (lf?) [dl gv]]]";
 LOESUNG["Labyrinth/10_Irrgarten.xml"] = "whs (nicht ze?) [falls (lf?) [dl] falls (vf?) [gv] sonst [dr]]";
 
+// Knobeln: Varianten zu Labyrinth 5–9, Gold nur mit Schleife
+LOESUNG["Knobeln/1_Nischen.xml"] = "whs (nicht ze?) [falls (lf?) [dl] gv]";
+LOESUNG["Knobeln/2_Schneckenhaus.xml"] = "whs (nicht ze?) [falls (lf?) [dl] gv]";
+LOESUNG["Knobeln/3_Strudel.xml"] = "whs (nicht ze?) [falls (rf?) [dr] gv]";
+LOESUNG["Knobeln/4_Serpentinen.xml"] = "whs (nicht ze?) [falls (lf?) [dl] falls (rf?) [dr] gv]";
+LOESUNG["Knobeln/5_Holzwege.xml"] = "whs (nicht ze?) [falls (vf?) [gv] sonst [falls (lf?) [dl gv]]]";
+
 /** Blöcke wie in der App: alles außer „Programm“ und Schatten (die Zahl in „wiederhole“). */
 function zaehle(xml: string): { anzahl: number; schleife: boolean } {
   const doc = new DOMParser().parseFromString(xml, "text/xml");

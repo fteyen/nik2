@@ -37,7 +37,12 @@
     "Labyrinth/7_Rechts_abbiegen.xml": 7,
     "Labyrinth/8_Links-Rechts.xml": 10,
     "Labyrinth/9_Kreuzungen.xml": 10,
-    "Labyrinth/10_Irrgarten.xml": 10
+    "Labyrinth/10_Irrgarten.xml": 10,
+    "Knobeln/1_Nischen.xml": 7,
+    "Knobeln/2_Schneckenhaus.xml": 7,
+    "Knobeln/3_Strudel.xml": 7,
+    "Knobeln/4_Serpentinen.xml": 10,
+    "Knobeln/5_Holzwege.xml": 10
   },
   "ohneSchleife": [],
   "mitEigenerAnweisung": [

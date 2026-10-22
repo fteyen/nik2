@@ -113,10 +113,11 @@ export interface Rang {
 }
 export function rang(gold: number, silber: number): Rang {
   const baender = gold + silber;
-  if (gold >= 35) return { art: "diamant", stufe: 3, name: "Diamantkranz", weiter: null };
-  if (gold >= 15) return { art: "gold", stufe: 2, name: "Goldkranz", weiter: [gold, 35, "Diamantkranz ab 35 Gold"] };
-  if (baender >= 10) return { art: "silber", stufe: 1, name: "Silberkranz", weiter: [gold, 15, "Goldkranz ab 15 Gold"] };
-  return { art: null, stufe: 0, name: "noch kein Kranz", weiter: [baender, 10, "Silberkranz ab 10 Leveln mit Lesezeichen"] };
+  // Meisterstufe: Lehrling, Geselle, Meister (Aussehen: Silber-, Gold-, Diamantkranz)
+  if (gold >= 30) return { art: "diamant", stufe: 3, name: "Meister", weiter: null };
+  if (gold >= 15) return { art: "gold", stufe: 2, name: "Geselle", weiter: [gold, 30, "Meister ab 30 Gold"] };
+  if (baender >= 10) return { art: "silber", stufe: 1, name: "Lehrling", weiter: [gold, 15, "Geselle ab 15 Gold"] };
+  return { art: null, stufe: 0, name: "noch keine Meisterstufe", weiter: [baender, 10, "Lehrling ab 10 Leveln mit Lesezeichen"] };
 }
 /** Zahnradkranz (40 × 40) hinter dem Avatar. */
 export function kranz(r: Rang): string {

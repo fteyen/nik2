@@ -24,6 +24,10 @@ const dateien = new Map<string, Promise<string>>();
 export async function vorgegebenePfade(): Promise<Set<string>> {
   return new Set((await ladeIndex()).gruppen.filter((g) => g.name !== "Beispiele").flatMap((g) => g.levels.map((l) => l.pfad)));
 }
+/** Pfade der Knobel-Level (für die Belohnung Funkenschweif) */
+export async function ladeKnobelPfade(): Promise<string[]> {
+  return (await ladeIndex()).gruppen.find((g) => g.name === "Knobeln")?.levels.map((l) => l.pfad) ?? [];
+}
 function ladeIndex(): Promise<LevelIndex> {
   index ??= fetch(`${BASIS}index.json`).then((a) => (a.ok ? a.json() : Promise.reject(new Error(String(a.status)))));
   return index;

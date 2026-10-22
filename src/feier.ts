@@ -40,7 +40,7 @@ export function feiereKranz(huelle: HTMLElement, r: Rang): void {
     if (!ruhig) huelle.querySelector(".kranz-svg")?.animate([{ transform: "scale(.3) rotate(-90deg)" }, { transform: "scale(1.35)", offset: 0.6 }, { transform: "none" }], { duration: 550, easing: "cubic-bezier(.3,1.6,.5,1)" });
     const toast = document.createElement("div");
     toast.className = "feier-toast";
-    toast.innerHTML = `${metallZahnrad(art, 20, dunkel)} <span>${r.name}!</span>`;
+    toast.innerHTML = `${metallZahnrad(art, 20, dunkel)} <span>Meisterstufe: ${r.name}!</span>`;
     ebene.append(toast);
     toast.animate(ruhig ? [{ opacity: 0 }, { opacity: 1 }] : [{ transform: "translateY(-10px)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 250, fill: "forwards" });
     window.setTimeout(() => {
