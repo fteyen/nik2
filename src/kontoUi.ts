@@ -1,5 +1,6 @@
 // Oberfläche für Benutzer, Statistik und „Meine Level“: Zeilen im Einstellungsmenü und ein Dialog.
 import * as konto from "./konto";
+import { pruefeVorname } from "./namen";
 import { erkenneDatei } from "./worldFile";
 import { symbol } from "./symbole";
 import { kranz, metallZahnrad, miniBand, rang } from "./lesezeichen";
@@ -163,6 +164,7 @@ export function richteKontoEin(u: KontoUmgebung): void {
     }
     else teile.push(el("p", { klasse: "zeile konto-klein" }, "Anmelden geht nur auf der Website mit Server."));
     teile.push(zeile("Meine Level", "›", () => void zeigeMeineLevel()));
+    teile.push(zeile("Meine Anweisungen", "›", () => void zeigeMeine("anweisungen")));
     teile.push(zeile("Meine Statistik", "›", zeigeStatistik));
     teile.push(...rangZeilen());
     zeilen.replaceChildren(...teile);
@@ -230,9 +232,13 @@ export function richteKontoEin(u: KontoUmgebung): void {
     const feld = el("input", { type: "text", autocomplete: "given-name", placeholder: "Vorname", maxLength: 40, klasse: "konto-eingabe" });
     const vorschau = el("p", { klasse: "konto-klein" }, "Dein Benutzername besteht aus den ersten drei Buchstaben und sechs Ziffern.");
     feld.addEventListener("input", () => {
-      vorschau.textContent = feld.value.trim()
-        ? `Dein Benutzername wird so aussehen: ${konto.namensanfang(feld.value)} und sechs Ziffern.`
-        : "Dein Benutzername besteht aus den ersten drei Buchstaben und sechs Ziffern.";
+      const ok = !feld.value.trim() || pruefeVorname(feld.value) !== null;
+      vorschau.textContent = !feld.value.trim()
+        ? "Dein Benutzername besteht aus den ersten drei Buchstaben und sechs Ziffern."
+        : ok
+          ? `Dein Benutzername wird so aussehen: ${konto.namensanfang(feld.value)} und sechs Ziffern.`
+          : "Bitte nur Buchstaben verwenden (mindestens 2, höchstens 30).";
+      vorschau.classList.toggle("konto-fehler", !ok);
     });
     const meldung = el("p", { klasse: "konto-meldung" });
     const knopf = el("button", { type: "submit", klasse: "konto-haupt" }, "Benutzer anlegen");
@@ -254,6 +260,10 @@ export function richteKontoEin(u: KontoUmgebung): void {
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
       if (!feld.value.trim()) return;
+      if (pruefeVorname(feld.value) === null) {
+        meldung.textContent = "Bitte nur Buchstaben verwenden (mindestens 2, höchstens 30).";
+        return;
+      }
       knopf.disabled = true;
       try {
         const r = await konto.anlegen(feld.value);
@@ -556,7 +566,7 @@ export function richteKontoEin(u: KontoUmgebung): void {
           return;
         }
         dialog.close();
-        u.melde(`„${levelName}“ in ${anw ? "Meine Anweisungen" : "Meine Level"} gespeichert.`, "erfolg");
+        u.melde(`„${r.name ?? levelName}“ in ${anw ? "Meine Anweisungen" : "Meine Level"} gespeichert.`, "erfolg");
       } catch (fehler) {
         knopf.disabled = false;
         meldung.textContent = `${fehlerText(fehler)} Lade ${anw ? "die Anweisungen" : "das Level"} zur Sicherheit als Datei herunter.`;

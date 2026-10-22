@@ -1,0 +1,32 @@
+{
+ "version": 2,
+ "hinweis": "Öffentliche Beispiel-Liste mit 10 harmlosen Wörtern. Die echte Liste liegt nur auf dem Server und auf Fabians Rechner. Ein Wort ohne Zeichen davor trifft überall im Namen, ^wort am Wortanfang, =wort nur als ganzes Wort.",
+ "woerter": [
+  "testwort",
+  "beispielwort",
+  "sperrwort",
+  "^sperrtest",
+  "blubb",
+  "quark",
+  "=schnick",
+  "=schnack",
+  "holterdiepolter",
+  "kuddelmuddel"
+ ],
+ "ersatz": [
+  "Sonne",
+  "Stern",
+  "Pinguin",
+  "Zahnrad",
+  "Komet"
+ ],
+ "fest": {
+  "testwort": "Sonne"
+ },
+ "erlaubt": [
+  "quarkus"
+ ],
+ "anfaenge": {
+  "tst": "tim"
+ }
+}

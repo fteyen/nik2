@@ -8,6 +8,8 @@
 //   anweisung Name [ … ]           eigene Anweisung definieren; Aufruf einfach mit Name
 //   Bedingungen: vf? lf? rf? fb? hv? ze?, nicht …, … und …, … oder …, Klammern
 
+import { anweisungsName, MAX_WIEDERHOLUNGEN } from "./namen";
+
 export class KurzschriftFehler extends Error {
   constructor(
     message: string,
@@ -17,17 +19,19 @@ export class KurzschriftFehler extends Error {
   }
 }
 
-const ANWEISUNGEN: Record<string, string> = { gv: "vorwaerts", dl: "drehelinks", dr: "dreherechts", na: "nimmauf", la: "legeab" };
-const ABFRAGEN: Record<string, string> = {
+// ohne Prototyp: „constructor“ oder „__proto__“ dürfen keine eingebauten Eigenschaften treffen
+const tabelle = (o: Record<string, string>): Record<string, string> => Object.assign(Object.create(null) as Record<string, string>, o);
+const ANWEISUNGEN: Record<string, string> = tabelle({ gv: "vorwaerts", dl: "drehelinks", dr: "dreherechts", na: "nimmauf", la: "legeab" });
+const ABFRAGEN: Record<string, string> = tabelle({
   vf: "vornefrei",
   lf: "linksfrei",
   rf: "rechtsfrei",
   fb: "feldbelegt",
   hv: "hatvorrat",
   ze: "zielerreicht",
-};
-const KUERZEL_VON = Object.fromEntries(Object.entries(ANWEISUNGEN).map(([k, v]) => [v, k]));
-const ABFRAGE_VON = Object.fromEntries(Object.entries(ABFRAGEN).map(([k, v]) => [v, k]));
+});
+const KUERZEL_VON = tabelle(Object.fromEntries(Object.entries(ANWEISUNGEN).map(([k, v]) => [v, k])));
+const ABFRAGE_VON = tabelle(Object.fromEntries(Object.entries(ABFRAGEN).map(([k, v]) => [v, k])));
 const SCHLUESSELWOERTER = new Set(["wh", "whs", "falls", "mache", "sonst", "nicht", "und", "oder", "anweisung"]);
 
 // ---------- Blöcke → Kurzschrift ----------
@@ -168,7 +172,14 @@ class Leser {
   constructor(
     private woerter: Wort[],
     private laenge: number,
+    /** Namen, die es im Arbeitsbereich schon gibt (Schreibweise der Kurzschrift); sie bleiben unverändert. */
+    private bekannt: Set<string> = new Set(),
   ) {}
+
+  /** Neue Namen: nur Buchstaben, höchstens 10 (Leerzeichen und Unterstriche fallen weg). */
+  private name(text: string): string {
+    return this.bekannt.has(text.toLowerCase()) ? text.replace(/_/g, " ") : anweisungsName(text) || text.replace(/_/g, " ");
+  }
 
   private sieh(): Wort | undefined {
     return this.woerter[this.i];
@@ -216,7 +227,7 @@ class Leser {
       const zahl = this.nimm();
       if (!/^\d+$/.test(zahl.text)) throw new KurzschriftFehler("Nach „wh“ muss eine Zahl stehen.", zahl.pos);
       const innen = this.rumpf();
-      return `<block type="controls_repeat_ext"><value name="TIMES"><shadow type="math_number"><field name="NUM">${zahl.text}</field></shadow></value>${innen ? `<statement name="DO">${innen}</statement>` : ""}</block>`;
+      return `<block type="controls_repeat_ext"><value name="TIMES"><shadow type="math_number"><field name="NUM">${Math.min(MAX_WIEDERHOLUNGEN, Number(zahl.text))}</field></shadow></value>${innen ? `<statement name="DO">${innen}</statement>` : ""}</block>`;
     }
     if (k === "whs") {
       const bed = this.klammerBedingung("whs");
@@ -240,7 +251,7 @@ class Leser {
         throw new KurzschriftFehler("Nach „anweisung“ muss ein Name stehen.", name.pos);
       }
       const innen = this.rumpf();
-      const nameXml = esc(name.text.replace(/_/g, " "));
+      const nameXml = esc(this.name(name.text));
       this.namen.add(name.text.toLowerCase());
       this.definitionen.push(
         `<block type="procedures_defnoreturn"><field name="NAME">${nameXml}</field>${innen ? `<statement name="STACK">${innen}</statement>` : ""}</block>`,
@@ -248,7 +259,7 @@ class Leser {
       return null;
     }
     if (/^[A-Za-zÄÖÜäöüß_]+$/.test(w.text) && !SCHLUESSELWOERTER.has(k)) {
-      return `<block type="procedures_callnoreturn"><mutation name="${esc(w.text.replace(/_/g, " "))}"></mutation></block>`;
+      return `<block type="procedures_callnoreturn"><mutation name="${esc(this.name(w.text))}"></mutation></block>`;
     }
     throw new KurzschriftFehler(`„${w.text}“ ist hier keine Anweisung.`, w.pos);
   }
@@ -296,8 +307,8 @@ class Leser {
 }
 
 /** Wandelt Kurzschrift in Blockly-XML um; wirft KurzschriftFehler mit Position bei Fehlern. */
-export function vonKurzschrift(eingabe: string): string {
-  const leser = new Leser(zerlege(eingabe), eingabe.length);
+export function vonKurzschrift(eingabe: string, bekannt: string[] = []): string {
+  const leser = new Leser(zerlege(eingabe), eingabe.length, new Set(bekannt.map((n) => n.replace(/\s+/g, "_").toLowerCase())));
   const programm = leser.folge(false);
   const start = `<block type="programm" deletable="false" x="20" y="20">${programm ? `<next>${programm}</next>` : ""}</block>`;
   const defs = leser.definitionen.map((d, i) => d.replace("<block ", `<block x="${320 + 20 * i}" y="${20 + 140 * i}" `));

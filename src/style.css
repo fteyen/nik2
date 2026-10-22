@@ -487,6 +487,10 @@ body.klein-spielfeld .werkzeuge { flex-wrap: nowrap; gap: 4px; }
 .werkzeuge label { flex-shrink: 0; white-space: nowrap; }
 /* Kleines Spielfeld: die Werkzeugknöpfe teilen sich genau die Breite der Spalte (iPad: nichts ragt hinaus, nichts scrollt) */
 body.klein-spielfeld .werkzeuge { min-width: 0; }
+.werkzeuge.schmal { min-width: 0; }
+.werkzeuge.schmal label { flex: 1 1 0; min-width: 0 !important; width: auto !important; padding: 0 !important; }
+.werkzeuge.schmal .werkzeug-name { display: none !important; }
+.werkzeuge.schmal .sym svg { max-width: 100%; height: auto; }
 body.klein-spielfeld .werkzeuge label { flex: 1 1 0; min-width: 0 !important; width: auto !important; padding: 0 !important; }
 body.klein-spielfeld .werkzeuge .werkzeug-name { display: none !important; }
 body.klein-spielfeld .werkzeuge .sperre { margin-left: 2px; }
@@ -730,7 +734,13 @@ header #einstellungen, header #konto-knopf { width: 42px; height: 42px; min-widt
 header #einstellungen .btn-text, header #konto-knopf .btn-text, header #einstellungen .pfeil, header #konto-knopf .pfeil { display: none !important; }
 header #konto-knopf .kranz { margin: 0; width: 36px; height: 36px; }
 header #konto-knopf .kranz .kranz-svg { width: 36px; height: 36px; }
-@media (pointer: coarse) { header #einstellungen, header #konto-knopf { width: 44px; height: 44px; min-width: 44px !important; min-height: 44px !important; } }
+@media (pointer: coarse) {
+  header #einstellungen, header #konto-knopf { width: 44px; height: 44px; min-width: 44px !important; min-height: 44px !important; }
+  /* iPad: oben und unten weniger Rand, die Knöpfe bleiben 44 px hoch */
+  header { padding-block: 3px; }
+  header .gruppe.datei, header .gruppe.steuerung, header .figur-insel { padding-block: 3px; }
+  header .steuerung button { min-height: 44px; }
+}
 /* Info-Fenster: nie seitlich scrollen, breite Inhalte brechen um */
 #infoseite, #infoseite .info-inhalt { overflow-x: hidden; max-width: 100%; }
 #infoseite .info-inhalt { overflow-wrap: anywhere; }

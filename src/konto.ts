@@ -195,10 +195,7 @@ export async function loeschen(vorname: string): Promise<{ ok: boolean; fehler?:
 }
 
 /** Benutzername so, wie der Server ihn bildet (Anfang): für die Vorschau beim Anlegen. */
-export function namensanfang(vorname: string): string {
-  const s = vorname.trim().toLowerCase().replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/ß/g, "ss").replace(/[^a-z]/g, "");
-  return s.slice(0, 3).padEnd(3, "x");
-}
+export { namensanfang } from "./namen";
 
 // ---------- Statistik ----------
 
@@ -433,10 +430,11 @@ export async function sammlungLaden(art: Sammlung, name: string): Promise<string
   return l.inhalt;
 }
 /** Speichert unter dem Namen; vorhanden: true, wenn es den Namen schon gibt und nicht überschrieben werden soll. */
-export async function sammlungSpeichern(art: Sammlung, name: string, inhalt: string, ueberschreiben: boolean): Promise<{ ok: boolean; vorhanden?: boolean; fehler?: string }> {
+export async function sammlungSpeichern(art: Sammlung, name: string, inhalt: string, ueberschreiben: boolean): Promise<{ ok: boolean; vorhanden?: boolean; fehler?: string; name?: string }> {
   if (konto) {
     const a = await rufe(`${art}_speichern`, { name, inhalt, ueberschreiben });
-    return { ok: a.ok === true, vorhanden: a.vorhanden === true, fehler: a.ok === true ? undefined : String(a.fehler) };
+    // der Server prüft den Namen und gibt ihn (ggf. geändert) zurück
+    return { ok: a.ok === true, vorhanden: a.vorhanden === true, fehler: a.ok === true ? undefined : String(a.fehler), name: typeof a.name === "string" ? a.name : name };
   }
   const alle = lokal(art);
   if (alle[name] && !ueberschreiben) return { ok: false, vorhanden: true };

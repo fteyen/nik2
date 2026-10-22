@@ -133,24 +133,160 @@ function brauchtAnmeldung(): array
     return $b;
 }
 
-/** Benutzername aus dem Vornamen: erste 3 Buchstaben klein (Umlaute umschreiben, x auffüllen) + 6 Ziffern. */
+/** Benutzername aus dem Vornamen: erste 3 Buchstaben klein (Umlaute und Akzente umschreiben, x auffüllen) + 6 Ziffern. */
 function namensanfang(string $vorname): string
 {
-    $s = mb_strtolower(trim($vorname), 'UTF-8');
+    $s = preg_replace('/[^a-z]/', '', umschreiben(trim($vorname))) ?? '';
+    $a = str_pad(substr($s, 0, 3), 3, 'x');
+    // unpassende Anfänge bekommen einen Ersatz
+    $ersatz = namensliste()['anfaenge'][$a] ?? null;
+    return is_string($ersatz) && preg_match('/^[a-z]{3}$/', $ersatz) ? $ersatz : $a;
+}
+
+/** Klein, ä→ae usw., Akzente weg (Zoé → zoe), wie umschreiben() in src/namen.ts. */
+function umschreiben(string $s): string
+{
+    $s = mb_strtolower($s, 'UTF-8');
     $s = strtr($s, ['ä' => 'ae', 'ö' => 'oe', 'ü' => 'ue', 'ß' => 'ss']);
-    $s = preg_replace('/[^a-z]/', '', $s) ?? '';
-    return str_pad(substr($s, 0, 3), 3, 'x');
+    if (class_exists('Normalizer')) {
+        $n = Normalizer::normalize($s, Normalizer::FORM_D);
+        if (is_string($n)) $s = preg_replace('/\p{M}/u', '', $n) ?? $s;
+    } else {
+        $s = strtr($s, [
+            'à' => 'a', 'á' => 'a', 'â' => 'a', 'ã' => 'a', 'å' => 'a', 'ā' => 'a', 'ç' => 'c', 'č' => 'c', 'ć' => 'c', 'è' => 'e', 'é' => 'e', 'ê' => 'e', 'ë' => 'e',
+            'ē' => 'e', 'ğ' => 'g', 'ì' => 'i', 'í' => 'i', 'î' => 'i', 'ï' => 'i', 'ı' => 'i', 'ñ' => 'n', 'ń' => 'n', 'ò' => 'o', 'ó' => 'o', 'ô' => 'o', 'õ' => 'o',
+            'ø' => 'o', 'ō' => 'o', 'ř' => 'r', 'š' => 's', 'ś' => 's', 'ş' => 's', 'ù' => 'u', 'ú' => 'u', 'û' => 'u', 'ū' => 'u', 'ý' => 'y', 'ÿ' => 'y', 'ž' => 'z', 'ź' => 'z', 'ż' => 'z',
+        ]);
+    }
+    return $s;
 }
 
-function sauberVorname(string $vorname): string
+/** Steuer- und unsichtbare Zeichen entfernen (z. B. U+200B, Richtungszeichen). */
+function ohneUnsichtbare(string $s): string
 {
-    $v = trim(preg_replace('/\s+/u', ' ', $vorname) ?? '');
-    return mb_substr($v, 0, 40, 'UTF-8');
+    return preg_replace('/\p{C}/u', '', $s) ?? '';
 }
 
-function gleicherVorname(string $a, string $b): bool
+/** Vorname: nur Buchstaben, Leerzeichen, Bindestrich, Apostroph, 2–30 Zeichen; unpassende Wörter werden ersetzt,
+ *  jeder Namensteil beginnt groß (wie pruefeVorname in src/namen.ts). null = ungültig. */
+function sauberVorname(string $vorname): ?string
 {
-    return mb_strtolower(sauberVorname($a), 'UTF-8') === mb_strtolower(sauberVorname($b), 'UTF-8');
+    $v = trim(preg_replace('/\s+/u', ' ', ohneUnsichtbare($vorname)) ?? '');
+    if (!preg_match('/^\p{L}[\p{L}\p{M} \'-]{1,29}$/u', $v)) return null;
+    return grossAnfang(ersetzeWoerter($v));
+}
+
+function grossAnfang(string $v): string
+{
+    $v = mb_strtolower($v, 'UTF-8');
+    return preg_replace_callback('/(^|[ -])(\p{L})/u', fn ($m) => $m[1] . mb_strtoupper($m[2], 'UTF-8'), $v) ?? $v;
+}
+
+function gleicherVorname(string $eingabe, string $gespeichert): bool
+{
+    $neu = sauberVorname($eingabe);
+    $alt = trim(preg_replace('/\s+/u', ' ', $eingabe) ?? '');
+    $g = mb_strtolower($gespeichert, 'UTF-8');
+    return ($neu !== null && mb_strtolower($neu, 'UTF-8') === $g) || mb_strtolower($alt, 'UTF-8') === $g;
+}
+
+/** Name eines eigenen Levels bzw. gespeicherter Anweisungen: ohne unsichtbare Zeichen, unpassende Wörter ersetzt. */
+function sauberName(string $name): string
+{
+    return ersetzeWoerter(trim(preg_replace('/\s+/u', ' ', ohneUnsichtbare($name)) ?? ''));
+}
+
+// ---------- Namensliste (nur auf dem Server; im Git liegt nur die Beispiel-Liste) ----------
+
+function namensliste(): array
+{
+    static $liste = null;
+    if ($liste !== null) return $liste;
+    foreach (['namensliste.json', 'namensliste-beispiel.json'] as $datei) {
+        $roh = @file_get_contents(__DIR__ . '/' . $datei);
+        $j = is_string($roh) ? json_decode($roh, true) : null;
+        if (is_array($j) && is_array($j['woerter'] ?? null) && is_array($j['ersatz'] ?? null) && $j['ersatz']) {
+            $woerter = [];
+            foreach ($j['woerter'] as $e) {
+                if (!is_string($e) || $e === '') continue;
+                $art = ($e[0] === '=' || $e[0] === '^') ? $e[0] : '';
+                $roh = $art ? substr($e, 1) : $e;
+                $w = vergleichsform($roh);
+                if ($w !== '') $woerter[] = [$art, $w, ohneDoppel($w), $roh];
+            }
+            $liste = [
+                'woerter' => $woerter,
+                'ersatz' => array_values(array_filter($j['ersatz'], 'is_string')),
+                'fest' => is_array($j['fest'] ?? null) ? $j['fest'] : [],
+                'erlaubt' => array_map('vergleichsform', array_filter(is_array($j['erlaubt'] ?? null) ? $j['erlaubt'] : [], 'is_string')),
+                'anfaenge' => is_array($j['anfaenge'] ?? null) ? $j['anfaenge'] : [],
+            ];
+            return $liste;
+        }
+    }
+    return $liste = ['woerter' => [], 'ersatz' => ['Sonne'], 'fest' => [], 'erlaubt' => [], 'anfaenge' => []];
+}
+
+/** Vergleichsform: umgeschrieben, Ersatzzeichen (0→o, 1→i, 3→e, 4→a, 5→s, 7→t), Lautgleiches, nur Buchstaben. */
+function vergleichsform(string $s): string
+{
+    $s = strtr(umschreiben($s), ['0' => 'o', '1' => 'i', '!' => 'i', '|' => 'i', '3' => 'e', '4' => 'a', '@' => 'a', '5' => 's', '$' => 's', '7' => 't']);
+    $s = preg_replace('/chs|cks|ks/', 'x', $s) ?? $s;
+    $s = strtr($s, ['ck' => 'k', 'ph' => 'f', 'y' => 'i']);
+    return preg_replace('/[^a-z]/', '', $s) ?? '';
+}
+
+function ohneDoppel(string $s): string
+{
+    return preg_replace('/(.)\1+/', '$1', $s) ?? $s;
+}
+
+/** Getroffenes Listenwort (ohne =/^) oder null. */
+function namensTreffer(string $text): ?string
+{
+    $l = namensliste();
+    $f = vergleichsform($text);
+    if ($f === '' || in_array($f, $l['erlaubt'], true)) return null;
+    $formen = [$f, ohneDoppel($f)];
+    foreach ($l['woerter'] as [$art, $w, $wd, $roh]) {
+        foreach ($formen as $x) {
+            foreach ([$w, $wd] as $y) {
+                if ($art === '=' ? $x === $y : ($art === '^' ? str_starts_with($x, $y) : str_contains($x, $y))) return $roh;
+            }
+        }
+    }
+    return null;
+}
+
+/** Festes oder aus dem Wort berechnetes freundliches Ersatzwort (gleiches Wort, gleicher Ersatz). */
+function ersatzWort(string $roh): string
+{
+    $l = namensliste();
+    if (is_string($l['fest'][$roh] ?? null)) return $l['fest'][$roh];
+    $h = 0;
+    foreach (mb_str_split($roh, 1, 'UTF-8') as $z) $h = ($h * 31 + mb_ord($z, 'UTF-8')) % 1_000_003;
+    return $l['ersatz'][$h % count($l['ersatz'])];
+}
+
+/** Ersetzt unpassende Wörter durch freundliche; getrennt geschriebene Wörter werden auch zusammen geprüft. */
+function ersetzeWoerter(string $text): string
+{
+    $teile = preg_split('/([\s\-_]+)/u', $text, -1, PREG_SPLIT_DELIM_CAPTURE) ?: [$text];
+    $geaendert = false;
+    foreach ($teile as $i => $t) {
+        if ($i % 2) continue;
+        $e = namensTreffer($t);
+        if ($e !== null) {
+            $teile[$i] = ersatzWort($e);
+            $geaendert = true;
+        }
+    }
+    if ($geaendert) return implode('', $teile);
+    if (count($teile) > 1) {
+        $e = namensTreffer($text);
+        if ($e !== null) return ersatzWort($e);
+    }
+    return $text;
 }
 
 // ---------- Sperren gegen Durchprobieren ----------

@@ -2,6 +2,12 @@
 
 Buildnummer: yy.name, die Namen gehen alphabetisch von alex bis zoi und beginnen jedes Jahr neu. Sie steht in der App unter Einstellungen → Info.
 
+## 26.ida
+- Eingabeprüfung für Vornamen, Namen eigener Anweisungen und Level, mit Sicherheitskopf für die Seite.
+- Fehler behoben: bestimmte Wörter in der Kurzschrift löschten das Programm.
+- Spielfeld passt sich niedrigen Fenstern an, die Steuerung ist ohne Scrollen zu sehen.
+- iPad ohne Tooltips und mit schmalerer Kopfleiste; „Meine Anweisungen“ im Benutzer-Menü.
+
 ## 26.hugo
 - Kopfleiste in farbigen Gruppen; Lesezeichen ganz rechts, sie ragen aus einem roten Rand über dem Spielfeld und verdecken nichts mehr.
 - Das Ziel wird erst grün, wenn alle Zahnräder und Wegpunkte erledigt sind; zu früh am Ziel wackelt es rot und das Fehlende blinkt.
