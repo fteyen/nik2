@@ -24,7 +24,10 @@ switch ($aktion) {
         // je Gerät: höchstens 1 neuer Benutzer pro Minute und 5 am Tag
         $geraete = anlegeSchluessel($a['geraet'] ?? null);
         $grund = anlegenGesperrt($geraete);
-        if ($grund !== null) antworte(['ok' => false, 'fehler' => $grund]);
+        if ($grund !== null) {
+            zaehleWerkstatt('abgewiesen:' . date('Ymd'), 8);
+            antworte(['ok' => false, 'fehler' => $grund]);
+        }
         zaehleFehler($ip, 60, [3600]);
         $anfang = namensanfang($vorname);
         $name = '';

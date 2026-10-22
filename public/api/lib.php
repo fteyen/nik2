@@ -169,12 +169,14 @@ function ohneUnsichtbare(string $s): string
 
 /** Vorname: nur Buchstaben, Leerzeichen, Bindestrich, Apostroph, 2–30 Zeichen; unpassende Wörter werden ersetzt,
  *  jeder Namensteil beginnt groß (wie pruefeVorname in src/namen.ts). null = ungültig. */
-function sauberVorname(string $vorname): ?string
+function sauberVorname(string $vorname, bool $zaehlen = true): ?string
 {
     // bei mehreren Namen (Vor- und Nachname) nur der erste; Namen mit Bindestrich bleiben ganz
     $v = preg_split('/\s+/u', trim(ohneUnsichtbare($vorname)))[0] ?? '';
     if (!preg_match('/^\p{L}[\p{L}\p{M} \'-]{1,29}$/u', $v)) return null;
-    return grossAnfang(ersetzeWoerter($v));
+    $ersetzt = ersetzeWoerter($v);
+    if ($zaehlen && $ersetzt !== $v) zaehleWerkstatt('ersetzt');
+    return grossAnfang($ersetzt);
 }
 
 function grossAnfang(string $v): string
@@ -185,7 +187,7 @@ function grossAnfang(string $v): string
 
 function gleicherVorname(string $eingabe, string $gespeichert): bool
 {
-    $neu = sauberVorname($eingabe);
+    $neu = sauberVorname($eingabe, false);
     $alt = trim(preg_replace('/\s+/u', ' ', $eingabe) ?? '');
     $g = mb_strtolower($gespeichert, 'UTF-8');
     return ($neu !== null && mb_strtolower($neu, 'UTF-8') === $g) || mb_strtolower($alt, 'UTF-8') === $g;
@@ -194,7 +196,10 @@ function gleicherVorname(string $eingabe, string $gespeichert): bool
 /** Name eines eigenen Levels bzw. gespeicherter Anweisungen: ohne unsichtbare Zeichen, unpassende Wörter ersetzt. */
 function sauberName(string $name): string
 {
-    return ersetzeWoerter(trim(preg_replace('/\s+/u', ' ', ohneUnsichtbare($name)) ?? ''));
+    $v = trim(preg_replace('/\s+/u', ' ', ohneUnsichtbare($name)) ?? '');
+    $ersetzt = ersetzeWoerter($v);
+    if ($ersetzt !== $v) zaehleWerkstatt('ersetzt');
+    return $ersetzt;
 }
 
 // ---------- Namensliste (nur auf dem Server; im Git liegt nur die Beispiel-Liste) ----------
@@ -353,6 +358,24 @@ function geraetSchluessel(mixed $geraet): string
 {
     $g = is_string($geraet) && preg_match('/^[a-z0-9]{8,40}$/', $geraet) ? $geraet : 'unbekannt';
     return 'geraet:' . $g;
+}
+
+// ---------- Zähler für die Werkstatt (nur Zahlen, in der Sperr-Tabelle, bleiben lange stehen) ----------
+
+function zaehleWerkstatt(string $name, int $tage = 400): void
+{
+    $pdo = db();
+    $k = 'werkstatt:' . $name;
+    $n = werkstattWert($name) + 1;
+    $pdo->prepare('DELETE FROM niki_sperre WHERE schluessel = ?')->execute([$k]);
+    $pdo->prepare('INSERT INTO niki_sperre (schluessel, fehler, stufe, bis, zuletzt) VALUES (?, ?, 0, ?, ?)')->execute([$k, $n, time() + $tage * 86400, time()]);
+}
+
+function werkstattWert(string $name): int
+{
+    $s = db()->prepare('SELECT fehler FROM niki_sperre WHERE schluessel = ?');
+    $s->execute(['werkstatt:' . $name]);
+    return (int) ($s->fetchColumn() ?: 0);
 }
 
 // ---------- Neue Benutzer je Gerät begrenzen ----------
