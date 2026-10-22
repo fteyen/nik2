@@ -17,6 +17,9 @@ class NikiToolbox extends ContinuousToolbox {
   override setSelectedItem(neu: Blockly.ISelectableToolboxItem | null): void {
     const vorher = this.getSelectedItem();
     super.setSelectedItem(neu);
+    // Hintergrund der Blockleiste leicht in der Farbe der Kategorie (style.css: --kategorie-farbe)
+    const farbe = (neu as unknown as { getColour?: () => string }).getColour?.();
+    if (farbe) document.getElementById("programm")?.style.setProperty("--kategorie-farbe", farbe);
     if (!neu || neu === vorher) return;
     const div = (neu as unknown as { getDiv?: () => HTMLElement | null }).getDiv?.();
     if (div) {

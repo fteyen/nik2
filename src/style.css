@@ -1324,3 +1324,7 @@ header .lesezeichen [data-art="silber"] { --lz-glanz: rgba(210, 220, 235, 0.95);
 }
 header .lesezeichen button:focus-visible .lz-band { filter: drop-shadow(0 -2px 12px var(--lz-glanz)) !important; }
 html.ruhig header .lesezeichen button:hover, html.ruhig header .lesezeichen .lz-spiel:hover { transform: none !important; }
+
+/* Blockleiste: der graue Hintergrund bekommt eine leichte Färbung der gerade gezeigten Kategorie */
+#programm .blocklyFlyoutBackground { fill: color-mix(in srgb, var(--kategorie-farbe, #ddd) 10%, #dcdfe4) !important; transition: fill 0.4s; }
+[data-thema="dunkel"] #programm .blocklyFlyoutBackground { fill: color-mix(in srgb, var(--kategorie-farbe, #333) 14%, #2a3142) !important; }
