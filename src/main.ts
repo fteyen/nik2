@@ -123,7 +123,10 @@ function passeLeistenAn(): void {
 }
 // auch die Spielfeld-Spalte beobachten: Beim Wechsel der Spielfeldgröße ändert sich nur sie, nicht das Fenster
 {
-  const beobachter = new ResizeObserver(() => passeLeistenAn());
+  const beobachter = new ResizeObserver(() => {
+    passeLeistenAn();
+    if (typeof passeSpielfeldHoeheAn === "function") window.setTimeout(passeSpielfeldHoeheAn, 30);
+  });
   beobachter.observe(document.body);
   const spalte = document.getElementById("weltbereich");
   if (spalte) beobachter.observe(spalte);
@@ -355,10 +358,19 @@ function passeSpielfeldHoeheAn(): void {
     const h = k.id === "konsole" ? Math.max(72, parseFloat(ks.minHeight) || 0) : k.getBoundingClientRect().height;
     rest += h + parseFloat(ks.marginTop) + parseFloat(ks.marginBottom);
   }
-  const frei = Math.floor(spalte.clientHeight - rest);
-  const groesse = Math.max(240, Math.min(spielfeldBasis, frei));
-  if (getComputedStyle(document.documentElement).getPropertyValue("--spielfeld").trim() !== `${groesse}px`)
-    document.documentElement.style.setProperty("--spielfeld", `${groesse}px`);
+  // höchstens bis zum unteren Fensterrand (auch wenn die Spalte selbst mitwachsen würde)
+  const hoehe = Math.min(spalte.clientHeight, window.innerHeight - spalte.getBoundingClientRect().top);
+  let groesse = Math.max(240, Math.min(spielfeldBasis, Math.floor(hoehe - rest)));
+  const setze = (g: number) => {
+    if (getComputedStyle(document.documentElement).getPropertyValue("--spielfeld").trim() !== `${g}px`) document.documentElement.style.setProperty("--spielfeld", `${g}px`);
+  };
+  setze(groesse);
+  // bekommt die Seite trotzdem einen Scrollbalken, um so viel kleiner
+  const ueber = document.documentElement.scrollHeight - window.innerHeight;
+  if (ueber > 0 && groesse > 240) {
+    groesse = Math.max(240, groesse - ueber - 2);
+    setze(groesse);
+  }
 }
 window.addEventListener("resize", () => window.setTimeout(passeSpielfeldHoeheAn, 30));
 /** Größe des Spielfelds im Modus „max“: so groß, wie Breite und Höhe es zulassen. */
@@ -1574,7 +1586,8 @@ function meldeSchritt(typ: string | undefined): void {
     fliegeMuenze(x, y, "raus");
     tonSetzen("scheibe");
     melde(`Zahnrad abgelegt (Vorrat: ${vorrat}).`);
-  } else if (typ === "vorwaerts" && welt.felder[x][y].ziel) {
+  } else if (typ === "vorwaerts" && welt.felder[x][y].ziel && !geloestGemeldet) {
+    // nach „Geschafft“ nicht noch einmal (erst wieder nach „Zum Anfang“)
     const offen = offeneAufgaben();
     if (!offen.length) melde("Ziel erreicht.", "erfolg");
     else {
@@ -1661,7 +1674,7 @@ function vergibBand(): void {
   const vorher = konto.lesezeichen(level).p;
   konto.setzeLesezeichen(level, { p: gold ? "gold" : "silber" });
   if (gold) melde(`Ziel erreicht! Gold-Lesezeichen: ${anzahl} ${anzahl === 1 ? "Block" : "Blöcke"}${schleife ? " mit Schleife" : ""}${mitAnweisung ? " und eigener Anweisung" : ""}.`, "erfolg");
-  else if (grenze === undefined) melde("Ziel erreicht! Silber-Lesezeichen. In diesem Level gibt es kein Gold.", "erfolg");
+  else if (grenze === undefined) melde("Ziel erreicht! Silber-Lesezeichen.", "erfolg"); // einfache Level: kein Gold, keine Gold-Hinweise
   else {
     melde("Ziel erreicht! Silber-Lesezeichen.", "erfolg");
     // Tipps: woran es für Gold noch fehlt

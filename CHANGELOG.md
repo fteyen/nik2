@@ -4,7 +4,7 @@ Buildnummer: yy.name, die Namen gehen alphabetisch von alex bis zoi und beginnen
 
 ## 26.kai
 - Neuer Ordner „Labyrinth“ mit 10 Leveln von „Kurzer Weg“ bis „Irrgarten“.
-- Gold gibt es nur noch mit Schleife; Beispiele und eigene Level geben kein Silber und kein Gold; Tipps in der Konsole, was für Gold fehlt.
+- Gold gibt es nur noch mit Schleife, einfache Level, Beispiele und eigene Level geben kein Gold; Tipps in der Konsole, was für Gold fehlt.
 - Blöcke sind gesperrt, solange das Programm läuft; „Neue Welt“ fragt nach.
 - Schließen-Knopf in allen Fenstern oben rechts, ruhigere Wegpunkte, „Geschafft“ nur einmal.
 
