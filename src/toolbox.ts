@@ -12,14 +12,18 @@ function betrifftEigeneAnweisung(workspace: Blockly.WorkspaceSvg, e: Blockly.Eve
   return false;
 }
 
+/** Hintergrund der Blockleiste leicht in der Farbe der Kategorie (style.css: --kategorie-farbe, mit sanftem Übergang) */
+function faerbe(kategorie: Blockly.ISelectableToolboxItem | null): void {
+  const farbe = (kategorie as unknown as { getColour?: () => string } | null)?.getColour?.();
+  if (farbe) document.getElementById("programm")?.style.setProperty("--kategorie-farbe", farbe);
+}
+
 class NikiToolbox extends ContinuousToolbox {
   /** Beim Scrollen durch die Blöcke: Wird eine neue Kategorie erreicht, leuchtet sie links kurz auf. */
   override setSelectedItem(neu: Blockly.ISelectableToolboxItem | null): void {
     const vorher = this.getSelectedItem();
     super.setSelectedItem(neu);
-    // Hintergrund der Blockleiste leicht in der Farbe der Kategorie (style.css: --kategorie-farbe)
-    const farbe = (neu as unknown as { getColour?: () => string }).getColour?.();
-    if (farbe) document.getElementById("programm")?.style.setProperty("--kategorie-farbe", farbe);
+    faerbe(neu);
     if (!neu || neu === vorher) return;
     const div = (neu as unknown as { getDiv?: () => HTMLElement | null }).getDiv?.();
     if (div) {
@@ -30,6 +34,12 @@ class NikiToolbox extends ContinuousToolbox {
     }
     // Vibration nur, wo der Browser sie anbietet (nicht auf iPad/iPhone)
     if (vorher && "vibrate" in navigator) navigator.vibrate(12);
+  }
+
+  /** Beim Scrollen wählt das Plugin die Kategorie hierüber (ohne setSelectedItem): auch dann einfärben. */
+  override selectCategoryByName(name: string): void {
+    super.selectCategoryByName(name);
+    faerbe(this.getSelectedItem());
   }
 
   constructor(workspace: Blockly.WorkspaceSvg) {

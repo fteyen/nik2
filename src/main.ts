@@ -912,6 +912,14 @@ function zeigeZahlwahl(feld: Blockly.FieldNumber): void {
   window.addEventListener("pointerup", ende, true);
   window.addEventListener("pointercancel", ende, true);
 }
+// iPad: Geht beim Scrollen das Loslassen verloren, hält Blockly die alte Geste fest und nimmt keinen
+// neuen Griff mehr an (auch ein aufgenommener Block hängt). Setzt der erste Finger neu auf, räumen wir sie ab.
+document.addEventListener("pointerdown", (e) => {
+  if (e.pointerType !== "touch" || !e.isPrimary) return;
+  const flaechen = [workspace, workspace.getFlyout()?.getWorkspace() ?? workspace.getToolbox()?.getFlyout()?.getWorkspace()];
+  for (const ws of flaechen) if (ws?.currentGesture_) ws.cancelCurrentGesture();
+  Blockly.Touch.clearTouchIdentifier();
+}, true);
 Blockly.svgResize(workspace); // Breite der Kategorienspalte neu messen
 // Klicks auf das Häkchen sollen die Kategorienleiste nicht erreichen (sie würde sonst die Auswahl schließen).
 $("immer-label").addEventListener("pointerdown", (e) => e.stopPropagation());

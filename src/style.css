@@ -227,7 +227,7 @@ body.max-spielfeld #weltbereich > .spielfeldleiste, body.max-spielfeld .werkzeug
 .kurz-lasche .kurz-pfeil { margin-left: auto; font-size: 10px; }
 [data-thema="dunkel"] .kurz-lasche { background: #252e44; border-color: #3a4560; color: #e6eaf2; }
 [data-thema="dunkel"] .kurzschrift:not(.zu) .kurz-lasche { background: #2c3750; border-color: #3d4a66; }
-@media (pointer: coarse) { .kurz-lasche { height: 36px; top: -36px; width: 150px; font-size: 15px !important; } }
+@media (pointer: coarse) { .kurz-lasche { height: 25px; top: -25px; width: 150px; font-size: 15px !important; } }
 /* Das Eingabefeld liegt durchsichtig über einem Spiegel, der den gerade ausgeführten Befehl hervorhebt */
 .kurz-feld { position: relative; flex: 1; min-width: 200px; background: #fff; border-radius: 6px; }
 /* Eingabe und Spiegel haben exakt dieselben Maße; der Spiegel zeigt den Text (Markierung fett, bei Monospace
@@ -692,11 +692,11 @@ html.ruhig [aria-expanded="true"] > .lasche-punkt { animation: none; }
 [data-thema="dunkel"] .steuer-lasche { background: #252e44; border-color: #3a4560; color: #e6eaf2; }
 [data-thema="dunkel"] .steuer-unterteil:not(.zu) .steuer-lasche { background: #2c3750; border-color: #3d4a66; }
 @media (pointer: coarse) {
-  .steuer-lasche { height: 36px; top: -36px; width: 150px; font-size: 15px !important; }
+  .steuer-lasche { height: 25px; top: -25px; width: 150px; font-size: 15px !important; }
   .steuer-unterteil { margin-top: 38px; }
   .steuer-lasche.konsole-lasche { right: 164px; }
-  body:not(.max-spielfeld):not(.ohne-spielfeld) .steuer-unterteil { padding-bottom: 36px; }
-  body:not(.max-spielfeld):not(.ohne-spielfeld) .steuer-unterteil > .steuer-innen { bottom: 36px; }
+  body:not(.max-spielfeld):not(.ohne-spielfeld) .steuer-unterteil { padding-bottom: 25px; }
+  body:not(.max-spielfeld):not(.ohne-spielfeld) .steuer-unterteil > .steuer-innen { bottom: 25px; }
   body.klein-spielfeld .steuer-lasche { width: 75px; }
   body.klein-spielfeld .steuer-lasche.konsole-lasche { right: 89px; }
   /* iPad: beim Laufen und nach „Geschafft“ erscheinen die Meldungen oben, auch wenn die Konsole zu ist */
@@ -1328,6 +1328,9 @@ header .lesezeichen button:focus-visible .lz-band { filter: drop-shadow(0 -2px 1
 html.ruhig header .lesezeichen button:hover, html.ruhig header .lesezeichen .lz-spiel:hover { transform: none !important; }
 
 /* Blockleiste: der graue Hintergrund bekommt eine leichte Färbung der gerade gezeigten Kategorie */
-#programm .blocklyFlyoutBackground { fill: color-mix(in srgb, var(--kategorie-farbe, #ddd) 10%, #dcdfe4) !important; transition: fill 0.4s; }
+#programm .blocklyFlyoutBackground { fill: color-mix(in srgb, var(--kategorie-farbe, #ddd) 10%, #dcdfe4) !important; transition: fill 0.8s ease-in-out; }
 [data-thema="dunkel"] #programm .blocklyFlyoutBackground { fill: color-mix(in srgb, var(--kategorie-farbe, #333) 14%, #2a3142) !important; }
+/* Bewegung reduzieren: keine Einfärbung, die Blockleiste bleibt grau */
+html.ruhig #programm .blocklyFlyoutBackground { fill: #dcdfe4 !important; transition: none; }
+html.ruhig[data-thema="dunkel"] #programm .blocklyFlyoutBackground { fill: #2a3142 !important; }
 .levelkarte .levelbild > svg.karte-schloss { width: 30% !important; height: auto !important; max-width: none; }
