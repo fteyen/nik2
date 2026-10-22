@@ -404,7 +404,7 @@ window.addEventListener("resize", () => window.setTimeout(passeSpielfeldHoeheAn,
 /** Größe des Spielfelds im Modus „max“: so groß, wie Breite und Höhe es zulassen. */
 function maxGroesse(): number {
   // Platz zwischen Dock oben, Steuerung links (ca. 110 px) und Ausgabe rechts (ca. 200 px)
-  return Math.max(260, Math.min(innerHeight - 130, innerWidth - 360, 900));
+  return Math.max(260, Math.min(innerHeight - 130, innerWidth - 420, 900)); // Ausgabe rechts ist 240 px breit
 }
 window.addEventListener("resize", () => {
   if (document.body.classList.contains("max-spielfeld")) document.documentElement.style.setProperty("--spielfeld", `${maxGroesse()}px`);
@@ -640,8 +640,10 @@ document.addEventListener("keydown", (e) => {
 const toeneFeld = $<HTMLInputElement>("toene");
 toeneFeld.checked = lies("niki.toene") !== "aus";
 setzeToene(toeneFeld.checked);
+workspace.getAudioManager().setMuted(!toeneFeld.checked); // auch die Geräusche der Blöcke
 toeneFeld.addEventListener("change", () => {
   setzeToene(toeneFeld.checked);
+  workspace.getAudioManager().setMuted(!toeneFeld.checked);
   merke("niki.toene", toeneFeld.checked ? "an" : "aus");
 });
 
@@ -2232,12 +2234,15 @@ function setzeBeruehrt(an: boolean): void {
   if (mitTipp) tippGezeigt = true;
   ansicht.nikiBeruehrt(an, welt, mitTipp, nikiWerkzeug ? "Klick mich, dann drehe ich mich!" : "Wähle „Niki“ und klick mich!");
 }
+/** Feld, auf dem gerade geklickt wurde: dort keine Vorschau, bis der Zeiger weiterzieht (sonst zeigt es schon den nächsten Klick) */
+let vorschauAus = "";
 svg.addEventListener("pointermove", (ev) => {
   if (ev.pointerType !== "mouse") return;
   const feld = ansicht.feldBei(ev.clientX, ev.clientY);
   ansicht.zeigeHover(feld);
   const werkzeug = (document.querySelector('input[name="werkzeug"]:checked') as HTMLInputElement | null)?.value ?? "";
-  ansicht.zeigeVorschau(timer === undefined && !lauf && !sperreFeld.checked ? feld : null, werkzeug, welt);
+  if (vorschauAus && `${feld}` !== vorschauAus) vorschauAus = "";
+  ansicht.zeigeVorschau(timer === undefined && !lauf && !sperreFeld.checked && !vorschauAus ? feld : null, werkzeug, welt);
   setzeBeruehrt(!!feld && feld[0] === welt.niki.x && feld[1] === welt.niki.y && timer === undefined && !lauf);
 });
 svg.addEventListener("pointerleave", () => {
@@ -2279,6 +2284,8 @@ svg.addEventListener("pointerdown", (ev) => {
   mauerZug = { setzen: markieren ? !start.markiert : wegpunkt ? !start.wegpunkt : !start.mauer, loeschen: werkzeug === "loeschen", markieren, wegpunkt, besucht: new Set() };
   svg.setPointerCapture(ev.pointerId);
   ziehMauer(feld);
+  vorschauAus = `${feld}`;
+  ansicht.zeigeVorschau(null, "", welt);
   klickVerbraucht = true; // das erste Feld ist schon erledigt, der folgende Klick ändert nichts mehr
 });
 svg.addEventListener("pointermove", (ev) => {
@@ -2294,10 +2301,9 @@ svg.addEventListener("click", (ev) => {
   const feld = ansicht.feldBei(ev.clientX, ev.clientY);
   if (feld) {
     bearbeite(...feld);
-    const werkzeug = (document.querySelector('input[name="werkzeug"]:checked') as HTMLInputElement | null)?.value ?? "";
-    // Vorschau des nächsten Setzens nur mit der Maus; mit dem Finger zeigte sie schon das übernächste Zahnrad
-    if (!sperreFeld.checked && (ev as PointerEvent).pointerType === "mouse") ansicht.zeigeVorschau(feld, werkzeug, welt);
-    else ansicht.zeigeVorschau(null, "", welt);
+    // keine Vorschau auf dem eben bearbeiteten Feld (sie zeigte schon das nächste Zahnrad)
+    vorschauAus = `${feld}`;
+    ansicht.zeigeVorschau(null, "", welt);
   }
 });
 

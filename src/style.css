@@ -138,7 +138,7 @@ body.max-spielfeld > header, body.max-spielfeld > main { display: none !importan
 .bau-feld { grid-area: feld; display: grid; place-items: center; min-width: 0; min-height: 0; }
 #bau .welt-huelle { width: var(--spielfeld); max-width: 100%; }
 #bau #welt { border-radius: 14px; box-shadow: 0 10px 30px rgba(20, 40, 80, 0.18); }
-.bau-ausgabe { grid-area: ausgabe; width: 182px; display: flex; flex-direction: column; min-height: 0; background: var(--bau-flaeche); border: 1px solid var(--bau-rand); border-radius: 16px; padding: 10px; }
+.bau-ausgabe { grid-area: ausgabe; width: 240px; display: flex; flex-direction: column; min-height: 0; background: var(--bau-flaeche); border: 1px solid var(--bau-rand); border-radius: 16px; padding: 10px; }
 /* iPad: Ausgabe halb so hoch, darunter hat das Steuerkreuz Platz */
 /* Großes Spielfeld: die Seite dahinter lässt sich nicht verschieben */
 body.max-spielfeld, html:has(body.max-spielfeld) { overflow: hidden; overscroll-behavior: none; }
@@ -148,17 +148,15 @@ body.max-spielfeld, html:has(body.max-spielfeld) { overflow: hidden; overscroll-
 @media (pointer: coarse) {
   /* Ausgabe nutzt den freien Platz bis zum rechten Rand */
   #bau { grid-template-columns: auto auto minmax(182px, 1fr); padding-right: max(8px, env(safe-area-inset-right, 0px)); }
-  #bau .bau-ausgabe { width: auto; min-width: 182px; }
+  #bau .bau-ausgabe { width: auto; min-width: 240px; }
   #bau .bau-ausgabe { align-self: start; height: calc((100dvh - 120px) / 2) !important; max-height: calc((100dvh - 120px) / 2) !important; overflow: hidden; box-sizing: border-box; }
   #bau .bau-ausgabe #konsole { flex: 1 1 0; height: auto !important; max-height: none !important; min-height: 0 !important; position: static !important; }
 }
 .bau-ausgabe h2 { margin: 0 0 6px; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.7; }
 /* neueste Meldung unten, die Liste scrollt */
 #bau #konsole { flex: 1; height: auto; max-height: none; min-height: 0; margin: 0; resize: none; display: flex; flex-direction: column-reverse; justify-content: flex-start; overflow-y: auto; gap: 6px; }
-#bau #konsole li { opacity: 1 !important; position: relative; padding: 2px 0 2px 14px; border: 0; background: none; color: var(--text); font-weight: 400; font-size: 12.5px; animation: none; }
-#bau #konsole li::before { content: ""; position: absolute; left: 0; top: 0.55em; width: 7px; height: 7px; border-radius: 50%; background: #9aa3b5; }
-#bau #konsole li.erfolg::before { background: #2e9e4f; }
-#bau #konsole li.fehler::before { background: #d0533f; }
+/* Konsole im großen Spielfeld wie die normale: farbige Meldungen mit Rand links, gleiche Schrift */
+#bau #konsole li { opacity: 1 !important; font-size: 14px; line-height: 1.35; }
 @media (max-width: 760px) {
   #bau { grid-template-columns: 1fr; grid-template-rows: auto auto auto auto; grid-template-areas: "rechts" "dock" "feld" "steuer" "ausgabe"; overflow-y: auto; }
   #bau .leiste { flex-direction: row; flex-wrap: wrap; justify-content: center; }
