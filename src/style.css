@@ -1219,3 +1219,7 @@ button:active, .umschalter label:active, .levelkarte:active { transform: scale(0
   .umschalter label { min-height: 44px; padding: 0 14px; }
   #levelwahl .reiter button, .levelkopf .schliessen { min-height: 48px; min-width: 48px; }
 }
+
+/* Levelauswahl: langer Druck markiert keinen Text und öffnet kein iOS-Menü */
+#levelwahl, #levelwahl * { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+#levelwahl img { -webkit-user-drag: none; }

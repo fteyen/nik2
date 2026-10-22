@@ -10,10 +10,15 @@ window.addEventListener("pointerdown", (e) => e.pointerType === "touch" && aktiv
 for (const art of ["pointerup", "pointercancel"]) window.addEventListener(art, (e) => aktiv.delete((e as PointerEvent).pointerId), { capture: true });
 const TOLERANZ = 8;
 
+/** Ein offenes modales Fenster liegt in der obersten Ebene; Ring, Blase und Menü müssen dort hinein, sonst liegen sie dahinter. */
+function ebene(): HTMLElement {
+  return document.querySelector<HTMLElement>("dialog:modal") ?? document.body;
+}
+
 let ring: HTMLDivElement | null = null;
 function zeigeRing(x: number, y: number): HTMLDivElement {
   ring ??= Object.assign(document.createElement("div"), { className: "druck-ring" });
-  if (!ring.isConnected) document.body.append(ring);
+  if (ring.parentElement !== ebene()) ebene().append(ring);
   ring.style.left = `${x}px`;
   ring.style.top = `${y}px`;
   ring.style.setProperty("--dauer", `${DRUCK_MS}ms`);
@@ -105,7 +110,7 @@ let blasenUhr: number | undefined;
 export function zeigeBlase(an: Element, text: string, dauer = 2600): void {
   if (!text) return;
   blase ??= Object.assign(document.createElement("div"), { className: "druck-blase", role: "status" });
-  document.body.append(blase);
+  ebene().append(blase);
   blase.textContent = text;
   blase.classList.add("sichtbar");
   const r = an.getBoundingClientRect();
@@ -145,7 +150,7 @@ export function zeigeDruckMenue(x: number, y: number, eintraege: { html: string;
     });
     menue.append(k);
   }
-  document.body.append(menue);
+  ebene().append(menue);
   const b = menue.getBoundingClientRect();
   const rand = 8;
   menue.style.left = `${Math.max(rand, Math.min(innerWidth - b.width - rand, x - b.width / 2))}px`;

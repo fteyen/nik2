@@ -338,6 +338,60 @@ function geraetSchluessel(mixed $geraet): string
     return 'geraet:' . $g;
 }
 
+// ---------- Neue Benutzer je Gerät begrenzen ----------
+// Nicht je IP: eine ganze Klasse teilt sich oft eine IP. Höchstens 1 neuer Benutzer pro Minute und 5 in 24 Stunden.
+
+const NEU_PRO_TAG = 5;
+
+/** Schlüssel des Geräts: eigenes zufälliges Cookie des Servers (ein Jahr) und die Geräte-Kennung der App. */
+function anlegeSchluessel(mixed $appGeraet): array
+{
+    $c = $_COOKIE['niki_geraet'] ?? '';
+    if (!is_string($c) || !preg_match('/^[a-f0-9]{32}$/', $c)) {
+        $c = bin2hex(random_bytes(16));
+        $https = ($_SERVER['HTTPS'] ?? '') !== '' && ($_SERVER['HTTPS'] ?? '') !== 'off';
+        setcookie('niki_geraet', $c, ['expires' => time() + 365 * 86400, 'path' => '/', 'secure' => $https, 'httponly' => true, 'samesite' => 'Strict']);
+    }
+    $k = ['c:' . $c];
+    if (is_string($appGeraet) && preg_match('/^[a-z0-9]{8,40}$/', $appGeraet)) $k[] = 'a:' . $appGeraet;
+    return $k;
+}
+
+/** Fehlertext, wenn auf diesem Gerät gerade kein neuer Benutzer angelegt werden darf, sonst null. */
+function anlegenGesperrt(array $schluessel): ?string
+{
+    foreach ($schluessel as $k) {
+        $rest = gesperrt('neu:' . $k);
+        if ($rest > 0) return "Auf diesem Gerät kann nur ein neuer Benutzer pro Minute angelegt werden. Bitte warte noch $rest Sekunden.";
+        $s = db()->prepare('SELECT fehler, bis FROM niki_sperre WHERE schluessel = ?');
+        $s->execute(['neutag:' . $k]);
+        $z = $s->fetch();
+        if ($z && (int) $z['bis'] > time() && (int) $z['fehler'] >= NEU_PRO_TAG) {
+            return 'Auf diesem Gerät wurden heute schon ' . NEU_PRO_TAG . ' Benutzer angelegt. Morgen geht es wieder.';
+        }
+    }
+    return null;
+}
+
+/** Ein neuer Benutzer wurde angelegt: Minutensperre setzen und den Tageszähler erhöhen. */
+function zaehleAnlegen(array $schluessel): void
+{
+    $pdo = db();
+    $t = time();
+    foreach ($schluessel as $k) {
+        $pdo->prepare('DELETE FROM niki_sperre WHERE schluessel = ?')->execute(['neu:' . $k]);
+        $pdo->prepare('INSERT INTO niki_sperre (schluessel, fehler, stufe, bis, zuletzt) VALUES (?, 0, 0, ?, ?)')->execute(['neu:' . $k, $t + 60, $t]);
+        $s = $pdo->prepare('SELECT fehler, bis FROM niki_sperre WHERE schluessel = ?');
+        $s->execute(['neutag:' . $k]);
+        $z = $s->fetch();
+        $laeuft = $z && (int) $z['bis'] > $t;
+        $anzahl = $laeuft ? (int) $z['fehler'] + 1 : 1;
+        $bis = $laeuft ? (int) $z['bis'] : $t + 86400;
+        $pdo->prepare('DELETE FROM niki_sperre WHERE schluessel = ?')->execute(['neutag:' . $k]);
+        $pdo->prepare('INSERT INTO niki_sperre (schluessel, fehler, stufe, bis, zuletzt) VALUES (?, ?, 0, ?, ?)')->execute(['neutag:' . $k, $anzahl, $bis, $t]);
+    }
+}
+
 // ---------- Statistik ----------
 
 const STATISTIK_LEER = ['level' => [], 'sekunden' => 0, 'bloecke' => 0, 'zahnraeder' => 0, 'meter' => 0, 'bestzeiten' => [], 'lesezeichen' => []];

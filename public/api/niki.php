@@ -21,6 +21,10 @@ switch ($aktion) {
         // Bremse: höchstens 60 neue Benutzer pro Stunde und IP (eine ganze Schule teilt sich oft eine IP).
         $ip = 'anlegen:' . ipSchluessel();
         if (gesperrt($ip) > 0) antworte(['ok' => false, 'fehler' => 'Gerade wurden sehr viele Benutzer angelegt. Versuche es später noch einmal.']);
+        // je Gerät: höchstens 1 neuer Benutzer pro Minute und 5 am Tag
+        $geraete = anlegeSchluessel($a['geraet'] ?? null);
+        $grund = anlegenGesperrt($geraete);
+        if ($grund !== null) antworte(['ok' => false, 'fehler' => $grund]);
         zaehleFehler($ip, 60, [3600]);
         $anfang = namensanfang($vorname);
         $name = '';
@@ -34,6 +38,7 @@ switch ($aktion) {
         $jetzt = time();
         $pdo->prepare('INSERT INTO niki_benutzer (name, vorname, angelegt, zuletzt, statistik, anweisungen) VALUES (?, ?, ?, ?, ?, ?)')
             ->execute([$name, $vorname, $jetzt, $jetzt, json_encode(STATISTIK_LEER), '{}']);
+        zaehleAnlegen($geraete);
         session_regenerate_id(true);
         $_SESSION['benutzer'] = (int) $pdo->lastInsertId();
         antworte(['ok' => true, 'neu' => true] + daten(angemeldet()));

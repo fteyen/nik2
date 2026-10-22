@@ -108,13 +108,20 @@ describe("Deaktivierte Bausteine", () => {
 });
 
 describe("Markierte Felder", () => {
-  it("werden gespeichert und gelesen, unmarkierte Felder bekommen kein Zusatzfeld", () => {
+  it("werden nicht gespeichert, ältere Dateien mit Markierung lassen sich lesen", () => {
     const w = leereWelt();
     w.felder[4][5].markiert = true;
     const text = schreibeWeltDatei({ programmXml: programm(""), welt: w });
-    expect(text.match(/"markiert"/g)?.length).toBe(1);
-    expect(leseWeltDatei(text).welt.felder[4][5].markiert).toBe(true);
-    expect(schreibeWeltDatei({ programmXml: programm(""), welt: leereWelt() })).not.toContain("markiert");
+    expect(text).not.toContain("markiert");
+    const alt = text.replace(/("xp":4,"yp":5,[^}]*)}/, "$1,\"markiert\":1}");
+    expect(alt).toContain("markiert");
+    expect(leseWeltDatei(alt).welt.felder[4][5].markiert).toBe(true);
+  });
+  it("Vorrat in Dateien höchstens 99", () => {
+    const w = leereWelt();
+    w.start.vorrat = 500;
+    const text = schreibeWeltDatei({ programmXml: programm(""), welt: w });
+    expect(leseWeltDatei(text).welt.start.vorrat).toBe(99);
   });
 });
 

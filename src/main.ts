@@ -577,7 +577,7 @@ function zeigeWerkzeugName(): void {
   const name = $("werkzeug-name");
   name.textContent = aktivesWerkzeug?.getAttribute("aria-label") ?? "kein Werkzeug";
   name.classList.toggle("leer", !aktivesWerkzeug);
-  svg.classList.toggle("mauer-zug", ["mauer", "loeschen", "markieren"].includes(aktivesWerkzeug?.value ?? "")); // beim Ziehen nicht scrollen
+  svg.classList.toggle("mauer-zug", ["mauer", "loeschen", "markieren", "wegpunkt"].includes(aktivesWerkzeug?.value ?? "")); // beim Ziehen nicht scrollen
   if (!aktivesWerkzeug) ansicht.zeigeVorschau(null, "", welt);
 }
 function waehleWerkzeugAb(): void {
@@ -1114,17 +1114,17 @@ function beendeRuecksetzCountdown(): void {
   anfangKnopf.classList.remove("countdown");
   beschrifte(anfangKnopf, "⏮", "Zum Anfang");
 }
-function starteRuecksetzCountdown(): void {
+function starteRuecksetzCountdown(sekunden = 5, konsoleBehalten = false): void {
   beendeZurueck();
   beendeRuecksetzCountdown();
-  let rest = 5;
+  let rest = sekunden;
   anfangKnopf.classList.add("countdown");
   bleibenKnopf.hidden = false;
   beschrifte(anfangKnopf, "⏮", `Zum Anfang (${rest})`, true);
   ruecksetzTimer = window.setInterval(() => {
     rest--;
     if (rest > 0) beschrifte(anfangKnopf, "⏮", `Zum Anfang (${rest})`, true);
-    else zumAnfang();
+    else zumAnfang(0, konsoleBehalten);
   }, 1000);
 }
 
@@ -1311,6 +1311,7 @@ function direkt(typ: string): void {
   }
   strafe = false;
   beendeRuecksetzCountdown();
+  const imSpiel = zeitspiel?.phase === "laeuft";
   try {
     const vorher: [number, number] = [welt.niki.x, welt.niki.y];
     const xml = `<xml><block type="programm"><next><block type="${typ}"></block></next></block></xml>`;
@@ -1325,6 +1326,11 @@ function direkt(typ: string): void {
     // direkt gesteuert: keine Rückmeldung zu den Bausteinen; „Geschafft“ nur einmal (nicht bei jeder Drehung auf dem Ziel)
     if (!aufgabeGeloest()) geloestGemeldet = false;
     else if (!geloestGemeldet) meldeEnde(false);
+    // Spiel gegen die Zeit: am Ziel ist das Rennen vorbei (geschafft oder nicht), nach 10 s geht es zum Anfang
+    if (imSpiel && welt.felder[welt.niki.x][welt.niki.y].ziel) {
+      if (zeitspiel) beendeZeitspiel();
+      starteRuecksetzCountdown(10, true);
+    }
   } catch (e) {
     zeichne();
     if (e instanceof NikiFehler && e.anstoss) {
@@ -1781,7 +1787,18 @@ function starteZeitspiel(): void {
       uhr.className = "zeit-anzeige zeit-uhr";
       huelle.append(uhr);
       zeitspiel.anzeige = uhr;
-      const tick = () => zeitspiel && (uhr.textContent = formatZeit(performance.now() - zeitspiel.start));
+      const tick = () => {
+        if (!zeitspiel) return;
+        const t = performance.now() - zeitspiel.start;
+        // nach 5 Minuten ist das Spiel vorbei, das Level geht zum Anfang
+        if (t > MAX_LAUFZEIT) {
+          beendeZeitspiel();
+          zumAnfang(0, true);
+          melde("Die 5 Minuten für das Spiel gegen die Zeit sind um. Versuch es gleich noch einmal!", "fehler");
+          return;
+        }
+        uhr.textContent = formatZeit(t);
+      };
       tick();
       zeitspiel.uhr = window.setInterval(tick, 47);
       return;
@@ -1815,10 +1832,6 @@ function zeitspielGeschafft(): void {
     teile.push(beste === undefined ? "Deine erste Bestzeit!" : `Neue Bestzeit! Vorher ${formatZeit(beste)}.`);
   } else teile.push(`Bestzeit: ${formatZeit(beste)}.`);
   melde(teile.join(" "), "statistik");
-  // Nach dem Jubel zurück an den Start, bereit für die nächste Runde; das Ergebnis bleibt in der Ausgabe
-  window.setTimeout(() => {
-    if (!zeitspiel) zumAnfang(0, true);
-  }, 5000);
 }
 /** „Gegen die Zeit“ nur im großen Spielfeld und nur, wenn die Welt ein Ziel hat. */
 function zeigeStoppuhr(): void {
@@ -1913,18 +1926,30 @@ function zeigeLaufzustand(): void {
   sperreDirekt();
 }
 
+/** Ein Programm läuft höchstens 5 Minuten (ohne Pausen), dann hält Niki von selbst an. */
+const MAX_LAUFZEIT = 5 * 60 * 1000;
+let laufzeit = 0;
+let laufSeit = 0;
 function ausfuehren(): void {
   if (timer !== undefined) {
     // Pause: anhalten, das Programm bleibt an dieser Stelle stehen
     window.clearTimeout(timer);
     timer = undefined;
+    laufzeit += performance.now() - laufSeit;
     melde("Pause.");
     zeigeLaufzustand();
     return;
   }
   beendeRuecksetzCountdown();
   if (lauf) melde("Weiter.");
+  else laufzeit = 0;
+  laufSeit = performance.now();
   const weiter = () => {
+    if (lauf && laufzeit + performance.now() - laufSeit > MAX_LAUFZEIT) {
+      stoppe();
+      melde("Nach 5 Minuten angehalten. Läuft dein Programm vielleicht in einer Endlosschleife?", "fehler");
+      return;
+    }
     timer = einSchritt() ? window.setTimeout(weiter, pause()) : undefined;
     zeigeLaufzustand();
   };
@@ -2120,24 +2145,32 @@ svg.addEventListener("pointerleave", () => {
 // ob gesetzt oder entfernt wird; danach werden nur Felder geändert, die noch nicht so sind.
 // Mit „Löschen“ wird beim Ziehen alles auf dem Weg entfernt.
 // Auch „Feld markieren“ geht durch Ziehen; das erste Feld entscheidet, ob markiert oder entmarkiert wird.
-let mauerZug: { setzen: boolean; loeschen: boolean; markieren: boolean; besucht: Set<string> } | null = null;
+let mauerZug: { setzen: boolean; loeschen: boolean; markieren: boolean; wegpunkt?: boolean; besucht: Set<string> } | null = null;
 let klickVerbraucht = false;
 const zugWerkzeug = () => (document.querySelector('input[name="werkzeug"]:checked') as HTMLInputElement | null)?.value;
 function ziehMauer(feld: [number, number] | null): void {
   if (!mauerZug || !feld || mauerZug.besucht.has(`${feld}`)) return;
   mauerZug.besucht.add(`${feld}`);
   const f = entwurf.felder[feld[0]][feld[1]];
-  const aendern = mauerZug.loeschen ? f.mauer || f.scheiben > 0 : mauerZug.markieren ? !f.mauer && f.markiert !== mauerZug.setzen : f.mauer !== mauerZug.setzen;
+  // Löschen nimmt auch Wegpunkte weg; der Wegpunkt wird wie die Mauer gleich beim Antippen gesetzt bzw. entfernt (zuverlässig auf dem iPad)
+  const aendern = mauerZug.loeschen
+    ? f.mauer || f.scheiben > 0 || f.wegpunkt
+    : mauerZug.markieren
+      ? !f.mauer && f.markiert !== mauerZug.setzen
+      : mauerZug.wegpunkt
+        ? !f.mauer && !f.ziel && f.wegpunkt !== mauerZug.setzen
+        : f.mauer !== mauerZug.setzen;
   if (aendern) bearbeite(...feld);
 }
 svg.addEventListener("pointerdown", (ev) => {
   klickVerbraucht = false;
   const feld = ansicht.feldBei(ev.clientX, ev.clientY);
   const werkzeug = zugWerkzeug();
-  if (!feld || (werkzeug !== "mauer" && werkzeug !== "loeschen" && werkzeug !== "markieren") || sperreFeld.checked || ev.button !== 0) return;
+  if (!feld || (werkzeug !== "mauer" && werkzeug !== "loeschen" && werkzeug !== "markieren" && werkzeug !== "wegpunkt") || sperreFeld.checked || ev.button !== 0) return;
   const start = entwurf.felder[feld[0]][feld[1]];
   const markieren = werkzeug === "markieren";
-  mauerZug = { setzen: markieren ? !start.markiert : !start.mauer, loeschen: werkzeug === "loeschen", markieren, besucht: new Set() };
+  const wegpunkt = werkzeug === "wegpunkt";
+  mauerZug = { setzen: markieren ? !start.markiert : wegpunkt ? !start.wegpunkt : !start.mauer, loeschen: werkzeug === "loeschen", markieren, wegpunkt, besucht: new Set() };
   svg.setPointerCapture(ev.pointerId);
   ziehMauer(feld);
   klickVerbraucht = true; // das erste Feld ist schon erledigt, der folgende Klick ändert nichts mehr
@@ -2682,6 +2715,11 @@ richteKontoEin({
   oeffneWelt: (text, name) => oeffneWelt(text, name),
   aktuellerStand: () => ({ text: schreibeWeltDatei({ programmXml: programmXml(), welt: entwurf }), name: dateiname }),
   herunterladen,
+  gespeichertAls: (name) => {
+    // ohne Zeichen, die in Dateinamen nicht gehen
+    dateiname = `${name.replace(/[\\/:*?"<>|]/g, "").trim() || "welt"}.xml`;
+    merkeZuletzt();
+  },
   anzahlAnweisungen: () => definitionen().length,
   sichereAnweisungen,
   anweisungenXml,
@@ -2774,7 +2812,7 @@ function mitWerkzeug(wert: string, x: number, y: number): void {
   }
 }
 langerDruck(svg, {
-  passt: (_z, e) => !sperreFeld.checked && !!ansicht.feldBei(e.clientX, e.clientY) && !["mauer", "loeschen", "markieren"].includes(zugWerkzeug() ?? ""),
+  passt: (_z, e) => !sperreFeld.checked && !!ansicht.feldBei(e.clientX, e.clientY) && !["mauer", "loeschen", "markieren", "wegpunkt"].includes(zugWerkzeug() ?? ""),
   aktion: (e) => {
     const feld = ansicht.feldBei(e.clientX, e.clientY);
     if (!feld) return false;
