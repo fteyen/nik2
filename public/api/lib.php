@@ -258,11 +258,27 @@ function namensTreffer(string $text): ?string
     return null;
 }
 
-/** Festes oder aus dem Wort berechnetes freundliches Ersatzwort (gleiches Wort, gleicher Ersatz). */
-function ersatzWort(string $roh): string
+/** Festes Ersatzwort, sonst ein freundliches Wort mit demselben Anfangsbuchstaben, das möglichst ähnlich klingt
+ *  (längster gleicher Anfang, dann ähnliche Länge); wie ersatzFuer in src/namen.ts. Gleiches Wort, gleicher Ersatz. */
+function ersatzWort(string $roh, string $eingabe = ''): string
 {
     $l = namensliste();
     if (is_string($l['fest'][$roh] ?? null)) return $l['fest'][$roh];
+    // ähnlich klingen soll es wie das, was eingegeben wurde
+    $ziel = vergleichsform($eingabe !== '' ? $eingabe : $roh);
+    if ($ziel === '') $ziel = vergleichsform($roh);
+    $bestes = '';
+    $wert = -1;
+    foreach ($l['ersatz'] as $w) {
+        $f = vergleichsform($w);
+        if ($f === '' || $ziel === '' || $f[0] !== $ziel[0]) continue;
+        $gleich = 0;
+        while ($gleich < strlen($f) && $gleich < strlen($ziel) && $f[$gleich] === $ziel[$gleich]) $gleich++;
+        $p = $gleich * 100 - abs(strlen($f) - strlen($ziel));
+        if ($p > $wert) { $wert = $p; $bestes = $w; }
+    }
+    if ($bestes !== '') return $bestes;
+    // kein Wort mit diesem Anfangsbuchstaben: aus dem Wort berechnet
     $h = 0;
     foreach (mb_str_split($roh, 1, 'UTF-8') as $z) $h = ($h * 31 + mb_ord($z, 'UTF-8')) % 1_000_003;
     return $l['ersatz'][$h % count($l['ersatz'])];
@@ -277,14 +293,14 @@ function ersetzeWoerter(string $text): string
         if ($i % 2) continue;
         $e = namensTreffer($t);
         if ($e !== null) {
-            $teile[$i] = ersatzWort($e);
+            $teile[$i] = ersatzWort($e, $t);
             $geaendert = true;
         }
     }
     if ($geaendert) return implode('', $teile);
     if (count($teile) > 1) {
         $e = namensTreffer($text);
-        if ($e !== null) return ersatzWort($e);
+        if ($e !== null) return ersatzWort($e, $text);
     }
     return $text;
 }
