@@ -1284,6 +1284,12 @@ button:active, .umschalter label:active, .levelkarte:active { transform: scale(0
   .tempo input[type="range"] { width: 120px; height: 40px; }
   .umschalter label { min-height: 44px; padding: 0 14px; }
   #levelwahl .reiter button, .levelkopf .schliessen { min-height: 48px; min-width: 48px; }
+  /* iPad: Levelauswahl fast bildschirmfüllend, kleine Überschrift, alle Reiter in einer Reihe */
+  #levelwahl { width: calc(100vw - 16px); max-width: none; max-height: calc(100vh - 16px); }
+  #levelwahl .levelkopf { gap: 6px 10px; padding: 8px 64px 8px 12px; flex-wrap: nowrap; }
+  #levelwahl .levelkopf h2 { font-size: 0.95rem; white-space: nowrap; }
+  #levelwahl .reiter { flex-wrap: nowrap; gap: 4px; }
+  #levelwahl .reiter button { padding-inline: 10px; }
 }
 
 /* Levelauswahl: langer Druck markiert keinen Text und öffnet kein iOS-Menü */
@@ -1298,7 +1304,7 @@ button:active, .umschalter label:active, .levelkarte:active { transform: scale(0
 .levelkarte.verhuellt > span:not(.karte-lz) { filter: blur(4px); }
 .levelkarte.verhuellt .karte-bausteine { display: none; }
 .levelkarte .levelbild { position: relative; }
-.karte-schloss { position: absolute; left: 50%; top: 50%; width: 44%; height: auto; transform: translate(-50%, -50%); filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3)); pointer-events: none; }
+.karte-schloss { position: absolute; z-index: 2; left: 50%; top: 50%; width: 30%; opacity: 1; height: auto; transform: translate(-50%, -50%); filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3)); pointer-events: none; }
 .levelkarte.ploppt-auf { animation: knobelAuf 0.7s cubic-bezier(0.3, 1.5, 0.5, 1) both, knobelGlanz 1.6s ease-out both; }
 @keyframes knobelAuf { from { transform: scale(0.85); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes knobelGlanz { 0%, 40% { box-shadow: 0 0 0 2px #f2c23a, 0 0 18px rgba(242, 194, 58, 0.8); } 100% { box-shadow: none; } }
@@ -1328,3 +1334,4 @@ html.ruhig header .lesezeichen button:hover, html.ruhig header .lesezeichen .lz-
 /* Blockleiste: der graue Hintergrund bekommt eine leichte Färbung der gerade gezeigten Kategorie */
 #programm .blocklyFlyoutBackground { fill: color-mix(in srgb, var(--kategorie-farbe, #ddd) 10%, #dcdfe4) !important; transition: fill 0.4s; }
 [data-thema="dunkel"] #programm .blocklyFlyoutBackground { fill: color-mix(in srgb, var(--kategorie-farbe, #333) 14%, #2a3142) !important; }
+.levelkarte .levelbild > svg.karte-schloss { width: 30% !important; height: auto !important; max-width: none; }
