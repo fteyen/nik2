@@ -1,6 +1,6 @@
 // Auswahlbildschirm für die mitgelieferten Level (public/levels), mit Vorschaubild je Level.
 import { weltBild } from "./view";
-import { alleLesezeichen, bestzeit, type Lesezeichen } from "./konto";
+import { alleLesezeichen, angemeldet, baender, bestzeit, type Lesezeichen } from "./konto";
 import { band, beschreibung, istGeschafft, miniBand } from "./lesezeichen";
 import { langerDruck, zeigeBlase } from "./druck";
 import { leseWeltDatei } from "./worldFile";
@@ -24,6 +24,11 @@ const dateien = new Map<string, Promise<string>>();
 export async function vorgegebenePfade(): Promise<Set<string>> {
   return new Set((await ladeIndex()).gruppen.filter((g) => g.name !== "Beispiele").flatMap((g) => g.levels.map((l) => l.pfad)));
 }
+/** Knobeln ist verhüllt, bis die Meisterstufe Geselle erreicht ist (15 Gold). */
+const KNOBEL_GOLD = 15;
+const knobelFehlt = () => Math.max(0, KNOBEL_GOLD - baender().gold);
+const SCHLOSS = `<svg class="karte-schloss" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V7.5a5 5 0 0 1 10 0V10" fill="none" stroke="#8f6508" stroke-width="2.6" stroke-linecap="round"/><path d="M7 10V7.5a5 5 0 0 1 10 0V10" fill="none" stroke="#f2c23a" stroke-width="1.4" stroke-linecap="round"/><rect x="4.5" y="10" width="15" height="11" rx="2.5" fill="#f2c23a" stroke="#8f6508" stroke-width="1.2"/><circle cx="12" cy="14.6" r="1.6" fill="#8f6508"/><path d="M12 15.5v2.6" stroke="#8f6508" stroke-width="1.6" stroke-linecap="round"/></svg>`;
+
 /** Pfade der Knobel-Level (für die Belohnung Funkenschweif) */
 export async function ladeKnobelPfade(): Promise<string[]> {
   return (await ladeIndex()).gruppen.find((g) => g.name === "Knobeln")?.levels.map((l) => l.pfad) ?? [];
@@ -121,6 +126,33 @@ export async function zeigeLevelwahl(gewaehlt: (text: string, name: string, pfad
     for (const knopf of reiter.querySelectorAll<HTMLButtonElement>("button")) knopf.setAttribute("aria-selected", String(knopf.dataset.gruppe === name));
     raster.replaceChildren();
     const passende = (daten.gruppen.find((g) => g.name === name)?.levels ?? []).filter((l) => passt(info[l.pfad], l.pfad));
+    // Knobeln: verhüllt bis Geselle; beim ersten Öffnen danach ploppen die Karten einmal golden auf
+    const fehlt = name === "Knobeln" ? knobelFehlt() : 0;
+    const freiSchluessel = `niki.knobeln.frei.${angemeldet()?.name ?? "geraet"}`;
+    let aufploppen = false;
+    if (name === "Knobeln") {
+      if (fehlt) {
+        const leiste = document.createElement("div");
+        leiste.className = "knobel-sperre";
+        const text = document.createElement("span");
+        text.append("🔒 Ab Stufe Gold (Geselle) wählbar · noch ", Object.assign(document.createElement("b"), { textContent: `${fehlt} Gold` }));
+        const balken = document.createElement("span");
+        balken.className = "knobel-balken";
+        const fuell = document.createElement("span");
+        fuell.style.width = `${((KNOBEL_GOLD - fehlt) / KNOBEL_GOLD) * 100}%`;
+        balken.append(fuell);
+        const zahl = Object.assign(document.createElement("span"), { className: "knobel-zahl", textContent: `${KNOBEL_GOLD - fehlt}/${KNOBEL_GOLD}` });
+        leiste.append(text, balken, zahl);
+        raster.append(leiste);
+      } else {
+        try {
+          aufploppen = !localStorage.getItem(freiSchluessel);
+          if (aufploppen) localStorage.setItem(freiSchluessel, "1");
+        } catch {
+          aufploppen = false;
+        }
+      }
+    }
     if (!passende.length) {
       const leer = document.createElement("p");
       leer.className = "levelleer";
@@ -159,10 +191,22 @@ export async function zeigeLevelwahl(gewaehlt: (text: string, name: string, pfad
         karte.title = [beschreibung(lz), karte.title].filter(Boolean).join(" · ");
       }
       karte.classList.toggle("lz-gold", lz?.p === "gold");
+      if (fehlt) {
+        // verhüllt: sichtbar, aber nicht wählbar
+        karte.classList.add("verhuellt");
+        karte.setAttribute("aria-disabled", "true");
+        karte.title = `Noch verschlossen: noch ${fehlt} Gold`;
+        karte.setAttribute("aria-label", `${level.titel}: noch verschlossen, noch ${fehlt} Gold`);
+        bild.insertAdjacentHTML("beforeend", SCHLOSS);
+      } else if (aufploppen) {
+        karte.classList.add("ploppt-auf");
+        karte.style.animationDelay = `${raster.querySelectorAll(".levelkarte").length * 90}ms`;
+      }
       raster.append(karte);
       ladeLevelText(level.pfad)
         .then((text) => bild.append(weltBild(leseWeltDatei(text).welt)))
         .catch(() => (bild.textContent = "?"));
+      if (fehlt) continue;
       langerDruck(karte, {
         aktion: () => {
           const i = info[level.pfad];
@@ -187,7 +231,7 @@ export async function zeigeLevelwahl(gewaehlt: (text: string, name: string, pfad
       const gefiltert = aktiveFilter.size > 0 || lzFilter.size > 0;
       const alle = alleLesezeichen();
       const fertig = g.levels.filter((l) => istGeschafft(alle[l.pfad])).length;
-      knopf.textContent = gefiltert ? `${g.name} (${n})` : g.name;
+      knopf.textContent = (gefiltert ? `${g.name} (${n})` : g.name) + (g.name === "Knobeln" && knobelFehlt() ? " 🔒" : "");
       // Fortschritt: geschafft/gesamt
       if (g.levels.length) {
         const klein = document.createElement("small");

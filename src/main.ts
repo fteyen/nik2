@@ -357,12 +357,16 @@ function messeKonsole(): void {
   const huelle = document.querySelector<HTMLElement>("#weltbereich > .welt-huelle");
   if (!huelle) return;
   $("weltbereich").style.setProperty("--konsole-oben", `${Math.round(huelle.offsetTop + (huelle.offsetHeight * 2) / 3)}px`);
+  const unten = document.getElementById("steuer-unterteil");
+  if (unten) $("weltbereich").style.setProperty("--konsole-unten", `${Math.round(unten.offsetHeight)}px`);
 }
 konsoleLasche.addEventListener("click", () => {
   setzeKonsole(document.body.classList.contains("konsole-zu"));
   konsoleLasche.blur();
 });
 setzeKonsole(lies("niki.konsole") === "auf");
+// Klappt die Steuerleiste auf oder zu, erst nach dem Übergang neu messen (Spielfeldhöhe und Konsolenkante)
+document.getElementById("steuer-unterteil")?.addEventListener("transitionend", () => passeSpielfeldHoeheAn());
 function passeSpielfeldHoeheAn(): void {
   const spalte = document.getElementById("weltbereich");
   const huelle = document.querySelector<HTMLElement>("#weltbereich > .welt-huelle");
@@ -384,7 +388,7 @@ function passeSpielfeldHoeheAn(): void {
   };
   setze(groesse);
   // bekommt die Seite trotzdem einen Scrollbalken, um so viel kleiner
-  const ueber = document.documentElement.scrollHeight - window.innerHeight;
+  const ueber = Math.max(document.documentElement.scrollHeight - window.innerHeight, spalte.scrollHeight - spalte.clientHeight);
   if (ueber > 0 && groesse > 240) {
     groesse = Math.max(240, groesse - ueber - 2);
     setze(groesse);
