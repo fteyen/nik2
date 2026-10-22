@@ -473,10 +473,12 @@ async function uebernimmBisherigeAnweisungen(): Promise<void> {
 // ---------- Übernehmen der Daten ohne Anmeldung ----------
 
 /** Was ohne Anmeldung auf diesem Gerät liegt und in den Benutzer übernommen werden kann. */
-export function lokaleDaten(): { level: number; anweisungen: number; statistik: boolean } {
+export function lokaleDaten(): { level: number; anweisungen: number; statistik: boolean; baender: number } {
   const s = liesJson<Partial<Statistik>>("niki.statistik", {});
   const etwas = ZAEHLER.some((f) => (s[f] ?? 0) > 0) || (s.level?.length ?? 0) > 0;
-  return { level: Object.keys(lokal("level")).length, anweisungen: Object.keys(lokal("anweisungen")).length + (Object.keys(liesJson("niki.anweisungen", {})).length ? 1 : 0), statistik: etwas };
+  // Silber und Gold, die auf dem Gerät erspielt wurden
+  const baender = Object.values(s.lesezeichen ?? {}).filter((z) => z && (z.p === "gold" || z.p === "silber")).length;
+  return { level: Object.keys(lokal("level")).length, anweisungen: Object.keys(lokal("anweisungen")).length + (Object.keys(liesJson("niki.anweisungen", {})).length ? 1 : 0), statistik: etwas, baender };
 }
 
 /** Übernimmt Level, Anweisungen und Statistik vom Gerät in den angemeldeten Benutzer und leert sie lokal. */

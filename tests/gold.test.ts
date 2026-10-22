@@ -10,23 +10,18 @@ const gold = JSON.parse(readFileSync("public/levels/gold.json", "utf8")) as { gr
 
 /** Beispiel-Lösungen in Kurzschrift (gleiche Zählweise wie in der App) */
 const LOESUNG: Record<string, string> = {
-  "Spielwiese.xml": "wh 2 [gv] na gv dl wh 2 [gv] dr wh 2 [gv] dr wh 2 [gv] dl gv na wh 2 [gv]",
-  "Spielwiese-Loesung.xml": "wh 2 [gv] na gv dl wh 2 [gv] dr wh 2 [gv] dr wh 2 [gv] dl gv na wh 2 [gv]",
-  "Spielwiese-Schleife.xml": "whs (nicht ze?) [na gv]",
-  "Zickzack.xml": "wh 2 [gv] na wh 3 [gv] dl wh 3 [gv] na wh 3 [gv] dr wh 3 [gv] na wh 2 [gv] na wh 2 [gv]",
-  "Haken.xml": "wh 3 [gv] na wh 3 [gv] na wh 2 [gv] dl wh 3 [gv] na wh 4 [gv] na wh 3 [gv] dl wh 3 [gv] na wh 3 [gv]",
-  "AB2/niki1.xml": "gv na gv na gv na",
-  "AB2/niki2.xml": "gv na gv gv na gv gv na",
-  "AB2/niki3.xml": "gv na dl gv na dl gv na gv na dl gv na gv na dl gv na gv na",
-  "AB2/niki4.xml": "gv na dl gv gv na na dr gv gv gv na na na",
-  "AB2/niki5.xml": "dl gv dl gv gv gv dl gv",
-  "AB2/niki6.xml": "gv dl gv gv dl gv gv gv gv dl gv gv",
-  "AB2/niki7.xml": "dl dl gv gv dr gv gv dr gv gv",
-  "AB2/niki8.xml": "dl gv dr gv gv dl gv gv dl gv gv",
-  "AB2/niki9.xml": "dr gv gv gv gv dl gv gv dl gv gv",
-  "AB2/niki10.xml": "dl gv gv gv dl gv gv gv dl gv dr gv dl gv",
-  "AB2/niki11.xml": "gv na dl gv na na dr gv na gv dl gv na dl gv",
-  "AB2/niki12.xml": "gv dl gv dr gv gv na dr gv na dl dl gv dl gv gv dr gv gv dr gv",
+  "AB2/niki1.xml": "wh 3 [gv na]",
+  "AB2/niki2.xml": "gv na wh 2 [gv gv na]",
+  "AB2/niki3.xml": "gv na dl gv na wh 3 [dl wh 2 [gv na]]",
+  "AB2/niki4.xml": "gv na dl wh 2 [gv] wh 2 [na] dr wh 3 [gv] wh 3 [na]",
+  "AB2/niki5.xml": "dl gv dl wh 3 [gv] dl gv",
+  "AB2/niki6.xml": "gv dl wh 2 [gv] dl wh 4 [gv] dl wh 2 [gv]",
+  "AB2/niki7.xml": "wh 2 [dl] wh 2 [gv] wh 2 [dr wh 2 [gv]]",
+  "AB2/niki8.xml": "dl gv dr gv gv wh 2 [dl gv gv]",
+  "AB2/niki9.xml": "dr wh 4 [gv] wh 2 [dl gv gv]",
+  "AB2/niki10.xml": "wh 2 [dl wh 3 [gv]] dl gv dr gv dl gv",
+  "AB2/niki11.xml": "gv na dl gv wh 2 [na] dr gv na gv dl gv na dl gv",
+  "AB2/niki12.xml": "gv dl gv dr wh 2 [gv] na dr gv na wh 2 [dl] gv dl wh 2 [gv] dr wh 2 [gv] dr gv",
   "AB2/niki13.xml": "wh 4 [gv]",
   "AB2/niki14.xml": "wh 6 [gv] dl wh 4 [gv]",
   "AB2/niki15.xml": "wh 14 [gv] dl wh 14 [gv]",
@@ -61,6 +56,18 @@ LOESUNG["AB5/Schnitzeljagd.xml"] = "anweisung abbiegen [falls (fb?) [na dl] sons
 LOESUNG["AB5/Kletterpark.xml"] = "anweisung klettere [dl whs (nicht rf?) [gv] dr gv gv dr whs (vf?) [gv] dl] whs (nicht ze?) [falls (vf?) [gv] sonst [klettere]]";
 LOESUNG["AB5/Staffellauf-Fundstuecke.xml"] = "anweisung schritt [falls (fb?) [na] falls (vf?) [gv] sonst [dl gv dr gv gv dr gv dl]] whs (lf?) [schritt] dl dl whs (nicht ze?) [schritt]";
 LOESUNG["AB4/A_2_Vorratsammeln.xml"] = "anweisung Z [whs (fb?) [na]] anweisung R [Z wh 2 [gv Z]] R dl gv dl R dr gv dr R";
+
+// Labyrinth (nach dem Blockly-Labyrinth), Gold nur mit Schleife
+LOESUNG["Labyrinth/1_Kurzer_Weg.xml"] = "wh 2 [gv]";
+LOESUNG["Labyrinth/2_Ausweichen.xml"] = "gv dl wh 2 [gv dr]";
+LOESUNG["Labyrinth/3_Geradeaus.xml"] = "whs (nicht ze?) [gv]";
+LOESUNG["Labyrinth/4_Stufen.xml"] = "whs (nicht ze?) [gv dl gv dr]";
+LOESUNG["Labyrinth/5_Links_abbiegen.xml"] = "whs (nicht ze?) [falls (lf?) [dl] gv]";
+LOESUNG["Labyrinth/6_Spirale.xml"] = "whs (nicht ze?) [falls (lf?) [dl] gv]";
+LOESUNG["Labyrinth/7_Rechts_abbiegen.xml"] = "whs (nicht ze?) [falls (rf?) [dr] gv]";
+LOESUNG["Labyrinth/8_Links-Rechts.xml"] = "whs (nicht ze?) [gv falls (lf?) [dl] falls (rf?) [dr]]";
+LOESUNG["Labyrinth/9_Kreuzungen.xml"] = "whs (nicht ze?) [falls (vf?) [gv] sonst [falls (lf?) [dl gv]]]";
+LOESUNG["Labyrinth/10_Irrgarten.xml"] = "whs (nicht ze?) [falls (lf?) [dl] falls (vf?) [gv] sonst [dr]]";
 
 /** Blöcke wie in der App: alles außer „Programm“ und Schatten (die Zahl in „wiederhole“). */
 function zaehle(xml: string): { anzahl: number; schleife: boolean } {

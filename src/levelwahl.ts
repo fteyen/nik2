@@ -20,9 +20,9 @@ let index: Promise<LevelIndex> | null = null;
 let letzteGruppe = "";
 const dateien = new Map<string, Promise<string>>();
 
-/** Alle Pfade der mitgelieferten Level */
+/** Pfade der mitgelieferten Level, die Silber und Gold geben und für Statistik, Rang und Kranz zählen (ohne die Beispiele) */
 export async function vorgegebenePfade(): Promise<Set<string>> {
-  return new Set((await ladeIndex()).gruppen.flatMap((g) => g.levels.map((l) => l.pfad)));
+  return new Set((await ladeIndex()).gruppen.filter((g) => g.name !== "Beispiele").flatMap((g) => g.levels.map((l) => l.pfad)));
 }
 function ladeIndex(): Promise<LevelIndex> {
   index ??= fetch(`${BASIS}index.json`).then((a) => (a.ok ? a.json() : Promise.reject(new Error(String(a.status)))));

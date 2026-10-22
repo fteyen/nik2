@@ -408,7 +408,7 @@ function entferneGewicht(array $s): array
     if (!is_array($s['lesezeichen'] ?? null)) return $s;
     foreach ($s['lesezeichen'] as $level => $e) {
         if (!is_array($e)) continue;
-        unset($e['s']);
+        unset($e['s'], $e['grenze']); // „Gewicht“ und eigene Gold-Grenzen gibt es nicht mehr
         if ($e) $s['lesezeichen'][$level] = $e;
         else unset($s['lesezeichen'][$level]);
     }
@@ -438,7 +438,7 @@ function addiereStatistik(array $alt, mixed $neu): array
             foreach (['g', 'l'] as $k) if (isset($z[$k]) && is_bool($z[$k])) { if ($z[$k]) $e[$k] = true; else unset($e[$k]); }
             $p = $z['p'] ?? null;
             if ($p === 'gold' || ($p === 'silber' && ($e['p'] ?? '') !== 'gold')) $e['p'] = $p;
-            if (isset($z['grenze']) && is_int($z['grenze']) && $z['grenze'] >= 1 && $z['grenze'] <= 500) $e['grenze'] = $z['grenze'];
+            unset($e['grenze']); // eigene Gold-Grenzen gibt es nicht mehr
             if ($e) $lz[$level] = $e; else unset($lz[$level]);
         }
         $alt['lesezeichen'] = array_slice($lz, 0, 1000, true);

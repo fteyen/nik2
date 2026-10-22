@@ -895,7 +895,8 @@ function melde(text: string, art: Art = "info"): HTMLLIElement {
   }
   const eintrag = document.createElement("li");
   eintrag.className = art;
-  eintrag.textContent = text;
+  if (text.includes("[[")) eintrag.append(...mitEtiketten(text));
+  else eintrag.textContent = text;
   konsole.prepend(eintrag);
   while (konsole.children.length > MAX_EINTRAEGE) konsole.lastElementChild!.remove();
   letzteZahnradZeile = zahnrad ? { li: eintrag, art: zahnrad[1] === "aufgesammelt" ? "auf" : "ab", anzahl: 1 } : null;
@@ -908,6 +909,18 @@ function melde(text: string, art: Art = "info"): HTMLLIElement {
   return eintrag;
 }
 
+/** Blocknamen in [[…]] erscheinen wie die Blöcke: kleines Etikett in Blockfarbe mit weißer Schrift. */
+function mitEtiketten(text: string): (string | HTMLElement)[] {
+  return text.split(/\[\[(.+?)\]\]/).map((t, i) => {
+    if (i % 2 === 0) return t;
+    const s = document.createElement("span");
+    const n = t.toLowerCase();
+    const art = /schleife|wiederhol/.test(n) ? "schleife" : /eigene/.test(n) ? "eigene" : /abfrage|verzweig|wenn|frei|belegt|vorrat\?|ziel/.test(n) ? "abfrage" : "anweisung";
+    s.className = `etikett etikett-${art}`;
+    s.textContent = t;
+    return s;
+  });
+}
 function leereKonsole(): void {
   konsole.replaceChildren();
 }
@@ -1186,7 +1199,8 @@ function wegpunkteAus(stoss: boolean): void {
 const fehlendeWegpunkte = () => wegpunktFelder().filter((f) => !wegpunkte.gruen.has(f) || wegpunkte.aus).length;
 // Ab und zu flackert eine LED kurz oder zuckt hell auf
 window.setInterval(() => {
-  if (document.visibilityState !== "visible" || Math.random() > 0.22 || ruhigeAnsicht()) return;
+  // selten, und gar nicht, während ein Programm läuft
+  if (document.visibilityState !== "visible" || Math.random() > 0.08 || ruhigeAnsicht() || timer !== undefined || lauf !== null) return;
   const an = ansicht.wegpunkteAn();
   if (!an.length) return;
   const f = an[Math.floor(Math.random() * an.length)];
@@ -1324,8 +1338,8 @@ function direkt(typ: string): void {
     if (zeitspiel?.phase === "laeuft" && typ !== "nimmauf" && typ !== "legeab") tonKetten(Math.min(300, pause() * 0.8) / 1000, typ !== "vorwaerts");
     meldeSchritt(typ);
     // direkt gesteuert: keine Rückmeldung zu den Bausteinen; „Geschafft“ nur einmal (nicht bei jeder Drehung auf dem Ziel)
-    if (!aufgabeGeloest()) geloestGemeldet = false;
-    else if (!geloestGemeldet) meldeEnde(false);
+    // „Geschafft“ nur einmal: erst „Zum Anfang“ (oder neu laden) setzt es zurück
+    if (aufgabeGeloest() && !geloestGemeldet) meldeEnde(false);
     // Spiel gegen die Zeit: am Ziel ist das Rennen vorbei (geschafft oder nicht), nach 10 s geht es zum Anfang
     if (imSpiel && welt.felder[welt.niki.x][welt.niki.y].ziel) {
       if (zeitspiel) beendeZeitspiel();
@@ -1367,10 +1381,27 @@ document.addEventListener("keydown", (e) => {
   if (folge.length > 1) window.setTimeout(() => direkt(folge[1]), 220);
 });
 
+// Wer bei laufendem Programm an die Blöcke will, bekommt einen kurzen Hinweis (höchstens alle 4 Sekunden)
+let gesperrtGemeldet = 0;
+for (const ort of ["programm", "kurzschrift"]) {
+  document.getElementById(ort)?.addEventListener(
+    "pointerdown",
+    () => {
+      if (!document.body.classList.contains("bloecke-gesperrt") || Date.now() - gesperrtGemeldet < 4000) return;
+      gesperrtGemeldet = Date.now();
+      melde("Solange das Programm läuft, sind die Blöcke gesperrt. Mit „Stopp“ kannst du wieder ändern.");
+    },
+    true,
+  );
+}
 function sperreDirekt(): void {
   const gesperrt = timer !== undefined || lauf !== null;
   document.body.classList.toggle("programm-laeuft", gesperrt); // iPad: Meldungen über den Spielfeld-Knöpfen
   for (const k of document.querySelectorAll<HTMLButtonElement>(".direkt-knopf")) k.disabled = gesperrt;
+  // Blöcke und Kurzschrift lassen sich nicht ändern, solange das Programm läuft oder pausiert
+  if (workspace.isReadOnly() !== gesperrt) workspace.setIsReadOnly(gesperrt);
+  $<HTMLInputElement>("kurz").readOnly = gesperrt;
+  document.body.classList.toggle("bloecke-gesperrt", gesperrt);
 }
 
 const steuerungFeld = $<HTMLInputElement>("steuerung-zeigen");
@@ -1586,14 +1617,19 @@ const goldGeladen = fetch(`${import.meta.env.BASE_URL}levels/gold.json`)
     zeigeLesezeichen();
   })
   .catch(() => undefined);
-// Für Statistik und Rang zählen nur die vorgegebenen Level
+// Für Statistik und Rang zählen nur die vorgegebenen Level (ohne Beispiele); nur sie geben Silber und Gold
+let bandLevel = new Set<string>();
+/** Gibt das offene Level Silber oder Gold? Nur vorgegebene Level, keine Beispiele, keine eigenen. */
+const gibtBand = () => !!aktuellerPfad && bandLevel.has(aktuellerPfad);
 void vorgegebenePfade().then((pfade) => {
+  bandLevel = pfade;
   konto.setzeVorgegebene(pfade);
+  zeigeLesezeichen();
   document.dispatchEvent(new Event("niki-lesezeichen"));
 });
-/** Gold-Grenze des Levels: aus der Tabelle der App, sonst die im Editor eingetragene. */
+/** Gold-Grenze des Levels aus der Tabelle der App (eigene Level und Beispiele haben keine). */
 function goldGrenze(level: string): number | undefined {
-  return aktuellerPfad ? goldTabelle[level] : konto.lesezeichen(level).grenze;
+  return gibtBand() ? goldTabelle[level] : undefined;
 }
 /** Blöcke im Programm (mit eigenen Anweisungen, ohne Schatten- und ausgeschaltete Blöcke) und ob eine Schleife dabei ist. */
 function zaehleBloecke(): { anzahl: number; schleife: boolean; anweisung: boolean } {
@@ -1615,7 +1651,8 @@ function zaehleBloecke(): { anzahl: number; schleife: boolean; anweisung: boolea
 }
 function vergibBand(): void {
   const level = lzLevel();
-  if (!level) return;
+  // Silber und Gold nur in den vorgegebenen Leveln (nicht in eigenen Leveln und nicht in den Beispielen)
+  if (!level || !gibtBand()) return;
   const { anzahl, schleife, anweisung } = zaehleBloecke();
   const grenze = goldGrenze(level);
   const mitSchleife = brauchtSchleife(level);
@@ -1624,15 +1661,18 @@ function vergibBand(): void {
   const vorher = konto.lesezeichen(level).p;
   konto.setzeLesezeichen(level, { p: gold ? "gold" : "silber" });
   if (gold) melde(`Ziel erreicht! Gold-Lesezeichen: ${anzahl} ${anzahl === 1 ? "Block" : "Blöcke"}${schleife ? " mit Schleife" : ""}${mitAnweisung ? " und eigener Anweisung" : ""}.`, "erfolg");
-  else if (grenze !== undefined && mitAnweisung) {
-    const zuViele = anzahl > grenze;
-    const bl = `${grenze} ${grenze === 1 ? "Block" : "Blöcken"}`;
-    if (!anweisung && !zuViele) melde("Ziel erreicht! Silber-Lesezeichen. Gold gibt es nur mit einer eigenen Anweisung: Fasse die Schritte, die sich wiederholen, unter einem Namen zusammen.", "erfolg");
-    else if (!anweisung) melde(`Ziel erreicht! Silber-Lesezeichen. Gold gibt es mit höchstens ${bl} und einer eigenen Anweisung.`, "erfolg");
-    else melde(`Ziel erreicht! Silber-Lesezeichen. Gold gibt es mit höchstens ${bl}${schleife || !mitSchleife ? "" : " und einer Schleife"}.`, "erfolg");
+  else if (grenze === undefined) melde("Ziel erreicht! Silber-Lesezeichen. In diesem Level gibt es kein Gold.", "erfolg");
+  else {
+    melde("Ziel erreicht! Silber-Lesezeichen.", "erfolg");
+    // Tipps: woran es für Gold noch fehlt
+    if (anzahl > grenze) melde(`Tipp für Gold: Zu viele Blöcke, ${anzahl} von höchstens ${grenze}.`, "tipp");
+    if (mitSchleife && !schleife) {
+      // „solange“, wenn das Level sie vorsieht, sonst die Zählschleife
+      const zaehl = !levelInfo?.bausteine.includes("Wiederholschleife");
+      melde(`Tipp für Gold: Verwende die Schleife [[${zaehl ? "wiederhole … mal" : "solange … wiederhole"}]].`, "tipp");
+    }
+    if (mitAnweisung && !anweisung) melde("Tipp für Gold: Fasse die Schritte, die sich wiederholen, in einer [[eigenen Anweisung]] zusammen.", "tipp");
   }
-  else if (grenze === undefined) melde("Ziel erreicht! Silber-Lesezeichen. Für dieses Level gibt es noch keine Gold-Grenze.", "erfolg");
-  else melde(`Ziel erreicht! Silber-Lesezeichen. Gold gibt es mit höchstens ${grenze} ${grenze === 1 ? "Block" : "Blöcken"}${schleife || !mitSchleife ? "" : " und einer Schleife"}.`, "erfolg");
   zeigeLesezeichen(vorher !== konto.lesezeichen(level).p);
   document.dispatchEvent(new Event("niki-lesezeichen")); // Kranz am Avatar und Zahlen im Menü
 }
@@ -1643,7 +1683,6 @@ function zeigeLesezeichen(neu = false): void {
   lzBehaelter.hidden = !level;
   document.body.classList.toggle("mit-lesezeichen", !!level);
   window.setTimeout(passeLeistenAn, 0);
-  zeigeGoldGrenze();
   if (!level) return lzBehaelter.replaceChildren();
   const lz = konto.lesezeichen(level);
   const dunkel = document.documentElement.dataset.thema === "dunkel";
@@ -1662,7 +1701,7 @@ function zeigeLesezeichen(neu = false): void {
     return k;
   };
   const teile: HTMLElement[] = [knopf("g", "geschafft"), knopf("l", "Merken")];
-  if (lz.p) {
+  if (lz.p && gibtBand()) {
     const s = document.createElement("span");
     s.className = `lz-spiel${neu ? " lz-neu" : ""}`;
     s.title = `vom Spiel vergeben: ${lz.p === "gold" ? "Gold" : "Silber"}`;
@@ -1672,30 +1711,10 @@ function zeigeLesezeichen(neu = false): void {
   lzBehaelter.replaceChildren(...teile);
   lzBehaelter.title = beschreibung(lz);
 }
-/** Eingabe der Gold-Grenze: nur bei eigenen Leveln (nicht gesperrt, keine Grenze in der Tabelle). */
-const goldFeld = $<HTMLInputElement>("gold-grenze-wert");
-function zeigeGoldGrenze(): void {
-  const level = lzLevel();
-  // nur bei eigenen Leveln (nicht aus der Levelauswahl); für die vorgegebenen gilt die Tabelle der App
-  const eigen = !!level && !aktuellerPfad && !sperreFeld.checked;
-  $("gold-grenze").hidden = !eigen;
-  if (eigen && document.activeElement !== goldFeld) goldFeld.value = String(konto.lesezeichen(level).grenze ?? "");
-}
-goldFeld.addEventListener("change", () => {
-  const level = lzLevel();
-  if (!level) return;
-  const n = Math.round(Number(goldFeld.value));
-  konto.setzeLesezeichen(level, { grenze: n >= 1 && n <= 500 ? n : undefined });
-  const text = n >= 1 ? `Gold-Grenze für dieses Level: höchstens ${n} Blöcke mit Schleife.` : "Gold-Grenze entfernt: hier gibt es nur Silber.";
-  // dieselbe Zeile weiterschreiben, solange sie die neueste Meldung ist
-  if (grenzZeile && konsole.firstElementChild === grenzZeile) grenzZeile.textContent = text;
-  else grenzZeile = melde(text);
-});
-let grenzZeile: HTMLLIElement | null = null;
 /** Hinweis beim Öffnen: wofür es Gold und Silber gibt */
 function meldeGoldHinweis(): void {
   const level = lzLevel();
-  if (!level) return;
+  if (!level || !gibtBand()) return;
   const g = goldGrenze(level);
   const teile = [brauchtSchleife(level) ? "mindestens eine Schleife" : "", brauchtAnweisung(level) ? "eine eigene Anweisung" : ""].filter(Boolean);
   const extra = teile.length === 2 ? `, ${teile[0]} und ${teile[1]}` : teile.length ? ` und ${teile[0]}` : "";
@@ -1725,13 +1744,13 @@ function meldeBausteine(): void {
   const fehlt = erwartet.filter((b) => !hat(b));
   if (!erwartet.length) {
     const extra = [...benutzt];
-    if (!extra.length) melde("Ideal gelöst: nur mit Anweisungen, so wie es das Arbeitsblatt vorsieht.", "erfolg");
-    else melde(`Gelöst! Hier reichen laut Arbeitsblatt die Anweisungen, du hast sogar schon ${extra.join(", ")} benutzt.`, "info");
+    // ohne Schleife gibt es nur Silber, dazu kommt schon der Tipp
+    if (extra.length) melde(`Gelöst! Hier reichen laut Arbeitsblatt die Anweisungen, du hast sogar schon ${extra.map((b) => `[[${b}]]`).join(", ")} benutzt.`, "info");
   } else if (!fehlt.length) {
-    melde(`Ideal gelöst: mit den vorgesehenen Bausteinen (${erwartet.join(", ")}).`, "erfolg");
+    melde(`Ideal gelöst: mit den vorgesehenen Bausteinen (${erwartet.map((b) => `[[${b}]]`).join(", ")}).`, "erfolg");
   } else {
     const kuerzer = fehlt.some((b) => b === "Zählschleife" || b === "Wiederholschleife" || b === "Eigene Anweisungen");
-    melde(`Ziel erreicht! Laut Arbeitsblatt geht es auch mit ${fehlt.join(" und ")}${kuerzer ? ", damit wird dein Programm kürzer" : ""}. Probier es doch mal aus.`, "info");
+    melde(`Ziel erreicht! Laut Arbeitsblatt geht es auch mit ${fehlt.map((b) => `[[${b}]]`).join(" und ")}${kuerzer ? ", damit wird dein Programm kürzer" : ""}. Probier es doch mal aus.`, "info");
   }
 }
 
@@ -1872,6 +1891,10 @@ document.addEventListener("pointerdown", (e) => {
 
 let geloestGemeldet = false;
 function meldeEnde(mitBausteinen = true): void {
+  if (aufgabeGeloest() && geloestGemeldet) {
+    melde("Das Ziel hast du schon erreicht. Mit „Zum Anfang“ geht es noch einmal von vorn.");
+    return;
+  }
   if (aufgabeGeloest()) {
     geloestGemeldet = true;
     konsoleOben();
@@ -1960,7 +1983,6 @@ function ausfuehren(): void {
 const sperreFeld = $<HTMLInputElement>("sperre");
 function setzeSperre(an: boolean): void {
   sperreFeld.checked = an;
-  window.setTimeout(() => zeigeGoldGrenze(), 0); // Gold-Grenze nur bei offenen, eigenen Leveln
   if (an) waehleWerkzeugAb(); // gesperrt: kein Werkzeug ausgewählt
   document.querySelector(".werkzeuge")?.classList.toggle("gesperrt", an);
   svg.classList.toggle("gesperrt", an); // nur noch ein schwacher grauer Rahmen beim Darüberfahren
@@ -2189,7 +2211,9 @@ svg.addEventListener("click", (ev) => {
   if (feld) {
     bearbeite(...feld);
     const werkzeug = (document.querySelector('input[name="werkzeug"]:checked') as HTMLInputElement | null)?.value ?? "";
-    if (!sperreFeld.checked) ansicht.zeigeVorschau(feld, werkzeug, welt);
+    // Vorschau des nächsten Setzens nur mit der Maus; mit dem Finger zeigte sie schon das übernächste Zahnrad
+    if (!sperreFeld.checked && (ev as PointerEvent).pointerType === "mouse") ansicht.zeigeVorschau(feld, werkzeug, welt);
+    else ansicht.zeigeVorschau(null, "", welt);
   }
 });
 
@@ -2322,6 +2346,13 @@ function holeZurueck(): void {
 const neuKnopf = $<HTMLButtonElement>("neu");
 let rueckgaengig: { entwurf: Welt; programm: string; dateiname: string; level: string; pfad: string; sperre: boolean; info: LevelInfo | null } | null = null;
 let rueckgaengigTimer: number | undefined;
+let neuNachfrage: number | undefined;
+function beendeNeuNachfrage(): void {
+  window.clearTimeout(neuNachfrage);
+  neuNachfrage = undefined;
+  neuKnopf.classList.remove("nachfragen");
+  if (!rueckgaengig) beschrifte(neuKnopf, "✚", "Neue Welt");
+}
 function beendeRueckgaengig(): void {
   window.clearInterval(rueckgaengigTimer);
   rueckgaengig = null;
@@ -2374,6 +2405,14 @@ neuKnopf.addEventListener("click", () => {
     melde("Alte Welt wiederhergestellt.");
     return;
   }
+  // wie „Zum Anfang“: erst nachfragen (3 Sekunden), der zweite Klick legt die neue Welt an
+  if (neuNachfrage === undefined) {
+    neuKnopf.classList.add("nachfragen");
+    beschrifte(neuKnopf, "✚", "Wirklich neue Welt?", true);
+    neuNachfrage = window.setTimeout(beendeNeuNachfrage, 3000);
+    return;
+  }
+  beendeNeuNachfrage();
   rueckgaengig = { entwurf: kopiereWelt(entwurf), programm: programmXml(), dateiname, level: aktuellesLevel, pfad: aktuellerPfad, sperre: sperreFeld.checked, info: levelInfo };
   neueWelt();
   unberuehrt = false;
@@ -2427,6 +2466,7 @@ function markiereKurz(blockId: string | null, warnung = false): void {
   kurzSpiegel.scrollLeft = kurzFeld.scrollLeft;
 }
 function uebernimmKurzschrift(): void {
+  if (timer !== undefined || lauf !== null) return; // Blöcke sind gesperrt, solange das Programm läuft
   try {
     const xml = vonKurzschrift(kurzFeld.value, definitionen().map((b) => b.getFieldValue("NAME") as string));
     stoppe();
