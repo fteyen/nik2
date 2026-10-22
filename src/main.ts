@@ -194,6 +194,12 @@ const workspace = Blockly.inject($("programm"), {
 });
 // Zum Untersuchen im Entwicklungsserver.
 if (import.meta.env.DEV) Object.assign(window, { nikiWorkspace: workspace, Blockly });
+// Färbung der Blockleiste von Anfang an in der Farbe der ersten Kategorie
+{
+  const tb = workspace.getToolbox() as unknown as { getToolboxItems?: () => { getColour?: () => string }[] } | null;
+  const farbe = tb?.getToolboxItems?.()[0]?.getColour?.();
+  if (farbe) $("programm").style.setProperty("--kategorie-farbe", farbe);
+}
 // Spielfeld normal (so groß wie im Original), klein oder ausgeblendet; die Wahl bleibt im Browser gespeichert.
 type Spielfeld = "max" | "normal" | "klein" | "aus";
 const spielfeldWahl = document.querySelectorAll<HTMLInputElement>('input[name="spielfeld"]');
