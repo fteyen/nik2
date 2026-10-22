@@ -4,12 +4,8 @@
       "name": "Beispiele",
       "levels": [
         {
-          "titel": "Spielwiese",
-          "pfad": "Spielwiese.xml"
-        },
-        {
-          "titel": "Spielwiese mit Lösung",
-          "pfad": "Spielwiese-Loesung.xml"
+          "titel": "Die Mauer",
+          "pfad": "Die-Mauer.xml"
         },
         {
           "titel": "Spielwiese mit Schleifen",
@@ -238,6 +234,51 @@
         {
           "titel": "Staffellauf mit Fundstücken ★",
           "pfad": "AB5/Staffellauf-Fundstuecke.xml"
+        }
+      ]
+    },
+    {
+      "name": "Labyrinth",
+      "levels": [
+        {
+          "titel": "1 Kurzer Weg",
+          "pfad": "Labyrinth/1_Kurzer_Weg.xml"
+        },
+        {
+          "titel": "2 Ausweichen",
+          "pfad": "Labyrinth/2_Ausweichen.xml"
+        },
+        {
+          "titel": "3 Geradeaus",
+          "pfad": "Labyrinth/3_Geradeaus.xml"
+        },
+        {
+          "titel": "4 Stufen",
+          "pfad": "Labyrinth/4_Stufen.xml"
+        },
+        {
+          "titel": "5 Links abbiegen",
+          "pfad": "Labyrinth/5_Links_abbiegen.xml"
+        },
+        {
+          "titel": "6 Spirale",
+          "pfad": "Labyrinth/6_Spirale.xml"
+        },
+        {
+          "titel": "7 Rechts abbiegen",
+          "pfad": "Labyrinth/7_Rechts_abbiegen.xml"
+        },
+        {
+          "titel": "8 Links-Rechts",
+          "pfad": "Labyrinth/8_Links-Rechts.xml"
+        },
+        {
+          "titel": "9 Kreuzungen",
+          "pfad": "Labyrinth/9_Kreuzungen.xml"
+        },
+        {
+          "titel": "10 Irrgarten",
+          "pfad": "Labyrinth/10_Irrgarten.xml"
         }
       ]
     }

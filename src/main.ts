@@ -6,7 +6,7 @@ import { richteKontoEin } from "./kontoUi";
 import { AKZENT, CHEVRON, KOPF_ZEICHEN, kopfSymbol, symbol } from "./symbole";
 import { pixelSymbol, werkzeugFarbe, WERKZEUG_SYMBOL } from "./pixel";
 import { langerDruck, schwung, zeigeBlase, zeigeDruckMenue } from "./druck";
-import { band, beschreibung } from "./lesezeichen";
+import { bandKopf, beschreibung } from "./lesezeichen";
 import * as De from "blockly/msg/de";
 import { definiereBloecke, passeBlockTexteAn, werkzeugkasten } from "./blocks";
 import { Interpreter, NikiFehler, type Schritt } from "./interpreter";
@@ -15,6 +15,7 @@ import { tonKnistern, tonWegpunkt, tonWegpunkteAlle, tonWegpunkteAus } from "./t
 import { MAX_WEGPUNKTE, type WegpunktZustand } from "./wegpunkte";
 import { entsperreToene, tonKetten, setzeToene, tonUngueltig, tonAnstossen, tonHallo, tonAufnehmen, tonEntfernen, tonSetzen, tonZiel } from "./toene";
 import { KurzschriftFehler, vonKurzschrift, zuKurzschriftMitStellen } from "./kurzschrift";
+import { anweisungsName, MAX_WIEDERHOLUNGEN } from "./namen";
 import { ladeLevelText, zeigeLevelwahl, ladeLevelInfo, vorgegebenePfade, type Baustein, type LevelInfo } from "./levelwahl";
 import { registriereToolbox, setzeImmerAnzeigen, toolboxPlugins } from "./toolbox";
 import { figurBild, FIGUREN, WeltAnsicht, faviconSvg } from "./view";
@@ -69,10 +70,24 @@ function beschrifte(knopf: HTMLButtonElement, zeichen: string, text: string, imm
  *  (nur Symbole). Wird bei jeder Größenänderung und nach jeder Beschriftung neu geprüft. */
 function passeLeistenAn(): void {
   const kopf = document.querySelector("header");
+  const lz = document.getElementById("lesezeichen");
+  if (kopf && lz) {
+    const sichtbar = !lz.hidden && !document.body.classList.contains("max-spielfeld");
+    // Bänder je 34 px, Abstand 5 px, rechts 14 px (fest, damit Übergänge der Bänder nicht mitmessen)
+    const n = lz.children.length;
+    const reihe = sichtbar && n ? n * 34 + (n - 1) * 5 + 14 : 0;
+    const spalte = document.getElementById("weltbereich")?.getBoundingClientRect().width ?? 0;
+    kopf.style.paddingRight = sichtbar ? `${Math.round(reihe + 24)}px` : "";
+    // Spalte untereinander (schmale Fenster): nur so breit wie die Bänder
+    const breit = spalte > window.innerWidth * 0.7 ? 0 : spalte;
+    lz.style.setProperty("--lz-breite", `${Math.round(Math.max(breit, reihe + 24))}px`);
+  }
   if (kopf) {
     // Stufenweise kleiner: groß mit Text, kleiner mit Text, nur Symbole, kleine Symbole.
     // Die Leiste bricht nie um; sie passt, wenn nichts über den rechten Rand hinausragt.
-    const passt = () => kopf.scrollWidth <= kopf.clientWidth + 1;
+    // rechts liegen die Lesezeichen (Polster), das zählt scrollWidth nicht mit: die letzte Gruppe muss davor enden
+    const letzte = kopf.querySelector(".figur-insel");
+    const passt = () => kopf.scrollWidth <= kopf.clientWidth + 1 && (!letzte || letzte.getBoundingClientRect().right <= kopf.getBoundingClientRect().right - parseFloat(getComputedStyle(kopf).paddingRight) + 1);
     // Dazwischen: Datei- und Einstellungsknöpfe nur als Symbol, die Steuerung behält ihre Beschriftung.
     const touch = matchMedia("(pointer: coarse)").matches; // iPad: gleich nur Symbole
     const stufen = touch ? [["kompakt"], ["kompakt", "eng"], ["kompakt", "eng", "mini"]] : [[], ["eng"], ["eng", "neben-kompakt"], ["kompakt"], ["kompakt", "eng"], ["kompakt", "eng", "mini"]];
@@ -85,11 +100,13 @@ function passeLeistenAn(): void {
   // Werkzeugzeile immer einreihig: zu eng, dann nur Symbole
   const werkzeuge = document.querySelector<HTMLElement>(".werkzeuge");
   if (werkzeuge) {
-    werkzeuge.classList.remove("kompakt", "ohne-leer");
+    werkzeuge.classList.remove("kompakt", "ohne-leer", "schmal");
     const zuEng = () => werkzeuge.scrollWidth > werkzeuge.clientWidth + 1;
     if (zuEng()) werkzeuge.classList.add("kompakt");
     // dann auch den Hinweis „kein Werkzeug“ weglassen (der Name eines gewählten Werkzeugs bleibt)
     if (zuEng()) werkzeuge.classList.add("ohne-leer");
+    // reicht es immer noch nicht (schmale Spalte): die Knöpfe teilen sich die Breite wie im kleinen Spielfeld
+    if (zuEng()) werkzeuge.classList.add("schmal");
   }
   // Obere Spielfeldzeile: wird es eng, erst „Nikis Vorrat“, dann „Gold ≤ … Blöcke“ als Text weglassen
   const leiste = document.querySelector<HTMLElement>(".spielfeldleiste");
@@ -102,20 +119,14 @@ function passeLeistenAn(): void {
     if (eng()) leiste.classList.add("ohne-vorrat-text");
     if (eng()) leiste.classList.add("gold-kurz");
   }
-  // Lesezeichen R3: Bänder nie länger als die Kopfleiste hoch ist
-  const lz = document.getElementById("lesezeichen");
-  if (lz && !lz.hidden) {
-    const hoehe = lz.clientHeight;
-    for (const svg of lz.querySelectorAll<SVGSVGElement>("svg.lz-band")) {
-      const L = Number(svg.dataset.l ?? svg.getAttribute("height"));
-      svg.dataset.l = String(L);
-      svg.style.height = hoehe && L > hoehe - 2 ? `${hoehe - 2}px` : "";
-    }
-  }
+
 }
 // auch die Spielfeld-Spalte beobachten: Beim Wechsel der Spielfeldgröße ändert sich nur sie, nicht das Fenster
 {
-  const beobachter = new ResizeObserver(() => passeLeistenAn());
+  const beobachter = new ResizeObserver(() => {
+    passeLeistenAn();
+    if (typeof passeSpielfeldHoeheAn === "function") window.setTimeout(passeSpielfeldHoeheAn, 30);
+  });
   beobachter.observe(document.body);
   const spalte = document.getElementById("weltbereich");
   if (spalte) beobachter.observe(spalte);
@@ -158,18 +169,14 @@ function versteckeTipp(): void {
   tipp.classList.remove("sichtbar");
 }
 document.addEventListener("pointerover", (e) => {
-  if ((e as PointerEvent).pointerType !== "mouse") return;
+  if ((e as PointerEvent).pointerType !== "mouse" || matchMedia("(pointer: coarse)").matches) return;
   const el = tippZiel(e);
   window.clearTimeout(tippTimer);
   if (el) tippTimer = window.setTimeout(() => zeigeTipp(el), 250);
   else versteckeTipp();
 });
-document.addEventListener("pointerdown", (e) => {
-  versteckeTipp();
-  if ((e as PointerEvent).pointerType === "mouse") return;
-  const el = tippZiel(e);
-  if (el) tippTimer = window.setTimeout(() => zeigeTipp(el), 500); // langes Drücken
-});
+// Auf dem iPad keine Tooltips (sie kamen verspätet und an falscher Stelle); der lange Druck hat eigene Menüs und Blasen.
+document.addEventListener("pointerdown", versteckeTipp);
 document.addEventListener("pointerup", () => window.setTimeout(versteckeTipp, 1200));
 document.addEventListener("scroll", versteckeTipp, true);
 const svg = document.getElementById("welt") as unknown as SVGSVGElement;
@@ -279,6 +286,17 @@ function faerbeBau(): void {
   bau.style.setProperty("--bau-stich-dunkel", dunkel);
 }
 document.addEventListener("niki-figur", faerbeBau);
+/** G1: Einstellungen und Benutzer im Ton der Spielfigur */
+function faerbeKopf(): void {
+  const f = FIGUREN[Number(lies("niki-figur") ?? 0)] ?? FIGUREN[0];
+  const kopf = document.querySelector<HTMLElement>("header");
+  if (!kopf) return;
+  kopf.style.setProperty("--fig-c0", f.c0);
+  kopf.style.setProperty("--fig-c1", f.c1);
+  kopf.style.setProperty("--fig-linie", f.linie);
+}
+faerbeKopf();
+document.addEventListener("niki-figur", faerbeKopf);
 let anfangBeobachter: MutationObserver | undefined;
 function verlasseBau(): void {
   anfangBeobachter?.disconnect();
@@ -307,7 +325,9 @@ function zeigeSpielfeld(art: Spielfeld): void {
   // Auf dem iPad (Finger) 15 % kleiner, damit die Blöcke mehr Platz haben
   const faktor = matchMedia("(pointer: coarse)").matches ? 0.85 : 1;
   const groesse = art === "max" ? maxGroesse() : Math.round((art === "klein" ? 300 : 524) * faktor);
+  spielfeldBasis = art === "max" || art === "aus" ? 0 : groesse;
   document.documentElement.style.setProperty("--spielfeld", `${groesse}px`);
+  window.setTimeout(passeSpielfeldHoeheAn, 30);
   window.setTimeout(() => zeigeSteuerung(), 0); // nach dem Start, wenn die Steuerung angelegt ist
   window.setTimeout(zeigeStoppuhr, 0);
   // Beim Wechsel ins große Spielfeld die Tastenbelegung in der Konsole zeigen
@@ -322,6 +342,37 @@ function zeigeSpielfeld(art: Spielfeld): void {
   window.setTimeout(passeLeistenAn, 350);
   Blockly.svgResize(workspace);
 }
+/** Spielfeld „mittel“/„klein“: nie höher, als die Spalte Platz hat (niedrige Fenster, z. B. Edge mit Leisten),
+ *  damit Konsole und aufgeklappte Steuerung ohne Scrollen sichtbar bleiben. */
+let spielfeldBasis = 0;
+function passeSpielfeldHoeheAn(): void {
+  const spalte = document.getElementById("weltbereich");
+  const huelle = document.querySelector<HTMLElement>("#weltbereich > .welt-huelle");
+  if (!spalte || !huelle || !spielfeldBasis || window.innerWidth <= 900) return;
+  const st = getComputedStyle(spalte);
+  let rest = parseFloat(st.paddingTop) + parseFloat(st.paddingBottom);
+  for (const k of spalte.children) {
+    if (k === huelle || (k as HTMLElement).hidden) continue;
+    const ks = getComputedStyle(k);
+    if (ks.display === "none" || ks.position === "absolute" || ks.position === "fixed") continue;
+    const h = k.id === "konsole" ? Math.max(72, parseFloat(ks.minHeight) || 0) : k.getBoundingClientRect().height;
+    rest += h + parseFloat(ks.marginTop) + parseFloat(ks.marginBottom);
+  }
+  // höchstens bis zum unteren Fensterrand (auch wenn die Spalte selbst mitwachsen würde)
+  const hoehe = Math.min(spalte.clientHeight, window.innerHeight - spalte.getBoundingClientRect().top);
+  let groesse = Math.max(240, Math.min(spielfeldBasis, Math.floor(hoehe - rest)));
+  const setze = (g: number) => {
+    if (getComputedStyle(document.documentElement).getPropertyValue("--spielfeld").trim() !== `${g}px`) document.documentElement.style.setProperty("--spielfeld", `${g}px`);
+  };
+  setze(groesse);
+  // bekommt die Seite trotzdem einen Scrollbalken, um so viel kleiner
+  const ueber = document.documentElement.scrollHeight - window.innerHeight;
+  if (ueber > 0 && groesse > 240) {
+    groesse = Math.max(240, groesse - ueber - 2);
+    setze(groesse);
+  }
+}
+window.addEventListener("resize", () => window.setTimeout(passeSpielfeldHoeheAn, 30));
 /** Größe des Spielfelds im Modus „max“: so groß, wie Breite und Höhe es zulassen. */
 function maxGroesse(): number {
   // Platz zwischen Dock oben, Steuerung links (ca. 110 px) und Ausgabe rechts (ca. 200 px)
@@ -538,7 +589,7 @@ function zeigeWerkzeugName(): void {
   const name = $("werkzeug-name");
   name.textContent = aktivesWerkzeug?.getAttribute("aria-label") ?? "kein Werkzeug";
   name.classList.toggle("leer", !aktivesWerkzeug);
-  svg.classList.toggle("mauer-zug", ["mauer", "loeschen", "markieren"].includes(aktivesWerkzeug?.value ?? "")); // beim Ziehen nicht scrollen
+  svg.classList.toggle("mauer-zug", ["mauer", "loeschen", "markieren", "wegpunkt"].includes(aktivesWerkzeug?.value ?? "")); // beim Ziehen nicht scrollen
   if (!aktivesWerkzeug) ansicht.zeigeVorschau(null, "", welt);
 }
 function waehleWerkzeugAb(): void {
@@ -856,7 +907,8 @@ function melde(text: string, art: Art = "info"): HTMLLIElement {
   }
   const eintrag = document.createElement("li");
   eintrag.className = art;
-  eintrag.textContent = text;
+  if (text.includes("[[")) eintrag.append(...mitEtiketten(text));
+  else eintrag.textContent = text;
   konsole.prepend(eintrag);
   while (konsole.children.length > MAX_EINTRAEGE) konsole.lastElementChild!.remove();
   letzteZahnradZeile = zahnrad ? { li: eintrag, art: zahnrad[1] === "aufgesammelt" ? "auf" : "ab", anzahl: 1 } : null;
@@ -869,6 +921,18 @@ function melde(text: string, art: Art = "info"): HTMLLIElement {
   return eintrag;
 }
 
+/** Blocknamen in [[…]] erscheinen wie die Blöcke: kleines Etikett in Blockfarbe mit weißer Schrift. */
+function mitEtiketten(text: string): (string | HTMLElement)[] {
+  return text.split(/\[\[(.+?)\]\]/).map((t, i) => {
+    if (i % 2 === 0) return t;
+    const s = document.createElement("span");
+    const n = t.toLowerCase();
+    const art = /schleife|wiederhol/.test(n) ? "schleife" : /eigene/.test(n) ? "eigene" : /abfrage|verzweig|wenn|frei|belegt|vorrat\?|ziel/.test(n) ? "abfrage" : "anweisung";
+    s.className = `etikett etikett-${art}`;
+    s.textContent = t;
+    return s;
+  });
+}
 function leereKonsole(): void {
   konsole.replaceChildren();
 }
@@ -885,8 +949,19 @@ function zeichne(animiert = false): void {
 function ladeProgramm(xml: string, mitBibliothek = false): void {
   // Geladene Blöcke zählen nicht als „gesetzt“ in der Statistik (Ereignisgruppe niki-laden).
   Blockly.Events.setGroup("niki-laden");
-  workspace.clear();
-  Blockly.Xml.domToWorkspace(Blockly.utils.xml.textToDom(xml), workspace);
+  // erst prüfen, dann leeren: Geht das Laden schief, kommt das alte Programm zurück
+  const alt = Blockly.Xml.workspaceToDom(workspace);
+  try {
+    const neu = Blockly.utils.xml.textToDom(xml);
+    workspace.clear();
+    Blockly.Xml.domToWorkspace(neu, workspace);
+  } catch {
+    workspace.clear();
+    Blockly.Xml.domToWorkspace(alt, workspace);
+    Blockly.Events.setGroup(false);
+    melde("Diese Blöcke konnten nicht geladen werden, das Programm bleibt, wie es war.", "fehler");
+    return;
+  }
   if (mitBibliothek) fuegeAnweisungenEin(Object.values(gemerkteAnweisungen()), false);
   Blockly.Events.setGroup(false);
   kurzGeaendert = false;
@@ -907,6 +982,29 @@ function gemerkteAnweisungen(): Record<string, string> {
 function definitionen(): Blockly.BlockSvg[] {
   return workspace.getTopBlocks(true).filter((b) => b.type === "procedures_defnoreturn");
 }
+// Eingabeprüfung am Block: neue Namen eigener Anweisungen nur Buchstaben, höchstens 10 (wie in der Kurzschrift);
+// „wiederhole n mal“ höchstens 99. Vorhandene Namen bleiben, bis man sie ändert.
+workspace.addChangeListener((e) => {
+  if (e.type !== Blockly.Events.BLOCK_CREATE) return;
+  for (const id of (e as Blockly.Events.BlockCreate).ids ?? []) {
+    const b = workspace.getBlockById(id);
+    if (b?.type === "procedures_defnoreturn") {
+      const feld = b.getField("NAME");
+      const alt = feld?.getValidator();
+      if (feld && alt && !(alt as { niki?: boolean }).niki) {
+        const pruefe = function (this: Blockly.Field, text: string) {
+          return alt.call(this, anweisungsName(text) || text);
+        } as Blockly.FieldValidator & { niki?: boolean };
+        pruefe.niki = true;
+        feld.setValidator(pruefe);
+      }
+    }
+    if (b?.type === "math_number" && b.getParent()?.type === "controls_repeat_ext") {
+      const feld = b.getField("NUM");
+      if (feld && !feld.getValidator()) feld.setValidator((t: string) => String(Math.min(MAX_WIEDERHOLUNGEN, Math.max(0, Math.round(Number(t) || 0)))));
+    }
+  }
+});
 /** Fügt Definitionen (Block-XML) ein; ersetzen: gleichnamige vorhandene Anweisungen werden ersetzt, sonst übersprungen. */
 function fuegeAnweisungenEin(xmls: string[], ersetzen: boolean): Blockly.BlockSvg[] {
   const eingefuegt: Blockly.BlockSvg[] = [];
@@ -1041,17 +1139,17 @@ function beendeRuecksetzCountdown(): void {
   anfangKnopf.classList.remove("countdown");
   beschrifte(anfangKnopf, "⏮", "Zum Anfang");
 }
-function starteRuecksetzCountdown(): void {
+function starteRuecksetzCountdown(sekunden = 5, konsoleBehalten = false): void {
   beendeZurueck();
   beendeRuecksetzCountdown();
-  let rest = 5;
+  let rest = sekunden;
   anfangKnopf.classList.add("countdown");
   bleibenKnopf.hidden = false;
   beschrifte(anfangKnopf, "⏮", `Zum Anfang (${rest})`, true);
   ruecksetzTimer = window.setInterval(() => {
     rest--;
     if (rest > 0) beschrifte(anfangKnopf, "⏮", `Zum Anfang (${rest})`, true);
-    else zumAnfang();
+    else zumAnfang(0, konsoleBehalten);
   }, 1000);
 }
 
@@ -1113,7 +1211,8 @@ function wegpunkteAus(stoss: boolean): void {
 const fehlendeWegpunkte = () => wegpunktFelder().filter((f) => !wegpunkte.gruen.has(f) || wegpunkte.aus).length;
 // Ab und zu flackert eine LED kurz oder zuckt hell auf
 window.setInterval(() => {
-  if (document.visibilityState !== "visible" || Math.random() > 0.22 || ruhigeAnsicht()) return;
+  // selten, und gar nicht, während ein Programm läuft
+  if (document.visibilityState !== "visible" || Math.random() > 0.08 || ruhigeAnsicht() || timer !== undefined || lauf !== null) return;
   const an = ansicht.wegpunkteAn();
   if (!an.length) return;
   const f = an[Math.floor(Math.random() * an.length)];
@@ -1238,6 +1337,7 @@ function direkt(typ: string): void {
   }
   strafe = false;
   beendeRuecksetzCountdown();
+  const imSpiel = zeitspiel?.phase === "laeuft";
   try {
     const vorher: [number, number] = [welt.niki.x, welt.niki.y];
     const xml = `<xml><block type="programm"><next><block type="${typ}"></block></next></block></xml>`;
@@ -1250,8 +1350,13 @@ function direkt(typ: string): void {
     if (zeitspiel?.phase === "laeuft" && typ !== "nimmauf" && typ !== "legeab") tonKetten(Math.min(300, pause() * 0.8) / 1000, typ !== "vorwaerts");
     meldeSchritt(typ);
     // direkt gesteuert: keine Rückmeldung zu den Bausteinen; „Geschafft“ nur einmal (nicht bei jeder Drehung auf dem Ziel)
-    if (!aufgabeGeloest()) geloestGemeldet = false;
-    else if (!geloestGemeldet) meldeEnde(false);
+    // „Geschafft“ nur einmal: erst „Zum Anfang“ (oder neu laden) setzt es zurück
+    if (aufgabeGeloest() && !geloestGemeldet) meldeEnde(false);
+    // Spiel gegen die Zeit: am Ziel ist das Rennen vorbei (geschafft oder nicht), nach 10 s geht es zum Anfang
+    if (imSpiel && welt.felder[welt.niki.x][welt.niki.y].ziel) {
+      if (zeitspiel) beendeZeitspiel();
+      starteRuecksetzCountdown(10, true);
+    }
   } catch (e) {
     zeichne();
     if (e instanceof NikiFehler && e.anstoss) {
@@ -1288,10 +1393,27 @@ document.addEventListener("keydown", (e) => {
   if (folge.length > 1) window.setTimeout(() => direkt(folge[1]), 220);
 });
 
+// Wer bei laufendem Programm an die Blöcke will, bekommt einen kurzen Hinweis (höchstens alle 4 Sekunden)
+let gesperrtGemeldet = 0;
+for (const ort of ["programm", "kurzschrift"]) {
+  document.getElementById(ort)?.addEventListener(
+    "pointerdown",
+    () => {
+      if (!document.body.classList.contains("bloecke-gesperrt") || Date.now() - gesperrtGemeldet < 4000) return;
+      gesperrtGemeldet = Date.now();
+      melde("Solange das Programm läuft, sind die Blöcke gesperrt. Mit „Stopp“ kannst du wieder ändern.");
+    },
+    true,
+  );
+}
 function sperreDirekt(): void {
   const gesperrt = timer !== undefined || lauf !== null;
   document.body.classList.toggle("programm-laeuft", gesperrt); // iPad: Meldungen über den Spielfeld-Knöpfen
   for (const k of document.querySelectorAll<HTMLButtonElement>(".direkt-knopf")) k.disabled = gesperrt;
+  // Blöcke und Kurzschrift lassen sich nicht ändern, solange das Programm läuft oder pausiert
+  if (workspace.isReadOnly() !== gesperrt) workspace.setIsReadOnly(gesperrt);
+  $<HTMLInputElement>("kurz").readOnly = gesperrt;
+  document.body.classList.toggle("bloecke-gesperrt", gesperrt);
 }
 
 const steuerungFeld = $<HTMLInputElement>("steuerung-zeigen");
@@ -1317,6 +1439,7 @@ function zeigeSteuerung(): void {
   document.getElementById("steuer-lasche")?.setAttribute("aria-expanded", String(an));
   steuerleiste.hidden = !an || touch.matches;
   steuerkreuz.hidden = !an || !touch.matches;
+  window.setTimeout(passeSpielfeldHoeheAn, 30); // aufgeklappte Leiste braucht Platz
 }
 steuerungFeld.checked = lies("niki.steuerung") === "an"; // standardmäßig ausgeblendet
 steuerungFeld.addEventListener("change", () => {
@@ -1463,7 +1586,8 @@ function meldeSchritt(typ: string | undefined): void {
     fliegeMuenze(x, y, "raus");
     tonSetzen("scheibe");
     melde(`Zahnrad abgelegt (Vorrat: ${vorrat}).`);
-  } else if (typ === "vorwaerts" && welt.felder[x][y].ziel) {
+  } else if (typ === "vorwaerts" && welt.felder[x][y].ziel && !geloestGemeldet) {
+    // nach „Geschafft“ nicht noch einmal (erst wieder nach „Zum Anfang“)
     const offen = offeneAufgaben();
     if (!offen.length) melde("Ziel erreicht.", "erfolg");
     else {
@@ -1506,14 +1630,19 @@ const goldGeladen = fetch(`${import.meta.env.BASE_URL}levels/gold.json`)
     zeigeLesezeichen();
   })
   .catch(() => undefined);
-// Für Statistik und Rang zählen nur die vorgegebenen Level
+// Für Statistik und Rang zählen nur die vorgegebenen Level (ohne Beispiele); nur sie geben Silber und Gold
+let bandLevel = new Set<string>();
+/** Gibt das offene Level Silber oder Gold? Nur vorgegebene Level, keine Beispiele, keine eigenen. */
+const gibtBand = () => !!aktuellerPfad && bandLevel.has(aktuellerPfad);
 void vorgegebenePfade().then((pfade) => {
+  bandLevel = pfade;
   konto.setzeVorgegebene(pfade);
+  zeigeLesezeichen();
   document.dispatchEvent(new Event("niki-lesezeichen"));
 });
-/** Gold-Grenze des Levels: aus der Tabelle der App, sonst die im Editor eingetragene. */
+/** Gold-Grenze des Levels aus der Tabelle der App (eigene Level und Beispiele haben keine). */
 function goldGrenze(level: string): number | undefined {
-  return aktuellerPfad ? goldTabelle[level] : konto.lesezeichen(level).grenze;
+  return gibtBand() ? goldTabelle[level] : undefined;
 }
 /** Blöcke im Programm (mit eigenen Anweisungen, ohne Schatten- und ausgeschaltete Blöcke) und ob eine Schleife dabei ist. */
 function zaehleBloecke(): { anzahl: number; schleife: boolean; anweisung: boolean } {
@@ -1535,7 +1664,8 @@ function zaehleBloecke(): { anzahl: number; schleife: boolean; anweisung: boolea
 }
 function vergibBand(): void {
   const level = lzLevel();
-  if (!level) return;
+  // Silber und Gold nur in den vorgegebenen Leveln (nicht in eigenen Leveln und nicht in den Beispielen)
+  if (!level || !gibtBand()) return;
   const { anzahl, schleife, anweisung } = zaehleBloecke();
   const grenze = goldGrenze(level);
   const mitSchleife = brauchtSchleife(level);
@@ -1544,15 +1674,18 @@ function vergibBand(): void {
   const vorher = konto.lesezeichen(level).p;
   konto.setzeLesezeichen(level, { p: gold ? "gold" : "silber" });
   if (gold) melde(`Ziel erreicht! Gold-Lesezeichen: ${anzahl} ${anzahl === 1 ? "Block" : "Blöcke"}${schleife ? " mit Schleife" : ""}${mitAnweisung ? " und eigener Anweisung" : ""}.`, "erfolg");
-  else if (grenze !== undefined && mitAnweisung) {
-    const zuViele = anzahl > grenze;
-    const bl = `${grenze} ${grenze === 1 ? "Block" : "Blöcken"}`;
-    if (!anweisung && !zuViele) melde("Ziel erreicht! Silber-Lesezeichen. Gold gibt es nur mit einer eigenen Anweisung: Fasse die Schritte, die sich wiederholen, unter einem Namen zusammen.", "erfolg");
-    else if (!anweisung) melde(`Ziel erreicht! Silber-Lesezeichen. Gold gibt es mit höchstens ${bl} und einer eigenen Anweisung.`, "erfolg");
-    else melde(`Ziel erreicht! Silber-Lesezeichen. Gold gibt es mit höchstens ${bl}${schleife || !mitSchleife ? "" : " und einer Schleife"}.`, "erfolg");
+  else if (grenze === undefined) melde("Ziel erreicht! Silber-Lesezeichen.", "erfolg"); // einfache Level: kein Gold, keine Gold-Hinweise
+  else {
+    melde("Ziel erreicht! Silber-Lesezeichen.", "erfolg");
+    // Tipps: woran es für Gold noch fehlt
+    if (anzahl > grenze) melde(`Tipp für Gold: Zu viele Blöcke, ${anzahl} von höchstens ${grenze}.`, "tipp");
+    if (mitSchleife && !schleife) {
+      // „solange“, wenn das Level sie vorsieht, sonst die Zählschleife
+      const zaehl = !levelInfo?.bausteine.includes("Wiederholschleife");
+      melde(`Tipp für Gold: Verwende die Schleife [[${zaehl ? "wiederhole … mal" : "solange … wiederhole"}]].`, "tipp");
+    }
+    if (mitAnweisung && !anweisung) melde("Tipp für Gold: Fasse die Schritte, die sich wiederholen, in einer [[eigenen Anweisung]] zusammen.", "tipp");
   }
-  else if (grenze === undefined) melde("Ziel erreicht! Silber-Lesezeichen. Für dieses Level gibt es noch keine Gold-Grenze.", "erfolg");
-  else melde(`Ziel erreicht! Silber-Lesezeichen. Gold gibt es mit höchstens ${grenze} ${grenze === 1 ? "Block" : "Blöcken"}${schleife || !mitSchleife ? "" : " und einer Schleife"}.`, "erfolg");
   zeigeLesezeichen(vorher !== konto.lesezeichen(level).p);
   document.dispatchEvent(new Event("niki-lesezeichen")); // Kranz am Avatar und Zahlen im Menü
 }
@@ -1563,7 +1696,6 @@ function zeigeLesezeichen(neu = false): void {
   lzBehaelter.hidden = !level;
   document.body.classList.toggle("mit-lesezeichen", !!level);
   window.setTimeout(passeLeistenAn, 0);
-  zeigeGoldGrenze();
   if (!level) return lzBehaelter.replaceChildren();
   const lz = konto.lesezeichen(level);
   const dunkel = document.documentElement.dataset.thema === "dunkel";
@@ -1574,7 +1706,7 @@ function zeigeLesezeichen(neu = false): void {
     k.setAttribute("aria-pressed", String(an));
     k.title = `${text}: ${an ? "an" : "aus"} (zum Umschalten antippen)`;
     k.setAttribute("aria-label", text);
-    k.innerHTML = band(art, an, 40, 28, dunkel, 20);
+    k.innerHTML = bandKopf(art, an, an ? 38 : 22, 34, dunkel);
     k.addEventListener("click", () => {
       konto.setzeLesezeichen(level, { [art]: !konto.lesezeichen(level)[art] });
       zeigeLesezeichen();
@@ -1582,40 +1714,20 @@ function zeigeLesezeichen(neu = false): void {
     return k;
   };
   const teile: HTMLElement[] = [knopf("g", "geschafft"), knopf("l", "Merken")];
-  if (lz.p) {
+  if (lz.p && gibtBand()) {
     const s = document.createElement("span");
     s.className = `lz-spiel${neu ? " lz-neu" : ""}`;
     s.title = `vom Spiel vergeben: ${lz.p === "gold" ? "Gold" : "Silber"}`;
-    s.innerHTML = band(lz.p, true, 44, 44, dunkel, 20);
+    s.innerHTML = bandKopf(lz.p, true, 46, 34, dunkel);
     teile.push(s);
   }
   lzBehaelter.replaceChildren(...teile);
   lzBehaelter.title = beschreibung(lz);
 }
-/** Eingabe der Gold-Grenze: nur bei eigenen Leveln (nicht gesperrt, keine Grenze in der Tabelle). */
-const goldFeld = $<HTMLInputElement>("gold-grenze-wert");
-function zeigeGoldGrenze(): void {
-  const level = lzLevel();
-  // nur bei eigenen Leveln (nicht aus der Levelauswahl); für die vorgegebenen gilt die Tabelle der App
-  const eigen = !!level && !aktuellerPfad && !sperreFeld.checked;
-  $("gold-grenze").hidden = !eigen;
-  if (eigen && document.activeElement !== goldFeld) goldFeld.value = String(konto.lesezeichen(level).grenze ?? "");
-}
-goldFeld.addEventListener("change", () => {
-  const level = lzLevel();
-  if (!level) return;
-  const n = Math.round(Number(goldFeld.value));
-  konto.setzeLesezeichen(level, { grenze: n >= 1 && n <= 500 ? n : undefined });
-  const text = n >= 1 ? `Gold-Grenze für dieses Level: höchstens ${n} Blöcke mit Schleife.` : "Gold-Grenze entfernt: hier gibt es nur Silber.";
-  // dieselbe Zeile weiterschreiben, solange sie die neueste Meldung ist
-  if (grenzZeile && konsole.firstElementChild === grenzZeile) grenzZeile.textContent = text;
-  else grenzZeile = melde(text);
-});
-let grenzZeile: HTMLLIElement | null = null;
 /** Hinweis beim Öffnen: wofür es Gold und Silber gibt */
 function meldeGoldHinweis(): void {
   const level = lzLevel();
-  if (!level) return;
+  if (!level || !gibtBand()) return;
   const g = goldGrenze(level);
   const teile = [brauchtSchleife(level) ? "mindestens eine Schleife" : "", brauchtAnweisung(level) ? "eine eigene Anweisung" : ""].filter(Boolean);
   const extra = teile.length === 2 ? `, ${teile[0]} und ${teile[1]}` : teile.length ? ` und ${teile[0]}` : "";
@@ -1645,13 +1757,13 @@ function meldeBausteine(): void {
   const fehlt = erwartet.filter((b) => !hat(b));
   if (!erwartet.length) {
     const extra = [...benutzt];
-    if (!extra.length) melde("Ideal gelöst: nur mit Anweisungen, so wie es das Arbeitsblatt vorsieht.", "erfolg");
-    else melde(`Gelöst! Hier reichen laut Arbeitsblatt die Anweisungen, du hast sogar schon ${extra.join(", ")} benutzt.`, "info");
+    // ohne Schleife gibt es nur Silber, dazu kommt schon der Tipp
+    if (extra.length) melde(`Gelöst! Hier reichen laut Arbeitsblatt die Anweisungen, du hast sogar schon ${extra.map((b) => `[[${b}]]`).join(", ")} benutzt.`, "info");
   } else if (!fehlt.length) {
-    melde(`Ideal gelöst: mit den vorgesehenen Bausteinen (${erwartet.join(", ")}).`, "erfolg");
+    melde(`Ideal gelöst: mit den vorgesehenen Bausteinen (${erwartet.map((b) => `[[${b}]]`).join(", ")}).`, "erfolg");
   } else {
     const kuerzer = fehlt.some((b) => b === "Zählschleife" || b === "Wiederholschleife" || b === "Eigene Anweisungen");
-    melde(`Ziel erreicht! Laut Arbeitsblatt geht es auch mit ${fehlt.join(" und ")}${kuerzer ? ", damit wird dein Programm kürzer" : ""}. Probier es doch mal aus.`, "info");
+    melde(`Ziel erreicht! Laut Arbeitsblatt geht es auch mit ${fehlt.map((b) => `[[${b}]]`).join(" und ")}${kuerzer ? ", damit wird dein Programm kürzer" : ""}. Probier es doch mal aus.`, "info");
   }
 }
 
@@ -1707,7 +1819,18 @@ function starteZeitspiel(): void {
       uhr.className = "zeit-anzeige zeit-uhr";
       huelle.append(uhr);
       zeitspiel.anzeige = uhr;
-      const tick = () => zeitspiel && (uhr.textContent = formatZeit(performance.now() - zeitspiel.start));
+      const tick = () => {
+        if (!zeitspiel) return;
+        const t = performance.now() - zeitspiel.start;
+        // nach 5 Minuten ist das Spiel vorbei, das Level geht zum Anfang
+        if (t > MAX_LAUFZEIT) {
+          beendeZeitspiel();
+          zumAnfang(0, true);
+          melde("Die 5 Minuten für das Spiel gegen die Zeit sind um. Versuch es gleich noch einmal!", "fehler");
+          return;
+        }
+        uhr.textContent = formatZeit(t);
+      };
       tick();
       zeitspiel.uhr = window.setInterval(tick, 47);
       return;
@@ -1741,10 +1864,6 @@ function zeitspielGeschafft(): void {
     teile.push(beste === undefined ? "Deine erste Bestzeit!" : `Neue Bestzeit! Vorher ${formatZeit(beste)}.`);
   } else teile.push(`Bestzeit: ${formatZeit(beste)}.`);
   melde(teile.join(" "), "statistik");
-  // Nach dem Jubel zurück an den Start, bereit für die nächste Runde; das Ergebnis bleibt in der Ausgabe
-  window.setTimeout(() => {
-    if (!zeitspiel) zumAnfang(0, true);
-  }, 5000);
 }
 /** „Gegen die Zeit“ nur im großen Spielfeld und nur, wenn die Welt ein Ziel hat. */
 function zeigeStoppuhr(): void {
@@ -1785,6 +1904,10 @@ document.addEventListener("pointerdown", (e) => {
 
 let geloestGemeldet = false;
 function meldeEnde(mitBausteinen = true): void {
+  if (aufgabeGeloest() && geloestGemeldet) {
+    melde("Das Ziel hast du schon erreicht. Mit „Zum Anfang“ geht es noch einmal von vorn.");
+    return;
+  }
   if (aufgabeGeloest()) {
     geloestGemeldet = true;
     konsoleOben();
@@ -1839,18 +1962,30 @@ function zeigeLaufzustand(): void {
   sperreDirekt();
 }
 
+/** Ein Programm läuft höchstens 5 Minuten (ohne Pausen), dann hält Niki von selbst an. */
+const MAX_LAUFZEIT = 5 * 60 * 1000;
+let laufzeit = 0;
+let laufSeit = 0;
 function ausfuehren(): void {
   if (timer !== undefined) {
     // Pause: anhalten, das Programm bleibt an dieser Stelle stehen
     window.clearTimeout(timer);
     timer = undefined;
+    laufzeit += performance.now() - laufSeit;
     melde("Pause.");
     zeigeLaufzustand();
     return;
   }
   beendeRuecksetzCountdown();
   if (lauf) melde("Weiter.");
+  else laufzeit = 0;
+  laufSeit = performance.now();
   const weiter = () => {
+    if (lauf && laufzeit + performance.now() - laufSeit > MAX_LAUFZEIT) {
+      stoppe();
+      melde("Nach 5 Minuten angehalten. Läuft dein Programm vielleicht in einer Endlosschleife?", "fehler");
+      return;
+    }
     timer = einSchritt() ? window.setTimeout(weiter, pause()) : undefined;
     zeigeLaufzustand();
   };
@@ -1861,7 +1996,6 @@ function ausfuehren(): void {
 const sperreFeld = $<HTMLInputElement>("sperre");
 function setzeSperre(an: boolean): void {
   sperreFeld.checked = an;
-  window.setTimeout(() => zeigeGoldGrenze(), 0); // Gold-Grenze nur bei offenen, eigenen Leveln
   if (an) waehleWerkzeugAb(); // gesperrt: kein Werkzeug ausgewählt
   document.querySelector(".werkzeuge")?.classList.toggle("gesperrt", an);
   svg.classList.toggle("gesperrt", an); // nur noch ein schwacher grauer Rahmen beim Darüberfahren
@@ -2046,24 +2180,32 @@ svg.addEventListener("pointerleave", () => {
 // ob gesetzt oder entfernt wird; danach werden nur Felder geändert, die noch nicht so sind.
 // Mit „Löschen“ wird beim Ziehen alles auf dem Weg entfernt.
 // Auch „Feld markieren“ geht durch Ziehen; das erste Feld entscheidet, ob markiert oder entmarkiert wird.
-let mauerZug: { setzen: boolean; loeschen: boolean; markieren: boolean; besucht: Set<string> } | null = null;
+let mauerZug: { setzen: boolean; loeschen: boolean; markieren: boolean; wegpunkt?: boolean; besucht: Set<string> } | null = null;
 let klickVerbraucht = false;
 const zugWerkzeug = () => (document.querySelector('input[name="werkzeug"]:checked') as HTMLInputElement | null)?.value;
 function ziehMauer(feld: [number, number] | null): void {
   if (!mauerZug || !feld || mauerZug.besucht.has(`${feld}`)) return;
   mauerZug.besucht.add(`${feld}`);
   const f = entwurf.felder[feld[0]][feld[1]];
-  const aendern = mauerZug.loeschen ? f.mauer || f.scheiben > 0 : mauerZug.markieren ? !f.mauer && f.markiert !== mauerZug.setzen : f.mauer !== mauerZug.setzen;
+  // Löschen nimmt auch Wegpunkte weg; der Wegpunkt wird wie die Mauer gleich beim Antippen gesetzt bzw. entfernt (zuverlässig auf dem iPad)
+  const aendern = mauerZug.loeschen
+    ? f.mauer || f.scheiben > 0 || f.wegpunkt
+    : mauerZug.markieren
+      ? !f.mauer && f.markiert !== mauerZug.setzen
+      : mauerZug.wegpunkt
+        ? !f.mauer && !f.ziel && f.wegpunkt !== mauerZug.setzen
+        : f.mauer !== mauerZug.setzen;
   if (aendern) bearbeite(...feld);
 }
 svg.addEventListener("pointerdown", (ev) => {
   klickVerbraucht = false;
   const feld = ansicht.feldBei(ev.clientX, ev.clientY);
   const werkzeug = zugWerkzeug();
-  if (!feld || (werkzeug !== "mauer" && werkzeug !== "loeschen" && werkzeug !== "markieren") || sperreFeld.checked || ev.button !== 0) return;
+  if (!feld || (werkzeug !== "mauer" && werkzeug !== "loeschen" && werkzeug !== "markieren" && werkzeug !== "wegpunkt") || sperreFeld.checked || ev.button !== 0) return;
   const start = entwurf.felder[feld[0]][feld[1]];
   const markieren = werkzeug === "markieren";
-  mauerZug = { setzen: markieren ? !start.markiert : !start.mauer, loeschen: werkzeug === "loeschen", markieren, besucht: new Set() };
+  const wegpunkt = werkzeug === "wegpunkt";
+  mauerZug = { setzen: markieren ? !start.markiert : wegpunkt ? !start.wegpunkt : !start.mauer, loeschen: werkzeug === "loeschen", markieren, wegpunkt, besucht: new Set() };
   svg.setPointerCapture(ev.pointerId);
   ziehMauer(feld);
   klickVerbraucht = true; // das erste Feld ist schon erledigt, der folgende Klick ändert nichts mehr
@@ -2082,7 +2224,9 @@ svg.addEventListener("click", (ev) => {
   if (feld) {
     bearbeite(...feld);
     const werkzeug = (document.querySelector('input[name="werkzeug"]:checked') as HTMLInputElement | null)?.value ?? "";
-    if (!sperreFeld.checked) ansicht.zeigeVorschau(feld, werkzeug, welt);
+    // Vorschau des nächsten Setzens nur mit der Maus; mit dem Finger zeigte sie schon das übernächste Zahnrad
+    if (!sperreFeld.checked && (ev as PointerEvent).pointerType === "mouse") ansicht.zeigeVorschau(feld, werkzeug, welt);
+    else ansicht.zeigeVorschau(null, "", welt);
   }
 });
 
@@ -2215,6 +2359,13 @@ function holeZurueck(): void {
 const neuKnopf = $<HTMLButtonElement>("neu");
 let rueckgaengig: { entwurf: Welt; programm: string; dateiname: string; level: string; pfad: string; sperre: boolean; info: LevelInfo | null } | null = null;
 let rueckgaengigTimer: number | undefined;
+let neuNachfrage: number | undefined;
+function beendeNeuNachfrage(): void {
+  window.clearTimeout(neuNachfrage);
+  neuNachfrage = undefined;
+  neuKnopf.classList.remove("nachfragen");
+  if (!rueckgaengig) beschrifte(neuKnopf, "✚", "Neue Welt");
+}
 function beendeRueckgaengig(): void {
   window.clearInterval(rueckgaengigTimer);
   rueckgaengig = null;
@@ -2267,6 +2418,14 @@ neuKnopf.addEventListener("click", () => {
     melde("Alte Welt wiederhergestellt.");
     return;
   }
+  // wie „Zum Anfang“: erst nachfragen (3 Sekunden), der zweite Klick legt die neue Welt an
+  if (neuNachfrage === undefined) {
+    neuKnopf.classList.add("nachfragen");
+    beschrifte(neuKnopf, "✚", "Wirklich neue Welt?", true);
+    neuNachfrage = window.setTimeout(beendeNeuNachfrage, 3000);
+    return;
+  }
+  beendeNeuNachfrage();
   rueckgaengig = { entwurf: kopiereWelt(entwurf), programm: programmXml(), dateiname, level: aktuellesLevel, pfad: aktuellerPfad, sperre: sperreFeld.checked, info: levelInfo };
   neueWelt();
   unberuehrt = false;
@@ -2320,8 +2479,9 @@ function markiereKurz(blockId: string | null, warnung = false): void {
   kurzSpiegel.scrollLeft = kurzFeld.scrollLeft;
 }
 function uebernimmKurzschrift(): void {
+  if (timer !== undefined || lauf !== null) return; // Blöcke sind gesperrt, solange das Programm läuft
   try {
-    const xml = vonKurzschrift(kurzFeld.value);
+    const xml = vonKurzschrift(kurzFeld.value, definitionen().map((b) => b.getFieldValue("NAME") as string));
     stoppe();
     ladeProgramm(xml, false); // die Kurzschrift enthält die eigenen Anweisungen schon
     melde("Kurzschrift in Blöcke umgewandelt.");
@@ -2428,7 +2588,7 @@ $<HTMLInputElement>("datei").addEventListener("change", async (ev) => {
 });
 $("oeffnen-anweisungen").addEventListener("click", () => anweisungenDatei.click());
 
-/** Lesbarer Levelname aus dem Dateinamen, z. B. „Spielwiese-Loesung.xml“ → „Spielwiese Lösung“. */
+/** Lesbarer Levelname aus dem Dateinamen, z. B. „Die-Mauer.xml“ → „Die Mauer“. */
 function levelName(datei: string): string {
   return datei
     .replace(/.xml$/i, "")
@@ -2436,7 +2596,6 @@ function levelName(datei: string): string {
     .replace(/^niki(d+)$/i, "Niki $1")
     .replace(/Loesung/g, "Lösung")
     .replace(/[_-]+/g, " ")
-    .replace(/^Spielwiese Lösung$/, "Spielwiese mit Lösung")
     .replace(/^Spielwiese Schleife$/, "Spielwiese mit Schleifen");
 }
 
@@ -2608,6 +2767,11 @@ richteKontoEin({
   oeffneWelt: (text, name) => oeffneWelt(text, name),
   aktuellerStand: () => ({ text: schreibeWeltDatei({ programmXml: programmXml(), welt: entwurf }), name: dateiname }),
   herunterladen,
+  gespeichertAls: (name) => {
+    // ohne Zeichen, die in Dateinamen nicht gehen
+    dateiname = `${name.replace(/[\\/:*?"<>|]/g, "").trim() || "welt"}.xml`;
+    merkeZuletzt();
+  },
   anzahlAnweisungen: () => definitionen().length,
   sichereAnweisungen,
   anweisungenXml,
@@ -2700,7 +2864,7 @@ function mitWerkzeug(wert: string, x: number, y: number): void {
   }
 }
 langerDruck(svg, {
-  passt: (_z, e) => !sperreFeld.checked && !!ansicht.feldBei(e.clientX, e.clientY) && !["mauer", "loeschen", "markieren"].includes(zugWerkzeug() ?? ""),
+  passt: (_z, e) => !sperreFeld.checked && !!ansicht.feldBei(e.clientX, e.clientY) && !["mauer", "loeschen", "markieren", "wegpunkt"].includes(zugWerkzeug() ?? ""),
   aktion: (e) => {
     const feld = ansicht.feldBei(e.clientX, e.clientY);
     if (!feld) return false;

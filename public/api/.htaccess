@@ -5,4 +5,8 @@
 <FilesMatch "\.(sqlite|sql|md)$">
     Require all denied
 </FilesMatch>
+# Die Namensliste liest nur der Server
+<FilesMatch "^namensliste.*\.json$">
+    Require all denied
+</FilesMatch>
 Options -Indexes

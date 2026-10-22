@@ -41,9 +41,9 @@
         <button id="anfang" title="Zum Anfang" aria-label="Zum Anfang"><span class="sym" aria-hidden="true">⏮</span><span class="btn-text">Zum Anfang</span></button>
         <button id="bleiben" class="bleiben immer-text" type="button" hidden title="Nicht automatisch zurücksetzen, der Zustand bleibt"><span class="sym">✕</span><span class="btn-text">Hier bleiben</span></button>
       </div>
-      <div id="lesezeichen" class="lesezeichen" role="group" aria-label="Lesezeichen dieses Levels" hidden></div>
+      <div class="figur-insel">
       <div class="gruppe einstellungen menue">
-        <button id="einstellungen" type="button" aria-haspopup="true" aria-expanded="false" title="Einstellungen" aria-label="Einstellungen"><span class="sym" aria-hidden="true">⚙</span><span class="btn-text">Einstellungen</span> ▾</button>
+        <button id="einstellungen" type="button" aria-haspopup="true" aria-expanded="false" title="Einstellungen" aria-label="Einstellungen"><span class="sym" aria-hidden="true">⚙</span><span class="btn-text">Einstellungen</span><span class="pfeil"> ▾</span></button>
         <div id="einstellungen-menue" class="einstellungen-liste" hidden>
           <div class="menue-gruppe" aria-hidden="true">Spielen</div>
           <label class="zeile tempo" title="Tempo"><span>Tempo</span><span class="tempo-regler"><input id="tempo" type="range" min="0" max="10" value="3" aria-label="Tempo" /><output id="tempo-wert" for="tempo">3</output></span></label>
@@ -66,12 +66,15 @@
       </div>
       <div class="gruppe konto menue">
         <button id="konto-knopf" class="konto-knopf" type="button" aria-haspopup="true" aria-expanded="false" title="Benutzer" aria-label="Benutzer">
-          <span id="avatar" class="avatar" aria-hidden="true"></span><span id="konto-knopf-text" class="btn-text">Anmelden</span> ▾
+          <span id="avatar" class="avatar" aria-hidden="true"></span><span id="konto-knopf-text" class="btn-text">Anmelden</span><span class="pfeil"> ▾</span>
         </button>
         <div id="konto-menue" class="einstellungen-liste" hidden>
           <div id="konto-zeilen" class="konto-zeilen"></div>
         </div>
       </div>
+      </div>
+      <span class="kopf-platz" aria-hidden="true"></span>
+      <div id="lesezeichen" class="lesezeichen" role="group" aria-label="Lesezeichen dieses Levels" hidden></div>
     </header>
     <main>
       <section id="programmbereich">
@@ -102,7 +105,6 @@
           <button id="stoppuhr" class="stoppuhr" type="button" title="Gegen die Zeit – Countdown, dann alle Zahnräder einsammeln und zum Ziel" aria-label="Spiel gegen die Zeit starten" hidden>
             <span class="sym" aria-hidden="true">⏮</span><span class="btn-text">Gegen die Zeit</span>
           </button>
-          <label class="gold-grenze" id="gold-grenze" title="Gold-Lesezeichen gibt es mit höchstens so vielen Blöcken und mindestens einer Schleife" hidden><span class="gold-text">Gold ≤</span><input id="gold-grenze-wert" type="number" min="1" max="500" inputmode="numeric" placeholder="Gold" aria-label="Gold-Grenze in Blöcken" /> <span class="gold-text">Blöcke</span></label>
           <span class="vorrat-box" title="Nikis Vorrat">
             <span class="vorrat-text">Nikis Vorrat</span>
             <button id="vorrat-weniger" class="pfeil" type="button" aria-label="Startvorrat verringern" title="Startvorrat verringern">▼</button>
@@ -223,7 +225,7 @@
         <p>Die Website wird bei der <strong>Hetzner Online GmbH</strong> in Deutschland betrieben. Mit Hetzner besteht ein Vertrag zur Auftragsverarbeitung nach Art. 28 DSGVO. Die Daten verlassen die EU nicht und werden nicht an andere weitergegeben. Die Verbindung ist per <strong>HTTPS</strong> verschlüsselt.</p>
         <p>Wie bei jeder Website protokolliert der Hoster die üblichen Zugriffe (IP-Adresse, Zeitpunkt, aufgerufene Seite). Das ist für den sicheren Betrieb nötig. Die Protokolle werden nach 14 Tagen gelöscht, Niki Neo wertet sie nicht aus.</p>
         <h4>Cookies und lokale Speicherung</h4>
-        <p>Es gibt <strong>keine Werbe- oder Tracking-Cookies</strong> und keine Analyse-Dienste. Niki Neo lädt nichts von fremden Servern nach, auch die Schrift wird mitgeliefert. Bist du angemeldet, setzt der Server ein Sitzungs-Cookie, das beim Schließen des Browsers verfällt. Im Browser werden sonst nur Daten gespeichert, die für die Funktion nötig sind: deine Level, Anweisungen, Statistik und Einstellungen sowie eine zufällige Gerätekennung für die Anmeldesperre.</p>
+        <p>Es gibt <strong>keine Werbe- oder Tracking-Cookies</strong> und keine Analyse-Dienste. Niki Neo lädt nichts von fremden Servern nach, auch die Schrift wird mitgeliefert. Bist du angemeldet, setzt der Server ein Sitzungs-Cookie, das beim Schließen des Browsers verfällt. Im Browser werden sonst nur Daten gespeichert, die für die Funktion nötig sind: deine Level, Anweisungen, Statistik und Einstellungen sowie eine zufällige Gerätekennung für die Anmeldesperre. Legt jemand einen neuen Benutzer an, setzt der Server zusätzlich ein Geräte-Cookie mit einer zufälligen Nummer (ein Jahr gültig), damit auf einem Gerät höchstens ein neuer Benutzer pro Minute und fünf am Tag angelegt werden. Die IP-Adresse wird dafür nicht gespeichert.</p>
         <h4>Deine Rechte</h4>
         <p>Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung und Widerruf deiner Einwilligung. Die Löschung kannst du jederzeit selbst durchführen. Für alles andere wende dich an den Kontakt im Impressum. Du kannst dich außerdem bei der zuständigen Datenschutz-Aufsichtsbehörde beschweren.</p>
         <h3 id="impressum">Impressum</h3>

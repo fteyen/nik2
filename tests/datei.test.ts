@@ -6,7 +6,7 @@ import { erkenneDatei } from "../src/worldFile";
 describe("Dateiprüfung", () => {
   it("erkennt Welten, Anweisungen, Programme und Fremdes", () => {
     expect(erkenneDatei(readFileSync("public/levels/AB2/niki1.xml", "utf8")).art).toBe("welt");
-    expect(erkenneDatei(readFileSync("public/levels/Spielwiese-Loesung.xml", "utf8")).art).toBe("welt");
+    expect(erkenneDatei(readFileSync("public/levels/Die-Mauer.xml", "utf8")).art).toBe("welt");
     const anweisung = '<xml xmlns="https://developers.google.com/blockly/xml"><block type="procedures_defnoreturn"><field name="NAME">Ecke</field></block></xml>';
     expect(erkenneDatei(anweisung)).toMatchObject({ art: "anweisungen", anzahlAnweisungen: 1 });
     expect(erkenneDatei('<xml><block type="programm"></block></xml>').art).toBe("programm");

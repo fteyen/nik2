@@ -5,3 +5,6 @@ config.php
 *.sqlite
 .vscode/sftp.json# Eigene Upload-Einstellungen (Server, Benutzer) nicht ins Git
 .vscode/sftp.json
+
+# Echte Namensliste nur auf dem Server (Vorlage: public/api/namensliste-beispiel.json)
+public/api/namensliste.json

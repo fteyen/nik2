@@ -133,24 +133,182 @@ function brauchtAnmeldung(): array
     return $b;
 }
 
-/** Benutzername aus dem Vornamen: erste 3 Buchstaben klein (Umlaute umschreiben, x auffüllen) + 6 Ziffern. */
+/** Benutzername aus dem Vornamen: erste 3 Buchstaben klein (Umlaute und Akzente umschreiben, x auffüllen) + 6 Ziffern. */
 function namensanfang(string $vorname): string
 {
-    $s = mb_strtolower(trim($vorname), 'UTF-8');
+    $s = preg_replace('/[^a-z]/', '', umschreiben(trim($vorname))) ?? '';
+    $a = str_pad(substr($s, 0, 3), 3, 'x');
+    // unpassende Anfänge bekommen einen Ersatz
+    $ersatz = namensliste()['anfaenge'][$a] ?? null;
+    return is_string($ersatz) && preg_match('/^[a-z]{3}$/', $ersatz) ? $ersatz : $a;
+}
+
+/** Klein, ä→ae usw., Akzente weg (Zoé → zoe), wie umschreiben() in src/namen.ts. */
+function umschreiben(string $s): string
+{
+    $s = mb_strtolower($s, 'UTF-8');
     $s = strtr($s, ['ä' => 'ae', 'ö' => 'oe', 'ü' => 'ue', 'ß' => 'ss']);
-    $s = preg_replace('/[^a-z]/', '', $s) ?? '';
-    return str_pad(substr($s, 0, 3), 3, 'x');
+    if (class_exists('Normalizer')) {
+        $n = Normalizer::normalize($s, Normalizer::FORM_D);
+        if (is_string($n)) $s = preg_replace('/\p{M}/u', '', $n) ?? $s;
+    } else {
+        $s = strtr($s, [
+            'à' => 'a', 'á' => 'a', 'â' => 'a', 'ã' => 'a', 'å' => 'a', 'ā' => 'a', 'ç' => 'c', 'č' => 'c', 'ć' => 'c', 'è' => 'e', 'é' => 'e', 'ê' => 'e', 'ë' => 'e',
+            'ē' => 'e', 'ğ' => 'g', 'ì' => 'i', 'í' => 'i', 'î' => 'i', 'ï' => 'i', 'ı' => 'i', 'ñ' => 'n', 'ń' => 'n', 'ò' => 'o', 'ó' => 'o', 'ô' => 'o', 'õ' => 'o',
+            'ø' => 'o', 'ō' => 'o', 'ř' => 'r', 'š' => 's', 'ś' => 's', 'ş' => 's', 'ù' => 'u', 'ú' => 'u', 'û' => 'u', 'ū' => 'u', 'ý' => 'y', 'ÿ' => 'y', 'ž' => 'z', 'ź' => 'z', 'ż' => 'z',
+        ]);
+    }
+    return $s;
 }
 
-function sauberVorname(string $vorname): string
+/** Steuer- und unsichtbare Zeichen entfernen (z. B. U+200B, Richtungszeichen). */
+function ohneUnsichtbare(string $s): string
 {
-    $v = trim(preg_replace('/\s+/u', ' ', $vorname) ?? '');
-    return mb_substr($v, 0, 40, 'UTF-8');
+    return preg_replace('/\p{C}/u', '', $s) ?? '';
 }
 
-function gleicherVorname(string $a, string $b): bool
+/** Vorname: nur Buchstaben, Leerzeichen, Bindestrich, Apostroph, 2–30 Zeichen; unpassende Wörter werden ersetzt,
+ *  jeder Namensteil beginnt groß (wie pruefeVorname in src/namen.ts). null = ungültig. */
+function sauberVorname(string $vorname, bool $zaehlen = true): ?string
 {
-    return mb_strtolower(sauberVorname($a), 'UTF-8') === mb_strtolower(sauberVorname($b), 'UTF-8');
+    // bei mehreren Namen (Vor- und Nachname) nur der erste; Namen mit Bindestrich bleiben ganz
+    $v = preg_split('/\s+/u', trim(ohneUnsichtbare($vorname)))[0] ?? '';
+    if (!preg_match('/^\p{L}[\p{L}\p{M} \'-]{1,29}$/u', $v)) return null;
+    $ersetzt = ersetzeWoerter($v);
+    if ($zaehlen && $ersetzt !== $v) zaehleWerkstatt('ersetzt');
+    return grossAnfang($ersetzt);
+}
+
+function grossAnfang(string $v): string
+{
+    $v = mb_strtolower($v, 'UTF-8');
+    return preg_replace_callback('/(^|[ -])(\p{L})/u', fn ($m) => $m[1] . mb_strtoupper($m[2], 'UTF-8'), $v) ?? $v;
+}
+
+function gleicherVorname(string $eingabe, string $gespeichert): bool
+{
+    $neu = sauberVorname($eingabe, false);
+    $alt = trim(preg_replace('/\s+/u', ' ', $eingabe) ?? '');
+    $g = mb_strtolower($gespeichert, 'UTF-8');
+    return ($neu !== null && mb_strtolower($neu, 'UTF-8') === $g) || mb_strtolower($alt, 'UTF-8') === $g;
+}
+
+/** Name eines eigenen Levels bzw. gespeicherter Anweisungen: ohne unsichtbare Zeichen, unpassende Wörter ersetzt. */
+function sauberName(string $name): string
+{
+    $v = trim(preg_replace('/\s+/u', ' ', ohneUnsichtbare($name)) ?? '');
+    $ersetzt = ersetzeWoerter($v);
+    if ($ersetzt !== $v) zaehleWerkstatt('ersetzt');
+    return $ersetzt;
+}
+
+// ---------- Namensliste (nur auf dem Server; im Git liegt nur die Beispiel-Liste) ----------
+
+function namensliste(): array
+{
+    static $liste = null;
+    if ($liste !== null) return $liste;
+    foreach (['namensliste.json', 'namensliste-beispiel.json'] as $datei) {
+        $roh = @file_get_contents(__DIR__ . '/' . $datei);
+        $j = is_string($roh) ? json_decode($roh, true) : null;
+        if (is_array($j) && is_array($j['woerter'] ?? null) && is_array($j['ersatz'] ?? null) && $j['ersatz']) {
+            $woerter = [];
+            foreach ($j['woerter'] as $e) {
+                if (!is_string($e) || $e === '') continue;
+                $art = ($e[0] === '=' || $e[0] === '^') ? $e[0] : '';
+                $roh = $art ? substr($e, 1) : $e;
+                $w = vergleichsform($roh);
+                if ($w !== '') $woerter[] = [$art, $w, ohneDoppel($w), $roh];
+            }
+            $liste = [
+                'woerter' => $woerter,
+                'ersatz' => array_values(array_filter($j['ersatz'], 'is_string')),
+                'fest' => is_array($j['fest'] ?? null) ? $j['fest'] : [],
+                'erlaubt' => array_map('vergleichsform', array_filter(is_array($j['erlaubt'] ?? null) ? $j['erlaubt'] : [], 'is_string')),
+                'anfaenge' => is_array($j['anfaenge'] ?? null) ? $j['anfaenge'] : [],
+            ];
+            return $liste;
+        }
+    }
+    return $liste = ['woerter' => [], 'ersatz' => ['Sonne'], 'fest' => [], 'erlaubt' => [], 'anfaenge' => []];
+}
+
+/** Vergleichsform: umgeschrieben, Ersatzzeichen (0→o, 1→i, 3→e, 4→a, 5→s, 7→t), Lautgleiches, nur Buchstaben. */
+function vergleichsform(string $s): string
+{
+    $s = strtr(umschreiben($s), ['0' => 'o', '1' => 'i', '!' => 'i', '|' => 'i', '3' => 'e', '4' => 'a', '@' => 'a', '5' => 's', '$' => 's', '7' => 't']);
+    $s = preg_replace('/chs|cks|ks/', 'x', $s) ?? $s;
+    $s = strtr($s, ['ck' => 'k', 'ph' => 'f', 'y' => 'i']);
+    return preg_replace('/[^a-z]/', '', $s) ?? '';
+}
+
+function ohneDoppel(string $s): string
+{
+    return preg_replace('/(.)\1+/', '$1', $s) ?? $s;
+}
+
+/** Getroffenes Listenwort (ohne =/^) oder null. */
+function namensTreffer(string $text): ?string
+{
+    $l = namensliste();
+    $f = vergleichsform($text);
+    if ($f === '' || in_array($f, $l['erlaubt'], true)) return null;
+    $formen = [$f, ohneDoppel($f)];
+    foreach ($l['woerter'] as [$art, $w, $wd, $roh]) {
+        foreach ($formen as $x) {
+            foreach ([$w, $wd] as $y) {
+                if ($art === '=' ? $x === $y : ($art === '^' ? str_starts_with($x, $y) : str_contains($x, $y))) return $roh;
+            }
+        }
+    }
+    return null;
+}
+
+/** Festes Ersatzwort, sonst ein freundliches Wort mit demselben Anfangsbuchstaben, das möglichst ähnlich klingt
+ *  (längster gleicher Anfang, dann ähnliche Länge); wie ersatzFuer in src/namen.ts. Gleiches Wort, gleicher Ersatz. */
+function ersatzWort(string $roh, string $eingabe = ''): string
+{
+    $l = namensliste();
+    if (is_string($l['fest'][$roh] ?? null)) return $l['fest'][$roh];
+    // ähnlich klingen soll es wie das, was eingegeben wurde
+    $ziel = vergleichsform($eingabe !== '' ? $eingabe : $roh);
+    if ($ziel === '') $ziel = vergleichsform($roh);
+    $bestes = '';
+    $wert = -1;
+    foreach ($l['ersatz'] as $w) {
+        $f = vergleichsform($w);
+        if ($f === '' || $ziel === '' || $f[0] !== $ziel[0]) continue;
+        $gleich = 0;
+        while ($gleich < strlen($f) && $gleich < strlen($ziel) && $f[$gleich] === $ziel[$gleich]) $gleich++;
+        $p = $gleich * 100 - abs(strlen($f) - strlen($ziel));
+        if ($p > $wert) { $wert = $p; $bestes = $w; }
+    }
+    if ($bestes !== '') return $bestes;
+    // kein Wort mit diesem Anfangsbuchstaben: aus dem Wort berechnet
+    $h = 0;
+    foreach (mb_str_split($roh, 1, 'UTF-8') as $z) $h = ($h * 31 + mb_ord($z, 'UTF-8')) % 1_000_003;
+    return $l['ersatz'][$h % count($l['ersatz'])];
+}
+
+/** Ersetzt unpassende Wörter durch freundliche; getrennt geschriebene Wörter werden auch zusammen geprüft. */
+function ersetzeWoerter(string $text): string
+{
+    $teile = preg_split('/([\s\-_]+)/u', $text, -1, PREG_SPLIT_DELIM_CAPTURE) ?: [$text];
+    $geaendert = false;
+    foreach ($teile as $i => $t) {
+        if ($i % 2) continue;
+        $e = namensTreffer($t);
+        if ($e !== null) {
+            $teile[$i] = ersatzWort($e, $t);
+            $geaendert = true;
+        }
+    }
+    if ($geaendert) return implode('', $teile);
+    if (count($teile) > 1) {
+        $e = namensTreffer($text);
+        if ($e !== null) return ersatzWort($e, $text);
+    }
+    return $text;
 }
 
 // ---------- Sperren gegen Durchprobieren ----------
@@ -202,6 +360,78 @@ function geraetSchluessel(mixed $geraet): string
     return 'geraet:' . $g;
 }
 
+// ---------- Zähler für die Werkstatt (nur Zahlen, in der Sperr-Tabelle, bleiben lange stehen) ----------
+
+function zaehleWerkstatt(string $name, int $tage = 400): void
+{
+    $pdo = db();
+    $k = 'werkstatt:' . $name;
+    $n = werkstattWert($name) + 1;
+    $pdo->prepare('DELETE FROM niki_sperre WHERE schluessel = ?')->execute([$k]);
+    $pdo->prepare('INSERT INTO niki_sperre (schluessel, fehler, stufe, bis, zuletzt) VALUES (?, ?, 0, ?, ?)')->execute([$k, $n, time() + $tage * 86400, time()]);
+}
+
+function werkstattWert(string $name): int
+{
+    $s = db()->prepare('SELECT fehler FROM niki_sperre WHERE schluessel = ?');
+    $s->execute(['werkstatt:' . $name]);
+    return (int) ($s->fetchColumn() ?: 0);
+}
+
+// ---------- Neue Benutzer je Gerät begrenzen ----------
+// Nicht je IP: eine ganze Klasse teilt sich oft eine IP. Höchstens 1 neuer Benutzer pro Minute und 5 in 24 Stunden.
+
+const NEU_PRO_TAG = 5;
+
+/** Schlüssel des Geräts: eigenes zufälliges Cookie des Servers (ein Jahr) und die Geräte-Kennung der App. */
+function anlegeSchluessel(mixed $appGeraet): array
+{
+    $c = $_COOKIE['niki_geraet'] ?? '';
+    if (!is_string($c) || !preg_match('/^[a-f0-9]{32}$/', $c)) {
+        $c = bin2hex(random_bytes(16));
+        $https = ($_SERVER['HTTPS'] ?? '') !== '' && ($_SERVER['HTTPS'] ?? '') !== 'off';
+        setcookie('niki_geraet', $c, ['expires' => time() + 365 * 86400, 'path' => '/', 'secure' => $https, 'httponly' => true, 'samesite' => 'Strict']);
+    }
+    $k = ['c:' . $c];
+    if (is_string($appGeraet) && preg_match('/^[a-z0-9]{8,40}$/', $appGeraet)) $k[] = 'a:' . $appGeraet;
+    return $k;
+}
+
+/** Fehlertext, wenn auf diesem Gerät gerade kein neuer Benutzer angelegt werden darf, sonst null. */
+function anlegenGesperrt(array $schluessel): ?string
+{
+    foreach ($schluessel as $k) {
+        $rest = gesperrt('neu:' . $k);
+        if ($rest > 0) return "Auf diesem Gerät kann nur ein neuer Benutzer pro Minute angelegt werden. Bitte warte noch $rest Sekunden.";
+        $s = db()->prepare('SELECT fehler, bis FROM niki_sperre WHERE schluessel = ?');
+        $s->execute(['neutag:' . $k]);
+        $z = $s->fetch();
+        if ($z && (int) $z['bis'] > time() && (int) $z['fehler'] >= NEU_PRO_TAG) {
+            return 'Auf diesem Gerät wurden heute schon ' . NEU_PRO_TAG . ' Benutzer angelegt. Morgen geht es wieder.';
+        }
+    }
+    return null;
+}
+
+/** Ein neuer Benutzer wurde angelegt: Minutensperre setzen und den Tageszähler erhöhen. */
+function zaehleAnlegen(array $schluessel): void
+{
+    $pdo = db();
+    $t = time();
+    foreach ($schluessel as $k) {
+        $pdo->prepare('DELETE FROM niki_sperre WHERE schluessel = ?')->execute(['neu:' . $k]);
+        $pdo->prepare('INSERT INTO niki_sperre (schluessel, fehler, stufe, bis, zuletzt) VALUES (?, 0, 0, ?, ?)')->execute(['neu:' . $k, $t + 60, $t]);
+        $s = $pdo->prepare('SELECT fehler, bis FROM niki_sperre WHERE schluessel = ?');
+        $s->execute(['neutag:' . $k]);
+        $z = $s->fetch();
+        $laeuft = $z && (int) $z['bis'] > $t;
+        $anzahl = $laeuft ? (int) $z['fehler'] + 1 : 1;
+        $bis = $laeuft ? (int) $z['bis'] : $t + 86400;
+        $pdo->prepare('DELETE FROM niki_sperre WHERE schluessel = ?')->execute(['neutag:' . $k]);
+        $pdo->prepare('INSERT INTO niki_sperre (schluessel, fehler, stufe, bis, zuletzt) VALUES (?, ?, 0, ?, ?)')->execute(['neutag:' . $k, $anzahl, $bis, $t]);
+    }
+}
+
 // ---------- Statistik ----------
 
 const STATISTIK_LEER = ['level' => [], 'sekunden' => 0, 'bloecke' => 0, 'zahnraeder' => 0, 'meter' => 0, 'bestzeiten' => [], 'lesezeichen' => []];
@@ -218,7 +448,7 @@ function entferneGewicht(array $s): array
     if (!is_array($s['lesezeichen'] ?? null)) return $s;
     foreach ($s['lesezeichen'] as $level => $e) {
         if (!is_array($e)) continue;
-        unset($e['s']);
+        unset($e['s'], $e['grenze']); // „Gewicht“ und eigene Gold-Grenzen gibt es nicht mehr
         if ($e) $s['lesezeichen'][$level] = $e;
         else unset($s['lesezeichen'][$level]);
     }
@@ -248,7 +478,7 @@ function addiereStatistik(array $alt, mixed $neu): array
             foreach (['g', 'l'] as $k) if (isset($z[$k]) && is_bool($z[$k])) { if ($z[$k]) $e[$k] = true; else unset($e[$k]); }
             $p = $z['p'] ?? null;
             if ($p === 'gold' || ($p === 'silber' && ($e['p'] ?? '') !== 'gold')) $e['p'] = $p;
-            if (isset($z['grenze']) && is_int($z['grenze']) && $z['grenze'] >= 1 && $z['grenze'] <= 500) $e['grenze'] = $z['grenze'];
+            unset($e['grenze']); // eigene Gold-Grenzen gibt es nicht mehr
             if ($e) $lz[$level] = $e; else unset($lz[$level]);
         }
         $alt['lesezeichen'] = array_slice($lz, 0, 1000, true);

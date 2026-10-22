@@ -342,6 +342,12 @@ body.max-spielfeld #weltbereich > .spielfeldleiste, body.max-spielfeld .werkzeug
   background: radial-gradient(circle at 35% 30%, #5b97ff, #1d58c9); border: 1.5px solid #173f86; }
 #vorrat-anzeige.geaendert { animation: vorrat-huepfen 400ms ease-out; }
 @keyframes vorrat-huepfen { 40% { transform: scale(1.35); } }
+/* Blocknamen in der Konsole wie die Blöcke (Farben aus src/blocks.ts) */
+#konsole .etikett { display: inline-block; padding: 0 7px; margin: 0 1px; border-radius: 5px; color: #fff; font-weight: 700; font-style: normal; line-height: 1.45; white-space: nowrap; }
+#konsole .etikett-schleife { background: #5ba55b; }
+#konsole .etikett-abfrage { background: #5b80a5; }
+#konsole .etikett-eigene { background: #995ba5; }
+#konsole .etikett-anweisung { background: #f0ad4e; color: #4a2a05; }
 #konsole li.tipp { border-left-color: #7fb0ff; font-style: italic; }
 #konsole li.begruessung { border-left-color: #f0ad4e; background: #fff6e5; color: #7a4b00; font-weight: 600; }
 #konsole li.statistik { border-left-color: #337ab7; background: #eaf2fb; color: #1f4f80; font-weight: 600; }
@@ -487,6 +493,10 @@ body.klein-spielfeld .werkzeuge { flex-wrap: nowrap; gap: 4px; }
 .werkzeuge label { flex-shrink: 0; white-space: nowrap; }
 /* Kleines Spielfeld: die Werkzeugknöpfe teilen sich genau die Breite der Spalte (iPad: nichts ragt hinaus, nichts scrollt) */
 body.klein-spielfeld .werkzeuge { min-width: 0; }
+.werkzeuge.schmal { min-width: 0; }
+.werkzeuge.schmal label { flex: 1 1 0; min-width: 0 !important; width: auto !important; padding: 0 !important; }
+.werkzeuge.schmal .werkzeug-name { display: none !important; }
+.werkzeuge.schmal .sym svg { max-width: 100%; height: auto; }
 body.klein-spielfeld .werkzeuge label { flex: 1 1 0; min-width: 0 !important; width: auto !important; padding: 0 !important; }
 body.klein-spielfeld .werkzeuge .werkzeug-name { display: none !important; }
 body.klein-spielfeld .werkzeuge .sperre { margin-left: 2px; }
@@ -525,18 +535,24 @@ input, textarea, [contenteditable], #konsole, #konsole *, dialog p, dialog li, .
 .druck-menue button { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 4px 14px 4px 8px; border: 0; background: transparent; color: var(--text); font: inherit; text-align: left; border-radius: 8px; }
 .druck-menue button:active { background: rgba(58, 123, 240, 0.14); }
 .dm-sym { display: grid; place-items: center; width: 28px; height: 28px; }
-/* Lesezeichen R3: schmale Bänder als eigene Gruppe in der Kopfleiste, vor den Einstellungen; so hoch wie die Leiste */
-.lesezeichen { display: flex; gap: 2.5px; align-items: flex-start; align-self: stretch; flex: none; margin-block: -8px; padding: 0 5px; overflow: hidden;
-  border-left: 1px solid #ddd; border-right: 1px solid #ddd; }
-header.mini .lesezeichen { margin-block: -6px; }
-[data-thema="dunkel"] .lesezeichen { border-color: #3d4a66; }
-.lesezeichen[hidden] { display: none; }
-.lesezeichen button, .lesezeichen .lz-spiel { align-self: stretch; min-height: 44px; min-width: 0 !important; padding: 0 !important; margin: 0; border: 0; border-radius: 0; background: none !important; cursor: pointer; display: flex; align-items: flex-start; -webkit-tap-highlight-color: transparent; box-shadow: none !important; transform: none !important; animation: none !important; filter: none !important; }
-.lesezeichen .lz-spiel { cursor: default; }
+/* Lesezeichen C2: ganz rechts in der Kopfleiste über der Spielfeld-Spalte; sie kommen aus einem roten Rand
+   (Rot des Spielfeldrahmens) hervor, wie Bänder aus einem Buch. Breite der Fläche = Spielfeld-Spalte (passeLeistenAn). */
 .lz-band { display: block; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.28)); transition: height 0.2s, width 0.2s; }
-.lesezeichen button:hover .lz-band { filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.35)) brightness(1.06); }
-.lz-neu { animation: lzNeu 0.7s cubic-bezier(0.3, 1.5, 0.5, 1) !important; transform-origin: top; }
-@keyframes lzNeu { 0% { transform: translateY(-30px) scaleY(0.4); opacity: 0; } 100% { transform: none; opacity: 1; } }
+header .lesezeichen { position: absolute; right: 0; bottom: -1px; height: 100%; width: var(--lz-breite, 200px); box-sizing: border-box; display: flex; justify-content: flex-end; align-items: flex-end;
+  gap: 5px; padding-right: 14px; pointer-events: none; z-index: 1; }
+header .lesezeichen::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: #8b1a1a; z-index: 2; pointer-events: none; }
+header .lesezeichen[hidden] { display: none; }
+header .lesezeichen button, header .lesezeichen .lz-spiel { pointer-events: auto; display: block; min-width: 0 !important; min-height: 0 !important; padding: 0 !important; margin: 0; border: 0; border-radius: 0; background: none !important;
+  cursor: pointer; -webkit-tap-highlight-color: transparent; box-shadow: none !important; filter: none !important; transition: transform 0.25s cubic-bezier(0.3, 1.5, 0.5, 1); }
+header .lesezeichen .lz-spiel { cursor: default; }
+header .lesezeichen .lz-band { filter: drop-shadow(0 -1px 1.5px rgba(0, 0, 0, 0.25)); }
+@media (hover: hover) { header .lesezeichen button:hover { transform: translateY(-4px); } }
+header .lesezeichen button:active { transform: translateY(-4px); }
+.lz-neu { animation: lzNeu 0.7s cubic-bezier(0.3, 1.5, 0.5, 1) !important; }
+@keyframes lzNeu { 0% { transform: translateY(40px); } 100% { transform: none; } }
+.ruhig .lz-neu { animation: none !important; }
+body.mit-lesezeichen:not(.max-spielfeld) #weltbereich { border-left: 1px solid #8b1a1a; }
+.kopf-platz { flex: 1 1 0; min-width: 0; }
 body.max-spielfeld .lesezeichen { display: none; }
 /* Obere Spielfeldzeile: wird es eng, fällt erst „Nikis Vorrat“, dann „Gold ≤ … Blöcke“ als Text weg */
 .spielfeldleiste { flex-wrap: nowrap; }
@@ -596,8 +612,11 @@ body.max-spielfeld .lesezeichen { display: none; }
 #welt .wp .pop { transform-box: fill-box; transform-origin: center; }
 #welt .wp.gruen.neu .pop { animation: wpPop 0.45s cubic-bezier(0.3, 1.6, 0.5, 1); }
 @keyframes wpPop { 0% { transform: scale(0.4); } 100% { transform: none; } }
-#welt .wp.gruen .blitz { animation: wpBlitz 4.7s linear infinite; }
-@keyframes wpBlitz { 0%, 88% { opacity: 0; } 90% { opacity: 1; } 92% { opacity: 0.1; } 94% { opacity: 0.85; } 97%, 100% { opacity: 0; } }
+#welt .wp.gruen .blitz { animation: wpBlitz 14s linear infinite; }
+/* Während das Programm läuft, leuchten grüne Wegpunkte ruhig */
+body.programm-laeuft #welt .wp .blitz, body.programm-laeuft #welt .wp.flack, body.programm-laeuft #welt .wp.zuck { animation: none !important; opacity: 0; }
+body.programm-laeuft #welt .wp.flack, body.programm-laeuft #welt .wp.zuck { opacity: 1; }
+@keyframes wpBlitz { 0%, 96% { opacity: 0; } 97% { opacity: 0.55; } 98.5%, 100% { opacity: 0; } }
 #welt .wegpunkte.alle .wp .blitz { animation: wpAlleBlitz 2.4s ease-out forwards; }
 @keyframes wpAlleBlitz { 0% { opacity: 0; } 12% { opacity: 1; } 30% { opacity: 0.4; } 45% { opacity: 1; } 100% { opacity: 0; } }
 #welt .wegpunkte.alle .wp .glanz.lgl { animation: wpLgl 2.4s ease-out forwards; }
@@ -703,14 +722,34 @@ header #oeffnen[aria-expanded="true"], header #sichern[aria-expanded="true"], he
 header .steuerung #ausfuehren.pausieren { --kf: #b38600; }
 /* Rückgängig nach „Neue Welt“ und „Zum Anfang“: derselbe Knopf, helleres Orange, pulsiert */
 header #neu.rueckgaengig, header #anfang.rueckgaengig, .bau-anfang.rueckgaengig { --kf: #d97706; animation: rueckgaengig-puls 1s ease-in-out infinite; }
-header #anfang.nachfragen, .bau-anfang.nachfragen { --kf: #c0392b; }
+header #anfang.nachfragen, .bau-anfang.nachfragen, header #neu.nachfragen { --kf: #c0392b; animation: rueckgaengig-puls 0.8s ease-in-out infinite; }
 header .kopf-sym, .bau-oben-rechts .kopf-sym { display: block; color: #fff; }
 .bau-rueckgaengig .kopf-sym { color: currentColor; }
 .bau-verlassen { color: #fff !important; }
-/* Einstellungen und Benutzer: helles Grau mit dunkler Schrift (Kontrast > 10:1) */
-header #einstellungen, header #konto-knopf, [data-thema="dunkel"] header #einstellungen, [data-thema="dunkel"] header #konto-knopf { --kf: #dfe4ec; color: #1f2937 !important; border-color: #c3cad6 !important; }
-[data-thema="dunkel"] header #einstellungen, [data-thema="dunkel"] header #konto-knopf { --kf: #c9d1dd; border-color: #c9d1dd !important; }
-header #einstellungen .kopf-sym, header #konto-knopf .kopf-sym { color: #1f2937; }
+/* Kopfleiste G1: zart getönte Inseln hinter den Gruppen; Einstellungen und Benutzer im hellen Ton der Spielfigur */
+header .gruppe.datei, header .gruppe.steuerung, header .figur-insel { padding: 5px; border-radius: 13px; gap: 4px; background: var(--insel); }
+header .gruppe.datei { --insel: color-mix(in srgb, #1f5fae 13%, #fff); }
+header .gruppe.steuerung { --insel: color-mix(in srgb, #237a3b 13%, #fff); }
+header .figur-insel { display: flex; align-items: center; flex: none; --insel: color-mix(in srgb, var(--fig-c0, #3a7bf0) 18%, #fff); }
+[data-thema="dunkel"] header .gruppe.datei { --insel: color-mix(in srgb, #1f5fae 34%, #1b2333); }
+[data-thema="dunkel"] header .gruppe.steuerung { --insel: color-mix(in srgb, #237a3b 34%, #1b2333); }
+[data-thema="dunkel"] header .figur-insel { --insel: color-mix(in srgb, var(--fig-c0, #3a7bf0) 40%, #1b2333); }
+header #einstellungen, header #konto-knopf, [data-thema="dunkel"] header #einstellungen, [data-thema="dunkel"] header #konto-knopf { --kf: #fff; color: var(--fig-linie, #0f2f6e) !important;
+  border-color: color-mix(in srgb, var(--fig-c1, #1a52c4) 40%, #fff) !important; }
+[data-thema="dunkel"] header #einstellungen, [data-thema="dunkel"] header #konto-knopf { --kf: color-mix(in srgb, var(--fig-c0, #3a7bf0) 25%, #fff); }
+header #einstellungen .kopf-sym, header #konto-knopf .kopf-sym { color: var(--fig-linie, #0f2f6e); }
+/* nur mit Symbol, so klein wie möglich und so hoch wie die Dateiknöpfe */
+header #einstellungen, header #konto-knopf { width: 42px; height: 42px; min-width: 42px !important; min-height: 42px !important; padding: 0 !important; gap: 0; justify-content: center; }
+header #einstellungen .btn-text, header #konto-knopf .btn-text, header #einstellungen .pfeil, header #konto-knopf .pfeil { display: none !important; }
+header #konto-knopf .kranz { margin: 0; width: 36px; height: 36px; }
+header #konto-knopf .kranz .kranz-svg { width: 36px; height: 36px; }
+@media (pointer: coarse) {
+  header #einstellungen, header #konto-knopf { width: 44px; height: 44px; min-width: 44px !important; min-height: 44px !important; }
+  /* iPad: oben und unten weniger Rand, die Knöpfe bleiben 44 px hoch */
+  header { padding-block: 3px; }
+  header .gruppe.datei, header .gruppe.steuerung, header .figur-insel { padding-block: 3px; }
+  header .steuerung button { min-height: 44px; }
+}
 /* Info-Fenster: nie seitlich scrollen, breite Inhalte brechen um */
 #infoseite, #infoseite .info-inhalt { overflow-x: hidden; max-width: 100%; }
 #infoseite .info-inhalt { overflow-wrap: anywhere; }
@@ -830,7 +869,11 @@ header .sym { display: inline-grid; place-items: center; }
 .reiter { display: flex; flex-wrap: wrap; gap: 6px; flex: 1; }
 .reiter button { background: #eef2f6; color: var(--text); border: 0; }
 .reiter button[aria-selected="true"] { background: var(--knopf); color: #fff; }
-.levelkopf .schliessen { background: transparent; color: var(--text); border: 0; font-size: 18px; }
+.levelkopf { position: relative; padding-right: 64px; }
+.levelkopf .schliessen { background: transparent; color: var(--text); border: 0; font-size: 18px; position: absolute; top: 8px; right: 8px; } /* in allen Fenstern oben rechts in der Ecke */
+/* Fokusrahmen nur bei Bedienung mit der Tastatur und nach innen (beim Öffnen bekommt das Kreuz den Fokus) */
+.levelkopf .schliessen:focus { outline: none; box-shadow: none; }
+.levelkopf .schliessen:focus-visible { outline: 2px solid var(--knopf, #3a7bf0); outline-offset: -3px; }
 .levelraster { display: grid; grid-auto-rows: max-content; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; padding: 16px; overflow-y: auto; }
 .levelkarte { display: flex; flex-direction: column; gap: 6px; padding: 8px; background: #fff; color: var(--text); border: 1px solid #d6dce6; border-radius: 12px; text-align: center; }
 .levelkarte:hover, .levelkarte:focus-visible { background: #f3f7fc; border-color: var(--knopf); }
@@ -1189,3 +1232,9 @@ button:active, .umschalter label:active, .levelkarte:active { transform: scale(0
   .umschalter label { min-height: 44px; padding: 0 14px; }
   #levelwahl .reiter button, .levelkopf .schliessen { min-height: 48px; min-width: 48px; }
 }
+
+/* Levelauswahl: langer Druck markiert keinen Text und öffnet kein iOS-Menü */
+#levelwahl, #levelwahl * { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+#levelwahl img { -webkit-user-drag: none; }
+.konto-vorname { display: inline-block; padding: 1px 8px; border-radius: 6px; background: #fdecea; color: #b52b27; font-size: 1.1em; }
+[data-thema="dunkel"] .konto-vorname { background: #4a2326; color: #ffb3ad; }

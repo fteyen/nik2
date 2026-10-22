@@ -1,5 +1,6 @@
 // Oberfläche für Benutzer, Statistik und „Meine Level“: Zeilen im Einstellungsmenü und ein Dialog.
 import * as konto from "./konto";
+import { pruefeVorname } from "./namen";
 import { erkenneDatei } from "./worldFile";
 import { symbol } from "./symbole";
 import { kranz, metallZahnrad, miniBand, rang } from "./lesezeichen";
@@ -22,6 +23,8 @@ export interface KontoUmgebung {
   /** aktuelle Welt samt Programm im Dateiformat und ihr Name */
   aktuellerStand(): { text: string; name: string };
   herunterladen(): void;
+  /** Level wurde online unter diesem Namen gespeichert: wird zum Dateinamen beim Herunterladen */
+  gespeichertAls(name: string): void;
   anzahlAnweisungen(): number;
   sichereAnweisungen(): void;
   /** alle eigenen Anweisungen im Arbeitsbereich als Blockly-XML */
@@ -163,6 +166,7 @@ export function richteKontoEin(u: KontoUmgebung): void {
     }
     else teile.push(el("p", { klasse: "zeile konto-klein" }, "Anmelden geht nur auf der Website mit Server."));
     teile.push(zeile("Meine Level", "›", () => void zeigeMeineLevel()));
+    teile.push(zeile("Meine Anweisungen", "›", () => void zeigeMeine("anweisungen")));
     teile.push(zeile("Meine Statistik", "›", zeigeStatistik));
     teile.push(...rangZeilen());
     zeilen.replaceChildren(...teile);
@@ -230,9 +234,13 @@ export function richteKontoEin(u: KontoUmgebung): void {
     const feld = el("input", { type: "text", autocomplete: "given-name", placeholder: "Vorname", maxLength: 40, klasse: "konto-eingabe" });
     const vorschau = el("p", { klasse: "konto-klein" }, "Dein Benutzername besteht aus den ersten drei Buchstaben und sechs Ziffern.");
     feld.addEventListener("input", () => {
-      vorschau.textContent = feld.value.trim()
-        ? `Dein Benutzername wird so aussehen: ${konto.namensanfang(feld.value)} und sechs Ziffern.`
-        : "Dein Benutzername besteht aus den ersten drei Buchstaben und sechs Ziffern.";
+      const ok = !feld.value.trim() || pruefeVorname(feld.value) !== null;
+      vorschau.textContent = !feld.value.trim()
+        ? "Dein Benutzername besteht aus den ersten drei Buchstaben und sechs Ziffern."
+        : ok
+          ? `Dein Benutzername wird so aussehen: ${konto.namensanfang(feld.value)} und sechs Ziffern.`
+          : "Bitte nur Buchstaben verwenden (mindestens 2, höchstens 30).";
+      vorschau.classList.toggle("konto-fehler", !ok);
     });
     const meldung = el("p", { klasse: "konto-meldung" });
     const knopf = el("button", { type: "submit", klasse: "konto-haupt" }, "Benutzer anlegen");
@@ -254,6 +262,10 @@ export function richteKontoEin(u: KontoUmgebung): void {
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
       if (!feld.value.trim()) return;
+      if (pruefeVorname(feld.value) === null) {
+        meldung.textContent = "Bitte nur Buchstaben verwenden (mindestens 2, höchstens 30).";
+        return;
+      }
       knopf.disabled = true;
       try {
         const r = await konto.anlegen(feld.value);
@@ -290,7 +302,8 @@ export function richteKontoEin(u: KontoUmgebung): void {
       if (k.zuletzt && u.istUnberuehrt()) u.oeffneZuletzt(k.zuletzt);
     };
     const lokal = konto.lokaleDaten();
-    if (!lokal.level && !lokal.anweisungen && !lokal.statistik) return fertig();
+    // nur fragen, wenn auf dem Gerät Silber oder Gold erspielt wurde; sonst bleibt alles auf dem Gerät und der Benutzer, wie er ist
+    if (!lokal.baender) return fertig();
     const teile = [
       lokal.level ? `${lokal.level} ${lokal.level === 1 ? "eigenes Level" : "eigene Level"}` : "",
       lokal.anweisungen ? `${lokal.anweisungen} ${lokal.anweisungen === 1 ? "eigene Anweisung" : "eigene Anweisungen"}` : "",
@@ -335,15 +348,21 @@ export function richteKontoEin(u: KontoUmgebung): void {
       "form",
       { klasse: "konto-form" },
       el("p", {}, `Damit werden dein Benutzer ${k.name}, deine Level, eigenen Anweisungen und deine Statistik sofort und endgültig vom Server gelöscht.`),
-      el("label", {}, "Gib zur Bestätigung deinen Vornamen ein", feld),
+      // der vollständige Vorname hervorgehoben; Groß- und Kleinschreibung zählen nicht
+      el("p", { klasse: "konto-bestaetigung" }, "Gib zur Bestätigung deinen Vornamen ein: ", el("strong", { klasse: "konto-vorname" }, k.vorname)),
+      el("label", {}, "Vorname", feld),
       knopf,
       meldung,
     );
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
+      if (feld.value.trim().replace(/s+/g, " ").toLocaleLowerCase("de") !== k.vorname.trim().toLocaleLowerCase("de")) {
+        meldung.textContent = "Der Vorname stimmt nicht. Es wurde nichts gelöscht.";
+        return;
+      }
       knopf.disabled = true;
       try {
-        const r = await konto.loeschen(feld.value);
+        const r = await konto.loeschen(k.vorname);
         if (!r.ok) {
           meldung.textContent = r.fehler ?? "";
           knopf.disabled = false;
@@ -556,7 +575,8 @@ export function richteKontoEin(u: KontoUmgebung): void {
           return;
         }
         dialog.close();
-        u.melde(`„${levelName}“ in ${anw ? "Meine Anweisungen" : "Meine Level"} gespeichert.`, "erfolg");
+        if (!anw && konto.angemeldet()) u.gespeichertAls(r.name ?? levelName);
+        u.melde(`„${r.name ?? levelName}“ in ${anw ? "Meine Anweisungen" : "Meine Level"} gespeichert.`, "erfolg");
       } catch (fehler) {
         knopf.disabled = false;
         meldung.textContent = `${fehlerText(fehler)} Lade ${anw ? "die Anweisungen" : "das Level"} zur Sicherheit als Datei herunter.`;

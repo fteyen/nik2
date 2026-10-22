@@ -50,3 +50,25 @@ describe("Kurzschrift mit Stellen", () => {
     expect([teil("a"), teil("w"), teil("n")]).toEqual(["gv", "wh 2 [na]", "na"]);
   });
 });
+
+describe("Kurzschrift Eingabeprüfung", () => {
+  it("eingebaute Objekt-Namen sind keine Befehle", () => {
+    for (const w of ["constructor", "__proto__", "toString"]) {
+      let xml = "";
+      try {
+        xml = vonKurzschrift(w);
+      } catch (e) {
+        expect(e).toBeInstanceOf(KurzschriftFehler);
+      }
+      expect(xml).not.toContain("native code");
+    }
+    expect(() => vonKurzschrift("falls (constructor?) [gv]")).toThrow(KurzschriftFehler);
+  });
+  it("höchstens 99 Wiederholungen", () => {
+    expect(vonKurzschrift("wh 500 [gv]")).toContain('<field name="NUM">99</field>');
+  });
+  it("neue Namen nur Buchstaben und höchstens 10, vorhandene bleiben", () => {
+    expect(vonKurzschrift("anweisung sammle_alles_ein [na] sammle_alles_ein")).toContain('<field name="NAME">sammlealle</field>');
+    expect(vonKurzschrift("anweisung drehe_um [dl dl] drehe_um", ["drehe um"])).toContain('<field name="NAME">drehe um</field>');
+  });
+});

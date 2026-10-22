@@ -173,7 +173,7 @@ export async function anmelden(name: string): Promise<Ergebnis> {
 }
 
 export async function anlegen(vorname: string): Promise<Ergebnis> {
-  const a = await rufe("anlegen", { vorname });
+  const a = await rufe("anlegen", { vorname, geraet: geraetId() });
   if (a.ok !== true) return { ok: false, fehler: String(a.fehler ?? "Das Anlegen hat nicht geklappt.") };
   konto = alsKonto(a);
   return { ok: true, konto };
@@ -195,10 +195,7 @@ export async function loeschen(vorname: string): Promise<{ ok: boolean; fehler?:
 }
 
 /** Benutzername so, wie der Server ihn bildet (Anfang): für die Vorschau beim Anlegen. */
-export function namensanfang(vorname: string): string {
-  const s = vorname.trim().toLowerCase().replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/ß/g, "ss").replace(/[^a-z]/g, "");
-  return s.slice(0, 3).padEnd(3, "x");
-}
+export { namensanfang } from "./namen";
 
 // ---------- Statistik ----------
 
@@ -433,10 +430,11 @@ export async function sammlungLaden(art: Sammlung, name: string): Promise<string
   return l.inhalt;
 }
 /** Speichert unter dem Namen; vorhanden: true, wenn es den Namen schon gibt und nicht überschrieben werden soll. */
-export async function sammlungSpeichern(art: Sammlung, name: string, inhalt: string, ueberschreiben: boolean): Promise<{ ok: boolean; vorhanden?: boolean; fehler?: string }> {
+export async function sammlungSpeichern(art: Sammlung, name: string, inhalt: string, ueberschreiben: boolean): Promise<{ ok: boolean; vorhanden?: boolean; fehler?: string; name?: string }> {
   if (konto) {
     const a = await rufe(`${art}_speichern`, { name, inhalt, ueberschreiben });
-    return { ok: a.ok === true, vorhanden: a.vorhanden === true, fehler: a.ok === true ? undefined : String(a.fehler) };
+    // der Server prüft den Namen und gibt ihn (ggf. geändert) zurück
+    return { ok: a.ok === true, vorhanden: a.vorhanden === true, fehler: a.ok === true ? undefined : String(a.fehler), name: typeof a.name === "string" ? a.name : name };
   }
   const alle = lokal(art);
   if (alle[name] && !ueberschreiben) return { ok: false, vorhanden: true };
@@ -475,10 +473,12 @@ async function uebernimmBisherigeAnweisungen(): Promise<void> {
 // ---------- Übernehmen der Daten ohne Anmeldung ----------
 
 /** Was ohne Anmeldung auf diesem Gerät liegt und in den Benutzer übernommen werden kann. */
-export function lokaleDaten(): { level: number; anweisungen: number; statistik: boolean } {
+export function lokaleDaten(): { level: number; anweisungen: number; statistik: boolean; baender: number } {
   const s = liesJson<Partial<Statistik>>("niki.statistik", {});
   const etwas = ZAEHLER.some((f) => (s[f] ?? 0) > 0) || (s.level?.length ?? 0) > 0;
-  return { level: Object.keys(lokal("level")).length, anweisungen: Object.keys(lokal("anweisungen")).length + (Object.keys(liesJson("niki.anweisungen", {})).length ? 1 : 0), statistik: etwas };
+  // Silber und Gold, die auf dem Gerät erspielt wurden
+  const baender = Object.values(s.lesezeichen ?? {}).filter((z) => z && (z.p === "gold" || z.p === "silber")).length;
+  return { level: Object.keys(lokal("level")).length, anweisungen: Object.keys(lokal("anweisungen")).length + (Object.keys(liesJson("niki.anweisungen", {})).length ? 1 : 0), statistik: etwas, baender };
 }
 
 /** Übernimmt Level, Anweisungen und Statistik vom Gerät in den angemeldeten Benutzer und leert sie lokal. */

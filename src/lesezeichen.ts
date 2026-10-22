@@ -58,6 +58,29 @@ export function band(art: Band, an: boolean, lang: number, kurz: number, dunkel:
   return `<svg class="lz-band" width="${W}" height="${L}" viewBox="0 0 ${W} ${L}" aria-hidden="true">${defs}<path d="M0.5 0H${W - 0.5}V${L}L${W / 2} ${L - kerbe}L.5 ${L}Z" fill="${fill}"${rand}/><g transform="translate(${(W - symbolGroesse) / 2} ${Math.max(2, L - kerbe - symbolGroesse - 4)}) scale(${massstab})">${symbol}</g></svg>`;
 }
 
+/** Lesezeichen C2: Band, das von unten aus dem roten Rand ragt; Kerbe und Symbol oben. L = ganze Länge (inkl. 4 px im Rand). */
+export function bandKopf(art: Band, an: boolean, L: number, W: number, dunkel: boolean): string {
+  const id = `lzk${nummer++}`;
+  const metall = art === "gold" || art === "silber" ? METALL[art] : null;
+  let fill: string;
+  let symbol: string;
+  if (metall) {
+    fill = `url(#${id})`;
+    symbol = ZAHN(metall[3], metall[0]);
+  } else {
+    fill = an ? (art === "g" ? "#3e8e41" : "#f2b705") : dunkel ? "#46536f" : "#c9d0db";
+    const c = an ? (art === "l" ? "#5a4300" : "#fff") : dunkel ? "#9aa3b8" : "#7d8696";
+    symbol = art === "g" ? HAKEN(c) : MERKEN(c);
+  }
+  const defs = metall
+    ? `<defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${metall[0]}"/><stop offset=".55" stop-color="${metall[1]}"/><stop offset="1" stop-color="${metall[0]}"/></linearGradient></defs>`
+    : "";
+  const k = Math.round((9 * W) / 34);
+  const s = (0.92 * W) / 34;
+  const g = 24 * s;
+  return `<svg class="lz-band" width="${W}" height="${L}" viewBox="0 0 ${W} ${L}" aria-hidden="true">${defs}<path d="M0 0L${W / 2} ${k}L${W} 0V${L}H0Z" fill="${fill}"/><g transform="translate(${(W - g) / 2} ${k - 1}) scale(${s})">${symbol}</g></svg>`;
+}
+
 /** Metall-Zahnrad (z. B. 20 px im Benutzer-Menü). */
 export function metallZahnrad(art: "gold" | "silber" | "diamant", groesse: number, dunkel: boolean): string {
   const id = `lzz${nummer++}`;

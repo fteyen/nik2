@@ -1,5 +1,5 @@
 // Lesen und Schreiben des Original-Dateiformats: Blockly-XML direkt gefolgt von JSON mit der Welt.
-import { GROESSE, leereWelt, type Richtung, type Welt } from "./world";
+import { GROESSE, leereWelt, MAX_VORRAT, type Richtung, type Welt } from "./world";
 
 export interface WeltDatei {
   programmXml: string;
@@ -14,7 +14,7 @@ interface FeldJson {
   mauer: number;
   ziel: number;
   scheiben: number;
-  /** Zusatz der Neuentwicklung; fehlt im Original und wird nur geschrieben, wenn ein Feld markiert ist. */
+  /** Zusatz älterer Fassungen der Neuentwicklung; wird nur noch gelesen, nicht mehr geschrieben. */
   markiert?: number;
 }
 
@@ -78,7 +78,7 @@ export function leseWeltDatei(text: string): WeltDatei {
       welt.felder[x][y] = { mauer: zahl(f.mauer) === 1, ziel: zahl(f.ziel) === 1, scheiben: zahl(f.scheiben), markiert: zahl(f.markiert) === 1, wegpunkt: zahl(f.pilz) === 1 };
     }
   }
-  const vorrat = zahl(json.anzahl);
+  const vorrat = Math.min(MAX_VORRAT, zahl(json.anzahl)); // mehr als 99: einfach 99
   welt.niki = { x: zahl(json.nikiX), y: zahl(json.nikiY), richtung: richtung(json.richtung), vorrat };
   welt.start = {
     x: zahl(json.anfNikiX, welt.niki.x),
@@ -101,7 +101,7 @@ export function schreibeWeltDatei({ programmXml, welt }: WeltDatei): string {
       mauer: f.mauer ? 1 : 0,
       ziel: f.ziel ? 1 : 0,
       scheiben: f.scheiben,
-      ...(f.markiert ? { markiert: 1 } : {}),
+      // markierte Felder werden nicht gespeichert (so nah wie möglich am Original); ältere Dateien damit lassen sich lesen
     })),
   );
   const json = {

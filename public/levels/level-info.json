@@ -1,8 +1,7 @@
 {
   "hinweis": "Zusatzangaben zu den Leveln (die Level-Dateien selbst bleiben unverändert). bausteine: empfohlene Kategorien laut Anleitung, leer = nur Anweisungen. Werte: Abfragen, Verzweigungen, Zählschleife, Wiederholschleife, Eigene Anweisungen. quelle: belegt (im Material genannt), abgeleitet (passt nach Aufbau), unklar. Grundlage: Analyse/Level-Bausteine-Zuordnung.md vom 19.10.2026.",
   "level": {
-    "Spielwiese.xml": { "aufgabe": "Beispiel", "ziel": "Baue dir eine eigene Welt und probiere die Anweisungen aus.", "bausteine": [], "quelle": "belegt" },
-    "Spielwiese-Loesung.xml": { "aufgabe": "Beispiel", "ziel": "Gehe um das Hindernis, sammle die Zahnräder ein und erreiche das Ziel.", "bausteine": [], "idee": "gv gv na, um die Mauer herum, na, gv gv", "quelle": "belegt" },
+    "Die-Mauer.xml": { "aufgabe": "Beispiel", "ziel": "Gehe um das Hindernis, sammle die Zahnräder ein und erreiche das Ziel.", "bausteine": [], "idee": "gv gv na, um die Mauer herum, na, gv gv", "quelle": "belegt" },
     "Spielwiese-Schleife.xml": { "aufgabe": "Beispiel", "ziel": "Sammle im Gang alle Zahnräder ein, bis du am Ziel bist.", "bausteine": ["Abfragen", "Wiederholschleife"], "idee": "whs (nicht ze?) [na gv]", "quelle": "belegt" },
     "Zickzack.xml": { "aufgabe": "Spiel gegen die Zeit", "ziel": "Folge dem Zickzack-Tunnel, sammle alle 4 Zahnräder ein und erreiche das Ziel.", "bausteine": [], "quelle": "belegt" },
     "Haken.xml": { "aufgabe": "Spiel gegen die Zeit", "ziel": "Folge dem Haken nach unten, rechts und hoch, sammle alle 5 Zahnräder ein und erreiche das Ziel.", "bausteine": [], "quelle": "belegt" },
@@ -54,6 +53,16 @@
     "AB5/Staffellauf.xml": { "aufgabe": "Eigene Befehle, Übung", "ziel": "Hole den Staffelstab am Ende der Bahn und bringe ihn zurück zum Start. Springe über jede Hürde. Tipp: Schreibe eine eigene Anweisung „schritt“ und benutze sie auf dem Hin- und auf dem Rückweg.", "bausteine": ["Abfragen", "Verzweigungen", "Wiederholschleife", "Eigene Anweisungen"], "quelle": "abgeleitet" },
     "AB5/Schnitzeljagd.xml": { "aufgabe": "Eigene Befehle, Übung", "ziel": "Folge den Wegweisern: Liegt vor der Mauer ein Zahnrad, nimm es auf und biege links ab, sonst biege rechts ab. Tipp: Pack das Abbiegen in eine eigene Anweisung „abbiegen“.", "bausteine": ["Abfragen", "Verzweigungen", "Wiederholschleife", "Eigene Anweisungen"], "quelle": "abgeleitet" },
     "AB5/Kletterpark.xml": { "aufgabe": "Eigene Befehle, ★", "ziel": "Klettere über alle Hindernisse bis zum Ziel und schalte dabei alle Wegpunkte grün. Die Hindernisse sind unterschiedlich hoch. Tipp: Schreibe eine eigene Anweisung „klettere“.", "bausteine": ["Abfragen", "Verzweigungen", "Wiederholschleife", "Eigene Anweisungen"], "quelle": "abgeleitet" },
-    "AB5/Staffellauf-Fundstuecke.xml": { "aufgabe": "Eigene Befehle, ★", "ziel": "Sammle auf dem Hinweg alle Zahnräder ein. Am Ende der Bahn kehrst du um und läufst zurück zum Start. Tipp: Eine eigene Anweisung „schritt“ hilft dir auf beiden Wegen.", "bausteine": ["Abfragen", "Verzweigungen", "Wiederholschleife", "Eigene Anweisungen"], "quelle": "abgeleitet" }
+    "AB5/Staffellauf-Fundstuecke.xml": { "aufgabe": "Eigene Befehle, ★", "ziel": "Sammle auf dem Hinweg alle Zahnräder ein. Am Ende der Bahn kehrst du um und läufst zurück zum Start. Tipp: Eine eigene Anweisung „schritt“ hilft dir auf beiden Wegen.", "bausteine": ["Abfragen", "Verzweigungen", "Wiederholschleife", "Eigene Anweisungen"], "quelle": "abgeleitet" },
+    "Labyrinth/1_Kurzer_Weg.xml": {"aufgabe": "Labyrinth, Anweisungen", "ziel": "Fahre zum Ziel.", "bausteine": [], "quelle": "abgeleitet"},
+    "Labyrinth/2_Ausweichen.xml": {"aufgabe": "Labyrinth, Drehen", "ziel": "Fahre um die Ecken zum Ziel.", "bausteine": [], "quelle": "abgeleitet"},
+    "Labyrinth/3_Geradeaus.xml": {"aufgabe": "Labyrinth, Schleife", "ziel": "Fahre geradeaus, bis du am Ziel bist.", "bausteine": ["Wiederholschleife"], "quelle": "abgeleitet"},
+    "Labyrinth/4_Stufen.xml": {"aufgabe": "Labyrinth, Schleife mit Folge", "ziel": "Steige die Stufen hinauf bis zum Ziel.", "bausteine": ["Wiederholschleife"], "quelle": "abgeleitet"},
+    "Labyrinth/5_Links_abbiegen.xml": {"aufgabe": "Labyrinth, wenn", "ziel": "Folge dem Weg zum Ziel. Ist links frei, biege links ab.", "bausteine": ["Abfragen", "Verzweigungen", "Wiederholschleife"], "quelle": "abgeleitet"},
+    "Labyrinth/6_Spirale.xml": {"aufgabe": "Labyrinth, wenn", "ziel": "Folge dem langen Weg zum Ziel. Ist links frei, biege links ab.", "bausteine": ["Abfragen", "Verzweigungen", "Wiederholschleife"], "quelle": "abgeleitet"},
+    "Labyrinth/7_Rechts_abbiegen.xml": {"aufgabe": "Labyrinth, wenn rechts", "ziel": "Folge dem Weg zum Ziel. Ist rechts frei, biege rechts ab.", "bausteine": ["Abfragen", "Verzweigungen", "Wiederholschleife"], "quelle": "abgeleitet"},
+    "Labyrinth/8_Links-Rechts.xml": {"aufgabe": "Labyrinth, zwei wenn", "ziel": "Folge dem Weg zum Ziel, er biegt mal links, mal rechts ab.", "bausteine": ["Abfragen", "Verzweigungen", "Wiederholschleife"], "quelle": "abgeleitet"},
+    "Labyrinth/9_Kreuzungen.xml": {"aufgabe": "Labyrinth, wenn … sonst", "ziel": "Finde den Weg durch die Kreuzungen zum Ziel.", "bausteine": ["Abfragen", "Verzweigungen", "Wiederholschleife"], "quelle": "abgeleitet"},
+    "Labyrinth/10_Irrgarten.xml": {"aufgabe": "Labyrinth, Linke-Hand-Regel", "ziel": "Finde aus dem Irrgarten zum Ziel. Tipp: Halte immer die linke Hand an der Wand.", "bausteine": ["Abfragen", "Verzweigungen", "Wiederholschleife"], "quelle": "abgeleitet"}
   }
 }

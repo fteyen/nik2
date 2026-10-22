@@ -2,8 +2,26 @@
 
 Buildnummer: yy.name, die Namen gehen alphabetisch von alex bis zoi und beginnen jedes Jahr neu. Sie steht in der App unter Einstellungen → Info.
 
+## 26.kai
+- Neuer Ordner „Labyrinth“ mit 10 Leveln von „Kurzer Weg“ bis „Irrgarten“.
+- Gold gibt es nur noch mit Schleife, einfache Level, Beispiele und eigene Level geben kein Gold; Tipps in der Konsole, was für Gold fehlt.
+- Blöcke sind gesperrt, solange das Programm läuft; „Neue Welt“ fragt nach.
+- Schließen-Knopf in allen Fenstern oben rechts, ruhigere Wegpunkte, „Geschafft“ nur einmal.
+
+## 26.jan
+- Programme und das Spiel gegen die Zeit halten nach 5 Minuten an; am Ziel geht das Rennen nach 10 Sekunden zum Anfang.
+- Pro Gerät höchstens ein neuer Benutzer pro Minute und fünf am Tag.
+- Wegpunkte lassen sich zuverlässig löschen, auch auf dem iPad.
+- Dateien ohne Feld-Markierung (näher am Original), Download mit dem Namen des Online-Levels.
+
+## 26.ida
+- Eingabeprüfung für Vornamen, Namen eigener Anweisungen und Level, mit Sicherheitskopf für die Seite.
+- Fehler behoben: bestimmte Wörter in der Kurzschrift löschten das Programm.
+- Spielfeld passt sich niedrigen Fenstern an, die Steuerung ist ohne Scrollen zu sehen.
+- iPad ohne Tooltips und mit schmalerer Kopfleiste; „Meine Anweisungen“ im Benutzer-Menü.
+
 ## 26.hugo
-- Lesezeichen als schmale Bänder in der Kopfleiste, sie verdecken nichts mehr (auch auf dem iPad).
+- Kopfleiste in farbigen Gruppen; Lesezeichen ganz rechts, sie ragen aus einem roten Rand über dem Spielfeld und verdecken nichts mehr.
 - Das Ziel wird erst grün, wenn alle Zahnräder und Wegpunkte erledigt sind; zu früh am Ziel wackelt es rot und das Fehlende blinkt.
 - „Zum Anfang“ wird selbst zu „Rückgängig“ wie „Neue Welt“; Lesezeichen-Filter einzeln wie die Bausteine.
 
