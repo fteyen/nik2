@@ -1672,3 +1672,17 @@ html.kontrast header h1.marke .neo { background: #ffff55 !important; color: #000
 html.kontrast header.mini h1.marke .neo { display: none; }
 html.kontrast #welt .lit, html.kontrast #welt .lit * { filter: none !important; }
 html.kontrast #welt .mauer-licht, html.kontrast #welt .licht { display: none !important; }
+/* Retro-DOS: Tempo-Regler als Textmodus-Balken, Zahl in eckigen Klammern */
+html.kontrast .tempo-regler .tier, html.kontrast .tempo-regler > span:has(svg) { display: none !important; }
+html.kontrast .tempo-regler::before { content: "-"; color: #fff; font-family: "VT323", ui-monospace, monospace; }
+html.kontrast .tempo-regler::after { content: "+"; color: #fff; font-family: "VT323", ui-monospace, monospace; order: 9; }
+html.kontrast #tempo { -webkit-appearance: none; appearance: none; height: 16px; background: transparent; accent-color: var(--dos-gelb); }
+html.kontrast #tempo::-webkit-slider-runnable-track { height: 12px; background: #000; border: 2px solid #fff; }
+html.kontrast #tempo::-webkit-slider-thumb { -webkit-appearance: none; width: 10px; height: 18px; margin-top: -5px; background: var(--dos-gelb); border: 0; border-radius: 0; }
+html.kontrast #tempo::-moz-range-track { height: 8px; background: #000; border: 2px solid #fff; }
+html.kontrast #tempo::-moz-range-thumb { width: 10px; height: 18px; background: var(--dos-gelb); border: 0; border-radius: 0; }
+html.kontrast #tempo-wert { background: #000 !important; color: var(--dos-gelb) !important; padding: 0 !important; font-family: "VT323", ui-monospace, monospace; font-weight: 400; min-width: 2.2em; }
+html.kontrast #tempo-wert::before { content: "["; color: #fff; } html.kontrast #tempo-wert::after { content: "]"; color: #fff; }
+html.kontrast .einstellungen-liste .zeile.tempo:hover #tempo-wert { background: #000 !important; }
+html.kontrast .tempo-regler #tempo-wert { order: 10; margin-left: 4px; }
+html.kontrast .m-sym { background: none !important; border: 0 !important; }
