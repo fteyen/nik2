@@ -1688,3 +1688,6 @@ html.kontrast .tempo-regler #tempo-wert { order: 10; margin-left: 4px; }
 html.kontrast .m-sym { background: none !important; border: 0 !important; }
 /* Retro-DOS: Benutzer-Menü ohne Gold- und Silber-Zahnräder */
 html.kontrast .rang-zeile > svg, html.kontrast .baender-text svg, html.kontrast .feier-toast svg { display: none !important; }
+/* Retro-DOS: kein Vorhängeschloss auf verhüllten Knobel-Karten, keine Werkzeug-Kachel neben dem Mauszeiger */
+html.kontrast .karte-schloss { display: none !important; }
+html.kontrast .zeiger-werkzeug { display: none !important; }

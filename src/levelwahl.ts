@@ -30,6 +30,9 @@ export async function vorgegebenePfade(): Promise<Set<string>> {
 /** Knobeln ist verhüllt, bis der Rang Programmierer erreicht ist (15 Gold). */
 const KNOBEL_GOLD = 15;
 const knobelFehlt = () => Math.max(0, KNOBEL_GOLD - baender().gold);
+/** Retro-DOS (Darstellung „Kontrast“): ohne Schloss-Bildzeichen */
+const dos = () => document.documentElement.classList.contains("kontrast");
+const schloss = () => (dos() ? "" : "🔒 ");
 const SCHLOSS = `<svg class="karte-schloss" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V7.5a5 5 0 0 1 10 0V10" fill="none" stroke="#8f6508" stroke-width="2.6" stroke-linecap="round"/><path d="M7 10V7.5a5 5 0 0 1 10 0V10" fill="none" stroke="#f2c23a" stroke-width="1.4" stroke-linecap="round"/><rect x="4.5" y="10" width="15" height="11" rx="2.5" fill="#f2c23a" stroke="#8f6508" stroke-width="1.2"/><circle cx="12" cy="14.6" r="1.6" fill="#8f6508"/><path d="M12 15.5v2.6" stroke="#8f6508" stroke-width="1.6" stroke-linecap="round"/></svg>`;
 
 /** Pfade der Knobel-Level (für die Belohnung Funkenschweif) */
@@ -138,7 +141,7 @@ export async function zeigeLevelwahl(gewaehlt: (text: string, name: string, pfad
     if (vorher) {
       const leiste = document.createElement("div");
       leiste.className = "knobel-sperre";
-      leiste.append("🔒 Von deiner Lehrkraft noch nicht freigegeben.");
+      leiste.append(schloss() + "Von deiner Lehrkraft noch nicht freigegeben.");
       raster.append(leiste);
     }
     const freiSchluessel = `niki.knobeln.frei.${angemeldet()?.name ?? "geraet"}`;
@@ -148,7 +151,7 @@ export async function zeigeLevelwahl(gewaehlt: (text: string, name: string, pfad
         const leiste = document.createElement("div");
         leiste.className = "knobel-sperre";
         const text = document.createElement("span");
-        text.append("🔒 Ab Rang Programmierer (15 Gold) wählbar · noch ", Object.assign(document.createElement("b"), { textContent: `${fehlt} Gold` }));
+        text.append(schloss() + "Ab Rang Programmierer (15 Gold) wählbar · noch ", Object.assign(document.createElement("b"), { textContent: `${fehlt} Gold` }));
         const balken = document.createElement("span");
         balken.className = "knobel-balken";
         const fuell = document.createElement("span");
@@ -250,7 +253,7 @@ export async function zeigeLevelwahl(gewaehlt: (text: string, name: string, pfad
       const gefiltert = aktiveFilter.size > 0 || lzFilter.size > 0;
       const alle = alleLesezeichen();
       const fertig = g.levels.filter((l) => istGeschafft(alle[l.pfad])).length;
-      knopf.textContent = (gefiltert ? `${g.name} (${n})` : g.name) + ((g.name === "Knobeln" && knobelFehlt()) || ordnerGesperrt(g.name) ? " 🔒" : "");
+      knopf.textContent = (gefiltert ? `${g.name} (${n})` : g.name) + ((g.name === "Knobeln" && knobelFehlt()) || ordnerGesperrt(g.name) ? (dos() ? "" : " 🔒") : "");
       // Fortschritt: geschafft/gesamt
       if (g.levels.length) {
         const klein = document.createElement("small");
