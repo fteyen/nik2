@@ -1338,7 +1338,8 @@ function einSchritt(): boolean {
     if (!lauf) {
       loescheWarnungen();
       const ip = new Interpreter(programmXml(), welt);
-      ip.beiAbfrage = zeigeVisier;
+      // Visier bei Feld-Abfragen: abgeschaltet (Fabian 23.10.); zum Einschalten: ip.beiAbfrage = zeigeVisier;
+      void zeigeVisier;
       lauf = ip.lauf();
       schritte = 0;
       aufgesammelt = 0;
