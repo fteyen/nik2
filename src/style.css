@@ -1616,3 +1616,9 @@ html.kontrast .f-lz[aria-pressed="true"] { background: currentColor !important; 
 html.kontrast .f-lz[aria-pressed="true"]::before, html.kontrast .f-lz[aria-pressed="true"] span { color: #000 !important; }
 /* Retro-DOS: Laschen ohne Symbole, nur Text */
 html.kontrast .steuer-lasche svg, html.kontrast .kurz-lasche svg, html.kontrast .steuer-lasche .m-sym, html.kontrast .kurz-lasche .m-sym { display: none !important; }
+/* Retro-DOS: „Blöcke immer anzeigen“ als Textschalter [x] / [ ] */
+html.kontrast #immer-label { position: relative; cursor: pointer; }
+html.kontrast #immer { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }
+html.kontrast #immer-label::after { content: "[ ]\Aimmer" !important; white-space: pre; text-align: center; line-height: 1; color: #fff; font-family: "VT323", ui-monospace, monospace; }
+html.kontrast #immer-label:has(#immer:checked)::after { content: "[x]\Aimmer" !important; color: var(--dos-gelb); }
+html.kontrast #immer-label:has(#immer:focus-visible) { outline: 2px solid var(--dos-gelb); }
