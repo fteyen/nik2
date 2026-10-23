@@ -1564,3 +1564,8 @@ html.kontrast #bau { background: #000 !important; }
 html.kontrast .bau-dock, html.kontrast #bau .bau-ausgabe, html.kontrast #bau .bau-steuer { background: #000 !important; border: 4px double var(--dos-grau) !important; }
 html.kontrast .bau-rueckgaengig { background: #000 !important; color: var(--dos-gelb) !important; border: 4px double var(--dos-gelb) !important; }
 html.kontrast .nikiKategorie .blocklyFlyoutLabelText.dos-trenner { fill: #555555 !important; letter-spacing: -1px; }
+/* Retro-DOS: Kategorien immer mit Kurznamen wie im schmalen Fenster; ausgewählt schwarz auf Gelb */
+html.kontrast .blocklyToolbox .blocklyToolboxCategoryLabel[data-kurz] { width: 52px; font-size: 0 !important; }
+html.kontrast .blocklyToolbox .blocklyToolboxCategoryLabel[data-kurz]::after { content: attr(data-kurz); font-size: 20px; color: #fff; }
+html.kontrast .blocklyToolbox .blocklyToolboxSelected .blocklyToolboxCategoryLabel[data-kurz]::after { color: #000 !important; }
+html.kontrast .blocklyToolboxSelected .blocklyTreeRowContentContainer, html.kontrast .blocklyToolboxSelected * { color: #000 !important; }
