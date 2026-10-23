@@ -3,4 +3,8 @@
     Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
     Header always set X-Content-Type-Options "nosniff"
     Header always set Referrer-Policy "same-origin"
+    # Seite und Level-Dateien immer beim Server nachfragen (sonst zeigt der Browser alte Fassungen)
+    <FilesMatch "\.(html|xml|json)$">
+        Header set Cache-Control "no-cache"
+    </FilesMatch>
 </IfModule>

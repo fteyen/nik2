@@ -16,6 +16,8 @@ interface LevelIndex {
 }
 
 const BASIS = `${import.meta.env.BASE_URL}levels/`;
+/** an jede Level-Datei: nach einem neuen Build lädt der Browser sie frisch */
+export const FRISCH = `?v=${__BUILDZEIT__}`;
 
 let index: Promise<LevelIndex> | null = null;
 let letzteGruppe = "";
@@ -35,7 +37,7 @@ export async function ladeKnobelPfade(): Promise<string[]> {
   return (await ladeIndex()).gruppen.find((g) => g.name === "Knobeln")?.levels.map((l) => l.pfad) ?? [];
 }
 function ladeIndex(): Promise<LevelIndex> {
-  index ??= fetch(`${BASIS}index.json`).then((a) => (a.ok ? a.json() : Promise.reject(new Error(String(a.status)))));
+  index ??= fetch(`${BASIS}index.json${FRISCH}`).then((a) => (a.ok ? a.json() : Promise.reject(new Error(String(a.status)))));
   return index;
 }
 
@@ -52,7 +54,7 @@ export type Baustein = "Abfragen" | "Verzweigungen" | "Zählschleife" | "Wiederh
 
 let infos: Promise<Record<string, LevelInfo>> | null = null;
 function ladeInfos(): Promise<Record<string, LevelInfo>> {
-  infos ??= fetch(`${BASIS}level-info.json`)
+  infos ??= fetch(`${BASIS}level-info.json${FRISCH}`)
     .then((a) => (a.ok ? a.json() : { level: {} }))
     .then((d: { level: Record<string, LevelInfo> }) => d.level)
     .catch(() => ({}));
@@ -99,7 +101,7 @@ export function ladeLevelText(pfad: string): Promise<string> {
   if (!dateien.has(pfad)) {
     dateien.set(
       pfad,
-      fetch(BASIS + pfad.split("/").map(encodeURIComponent).join("/")).then((a) =>
+      fetch(BASIS + pfad.split("/").map(encodeURIComponent).join("/") + FRISCH).then((a) =>
         a.ok ? a.text() : Promise.reject(new Error(String(a.status))),
       ),
     );

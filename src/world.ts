@@ -32,7 +32,7 @@ export interface Welt {
 
 export const MAX_VORRAT = 99;
 
-const SCHRITT: Record<Richtung, [number, number]> = {
+export const SCHRITT: Record<Richtung, [number, number]> = {
   0: [1, 0],
   1: [0, 1],
   2: [-1, 0],

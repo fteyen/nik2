@@ -8,6 +8,7 @@ import { feiereKranz } from "./feier";
 import { freigabe } from "./freigaben";
 import { urkundeFrei } from "./urkunde";
 import { zeigeUrkunde } from "./urkundeFenster";
+import { pruefeText } from "./eingabe";
 
 /** Text eines Menüeintrags ändern, ohne sein Symbol zu verlieren */
 function setzeMenueText(el: HTMLElement, text: string): void {
@@ -42,7 +43,7 @@ export interface KontoUmgebung {
   zeigeDatenschutz(): void;
   /** Ist die Welt noch die unveränderte neue Welt vom Start? Dann darf die zuletzt geöffnete sie ersetzen. */
   istUnberuehrt(): boolean;
-  oeffneZuletzt(z: konto.ZuletztWelt): void;
+  oeffneZuletzt(z: konto.ZuletztWelt): void | Promise<void>;
 }
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -190,6 +191,7 @@ export function richteKontoEin(u: KontoUmgebung): void {
   let sperrTimer: number | undefined;
   function zeigeAnmelden(): void {
     const feld = el("input", { type: "text", autocomplete: "username", placeholder: "z. B. fab123456", maxLength: 9, klasse: "konto-eingabe" });
+    feld.dataset.ohnePruefung = ""; // Benutzername: nur Buchstaben und Ziffern
     feld.setAttribute("autocapitalize", "off");
     feld.setAttribute("spellcheck", "false");
     const meldung = el("p", { klasse: "konto-meldung" });
@@ -350,6 +352,7 @@ export function richteKontoEin(u: KontoUmgebung): void {
     const k = konto.angemeldet();
     if (!k) return;
     const feld = el("input", { type: "text", placeholder: "Vorname", maxLength: 40, klasse: "konto-eingabe" });
+    feld.dataset.ohnePruefung = ""; // nur zum Vergleich mit dem gespeicherten Vornamen
     const meldung = el("p", { klasse: "konto-meldung" });
     const knopf = el("button", { type: "submit", klasse: "konto-haupt gefahr" }, "Alles endgültig löschen");
     const form = el(
@@ -606,9 +609,13 @@ export function richteKontoEin(u: KontoUmgebung): void {
     );
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
-      const levelName = feld.value.trim();
-      if (!levelName) return;
       knopf.disabled = true;
+      const levelName = (await pruefeText(feld.value)).trim();
+      feld.value = levelName;
+      if (!levelName) {
+        knopf.disabled = false;
+        return;
+      }
       try {
         const r = await konto.sammlungSpeichern(art, levelName, anw ? u.anweisungenXml() : u.aktuellerStand().text, ueberschreiben);
         knopf.disabled = false;
