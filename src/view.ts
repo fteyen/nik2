@@ -663,7 +663,8 @@ export class WeltAnsicht {
       }
     }
     this.nadeln.innerHTML = n;
-    if (farben.dunkel) {
+    // Retro-DOS: kein Scheinwerferlicht, also auch kein Lichtschein auf Mauern und Zahnrädern
+    if (farben.dunkel && !retro()) {
       this.strahleAn(w);
       this.werfeSchatten(w);
     }
