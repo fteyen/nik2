@@ -1614,3 +1614,5 @@ html.kontrast .f-lz-silber { color: var(--dos-grau) !important; } html.kontrast 
 html.kontrast .f-lz span { color: inherit !important; }
 html.kontrast .f-lz[aria-pressed="true"] { background: currentColor !important; }
 html.kontrast .f-lz[aria-pressed="true"]::before, html.kontrast .f-lz[aria-pressed="true"] span { color: #000 !important; }
+/* Retro-DOS: Laschen ohne Symbole, nur Text */
+html.kontrast .steuer-lasche svg, html.kontrast .kurz-lasche svg, html.kontrast .steuer-lasche .m-sym, html.kontrast .kurz-lasche .m-sym { display: none !important; }
