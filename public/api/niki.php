@@ -15,7 +15,12 @@ switch ($aktion) {
         antworte(['ok' => true, 'angemeldet' => true] + daten($b));
     }
 
+    case 'freigaben': {
+        antworte(['ok' => true, 'freigaben' => freigaben()]);
+    }
+
     case 'anlegen': {
+        if (freigaben()['anmeldung'] === 'aus') antworte(['ok' => false, 'fehler' => 'Neue Benutzer können gerade nicht angelegt werden. Anmelden mit einem vorhandenen Benutzernamen geht weiter.']);
         $vorname = sauberVorname((string) ($a['vorname'] ?? ''));
         if ($vorname === null) antworte(['ok' => false, 'fehler' => 'Bitte nur Buchstaben verwenden (mindestens 2, höchstens 30).']);
         // Bremse: höchstens 60 neue Benutzer pro Stunde und IP (eine ganze Schule teilt sich oft eine IP).
@@ -134,6 +139,7 @@ switch ($aktion) {
     case 'level_speichern':
     case 'anweisungen_speichern': {
         $b = brauchtAnmeldung();
+        if ($aktion === 'level_speichern' && freigaben()['hochladen'] === 'aus') antworte(['ok' => false, 'fehler' => 'Level online speichern ist gerade abgeschaltet.']);
         [$t, $wort, $viele, $max, $ort, $ein] = sammlung($aktion);
         // ohne unsichtbare Zeichen, unpassende Wörter durch freundliche ersetzt
         $name = sauberName((string) ($a['name'] ?? ''));

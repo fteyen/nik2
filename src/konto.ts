@@ -5,6 +5,8 @@
  *  grenze = Gold-Grenze in Blöcken für eigene Level (im Editor eingetragen). */
 export interface Lesezeichen {
   g?: boolean;
+  /** bearbeitet: im Level wurde einmal ein Programm gestartet */
+  b?: boolean;
   l?: boolean;
   p?: "gold" | "silber";
   grenze?: number;
@@ -282,7 +284,7 @@ export function setzeLesezeichen(level: string, aenderung: Lesezeichen): Lesezei
   if (Object.keys(neu).length) alle[level] = neu;
   else delete alle[level];
   s.lesezeichen = alle;
-  if (konto) neueLesezeichen[level] = { g: !!neu.g, l: !!neu.l, ...(neu.p ? { p: neu.p } : {}), ...(neu.grenze ? { grenze: neu.grenze } : {}) };
+  if (konto) neueLesezeichen[level] = { g: !!neu.g, l: !!neu.l, ...(neu.b ? { b: true } : {}), ...(neu.p ? { p: neu.p } : {}), ...(neu.grenze ? { grenze: neu.grenze } : {}) };
   else speichereLokal(s);
   return neu;
 }
