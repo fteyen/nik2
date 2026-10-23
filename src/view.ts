@@ -1010,6 +1010,27 @@ export class WeltAnsicht {
   }
 
   /** Niki fährt gegen eine Mauer oder den Rand: kurzer Stoß nach vorn, Zurückprallen und Wackeln. */
+  /** Visier V3 „Abtasten“: das abgefragte Feld blau umrandet, eine Linie fährt von Niki weg darüber.
+   *  (fx, fy) Feld, (ux, uy) Richtung von Niki weg; dauer: Stehzeit in ms. Zeigt nicht die Antwort. */
+  visier(fx: number, fy: number, ux: number, uy: number, dauer: number): void {
+    if (fx < 0 || fy < 0 || fx >= GROESSE || fy >= GROESSE) return;
+    const ruhig = document.documentElement.classList.contains("ruhig");
+    const cx = X(fx) + ZELLE / 2;
+    const cy = X(fy) + ZELLE / 2;
+    const hz = ZELLE / 2 - 2;
+    const g = el("g", { class: "visier" });
+    g.append(el("rect", { x: cx - hz, y: cy - hz, width: 2 * hz, height: 2 * hz, rx: 4, class: "visier-feld" }));
+    if (!ruhig) {
+      // Linie quer zur Blickrichtung, von der Niki-Seite zur anderen Seite des Felds
+      const linie = el("line", { x1: cx - ux * hz - uy * hz, y1: cy - uy * hz - ux * hz, x2: cx - ux * hz + uy * hz, y2: cy - uy * hz + ux * hz, class: "visier-linie" });
+      g.append(linie);
+      linie.animate([{ transform: "translate(0, 0)", opacity: 1 }, { transform: `translate(${2 * hz * ux}px, ${2 * hz * uy}px)`, opacity: 1, offset: 0.95 }, { transform: `translate(${2 * hz * ux}px, ${2 * hz * uy}px)`, opacity: 0 }], { duration: 600, delay: 80, easing: "ease-in-out", fill: "both" });
+    }
+    this.effekte.append(g);
+    const stehen = Math.max(300, dauer);
+    g.animate([{ opacity: 0 }, { opacity: 1, offset: 150 / (stehen + 250) }, { opacity: 1, offset: stehen / (stehen + 250) }, { opacity: 0 }], { duration: stehen + 250, fill: "both" }).onfinish = () => g.remove();
+  }
+
   anstossen(): void {
     this.einmal(this.figur, "anstossen", false);
   }

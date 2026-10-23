@@ -83,7 +83,7 @@ export async function urkundeBlatt(vorname: string, build: string): Promise<stri
   const s = konto.statistik();
   const { gold, silber } = konto.baender();
   const r = rang(gold, silber);
-  const goldMax = await fetch(`${import.meta.env.BASE_URL}levels/gold.json`)
+  const goldMax = await fetch(`${import.meta.env.BASE_URL}levels/gold.json?v=${__BUILDZEIT__}`)
     .then((a) => (a.ok ? a.json() : {}))
     .then((d: { grenzen?: Record<string, number> }) => Object.keys(d.grenzen ?? {}).length)
     .catch(() => 0);

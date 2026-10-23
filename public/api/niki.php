@@ -15,6 +15,12 @@ switch ($aktion) {
         antworte(['ok' => true, 'angemeldet' => true] + daten($b));
     }
 
+    case 'text_pruefen': {
+        // Eingabeprüfung für beliebige Textfelder (Namen von Leveln, Anweisungen …), nichts wird gespeichert
+        $t = mb_substr(trim(ohneUnsichtbare((string) ($a['text'] ?? ''))), 0, 200, 'UTF-8');
+        antworte(['ok' => true, 'text' => ersetzeWoerter($t)]);
+    }
+
     case 'vorname_pruefen': {
         // für die Urkunde ohne Anmeldung: dieselbe Eingabeprüfung wie beim Anlegen, nichts wird gespeichert
         $vorname = sauberVorname((string) ($a['vorname'] ?? ''), false);

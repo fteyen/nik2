@@ -1343,6 +1343,12 @@ html.ruhig header .lesezeichen button:hover, html.ruhig header .lesezeichen .lz-
 /* Bewegung reduzieren: keine Einfärbung, die Blockleiste bleibt grau */
 .urkunde-teil { display: flex; flex-direction: column; gap: 6px; margin: 10px 0 4px; }
 .urkunde-teil label { display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
+/* Visier V3 „Abtasten“ bei Feld-Abfragen: immer blau, zeigt nicht die Antwort */
+#welt .visier { pointer-events: none; }
+#welt .visier-feld { fill: #5b80a5; fill-opacity: 0.2; stroke: #5b80a5; stroke-width: 1.6; stroke-dasharray: 4 3; }
+#welt .visier-linie { stroke: #5b80a5; stroke-width: 3; stroke-linecap: round; transform-box: view-box; }
+[data-thema="dunkel"] #welt .visier-feld { fill: #8fb0d4; stroke: #8fb0d4; }
+[data-thema="dunkel"] #welt .visier-linie { stroke: #8fb0d4; }
 /* Freigabe „Kurzschrift aus“: Feld, Lasche und Einstellung ausgeblendet */
 body.ohne-kurzschrift #kurzschrift, body.ohne-kurzschrift #einstellungen-menue .zeile:has(#kurz-zeigen) { display: none !important; }
 html.ruhig #programm .blocklyFlyoutBackground { fill: #dcdfe4 !important; transition: none; }

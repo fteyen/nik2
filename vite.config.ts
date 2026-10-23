@@ -15,7 +15,8 @@ const api = process.env.NIKI_API;
 
 export default defineConfig({
   base: "./",
-  define: { __BUILDNUMMER__: JSON.stringify(buildnummer) },
+  // __BUILDZEIT__: hängt an Level-Dateien, damit der Browser nach jedem Build frische Fassungen lädt
+  define: { __BUILDNUMMER__: JSON.stringify(buildnummer), __BUILDZEIT__: JSON.stringify(String(Date.now())) },
   server: api ? { proxy: { "/api": { target: api, changeOrigin: true } } } : undefined,
   build: {
     // Blockly allein ist gut 800 kB groß (gepackt etwa 230 kB); das ist für die App normal.

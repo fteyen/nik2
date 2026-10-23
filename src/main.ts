@@ -9,7 +9,7 @@ import { langerDruck, schwung, zeigeBlase, zeigeDruckMenue } from "./druck";
 import { bandKopf, beschreibung } from "./lesezeichen";
 import * as De from "blockly/msg/de";
 import { definiereBloecke, passeBlockTexteAn, werkzeugkasten } from "./blocks";
-import { Interpreter, NikiFehler, type Schritt } from "./interpreter";
+import { Interpreter, NikiFehler, type AbfrageFeld, type Schritt } from "./interpreter";
 import { registriereKlappKnopf } from "./klappen";
 import { tonKnistern, tonWegpunkt, tonWegpunkteAlle, tonWegpunkteAus } from "./toene";
 import { MAX_WEGPUNKTE, type WegpunktZustand } from "./wegpunkte";
@@ -19,9 +19,10 @@ import { anweisungsName, MAX_WIEDERHOLUNGEN } from "./namen";
 import { ladeLevelText, zeigeLevelwahl, ladeLevelInfo, vorgegebenePfade, ladeKnobelPfade, type Baustein, type LevelInfo } from "./levelwahl";
 import { registriereToolbox, setzeImmerAnzeigen, toolboxPlugins } from "./toolbox";
 import { figurBild, FIGUREN, WeltAnsicht, faviconSvg } from "./view";
-import { type Feld, GROESSE, kopiereWelt, leereWelt, linksVon, MAX_VORRAT, type NikiZustand, type Welt } from "./world";
+import { type Feld, GROESSE, kopiereWelt, leereWelt, linksVon, MAX_VORRAT, type NikiZustand, rechtsVon, SCHRITT, type Welt } from "./world";
 import { leseWeltDatei, schreibeWeltDatei, erkenneDatei } from "./worldFile";
 import { freigabe, ladeFreigaben } from "./freigaben";
+import { pruefeText, richteEingabePruefungEin } from "./eingabe";
 
 Blockly.setLocale(De as unknown as Record<string, string>);
 definiereBloecke();
@@ -860,6 +861,7 @@ function zeigeZahlwahl(feld: Blockly.FieldNumber): void {
   const eingabe = document.createElement("input");
   eingabe.type = "text";
   eingabe.inputMode = "numeric";
+  eingabe.dataset.ohnePruefung = "";
   eingabe.pattern = "[0-9]*";
   eingabe.placeholder = String(feld.getValue() ?? "");
   eingabe.setAttribute("aria-label", "Anzahl eingeben");
@@ -1320,12 +1322,24 @@ function merkeBearbeitet(): void {
   if (level && !konto.lesezeichen(level).b) konto.setzeLesezeichen(level, { b: true });
 }
 
+/** Visier: zeigt, welches Feld eine Abfrage ansieht (vorne, links, rechts oder Nikis Feld), etwa so lange wie ein Schritt. */
+function zeigeVisier(art: AbfrageFeld): void {
+  const n = welt.niki;
+  const vorn = n.richtung;
+  const blick = art === "l" ? linksVon(vorn) : art === "r" ? rechtsVon(vorn) : vorn;
+  const [ux, uy] = SCHRITT[blick];
+  const [fx, fy] = art === "h" ? [n.x, n.y] : [n.x + ux, n.y + uy];
+  ansicht.visier(fx, fy, ux, uy, Math.min(1300, pause()));
+}
+
 /** Führt einen Schritt aus; gibt false zurück, wenn das Programm beendet ist. */
 function einSchritt(): boolean {
   try {
     if (!lauf) {
       loescheWarnungen();
-      lauf = new Interpreter(programmXml(), welt).lauf();
+      const ip = new Interpreter(programmXml(), welt);
+      ip.beiAbfrage = zeigeVisier;
+      lauf = ip.lauf();
       schritte = 0;
       aufgesammelt = 0;
       melde("Programm gestartet.");
@@ -1747,7 +1761,7 @@ let jedesFeldEins = new Set<string>();
 let silberMitSchleife = new Set<string>();
 const brauchtAnweisung = (level: string) => !!aktuellerPfad && mitEigenerAnweisung.has(level);
 const brauchtSchleife = (level: string) => !(aktuellerPfad && ohneSchleife.has(level));
-const goldGeladen = fetch(`${import.meta.env.BASE_URL}levels/gold.json`)
+const goldGeladen = fetch(`${import.meta.env.BASE_URL}levels/gold.json?v=${__BUILDZEIT__}`)
   .then((a) => (a.ok ? a.json() : { grenzen: {} }))
   .then((d: { grenzen?: Record<string, number>; ohneSchleife?: string[]; mitEigenerAnweisung?: string[]; vorratLeer?: string[]; wegpunkteBelegt?: string[]; jedesFeldEins?: string[]; silberMitSchleife?: string[] }) => {
     goldTabelle = d.grenzen ?? {};
@@ -2999,8 +3013,18 @@ richteKontoEin({
     return [f.c0, f.c1, f.linie];
   },
   istUnberuehrt: () => unberuehrt,
-  oeffneZuletzt: (z) => {
-    oeffneWelt(z.inhalt, z.name, z.pfad);
+  oeffneZuletzt: async (z) => {
+    let inhalt = z.inhalt;
+    // eingebautes Level: die Welt frisch aus der Datei (sie kann sich geändert haben), nur das Programm aus dem gespeicherten Stand
+    if (z.pfad) {
+      try {
+        const { welt: frisch } = leseWeltDatei(await ladeLevelText(z.pfad));
+        inhalt = schreibeWeltDatei({ programmXml: leseWeltDatei(z.inhalt).programmXml, welt: frisch });
+      } catch {
+        /* Datei nicht erreichbar: gespeicherter Stand */
+      }
+    }
+    oeffneWelt(inhalt, z.name, z.pfad);
     melde(`Deine zuletzt geöffnete Welt „${z.name}“ ist wieder da.`, "info");
   },
   zeigeDatenschutz: () => {
@@ -3022,6 +3046,20 @@ document.addEventListener("niki-freigaben", () => {
   if (freigabe().tipps === "aus") for (const li of konsole.querySelectorAll("li.tipp")) li.remove();
 });
 void ladeFreigaben();
+richteEingabePruefungEin();
+// Namen eigener Anweisungen (aus Blöcken oder Kurzschrift) gehen durch dieselbe Eingabeprüfung
+workspace.addChangeListener((e) => {
+  const ids: string[] =
+    e.type === Blockly.Events.BLOCK_CREATE ? ((e as Blockly.Events.BlockCreate).ids ?? []) : e.type === Blockly.Events.BLOCK_CHANGE && (e as Blockly.Events.BlockChange).name === "NAME" ? [(e as Blockly.Events.BlockChange).blockId ?? ""] : [];
+  for (const id of ids) {
+    const b = workspace.getBlockById(id);
+    if (b?.type !== "procedures_defnoreturn") continue;
+    const name = String(b.getFieldValue("NAME") ?? "");
+    void pruefeText(name).then((neu) => {
+      if (neu !== name && b.getFieldValue("NAME") === name) b.setFieldValue(anweisungsName(neu) || neu, "NAME");
+    });
+  }
+});
 
 // Tastenkürzel: Alt+K Kurzschrift, Alt+L Steuerung ein/aus (auch beim Tippen; e.code, weil Alt/Wahltaste Sonderzeichen erzeugt)
 document.addEventListener("keydown", (e) => {
