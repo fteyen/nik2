@@ -1643,3 +1643,20 @@ html.kontrast .werkzeuge .sperre .sym > *, html.kontrast .werkzeuge .sperre .sym
 html.kontrast .werkzeuge .sperre .sym { font-size: 0 !important; }
 html.kontrast .werkzeuge .sperre .sym::before { content: "[ ]"; font-size: 20px; font-family: "VT323", ui-monospace, monospace; color: #fff; }
 html.kontrast .werkzeuge .sperre:has(input:checked) .sym::before { content: "[#]"; color: #000; }
+/* Retro-DOS: Gold [G], Silber [S]; gesetzte Lesezeichen mit umgekehrten Farben (Fläche farbig, Schrift schwarz) */
+html.kontrast #lesezeichen .lz-spiel[data-art="gold"]::before { content: "[G]"; }
+html.kontrast #lesezeichen .lz-spiel[data-art="silber"]::before { content: "[S]"; }
+html.kontrast #lesezeichen .lz-spiel[data-art="gold"] { background: var(--dos-gelb) !important; border-color: var(--dos-gelb); color: #000 !important; }
+html.kontrast #lesezeichen .lz-spiel[data-art="silber"] { background: var(--dos-grau) !important; border-color: var(--dos-grau); color: #000 !important; }
+html.kontrast #lesezeichen button[aria-pressed="true"][data-art="g"] { background: var(--dos-gruen) !important; }
+html.kontrast #lesezeichen button[aria-pressed="true"][data-art="l"] { background: var(--dos-gelb) !important; }
+html.kontrast #lesezeichen button[aria-pressed="true"]::before { color: #000 !important; opacity: 1; }
+/* Retro-DOS: Einklapp-Knopf und Warnzeichen „!“ an den Bausteinen */
+html.kontrast .nikiKlappFlaeche { fill: #000 !important; fill-opacity: 1 !important; stroke: var(--dos, #fff) !important; stroke-width: 2px; rx: 0; ry: 0; }
+html.kontrast .nikiKlappZeichen { stroke: var(--dos, #fff) !important; stroke-linecap: square; stroke-width: 2.5px; }
+html.kontrast .nikiKlappKnopf:hover .nikiKlappFlaeche { fill: var(--dos, #fff) !important; }
+html.kontrast .nikiKlappKnopf:hover .nikiKlappZeichen { stroke: #000 !important; }
+html.kontrast .blocklyWarningIcon .blocklyIconShape, html.kontrast .blocklyIconGroup .blocklyIconShape { fill: #000 !important; stroke: var(--dos-gelb) !important; stroke-width: 2px; }
+html.kontrast .blocklyIconGroup .blocklyIconSymbol { fill: var(--dos-gelb) !important; font-family: "VT323", ui-monospace, monospace !important; font-weight: 400 !important; }
+html.kontrast .blocklyBubble .blocklyDraggable > path, html.kontrast .blocklyBubbleBackground { fill: #000 !important; stroke: var(--dos-gelb) !important; }
+html.kontrast .blocklyBubble text, html.kontrast .blocklyBubbleText { fill: var(--dos-gelb) !important; font-family: "VT323", ui-monospace, monospace !important; }
