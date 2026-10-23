@@ -96,6 +96,12 @@ class NikiFlyout extends ContinuousFlyout {
     const breite = this.getWidth();
     for (const eintrag of this.getContents()) {
       const label = eintrag.getElement();
+      // Retro-DOS (Kontrast): Knöpfe ohne Bildzeichen davor (z. B. „📂 Datei laden“ → „Datei laden“)
+      if (label instanceof Blockly.FlyoutButton && !label.isLabel() && document.documentElement.classList.contains("kontrast")) {
+        const t = label.getSvgRoot().querySelector<SVGTextElement>(".blocklyText");
+        if (t) t.textContent = (t.textContent ?? "").replace(/^[^\p{L}\p{N}]+\s*/u, "");
+        continue;
+      }
       if (!(label instanceof Blockly.FlyoutButton) || !label.isLabel()) continue;
       const kategorie = werkzeugkasten.contents.find((k) => k.name === label.getButtonText());
       if (!kategorie) continue;
