@@ -108,7 +108,10 @@ class NikiFlyout extends ContinuousFlyout {
       if (document.documentElement.classList.contains("kontrast")) {
         const nutzbarDos = breite - 2 * label.getPosition().x;
         text.style.setProperty("font-size", "20px", "important");
-        text.textContent = "─".repeat(Math.max(4, Math.floor((nutzbarDos - 20) / 10)));
+        text.textContent = "=".repeat(Math.max(4, Math.floor((nutzbarDos - 20) / 10)));
+        // in der DOS-Farbe der Kategorie
+        const DOS: Record<string, string> = { "#f0ad4e": "#ffff55", "#5b80a5": "#55ffff", "#5ba55b": "#55ff55", "#995ba5": "#ff55ff" };
+        text.style.setProperty("--dos-trenner", DOS[(kategorie.colour ?? "").toLowerCase()] ?? "#ffffff");
         text.setAttribute("x", "10");
         text.setAttribute("y", String(label.height / 2 + 6));
         text.classList.add("dos-trenner");
