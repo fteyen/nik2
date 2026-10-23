@@ -104,6 +104,17 @@ class NikiFlyout extends ContinuousFlyout {
       if (!text) continue;
       text.textContent = kategorie.name.toUpperCase();
       text.setAttribute("text-anchor", "start");
+      // Retro-DOS (Kontrast): ohne Namen, nur ein Strich aus Textzeichen über die ganze Breite
+      if (document.documentElement.classList.contains("kontrast")) {
+        const nutzbarDos = breite - 2 * label.getPosition().x;
+        text.style.setProperty("font-size", "20px", "important");
+        text.textContent = "─".repeat(Math.max(4, Math.floor((nutzbarDos - 20) / 10)));
+        text.setAttribute("x", "10");
+        text.setAttribute("y", String(label.height / 2 + 6));
+        text.classList.add("dos-trenner");
+        continue;
+      }
+      text.classList.remove("dos-trenner");
       // Schriftfarbe: dunkler Ton der Kategorie im Hellen, heller Ton im Dunkelmodus (siehe style.css)
       const [hell, dunkel] = TRENNER_FARBEN[kategorie.name] ?? [mische(kategorie.colour, "#000000", 0.3), mische(kategorie.colour, "#ffffff", 0.45)];
       text.style.setProperty("--trenner-hell", hell);
