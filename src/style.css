@@ -1670,3 +1670,5 @@ html.kontrast header h1.marke img { width: 28px; height: 28px; border: 3px doubl
 html.kontrast header h1.marke > span:not(.neo) { font-family: "VT323", ui-monospace, monospace; font-size: 30px !important; font-weight: 400; color: #fff; line-height: 1; }
 html.kontrast header h1.marke .neo { background: #ffff55 !important; color: #000 !important; padding: 0 6px; font-family: "VT323", ui-monospace, monospace; font-weight: 400; font-size: 30px !important; line-height: 1; box-shadow: 4px 4px 0 #555 !important; margin-left: -2px; }
 html.kontrast header.mini h1.marke .neo { display: none; }
+html.kontrast #welt .lit, html.kontrast #welt .lit * { filter: none !important; }
+html.kontrast #welt .mauer-licht, html.kontrast #welt .licht { display: none !important; }
