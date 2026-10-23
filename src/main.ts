@@ -472,6 +472,7 @@ function setzeThema(thema: Thema): void {
   for (const k of themaWahl.querySelectorAll<HTMLButtonElement>("button")) k.setAttribute("aria-checked", String(k.dataset.thema === thema));
   ansicht.setzeThema(dunkel, kontrast);
   workspace.setTheme(kontrast ? blocklyKontrast : dunkel ? blocklyDunkel : Blockly.Themes.Classic);
+  (workspace.getToolbox() as unknown as { refreshSelection?: () => void } | null)?.refreshSelection?.(); // Trenner neu (Schriftgröße)
   faerbeBloeckeKontrast();
   merke("niki.thema", thema);
   aktualisiereFavicon();

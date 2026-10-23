@@ -110,12 +110,14 @@ class NikiFlyout extends ContinuousFlyout {
       text.style.setProperty("--trenner-dunkel", dunkel);
       const x = label.getPosition().x;
       const nutzbar = breite - 2 * x; // Breite innerhalb der Blockauswahl
-      let groesse = 11;
+      // Retro-DOS (Kontrast): so groß wie die Schrift in den Bausteinen
+      const grund = document.documentElement.classList.contains("kontrast") ? 20 : 11;
+      let groesse = grund;
       text.style.setProperty("font-size", `${groesse}px`, "important");
       let box = text.getBBox();
       const platz = nutzbar - 60; // Punkt und kurze Linien müssen daneben passen
       if (box.width > platz) {
-        groesse = Math.max(8, (11 * platz) / box.width);
+        groesse = Math.max(8, (grund * platz) / box.width);
         text.style.setProperty("font-size", `${groesse}px`, "important");
         box = text.getBBox();
       }

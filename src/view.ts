@@ -74,6 +74,8 @@ const KONTRAST: typeof HELL = {
   schatten: "#000000",
 };
 let farben = HELL;
+/** Darstellung „Kontrast“ (Retro-DOS): Spielfeld als einfache Pixelgrafik in den DOS-Farben */
+const retro = () => farben === KONTRAST;
 /** Spielfeldfarben für hell oder dunkel (z. B. für die Pixel-Symbole der Werkzeuge). */
 export function palette(dunkel: boolean): typeof HELL {
   return dunkel ? DUNKEL : HELL;
@@ -107,6 +109,18 @@ let figurNr = 0;
 
 /** Zeichnung der gewählten Figur (Blick nach Osten); verlauf: ID des Körperverlaufs. */
 export function figurMarkup(nr = figurNr, verlauf = "gKoerper"): string {
+  if (retro()) {
+    return `<path class="scheinwerfer" d="M18 -6 L92 -38 Q104 0 92 38 L18 6 Z" fill="url(#gLicht)"/>
+<g class="niki-blinken"><g class="niki-atmen"><g class="niki-koerper">
+  <rect x="-14" y="-19" width="24" height="5" fill="#aaaaaa"/><rect x="-14" y="14" width="24" height="5" fill="#aaaaaa"/>
+  <rect x="-15" y="-13" width="28" height="26" fill="#000" stroke="#ffffff" stroke-width="3"/></g>
+  <g class="niki-augen"><rect x="4" y="-8" width="5" height="5" fill="#ffffff"/><rect x="4" y="3" width="5" height="5" fill="#ffffff"/></g>
+  <path class="niki-schlaf" d="M4 -5.5H9M4 5.5H9" stroke="#ffffff" stroke-width="2"/>
+  <g class="niki-lachen"></g>
+  <path d="M14 -7 L22 0 L14 7 Z" fill="#ffff55"/>
+  <g class="niki-schaden"><path d="M-10 -8l5 5-3 3 5 5" fill="none" stroke="#ff5555" stroke-width="2"/></g>
+</g></g>`;
+  }
   const f = FIGUREN[nr] ?? FIGUREN[0];
   const l = f.linie;
   const rund = f.form === "rund";
@@ -192,6 +206,10 @@ function nuance(x: number, y: number, i: number): number {
 function mauer(x: number, y: number): string {
   const a = X(x);
   const b = X(y);
+  if (retro()) {
+    const f = "#000";
+    return `<rect x="${a}" y="${b}" width="40" height="40" fill="#ff5555"/><path d="M${a} ${b + 10}H${a + 40}M${a} ${b + 20}H${a + 40}M${a} ${b + 30}H${a + 40}M${a + 20} ${b}V${b + 10}M${a + 10} ${b + 10}V${b + 20}M${a + 30} ${b + 10}V${b + 20}M${a + 20} ${b + 20}V${b + 30}M${a + 10} ${b + 30}V${b + 40}M${a + 30} ${b + 30}V${b + 40}" stroke="${f}" stroke-width="2"/>`;
+  }
   let s = `<rect x="${a + 1}" y="${b + 1}" width="38" height="38" rx="4" fill="${farben.fuge}"/>`;
   let stein = 0;
   for (let reihe = 0; reihe < 4; reihe++) {
@@ -236,6 +254,15 @@ function zahnradPfad(z: number, ro: number, ri: number): string {
  *  Hauptrad bis zu drei hellere Räder, je leicht versetzt und gedreht. Die Drehung hängt fest an der
  *  Feldposition. Maße wie in der Vorlage (60er-Zelle), auf unsere Zellgröße umgerechnet. */
 function muenze(x: number, y: number, n: number, ohneZahl = false, gold = false): string {
+  if (retro()) {
+    const cx = X(x) + 20;
+    const cy = X(y) + 20;
+    const c = gold ? "#ffff55" : "#55ffff";
+    let z = `<rect x="${cx - 10}" y="${cy - 10}" width="20" height="20" fill="${c}"/>`;
+    for (const [dx, dy] of [[-3, -14], [-3, 10], [-14, -3], [10, -3], [-12, -12], [8, -12], [-12, 8], [8, 8]]) z += `<rect x="${cx + dx}" y="${cy + dy}" width="${Math.abs(dx) === 12 || Math.abs(dx) === 8 ? 4 : 6}" height="${Math.abs(dy) === 12 || Math.abs(dy) === 8 ? 4 : 6}" fill="${c}"/>`;
+    z += `<rect x="${cx - 6}" y="${cy - 6}" width="12" height="12" fill="#000"/>`;
+    return z + (ohneZahl ? "" : `<text x="${cx}" y="${cy + 4.5}" class="zahnrad-zahl dos-zahl" fill="${c}">${n}</text>`);
+  }
   const g = GOLD[farben.dunkel ? 1 : 0];
   const rand = gold ? g.linie : farben.muenzRand;
   const cx = X(x) + 20;
@@ -268,6 +295,7 @@ function zahnradNabe(n: number, nabe = farben.nabe): string {
 
 /** Steht Niki auf Zahnrädern, liegt deren Nabe mit der Zahl über ihm, aufrecht und am Stapel ausgerichtet. */
 function zahlObenauf(x: number, y: number, n: number, nabe?: string): string {
+  if (retro()) return `<rect x="${X(x) + 14}" y="${X(y) + 14}" width="12" height="12" fill="#000"/><text x="${X(x) + 20}" y="${X(y) + 24.5}" class="zahnrad-zahl dos-zahl" fill="#55ffff">${n}</text>`;
   const k = ZELLE / 60;
   const hinten = Math.min(n - 1, 3);
   return `<g transform="translate(${X(x) + 20} ${X(y) + 20}) scale(${k}) translate(${1.5 * hinten} ${1.5 * hinten})">${zahnradNabe(n, nabe)}</g>`;
@@ -333,6 +361,11 @@ function startpfeil(x: number, y: number, richtung: number): string {
 }
 
 function zielFlaeche(x: number, y: number, erreicht = false, ankommen = false, falsch = false): string {
+  if (retro()) {
+    const a = X(x);
+    const b = X(y);
+    return `<rect x="${a + 3}" y="${b + 3}" width="34" height="34" fill="${erreicht ? "#003300" : "none"}" stroke="#55ff55" stroke-width="3"/><path d="M${a + 11} ${b + 21}l6 6 12-13" fill="none" stroke="#55ff55" stroke-width="3" stroke-linecap="square"/>`;
+  }
   const fill = erreicht ? farben.zielErreicht : farben.ziel;
   const klasse = erreicht && ankommen ? "ziel-erreicht" : falsch ? "ziel-falsch" : "";
   return `<rect x="${X(x) + 3}" y="${X(y) + 3}" width="34" height="34" rx="4" fill="${fill}"${klasse ? ` class="${klasse}"` : ""}/>`;
@@ -340,6 +373,7 @@ function zielFlaeche(x: number, y: number, erreicht = false, ankommen = false, f
 
 /** Stecknadel; steht etwas auf dem Ziel (Niki, Zahnrad), steckt sie in voller Größe schräg oben rechts (Z1), sonst in der Mitte. */
 function nadel(x: number, y: number, seitlich: boolean, erreicht = false, ankommen = false, falsch = false): string {
+  if (retro()) return "";
   const lage = seitlich ? `translate(${X(x) + 32} ${X(y) - 9}) rotate(20 0 21)` : `translate(${X(x) + 20} ${X(y) + 13})`;
   // Die innere Gruppe wackelt (um die Nadelspitze), die äußere bestimmt Lage und Größe.
   const gluehen = farben.dunkel ? `<circle class="ziel-gluehen" cy="3" r="17" fill="#ff5a5a" opacity=".5" filter="url(#leuchten)"/>` : "";
@@ -836,6 +870,7 @@ export class WeltAnsicht {
   /** Hell, dunkel oder Kontrast; zeichnet die Welt sofort neu. */
   setzeThema(dunkel: boolean, kontrast = false): void {
     farben = kontrast ? KONTRAST : dunkel ? DUNKEL : HELL;
+    this.figur.innerHTML = figurMarkup();
     this.funken.setzeFigur(FIGUREN[figurNr].name, FIGUREN[figurNr].c0, dunkel);
     this.defsEl.innerHTML = defs();
     this.svg.classList.toggle("dunkel", dunkel);
