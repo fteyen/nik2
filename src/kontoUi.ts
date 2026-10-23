@@ -6,7 +6,8 @@ import { symbol } from "./symbole";
 import { kranz, metallZahnrad, miniBand, rang } from "./lesezeichen";
 import { feiereKranz } from "./feier";
 import { freigabe } from "./freigaben";
-import { urkundeFrei, zeigeUrkunde } from "./urkunde";
+import { urkundeFrei } from "./urkunde";
+import { zeigeUrkunde } from "./urkundeFenster";
 
 /** Text eines Menüeintrags ändern, ohne sein Symbol zu verlieren */
 function setzeMenueText(el: HTMLElement, text: string): void {
@@ -107,7 +108,7 @@ export function richteKontoEin(u: KontoUmgebung): void {
     }
     const { gold, silber } = konto.baender();
     const r = rang(gold, silber);
-    const stufen = freigabe().stufen === "an"; // Werkstatt: Meisterstufen und Feier
+    const stufen = freigabe().stufen === "an"; // Werkstatt: Ränge und Feier
     huelle.querySelector(".kranz-svg")?.remove();
     huelle.classList.toggle("mit-kranz", stufen && !!r.art);
     if (stufen && r.art) huelle.insertAdjacentHTML("afterbegin", kranz(r));
@@ -411,7 +412,7 @@ export function richteKontoEin(u: KontoUmgebung): void {
     );
   }
 
-  /** Urkunde zum Ausdrucken (ab der Meisterstufe aus der Werkstatt, Standard Lehrling); ohne Anmeldung mit selbst eingetipptem Vornamen */
+  /** Urkunde zum Ausdrucken (ab dem Rang aus der Werkstatt, Standard Schrauber); ohne Anmeldung mit selbst eingetipptem Vornamen */
   function urkundeTeil(): HTMLElement[] {
     const { frei, hinweis } = urkundeFrei();
     if (freigabe().urkunde === "aus") return [];
@@ -430,7 +431,8 @@ export function richteKontoEin(u: KontoUmgebung): void {
         feld.focus();
         return;
       }
-      if (!zeigeUrkunde(vorname, __BUILDNUMMER__)) meldung.textContent = "Der Browser hat das Fenster blockiert. Bitte erlaube Pop-ups für diese Seite.";
+      zeigeMenue(false);
+      void zeigeUrkunde(vorname, __BUILDNUMMER__);
     });
     return [el("div", { klasse: "urkunde-teil" }, ...(k ? [] : [el("label", {}, "Vorname für die Urkunde", feld)]), knopf, meldung)];
   }
@@ -454,7 +456,7 @@ export function richteKontoEin(u: KontoUmgebung): void {
       return z;
     };
     if (freigabe().stufen === "aus") return [zahl("gold", "Gold", gold), zahl("silber", "Silber", silber)];
-    const rz = el("div", { klasse: "zeile rang-zeile rang-name" }, el("b", {}, r.stufe ? `Meisterstufe: ${r.name}` : r.name));
+    const rz = el("div", { klasse: "zeile rang-zeile rang-name" }, el("b", {}, r.stufe ? `Rang: ${r.name}` : r.name));
     if (r.weiter) {
       const [jetzt, ziel, hinweis] = r.weiter;
       const leiste = el("div", { klasse: "rang-leiste" });

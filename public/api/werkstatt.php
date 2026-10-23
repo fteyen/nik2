@@ -84,7 +84,9 @@ $meldung = '';
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['freigaben'])) {
     if (!hash_equals($_SESSION['werkstatt_token'], (string) ($_POST['token'] ?? ''))) $meldung = '<p class="fehler">Bitte die Seite neu laden und noch einmal speichern.</p>';
     else {
-        speichereFreigaben(isset($_POST['zuruecksetzen']) ? [] : (array) ($_POST['f'] ?? []));
+        $zurueck = isset($_POST['zuruecksetzen']);
+        $frei = array_keys(array_filter((array) ($_POST['o'] ?? []), fn ($v) => $v === '1'));
+        speichereFreigaben($zurueck ? [] : (array) ($_POST['f'] ?? []), $zurueck ? null : array_map('strval', $frei));
         header('Location: ' . $selbst . '&gespeichert=' . (isset($_POST['zuruecksetzen']) ? 'standard' : '1'), true, 303);
         exit;
     }
@@ -118,7 +120,7 @@ foreach (is_array($index['gruppen'] ?? null) ? $index['gruppen'] : [] as $g) {
 
 $summe = ['bloecke' => 0, 'zahnraeder' => 0, 'meter' => 0, 'sekunden' => 0];
 $jeLevel = []; // pfad => [geschafft, silber, gold]
-$kraenze = ['Lehrling' => 0, 'Geselle' => 0, 'Meister' => 0];
+$kraenze = ['Schrauber' => 0, 'Programmierer' => 0, 'Robotik-Profi' => 0];
 foreach ($pdo->query('SELECT statistik FROM niki_benutzer')->fetchAll(PDO::FETCH_COLUMN) as $roh) {
     $s = leseStatistik($roh);
     foreach ($summe as $f => $_) $summe[$f] += (int) ($s[$f] ?? 0);
@@ -132,10 +134,10 @@ foreach ($pdo->query('SELECT statistik FROM niki_benutzer')->fetchAll(PDO::FETCH
         if (($z['p'] ?? '') === 'gold') { $gold++; $baender++; $jeLevel[$p][2] = ($jeLevel[$p][2] ?? 0) + 1; }
         elseif (($z['p'] ?? '') === 'silber') { $baender++; $jeLevel[$p][1] = ($jeLevel[$p][1] ?? 0) + 1; }
     }
-    // Meisterstufe wie in der App: Lehrling ab 10 Leveln mit Band, Geselle ab 15 Gold, Meister ab 30 Gold
-    if ($gold >= 30) $kraenze['Meister']++;
-    elseif ($gold >= 15) $kraenze['Geselle']++;
-    elseif ($baender >= 10) $kraenze['Lehrling']++;
+    // Rang wie in der App: Schrauber ab 10 Leveln mit Band, Programmierer ab 15 Gold, Robotik-Profi ab 30 Gold
+    if ($gold >= 30) $kraenze['Robotik-Profi']++;
+    elseif ($gold >= 15) $kraenze['Programmierer']++;
+    elseif ($baender >= 10) $kraenze['Schrauber']++;
 }
 uasort($jeLevel, fn ($a, $b) => ($b[0] ?? 0) <=> ($a[0] ?? 0));
 $top = array_slice($jeLevel, 0, 10, true);
@@ -161,7 +163,7 @@ $kachel = fn (string $wert, string $text): string => '<div class="zahl"><b>' . $
 $de = fn (int|float $n, int $nk = 0): string => number_format($n, $nk, ',', '.');
 
 // Freigaben: je Option der Standard, veränderte sind markiert
-$wertText = ['an' => 'an', 'aus' => 'aus', 'offen' => 'alle offen', 'nacheinander' => 'nacheinander', 'immer' => 'immer', 'lehrling' => 'ab Lehrling', 'geselle' => 'ab Geselle', 'meister' => 'ab Meister'];
+$wertText = ['an' => 'an', 'aus' => 'aus', 'immer' => 'immer', 'lehrling' => 'ab Schrauber', 'geselle' => 'ab Programmierer', 'meister' => 'ab Robotik-Profi'];
 $aktuell = freigaben();
 $geaendert = 0;
 $zeilen = '';
@@ -173,9 +175,16 @@ foreach (FREIGABEN as $name => [$standard, $werte, $titelF, $erklaerung]) {
     $wahl .= '</select>';
     $zeilen .= '<tr' . ($anders ? ' class="anders"' : '') . '><td><b>' . $e($titelF) . '</b><br><span class="klein">' . $e($erklaerung) . '</span></td><td>' . $wahl . '</td><td class="klein">Standard: ' . $e($wertText[$standard] ?? $standard) . ($anders ? '<br><b class="markiert">geändert</b>' : '') . '</td></tr>';
 }
+// Ordner: je ein Häkchen, Standard frei
+foreach (ordnerNamen() as $n) {
+    $zu = in_array($n, $aktuell['gesperrt'], true);
+    if ($zu) $geaendert++;
+    $zeilen .= '<tr' . ($zu ? ' class="anders"' : '') . '><td><b>Ordner „' . $e($n) . '“</b>' . ($n === 'Knobeln' ? '<br><span class="klein">Zusätzlich erst ab 15 Gold (Rang Programmierer).</span>' : '') . '</td><td><label><input type="checkbox" name="o[' . $e($n) . ']" value="1"' . ($zu ? '' : ' checked') . '> freigegeben</label></td><td class="klein">Standard: freigegeben' . ($zu ? '<br><b class="markiert">geändert</b>' : '') . '</td></tr>';
+}
+$anzahl = count(FREIGABEN) + count(ordnerNamen());
 $html = '<section><h2>Freigaben</h2>' . $meldung . '<form method="post" action="' . $e($selbst) . '"><input type="hidden" name="freigaben" value="1"><input type="hidden" name="token" value="' . $e($_SESSION['werkstatt_token']) . '">'
     . '<table class="freigaben">' . $zeilen . '</table><p><button class="bestaetigen" data-frage="Die Freigaben gelten dann für alle Benutzer. Wirklich übernehmen?">Übernehmen</button> <button name="zuruecksetzen" value="1" class="zweit bestaetigen" data-frage="Alle Freigaben auf den Standard zurücksetzen?"' . ($geaendert ? '' : ' disabled') . '>Alle zurücksetzen</button>'
-    . ' <span class="klein">' . ($geaendert ? $e($geaendert . ' von ' . count(FREIGABEN) . ' geändert') : 'Alles steht auf dem Standard.') . '</span></p></form></section>'
+    . ' <span class="klein">' . ($geaendert ? $e($geaendert . ' von ' . $anzahl . ' geändert') : 'Alles steht auf dem Standard.') . '</span></p></form></section>'
     // doppelte Bestätigung: erster Klick fragt auf dem Knopf nach, der zweite öffnet eine Rückfrage
     . '<script>document.querySelectorAll("button.bestaetigen").forEach(function(k){var t=k.textContent,u;k.addEventListener("click",function(e){if(!k.classList.contains("nachfragen")){e.preventDefault();k.classList.add("nachfragen");k.textContent="Sicher? Noch einmal drücken";u=setTimeout(function(){k.classList.remove("nachfragen");k.textContent=t},5000);return}clearTimeout(u);if(!confirm(k.dataset.frage)){e.preventDefault();k.classList.remove("nachfragen");k.textContent=t}})});</script>';
 
@@ -192,7 +201,7 @@ foreach ($top as $p => $z) {
 if (!$top) $html .= '<tr><td colspan="5" class="klein">Noch kein Level geschafft.</td></tr>';
 $html .= '</table></section>';
 
-$html .= '<section><h2>Meisterstufe</h2><div class="zahlen">';
+$html .= '<section><h2>Rang</h2><div class="zahlen">';
 foreach ($kraenze as $n => $k) $html .= $kachel($de($k), $n);
 $html .= '</div></section>';
 

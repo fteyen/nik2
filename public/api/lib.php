@@ -99,12 +99,24 @@ const FREIGABEN = [
     'anmeldung' => ['an', ['an', 'aus'], 'Neue Benutzer anlegen', 'Aus: Anmelden geht weiter, nur neue Benutzernamen sind gesperrt.'],
     'tipps' => ['an', ['an', 'aus'], 'Tipps in der Konsole', 'Ein zufälliger Tipp beim Start.'],
     'kurzschrift' => ['an', ['an', 'aus'], 'Kurzschrift', 'Aus: nur Blöcke, die Kurzschrift ist ausgeblendet.'],
-    'ordner' => ['offen', ['offen', 'nacheinander'], 'Ordner freischalten', 'Nacheinander: ein Ordner öffnet sich erst, wenn jedes Level im Ordner davor bearbeitet oder geschafft ist (Beispiele bleiben offen, Knobeln ab 15 Gold).'],
-    'stufen' => ['an', ['an', 'aus'], 'Meisterstufen und Feier', 'Kranz am Avatar, Meisterstufe im Menü und der Zahnrad-Regen.'],
-    'urkunde' => ['lehrling', ['immer', 'lehrling', 'geselle', 'meister', 'aus'], 'Urkunde', 'Ab welcher Meisterstufe die Urkunde unter Benutzer → Statistik erscheint.'],
+    // die Ordner haben je ein eigenes Häkchen (ordnerNamen, Schlüssel „ordner:Name“)
+    'stufen' => ['an', ['an', 'aus'], 'Ränge und Feier', 'Kranz am Avatar, Rang im Menü und der Zahnrad-Regen.'],
+    'urkunde' => ['lehrling', ['immer', 'lehrling', 'geselle', 'meister', 'aus'], 'Urkunde', 'Ab welchem Rang die Urkunde unter Benutzer → Statistik erscheint (Werte intern noch lehrling/geselle/meister).'],
 ];
 
-/** Alle Freigaben, ungültige oder fehlende Einträge mit dem Standard. */
+/** Ordner der mitgelieferten Level, die die Werkstatt sperren kann (Beispiele sind immer frei). */
+function ordnerNamen(): array
+{
+    $index = json_decode((string) @file_get_contents(__DIR__ . '/../levels/index.json'), true);
+    $namen = [];
+    foreach (is_array($index['gruppen'] ?? null) ? $index['gruppen'] : [] as $g) {
+        $n = (string) ($g['name'] ?? '');
+        if ($n !== '' && $n !== 'Beispiele') $namen[] = $n;
+    }
+    return $namen;
+}
+
+/** Alle Freigaben, ungültige oder fehlende Einträge mit dem Standard; dazu „gesperrt“: die gesperrten Ordner. */
 function freigaben(): array
 {
     $gespeichert = [];
@@ -117,13 +129,19 @@ function freigaben(): array
     foreach (FREIGABEN as $name => [$standard, $werte]) {
         $f[$name] = in_array($gespeichert[$name] ?? '', $werte, true) ? $gespeichert[$name] : $standard;
     }
+    $f['gesperrt'] = array_values(array_filter(ordnerNamen(), fn ($n) => ($gespeichert['ordner:' . $n] ?? '') === 'aus'));
     return $f;
 }
 
-/** Speichert die Freigaben; Werte, die dem Standard entsprechen, werden gelöscht. */
-function speichereFreigaben(array $neu): void
+/** Speichert die Freigaben; Werte, die dem Standard entsprechen, werden gelöscht. $freieOrdner: Namen der angehakten Ordner. */
+function speichereFreigaben(array $neu, ?array $freieOrdner = null): void
 {
     $pdo = db();
+    foreach (ordnerNamen() as $n) {
+        $k = 'ordner:' . $n;
+        $pdo->prepare('DELETE FROM niki_freigaben WHERE name = ?')->execute([$k]);
+        if ($freieOrdner !== null && !in_array($n, $freieOrdner, true)) $pdo->prepare('INSERT INTO niki_freigaben (name, wert) VALUES (?, ?)')->execute([$k, 'aus']);
+    }
     foreach (FREIGABEN as $name => [$standard, $werte]) {
         $wert = (string) ($neu[$name] ?? $standard);
         if (!in_array($wert, $werte, true)) continue;

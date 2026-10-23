@@ -7,7 +7,7 @@ import { ladeAlleInfos, ladeGruppen, type Baustein } from "./levelwahl";
 import { freigabe } from "./freigaben";
 
 /** Farben an einer Stelle, damit sie sich leicht tauschen lassen */
-const FARBE = {
+export const FARBE = {
   text: "#1b1b1b",
   kopf: "#3d7d3d",
   zier: "#5b80a5",
@@ -18,10 +18,10 @@ const FARBE = {
   banner: ["#5ba55b", "#5ba278", "#5b9a90", "#5b8da0", "#5b80a5"],
 };
 
-const STUFEN = ["Lehrling", "Geselle", "Meister"];
+const STUFEN = ["Schrauber", "Programmierer", "Robotik-Profi"];
 const SCHWELLE: Record<string, number> = { immer: 0, lehrling: 1, geselle: 2, meister: 3 };
 
-/** Ab welcher Meisterstufe die Urkunde freigegeben ist (Werkstatt); null = abgeschaltet */
+/** Ab welchem Rang die Urkunde freigegeben ist (Werkstatt); null = abgeschaltet */
 export function urkundeAb(): number | null {
   const f = freigabe().urkunde;
   return f === "aus" ? null : SCHWELLE[f];
@@ -33,7 +33,7 @@ export function urkundeFrei(): { frei: boolean; hinweis: string } {
   const { gold, silber } = konto.baender();
   const r = rang(gold, silber);
   if (r.stufe >= ab) return { frei: true, hinweis: "" };
-  return { frei: false, hinweis: `Die Urkunde gibt es ab der Meisterstufe ${STUFEN[ab - 1]}.${r.weiter && r.stufe === ab - 1 ? ` ${r.weiter[2]} (jetzt ${r.weiter[0]}).` : ""}` };
+  return { frei: false, hinweis: `Die Urkunde gibt es ab dem Rang ${STUFEN[ab - 1]}.${r.weiter && r.stufe === ab - 1 ? ` ${r.weiter[2]} (jetzt ${r.weiter[0]}).` : ""}` };
 }
 
 const FONT: Record<string, string[]> = {
@@ -77,8 +77,8 @@ async function sammle(): Promise<{ ordner: Ordner[]; bausteine: Set<Baustein> }>
   return { ordner, bausteine };
 }
 
-/** Erzeugt die Urkunde als vollständige HTML-Seite. */
-export async function urkundeHtml(vorname: string, build: string): Promise<string> {
+/** Erzeugt das Blatt der Urkunde (HTML, Aussehen in URKUNDE_CSS). */
+export async function urkundeBlatt(vorname: string, build: string): Promise<string> {
   const { ordner, bausteine } = await sammle();
   const s = konto.statistik();
   const { gold, silber } = konto.baender();
@@ -136,7 +136,7 @@ Blöcke gesetzt      ${lpad(zahl(s.bloecke), 6)}     Lernzeit         ${lpad(zei
 
   const nr = r.stufe;
   const kaestchen = STUFEN.map((n, i) => `[${i < nr ? "x" : " "}] ${n}`).join("   ");
-  const stufe = nr ? `Meisterstufe:  &gt;&gt;&gt; <span class="fett">${r.name.toUpperCase()}</span> &lt;&lt;&lt;   (Stufe ${nr} von 3)` : "Meisterstufe:  noch keine";
+  const stufe = nr ? `Rang:  &gt;&gt;&gt; <span class="fett">${r.name.toUpperCase()}</span> &lt;&lt;&lt;   (Stufe ${nr} von 3)` : "Rang:  noch keiner";
   const zier = ".-".repeat(38) + ".";
 
   const blatt = `<div class="blatt"><div class="innen">
@@ -168,59 +168,5 @@ Bausteine in den geschafften Leveln: ${bauText}.</pre>
 <span class="klein">Niki Neo ${esc(build)} · ${datum} · erstellt ohne Speichern weiterer Daten</span></pre>
 </div></div>`;
 
-  return `<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Urkunde ${esc(vorname)}</title><style>
-@page { size: A4; margin: 0; }
-html, body { margin: 0; background: #e9edf3; }
-.leiste { display: flex; gap: 10px; justify-content: center; padding: 12px 16px; font: 700 15px system-ui, sans-serif; }
-.leiste button { font: inherit; padding: 10px 18px; min-height: 44px; border-radius: 10px; border: 1px solid #1f5fae; background: #1f5fae; color: #fff; cursor: pointer; }
-.leiste button.zweit { background: #fff; color: #1f5fae; }
-.buehne { display: flex; justify-content: center; padding: 0 0 24px; }
-.skal { transform-origin: top center; }
-.blatt { width: 210mm; height: 297mm; box-sizing: border-box; position: relative; overflow: hidden; background: #fff; color: ${FARBE.text};
-  font-family: "IBM Plex Mono", Consolas, Menlo, "DejaVu Sans Mono", "Courier New", monospace; font-size: 8.6pt; line-height: 1.38; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18); }
-/* Führungslochrand links und rechts, auf weißem Papier nur als feine Kreise */
-.blatt::before, .blatt::after { content: ""; position: absolute; top: 0; bottom: 0; width: 13mm;
-  background: radial-gradient(circle at 6.5mm 6.35mm, #fff 0 1.9mm, #c4ccd6 1.9mm 2.15mm, transparent 2.2mm) 0 0 / 13mm 12.7mm repeat-y; border-right: 1px dashed #c4ccd6; }
-.blatt::before { left: 0; }
-.blatt::after { right: 0; border-right: 0; border-left: 1px dashed #c4ccd6; }
-.innen { position: absolute; inset: 17mm 19mm 9mm 19mm; display: flex; flex-direction: column; gap: 3.2mm; }
-pre { margin: 0; font: inherit; white-space: pre; }
-.fett { font-weight: 700; }
-.klein { font-size: 7.4pt; white-space: pre-wrap; }
-.zentr { text-align: center; }
-.kopf { color: ${FARBE.kopf}; }
-.zier { color: ${FARBE.zier}; }
-.banner { font-size: 13pt; line-height: 1; font-weight: 700; text-align: center; }
-.gross { font-size: 15pt; font-weight: 700; letter-spacing: 0.3em; color: ${FARBE.kopf}; }
-.zg { color: ${FARBE.gold}; font-weight: 700; } .zs { color: ${FARBE.silber}; font-weight: 700; } .zp { color: ${FARBE.geschafft}; font-weight: 700; }
-.unten { margin-top: auto; padding-bottom: 8mm; }
-@media print {
-  html, body { background: #fff; }
-  .leiste { display: none; }
-  .buehne { padding: 0; display: block; }
-  .skal { transform: none !important; height: auto !important; }
-  .blatt { box-shadow: none; height: 296.5mm; }
-}
-</style></head><body>
-<div class="leiste"><button type="button" onclick="print()">Drucken</button><button type="button" class="zweit" onclick="close()">Schließen</button></div>
-<div class="buehne"><div class="skal">${blatt}</div></div>
-<script>
-function passe(){var s=document.querySelector(".skal"),b=s.firstElementChild,k=Math.min(1,(innerWidth-24)/b.offsetWidth);s.style.transform="scale("+k+")";s.style.height=b.offsetHeight*k+"px"}
-addEventListener("resize",passe);passe();
-</script>
-</body></html>`;
-}
-
-/** Öffnet die Urkunde in einem neuen Fenster (dort mit „Drucken“). Gibt false zurück, wenn der Browser das Fenster blockiert. */
-export function zeigeUrkunde(vorname: string, build: string): boolean {
-  const fenster = window.open("", "_blank");
-  if (!fenster) return false;
-  fenster.document.write('<!doctype html><meta charset="utf-8"><title>Urkunde</title><p style="font:16px system-ui;padding:20px">Die Urkunde wird erstellt …</p>');
-  void urkundeHtml(vorname, build).then((html) => {
-    fenster.document.open();
-    fenster.document.write(html);
-    fenster.document.close();
-  });
-  return true;
+  return blatt;
 }

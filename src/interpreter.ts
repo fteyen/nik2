@@ -107,7 +107,7 @@ export class Interpreter {
       case "nimmauf": {
         const f = w.felder[n.x][n.y];
         if (f.scheiben <= 0) throw new NikiFehler("Hier liegt nichts zum Aufnehmen.");
-        if (n.vorrat >= MAX_VORRAT) throw new NikiFehler("Nikis Vorrat ist voll.");
+        if (n.vorrat >= MAX_VORRAT) throw new NikiFehler("Der Vorrat ist voll.");
         f.scheiben--;
         n.vorrat++;
         yield id;

@@ -330,7 +330,7 @@ body.max-spielfeld #weltbereich > .spielfeldleiste, body.max-spielfeld .werkzeug
   95% { transform: scaleX(0.15); }
 }
 .vorrat-box { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
-/* Münze auf dem Flug zwischen Spielfeld und „Nikis Vorrat“ */
+/* Münze auf dem Flug zwischen Spielfeld und „Vorrat“ */
 .flug-muenze { position: fixed; left: 0; top: 0; z-index: 100; pointer-events: none; border-radius: 50%;
   background: radial-gradient(circle at 35% 30%, #5b97ff, #1d58c9); border: 1.5px solid #173f86; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3); }
 [data-thema="dunkel"] .flug-muenze { background: radial-gradient(circle at 35% 30%, #8fbcff, #2f6ff0); border-color: #a9ccff; box-shadow: 0 0 10px rgba(90, 160, 255, 0.7); }
@@ -552,7 +552,7 @@ header .lesezeichen button:active { transform: translateY(-4px); }
 body.mit-lesezeichen:not(.max-spielfeld) #weltbereich { border-left: 1px solid #8b1a1a; }
 .kopf-platz { flex: 1 1 0; min-width: 0; }
 body.max-spielfeld .lesezeichen { display: none; }
-/* Obere Spielfeldzeile: wird es eng, fällt erst „Nikis Vorrat“, dann „Gold ≤ … Blöcke“ als Text weg */
+/* Obere Spielfeldzeile: wird es eng, fällt erst „Vorrat“, dann „Gold ≤ … Blöcke“ als Text weg */
 .spielfeldleiste { flex-wrap: nowrap; }
 .spielfeldleiste.ohne-vorrat-text .vorrat-text { display: none; }
 .spielfeldleiste.gold-kurz .gold-text { display: none; }
@@ -612,8 +612,12 @@ body.max-spielfeld .lesezeichen { display: none; }
 @keyframes wpPop { 0% { transform: scale(0.4); } 100% { transform: none; } }
 #welt .wp.gruen .blitz { animation: wpBlitz 14s linear infinite; }
 /* Während das Programm läuft, leuchten grüne Wegpunkte ruhig */
-body.programm-laeuft #welt .wp .blitz, body.programm-laeuft #welt .wp.flack, body.programm-laeuft #welt .wp.zuck { animation: none !important; opacity: 0; }
-body.programm-laeuft #welt .wp.flack, body.programm-laeuft #welt .wp.zuck { opacity: 1; }
+body.programm-laeuft #welt .wp .blitz, body.programm-laeuft #welt .wp.flack, body.programm-laeuft #welt .wp.zuck,
+body.niki-faehrt #welt .wp .blitz, body.niki-faehrt #welt .wp.flack, body.niki-faehrt #welt .wp.zuck { animation: none !important; opacity: 0; }
+/* Während Niki fährt: rote Wegpunkte pulsieren nur langsam und schwach */
+body.programm-laeuft #welt .wp.rot .blink, body.niki-faehrt #welt .wp.rot .blink { animation: wpBlinkRuhig 3.2s ease-in-out infinite; }
+@keyframes wpBlinkRuhig { 0%, 100% { opacity: 1; } 50% { opacity: 0.88; } }
+body.programm-laeuft #welt .wp.flack, body.programm-laeuft #welt .wp.zuck, body.niki-faehrt #welt .wp.flack, body.niki-faehrt #welt .wp.zuck { opacity: 1; }
 @keyframes wpBlitz { 0%, 96% { opacity: 0; } 97% { opacity: 0.55; } 98.5%, 100% { opacity: 0; } }
 #welt .wegpunkte.alle .wp .blitz { animation: wpAlleBlitz 2.4s ease-out forwards; }
 @keyframes wpAlleBlitz { 0% { opacity: 0; } 12% { opacity: 1; } 30% { opacity: 0.4; } 45% { opacity: 1; } 100% { opacity: 0; } }
@@ -1295,7 +1299,7 @@ button:active, .umschalter label:active, .levelkarte:active { transform: scale(0
 }
 
 /* Levelauswahl: langer Druck markiert keinen Text und öffnet kein iOS-Menü */
-/* Knobeln V2: verhüllte Karten bis Geselle */
+/* Knobeln V2: verhüllte Karten bis Programmierer */
 .knobel-sperre { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 10px 14px; border: 1px solid #d39a12; border-radius: 12px; background: #fff3c4; font-size: 14px; color: #5a4300; }
 [data-thema="dunkel"] .knobel-sperre { background: #3a3220; border-color: #e8b030; color: #ffe7a6; }
 .knobel-balken { flex: 1 1 120px; max-width: 240px; height: 10px; border-radius: 5px; background: rgba(0, 0, 0, 0.1); overflow: hidden; }
