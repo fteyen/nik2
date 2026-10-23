@@ -1569,9 +1569,6 @@ html.kontrast .blocklyToolbox .blocklyToolboxCategoryLabel[data-kurz] { width: 5
 html.kontrast .blocklyToolbox .blocklyToolboxCategoryLabel[data-kurz]::after { content: attr(data-kurz); font-size: 20px; color: #fff; }
 html.kontrast .blocklyToolbox .blocklyToolboxSelected .blocklyToolboxCategoryLabel[data-kurz]::after { color: #000 !important; }
 html.kontrast .blocklyToolboxSelected .blocklyTreeRowContentContainer, html.kontrast .blocklyToolboxSelected * { color: #000 !important; }
-/* Kategorien immer mit Kurznamen (Fabian 23.10.: wie im schmalen Fenster, als Standard für alle Darstellungen) */
-.blocklyToolbox .blocklyToolboxCategoryLabel[data-kurz] { width: 52px; font-size: 0 !important; }
-.blocklyToolbox .blocklyToolboxCategoryLabel[data-kurz]::after { content: attr(data-kurz); font-size: 11px; }
 html.kontrast .blocklyToolbox .blocklyToolboxCategoryLabel[data-kurz]::after { font-size: 20px; }
 /* Retro-DOS: im großen Spielfeld „Rückgängig“ abgekürzt, damit es in den Knopf passt */
 html.kontrast .bau-rueckgaengig > span:not(.sym) { font-size: 0 !important; }
@@ -1597,3 +1594,23 @@ html.kontrast #lesezeichen button[data-art="gold"]::before, html.kontrast #lesez
 @media (hover: hover) { html.kontrast #lesezeichen button:hover { background: currentColor !important; } html.kontrast #lesezeichen button:hover::before { color: #000; opacity: 1; } }
 html.kontrast #lesezeichen { overflow: visible !important; }
 html.kontrast #lesezeichen button { top: -20px !important; }
+/* Retro-DOS: Vorrat ohne äußeren Rahmen (die Pfeilknöpfe behalten ihren Rahmen) */
+html.kontrast .vorrat-box { border: 0 !important; }
+/* Retro-DOS: Knöpfe der eigenen Anweisungen (Datei laden, Laden, Sichern) in der Blockauswahl */
+html.kontrast .blocklyFlyoutButton { fill: #000 !important; }
+html.kontrast .blocklyFlyoutButton > rect, html.kontrast .blocklyFlyoutButtonBackground { fill: #000 !important; stroke: var(--dos-lila) !important; stroke-width: 3px !important; rx: 0; ry: 0; }
+html.kontrast .blocklyFlyoutButton .blocklyText { fill: var(--dos-lila) !important; font-family: "VT323", ui-monospace, monospace !important; font-size: 20px !important; }
+html.kontrast .blocklyFlyoutButton:hover > rect, html.kontrast .blocklyFlyoutButton:hover .blocklyFlyoutButtonBackground { fill: var(--dos-lila) !important; }
+html.kontrast .blocklyFlyoutButton:hover .blocklyText { fill: #000 !important; }
+html.kontrast .blocklyFlyoutButtonShadow { display: none; }
+/* Retro-DOS: Lesezeichen-Filter der Levelauswahl als Textzeichen in ihrer Farbe */
+html.kontrast .f-lz svg { display: none !important; }
+html.kontrast .f-lz { background: #000 !important; border: 2px solid currentColor !important; font-family: "VT323", ui-monospace, monospace; }
+html.kontrast .f-lz::before { margin-right: 4px; }
+html.kontrast .f-lz-g { color: var(--dos-gruen) !important; } html.kontrast .f-lz-g::before { content: "[g]"; }
+html.kontrast .f-lz-l { color: var(--dos-gelb) !important; } html.kontrast .f-lz-l::before { content: "[m]"; }
+html.kontrast .f-lz-gold { color: var(--dos-gelb) !important; } html.kontrast .f-lz-gold::before { content: "[G]"; }
+html.kontrast .f-lz-silber { color: var(--dos-grau) !important; } html.kontrast .f-lz-silber::before { content: "[S]"; }
+html.kontrast .f-lz span { color: inherit !important; }
+html.kontrast .f-lz[aria-pressed="true"] { background: currentColor !important; }
+html.kontrast .f-lz[aria-pressed="true"]::before, html.kontrast .f-lz[aria-pressed="true"] span { color: #000 !important; }
