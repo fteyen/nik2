@@ -15,6 +15,13 @@ switch ($aktion) {
         antworte(['ok' => true, 'angemeldet' => true] + daten($b));
     }
 
+    case 'vorname_pruefen': {
+        // für die Urkunde ohne Anmeldung: dieselbe Eingabeprüfung wie beim Anlegen, nichts wird gespeichert
+        $vorname = sauberVorname((string) ($a['vorname'] ?? ''), false);
+        if ($vorname === null) antworte(['ok' => false, 'fehler' => 'Bitte nur Buchstaben verwenden (mindestens 2, höchstens 30).']);
+        antworte(['ok' => true, 'vorname' => $vorname]);
+    }
+
     case 'freigaben': {
         antworte(['ok' => true, 'freigaben' => freigaben()]);
     }
