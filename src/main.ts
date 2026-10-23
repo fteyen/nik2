@@ -109,7 +109,7 @@ function passeLeistenAn(): void {
     // reicht es immer noch nicht (schmale Spalte): die Knöpfe teilen sich die Breite wie im kleinen Spielfeld
     if (zuEng()) werkzeuge.classList.add("schmal");
   }
-  // Obere Spielfeldzeile: wird es eng, erst „Nikis Vorrat“, dann „Gold ≤ … Blöcke“ als Text weglassen
+  // Obere Spielfeldzeile: wird es eng, erst „Vorrat“, dann „Gold ≤ … Blöcke“ als Text weglassen
   const leiste = document.querySelector<HTMLElement>(".spielfeldleiste");
   if (leiste) {
     leiste.classList.remove("ohne-vorrat-text", "gold-kurz");
@@ -1304,7 +1304,7 @@ const fehlendeWegpunkte = () => wegpunktFelder().filter((f) => !wegpunkte.gruen.
 // Ab und zu flackert eine LED kurz oder zuckt hell auf
 window.setInterval(() => {
   // selten, und gar nicht, während ein Programm läuft
-  if (document.visibilityState !== "visible" || Math.random() > 0.08 || ruhigeAnsicht() || timer !== undefined || lauf !== null) return;
+  if (document.visibilityState !== "visible" || Math.random() > 0.08 || ruhigeAnsicht() || timer !== undefined || lauf !== null || document.body.classList.contains("niki-faehrt")) return;
   const an = ansicht.wegpunkteAn();
   if (!an.length) return;
   const f = an[Math.floor(Math.random() * an.length)];
@@ -1422,8 +1422,16 @@ steuerkreuz.append(griff);
 // Zeitspiel: Nach einem Anprall kommt die nächste Bewegung 0,5 s später (Strafe).
 let strafe = false;
 let strafeTimer: number | undefined;
+/** Fährt Niki mit der Steuerung, pulsieren die Wegpunkte ruhiger (body.niki-faehrt, bis 1,5 s nach der letzten Bewegung). */
+let faehrtTimer: number | undefined;
+function merkeFahrt(): void {
+  document.body.classList.add("niki-faehrt");
+  window.clearTimeout(faehrtTimer);
+  faehrtTimer = window.setTimeout(() => document.body.classList.remove("niki-faehrt"), 1500);
+}
 function direkt(typ: string): void {
   if (timer !== undefined || lauf) return; // während ein Programm läuft oder pausiert, gesperrt
+  merkeFahrt();
   if (zeitspiel?.phase === "countdown") return; // erst nach dem Countdown
   if (strafeTimer !== undefined) return; // eine verzögerte Bewegung wartet schon
   if (strafe && zeitspiel?.phase === "laeuft") {
@@ -1622,7 +1630,7 @@ function offeneAufgaben(): string[] {
 }
 ansicht.zielBereit = () => offeneAufgaben().length === 0;
 
-/** Eine Münze fliegt im Bogen vom Feld (x, y) in „Nikis Vorrat“ (rein) oder von dort zurück aufs Feld (raus). */
+/** Eine Münze fliegt im Bogen vom Feld (x, y) in „Vorrat“ (rein) oder von dort zurück aufs Feld (raus). */
 function fliegeMuenze(x: number, y: number, richtung: "rein" | "raus"): void {
   if (ruhigeAnsicht()) return; // Bewegung reduzieren: kein Münzflug
   const feld = svg.getBoundingClientRect();
@@ -1718,14 +1726,17 @@ let goldTabelle: Record<string, number> = {};
 let ohneSchleife = new Set<string>();
 /** Level, in denen es Gold nur mit einer eigenen Anweisung gibt (AB5) */
 let mitEigenerAnweisung = new Set<string>();
+/** Level, die geschafft sind, sobald der Vorrat leer ist (AB4 A_3 Spirale) */
+let vorratLeer = new Set<string>();
 const brauchtAnweisung = (level: string) => !!aktuellerPfad && mitEigenerAnweisung.has(level);
 const brauchtSchleife = (level: string) => !(aktuellerPfad && ohneSchleife.has(level));
 const goldGeladen = fetch(`${import.meta.env.BASE_URL}levels/gold.json`)
   .then((a) => (a.ok ? a.json() : { grenzen: {} }))
-  .then((d: { grenzen?: Record<string, number>; ohneSchleife?: string[]; mitEigenerAnweisung?: string[] }) => {
+  .then((d: { grenzen?: Record<string, number>; ohneSchleife?: string[]; mitEigenerAnweisung?: string[]; vorratLeer?: string[] }) => {
     goldTabelle = d.grenzen ?? {};
     ohneSchleife = new Set(d.ohneSchleife ?? []);
     mitEigenerAnweisung = new Set(d.mitEigenerAnweisung ?? []);
+    vorratLeer = new Set(d.vorratLeer ?? []);
     zeigeLesezeichen();
   })
   .catch(() => undefined);
@@ -2021,7 +2032,7 @@ function meldeEnde(mitBausteinen = true): void {
     if (mitBausteinen) konto.geschafft(aktuellesLevel || dateiname);
     if (band) {
       zeigeLesezeichen(band.neu);
-      document.dispatchEvent(new Event("niki-lesezeichen")); // Meisterstufe am Avatar und Zahlen im Menü
+      document.dispatchEvent(new Event("niki-lesezeichen")); // Rang am Avatar und Zahlen im Menü
     }
     return;
   }
@@ -2029,6 +2040,7 @@ function meldeEnde(mitBausteinen = true): void {
   const hatteScheiben = entwurf.felder.flat().some((f) => f.scheiben > 0);
   const offen: string[] = [];
   const rest = restScheiben();
+  if (aktuellerPfad && vorratLeer.has(aktuellerPfad) && welt.niki.vorrat > 0) offen.push(welt.niki.vorrat === 1 ? "1 Zahnrad ist noch im Vorrat" : `${welt.niki.vorrat} Zahnräder sind noch im Vorrat`);
   if (hatteScheiben && rest > 0) offen.push(rest === 1 ? "1 Zahnrad liegt noch" : `${rest} Zahnräder liegen noch`);
   if (gibtZiel && !welt.felder[welt.niki.x][welt.niki.y].ziel) offen.push("Niki steht nicht auf dem Ziel");
   const wpOffen = fehlendeWegpunkte();
@@ -2044,6 +2056,8 @@ function aufgabeGeloest(): boolean {
   const gibtZiel = start.some((f) => f.ziel);
   const hatteScheiben = start.some((f) => f.scheiben > 0);
   const hatWegpunkte = start.some((f) => f.wegpunkt);
+  // Vorrat ablegen (A3 Spirale): geschafft, sobald der Vorrat leer ist
+  if (aktuellerPfad && vorratLeer.has(aktuellerPfad)) return welt.niki.vorrat === 0 && (!gibtZiel || welt.felder[welt.niki.x][welt.niki.y].ziel) && fehlendeWegpunkte() === 0;
   if (!gibtZiel && !hatteScheiben && !hatWegpunkte) return false;
   const allesAufgenommen = jetzt.every((f) => f.scheiben === 0);
   const amZiel = !gibtZiel || welt.felder[welt.niki.x][welt.niki.y].ziel;
@@ -2168,10 +2182,11 @@ function bearbeiteFeld(x: number, y: number): void {
       f.scheiben++;
       break;
     case "loeschen":
-      // Nimmt ein Zahnrad weg (bei Stapeln immer nur eines) oder eine Mauer; auf leeren Feldern passiert nichts.
-      if (!f.scheiben && !f.mauer && !f.wegpunkt) return;
+      // Nimmt ein Zahnrad weg (bei Stapeln immer nur eines), eine Mauer, das Ziel oder einen Wegpunkt; auf leeren Feldern passiert nichts.
+      if (!f.scheiben && !f.mauer && !f.ziel && !f.wegpunkt) return;
       if (f.scheiben > 0) f.scheiben--;
       else if (f.mauer) f.mauer = false;
+      else if (f.ziel) f.ziel = false;
       else f.wegpunkt = false;
       break;
     case "markieren":
@@ -2295,7 +2310,7 @@ function ziehMauer(feld: [number, number] | null): void {
   const f = entwurf.felder[feld[0]][feld[1]];
   // Löschen nimmt auch Wegpunkte weg; der Wegpunkt wird wie die Mauer gleich beim Antippen gesetzt bzw. entfernt (zuverlässig auf dem iPad)
   const aendern = mauerZug.loeschen
-    ? f.mauer || f.scheiben > 0 || f.wegpunkt
+    ? f.mauer || f.scheiben > 0 || f.ziel || f.wegpunkt
     : mauerZug.markieren
       ? !f.mauer && f.markiert !== mauerZug.setzen
       : mauerZug.wegpunkt
@@ -2337,7 +2352,7 @@ svg.addEventListener("click", (ev) => {
   }
 });
 
-/** Pfeile neben „Nikis Vorrat“ stellen den Startvorrat ein (0–99). Gedrückt halten (Maus oder Finger)
+/** Pfeile neben „Vorrat“ stellen den Startvorrat ein (0–99). Gedrückt halten (Maus oder Finger)
  *  zählt nach kurzer Pause weiter und wird dabei schneller. */
 function aendereStartvorrat(schritt: number): void {
   if (sperreFeld.checked) return;
@@ -3008,7 +3023,7 @@ langerDruck(svg, {
       ...(f.ziel ? [] : [eintrag("wegpunkt", f.wegpunkt ? "Wegpunkt weg" : "Wegpunkt")]),
       eintrag("niki", `${(FIGUREN[figur] ?? FIGUREN[0]).name} hierher`),
     ];
-    if (f.scheiben > 0 || f.mauer) liste.push(eintrag("loeschen", f.scheiben > 0 ? "Ein Zahnrad weg" : "Löschen"));
+    if (f.scheiben > 0 || f.mauer || f.ziel || f.wegpunkt) liste.push(eintrag("loeschen", f.scheiben > 0 ? "Ein Zahnrad weg" : "Löschen"));
     zeigeDruckMenue(e.clientX, e.clientY, liste);
   },
 });

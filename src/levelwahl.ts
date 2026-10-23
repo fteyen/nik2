@@ -4,7 +4,7 @@ import { alleLesezeichen, angemeldet, baender, bestzeit, type Lesezeichen } from
 import { band, beschreibung, istGeschafft, miniBand } from "./lesezeichen";
 import { langerDruck, zeigeBlase } from "./druck";
 import { leseWeltDatei } from "./worldFile";
-import { freigabe } from "./freigaben";
+import { ordnerGesperrt } from "./freigaben";
 
 interface LevelEintrag {
   titel: string;
@@ -25,23 +25,10 @@ const dateien = new Map<string, Promise<string>>();
 export async function vorgegebenePfade(): Promise<Set<string>> {
   return new Set((await ladeIndex()).gruppen.filter((g) => g.name !== "Beispiele").flatMap((g) => g.levels.map((l) => l.pfad)));
 }
-/** Knobeln ist verhüllt, bis die Meisterstufe Geselle erreicht ist (15 Gold). */
+/** Knobeln ist verhüllt, bis der Rang Programmierer erreicht ist (15 Gold). */
 const KNOBEL_GOLD = 15;
 const knobelFehlt = () => Math.max(0, KNOBEL_GOLD - baender().gold);
 const SCHLOSS = `<svg class="karte-schloss" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V7.5a5 5 0 0 1 10 0V10" fill="none" stroke="#8f6508" stroke-width="2.6" stroke-linecap="round"/><path d="M7 10V7.5a5 5 0 0 1 10 0V10" fill="none" stroke="#f2c23a" stroke-width="1.4" stroke-linecap="round"/><rect x="4.5" y="10" width="15" height="11" rx="2.5" fill="#f2c23a" stroke="#8f6508" stroke-width="1.2"/><circle cx="12" cy="14.6" r="1.6" fill="#8f6508"/><path d="M12 15.5v2.6" stroke="#8f6508" stroke-width="1.6" stroke-linecap="round"/></svg>`;
-
-/** Freigabe „Ordner nacheinander“: Ordner, der vorher fertig sein muss (jedes Level bearbeitet oder geschafft), sonst null.
- *  Beispiele sind immer offen, Knobeln hat seine eigene Sperre (15 Gold). */
-function ordnerGesperrtDurch(gruppen: LevelIndex["gruppen"], name: string): string | null {
-  if (freigabe().ordner !== "nacheinander" || name === "Beispiele" || name === "Knobeln") return null;
-  const alle = alleLesezeichen();
-  const reihe = gruppen.filter((g) => g.name !== "Beispiele" && g.name !== "Knobeln");
-  for (const g of reihe) {
-    if (g.name === name) return null;
-    if (!g.levels.every((l) => istGeschafft(alle[l.pfad]) || alle[l.pfad]?.b)) return g.name;
-  }
-  return null;
-}
 
 /** Pfade der Knobel-Level (für die Belohnung Funkenschweif) */
 export async function ladeKnobelPfade(): Promise<string[]> {
@@ -142,23 +129,24 @@ export async function zeigeLevelwahl(gewaehlt: (text: string, name: string, pfad
     for (const knopf of reiter.querySelectorAll<HTMLButtonElement>("button")) knopf.setAttribute("aria-selected", String(knopf.dataset.gruppe === name));
     raster.replaceChildren();
     const passende = (daten.gruppen.find((g) => g.name === name)?.levels ?? []).filter((l) => passt(info[l.pfad], l.pfad));
-    // Knobeln: verhüllt bis Geselle; beim ersten Öffnen danach ploppen die Karten einmal golden auf
+    // Knobeln: verhüllt bis Programmierer; beim ersten Öffnen danach ploppen die Karten einmal golden auf
     const fehlt = name === "Knobeln" ? knobelFehlt() : 0;
-    const vorher = ordnerGesperrtDurch(daten.gruppen, name);
+    // von der Werkstatt gesperrt (für alle Benutzer)
+    const vorher = ordnerGesperrt(name);
     if (vorher) {
       const leiste = document.createElement("div");
       leiste.className = "knobel-sperre";
-      leiste.append(`🔒 Erst wählbar, wenn jedes Level in „${vorher}“ bearbeitet oder geschafft ist.`);
+      leiste.append("🔒 Von deiner Lehrkraft noch nicht freigegeben.");
       raster.append(leiste);
     }
     const freiSchluessel = `niki.knobeln.frei.${angemeldet()?.name ?? "geraet"}`;
     let aufploppen = false;
-    if (name === "Knobeln") {
+    if (name === "Knobeln" && !vorher) {
       if (fehlt) {
         const leiste = document.createElement("div");
         leiste.className = "knobel-sperre";
         const text = document.createElement("span");
-        text.append("🔒 Ab Stufe Gold (Geselle) wählbar · noch ", Object.assign(document.createElement("b"), { textContent: `${fehlt} Gold` }));
+        text.append("🔒 Ab Rang Programmierer (15 Gold) wählbar · noch ", Object.assign(document.createElement("b"), { textContent: `${fehlt} Gold` }));
         const balken = document.createElement("span");
         balken.className = "knobel-balken";
         const fuell = document.createElement("span");
@@ -219,7 +207,7 @@ export async function zeigeLevelwahl(gewaehlt: (text: string, name: string, pfad
       karte.classList.toggle("lz-gold", lz?.p === "gold");
       if (fehlt || vorher) {
         // verhüllt: sichtbar, aber nicht wählbar
-        const grund = fehlt ? `noch ${fehlt} Gold` : `erst „${vorher}“ fertig machen`;
+        const grund = vorher ? "noch nicht freigegeben" : `noch ${fehlt} Gold`;
         karte.classList.add("verhuellt");
         karte.setAttribute("aria-disabled", "true");
         karte.title = `Noch verschlossen: ${grund}`;
@@ -258,7 +246,7 @@ export async function zeigeLevelwahl(gewaehlt: (text: string, name: string, pfad
       const gefiltert = aktiveFilter.size > 0 || lzFilter.size > 0;
       const alle = alleLesezeichen();
       const fertig = g.levels.filter((l) => istGeschafft(alle[l.pfad])).length;
-      knopf.textContent = (gefiltert ? `${g.name} (${n})` : g.name) + ((g.name === "Knobeln" && knobelFehlt()) || ordnerGesperrtDurch(daten.gruppen, g.name) ? " 🔒" : "");
+      knopf.textContent = (gefiltert ? `${g.name} (${n})` : g.name) + ((g.name === "Knobeln" && knobelFehlt()) || ordnerGesperrt(g.name) ? " 🔒" : "");
       // Fortschritt: geschafft/gesamt
       if (g.levels.length) {
         const klein = document.createElement("small");

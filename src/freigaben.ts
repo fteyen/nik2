@@ -8,7 +8,6 @@ export interface Freigaben {
   anmeldung: "an" | "aus";
   tipps: "an" | "aus";
   kurzschrift: "an" | "aus";
-  ordner: "offen" | "nacheinander";
   stufen: "an" | "aus";
   urkunde: "immer" | "lehrling" | "geselle" | "meister" | "aus";
 }
@@ -19,7 +18,6 @@ export const STANDARD: Freigaben = {
   anmeldung: "an",
   tipps: "an",
   kurzschrift: "an",
-  ordner: "offen",
   stufen: "an",
   urkunde: "lehrling",
 };
@@ -29,13 +27,15 @@ const WERTE: { [K in keyof Freigaben]: Freigaben[K][] } = {
   anmeldung: ["an", "aus"],
   tipps: ["an", "aus"],
   kurzschrift: ["an", "aus"],
-  ordner: ["offen", "nacheinander"],
   stufen: ["an", "aus"],
   urkunde: ["immer", "lehrling", "geselle", "meister", "aus"],
 };
 
 let aktuell: Freigaben = { ...STANDARD };
 export const freigabe = (): Freigaben => aktuell;
+/** Ordner, die die Werkstatt gesperrt hat (Standard: keiner) */
+let gesperrt: string[] = [];
+export const ordnerGesperrt = (name: string): boolean => gesperrt.includes(name);
 
 /** Übernimmt nur bekannte Namen mit erlaubten Werten. */
 export function setzeFreigaben(roh: unknown): void {
@@ -47,6 +47,8 @@ export function setzeFreigaben(roh: unknown): void {
     }
   }
   aktuell = neu;
+  const liste = roh && typeof roh === "object" ? (roh as Record<string, unknown>).gesperrt : null;
+  gesperrt = Array.isArray(liste) ? liste.filter((n): n is string => typeof n === "string" && n !== "Beispiele") : [];
   document.dispatchEvent(new Event("niki-freigaben"));
 }
 
