@@ -1569,3 +1569,7 @@ html.kontrast .blocklyToolbox .blocklyToolboxCategoryLabel[data-kurz] { width: 5
 html.kontrast .blocklyToolbox .blocklyToolboxCategoryLabel[data-kurz]::after { content: attr(data-kurz); font-size: 20px; color: #fff; }
 html.kontrast .blocklyToolbox .blocklyToolboxSelected .blocklyToolboxCategoryLabel[data-kurz]::after { color: #000 !important; }
 html.kontrast .blocklyToolboxSelected .blocklyTreeRowContentContainer, html.kontrast .blocklyToolboxSelected * { color: #000 !important; }
+/* Kategorien immer mit Kurznamen (Fabian 23.10.: wie im schmalen Fenster, als Standard für alle Darstellungen) */
+.blocklyToolbox .blocklyToolboxCategoryLabel[data-kurz] { width: 52px; font-size: 0 !important; }
+.blocklyToolbox .blocklyToolboxCategoryLabel[data-kurz]::after { content: attr(data-kurz); font-size: 11px; }
+html.kontrast .blocklyToolbox .blocklyToolboxCategoryLabel[data-kurz]::after { font-size: 20px; }
