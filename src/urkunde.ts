@@ -161,7 +161,7 @@ Ziel    ${balken(summe.ge, summe.n, 30)}  ${summe.ge} von ${summe.n}
 <pre class="fett kopf">=== BEARBEITETE LEVEL ==============================================</pre>
 <pre>${level}</pre>
 <pre class="klein">Zeichen:  <span class="zg">G</span> Gold   <span class="zs">S</span> Silber   <span class="zp">+</span> geschafft   ~ bearbeitet, noch nicht geschafft   (nicht begonnene Level sind nicht aufgeführt)
-Geschafft = Ziel erreicht. Silber gibt es fürs Erreichen des Ziels.
+Geschafft = Ziel erreicht. Silber gibt es fürs Erreichen des Ziels (in AB3 nur mit Schleife).
 Gold = Ziel erreicht mit höchstens der vorgegebenen Zahl an Blöcken und mindestens einer Schleife (in AB5 dazu eine eigene Anweisung).
 Bausteine in den geschafften Leveln: ${bauText}.</pre>
 <pre class="unten">Lehrkraft: ______________________________     Datum: ______________

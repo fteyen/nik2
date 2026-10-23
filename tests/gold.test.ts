@@ -6,7 +6,7 @@ import { Interpreter } from "../src/interpreter";
 import { vonKurzschrift } from "../src/kurzschrift";
 import { leseWeltDatei } from "../src/worldFile";
 
-const gold = JSON.parse(readFileSync("public/levels/gold.json", "utf8")) as { grenzen: Record<string, number>; ohneSchleife?: string[]; mitEigenerAnweisung?: string[]; vorratLeer?: string[] };
+const gold = JSON.parse(readFileSync("public/levels/gold.json", "utf8")) as { grenzen: Record<string, number>; ohneSchleife?: string[]; mitEigenerAnweisung?: string[]; vorratLeer?: string[]; jedesFeldEins?: string[] };
 
 /** Beispiel-Lösungen in Kurzschrift (gleiche Zählweise wie in der App) */
 const LOESUNG: Record<string, string> = {
@@ -57,6 +57,8 @@ LOESUNG["AB5/Kletterpark.xml"] = "anweisung klettere [dl whs (nicht rf?) [gv] dr
 LOESUNG["AB5/Staffellauf-Fundstuecke.xml"] = "anweisung schritt [falls (fb?) [na] falls (vf?) [gv] sonst [dl gv dr gv gv dr gv dl]] whs (lf?) [schritt] dl dl whs (nicht ze?) [schritt]";
 // Spirale: Zahnrad ablegen, an der Mauer oder vor einem schon gelegten Zahnrad rechts abbiegen
 LOESUNG["AB4/A_3_Spirale.xml"] = "whs (hv?) [la falls (vf?) [gv falls (fb?) [dr dr gv dl gv]] sonst [dr gv]]";
+// Gänge: in jeden Gang bis zum Wegpunkt, ein Zahnrad ablegen, zurück
+LOESUNG["AB3/A_7_Gaenge.xml"] = "anweisung gang [dr whs (vf?) [gv] la dl dl whs (vf?) [gv] dr] gang wh 6 [gv gv gang]";
 LOESUNG["AB4/A_2_Vorratsammeln.xml"] = "anweisung Z [whs (fb?) [na]] anweisung R [Z wh 2 [gv Z]] R dl gv dl R dr gv dr R";
 
 // Labyrinth (nach dem Blockly-Labyrinth), Gold nur mit Schleife
@@ -103,7 +105,9 @@ describe("Gold-Grenzen", () => {
       }
       const wegpunkte = welt.felder.flatMap((sp, x) => sp.map((f, y) => (f.wegpunkt ? `${x},${y}` : ""))).filter(Boolean);
       expect(wegpunkte.filter((w) => !besucht.has(w))).toEqual([]);
-      if (gold.vorratLeer?.includes(pfad)) expect(welt.niki.vorrat).toBe(0);
+      // Spirale: der Raum (5 × 4 Felder oben links) ist mit je einem Zahnrad ausgelegt
+      if (gold.jedesFeldEins?.includes(pfad)) expect(welt.felder.slice(0, 5).every((sp) => sp.slice(0, 4).every((f) => f.scheiben === 1))).toBe(true);
+      if (gold.vorratLeer?.includes(pfad) || gold.jedesFeldEins?.includes(pfad)) expect(welt.niki.vorrat).toBe(0);
       else expect(welt.felder.flat().every((f) => f.scheiben === 0)).toBe(true);
       if (gibtZiel) expect(welt.felder[welt.niki.x][welt.niki.y].ziel).toBe(true);
       const { anzahl, schleife } = zaehle(xml);
