@@ -76,6 +76,20 @@ const KONTRAST: typeof HELL = {
 let farben = HELL;
 /** Darstellung „Kontrast“ (Retro-DOS): Spielfeld als einfache Pixelgrafik in den DOS-Farben */
 const retro = () => farben === KONTRAST;
+/** Retro-DOS-Wegpunkt: offen lila Rahmen mit Punkt, erreicht grün mit Haken, aus grau. Unter Niki nur die Ecken. */
+function dosWegpunkt(a: number, b: number, unterNiki: boolean, belegt = false): string {
+  if (unterNiki) {
+    const ecken = (f: string) => `<path d="M${a + 2} ${b + 10}V${b + 2}H${a + 10}M${a + 30} ${b + 2}H${a + 38}V${b + 10}M${a + 38} ${b + 30}V${b + 38}H${a + 30}M${a + 10} ${b + 38}H${a + 2}V${b + 30}" fill="none" stroke="${f}" stroke-width="3"/>`;
+    return `<g class="rt">${ecken("#ff55ff")}</g><g class="gr">${ecken("#55ff55")}</g>`;
+  }
+  const g = belegt ? 7 : 11; // liegt ein Zahnrad darauf, kleiner in der Ecke
+  const x = belegt ? a + 2 : a + 20 - g;
+  const y = belegt ? b + 2 : b + 20 - g;
+  const k = 2 * g;
+  return `<g class="rt"><rect x="${x}" y="${y}" width="${k}" height="${k}" fill="#000" stroke="#ff55ff" stroke-width="3"/><rect x="${x + g - 3}" y="${y + g - 3}" width="6" height="6" fill="#ff55ff"/></g>
+    <g class="off"><rect x="${x}" y="${y}" width="${k}" height="${k}" fill="#000" stroke="#555555" stroke-width="3"/></g>
+    <g class="gr"><rect x="${x}" y="${y}" width="${k}" height="${k}" fill="#000" stroke="#55ff55" stroke-width="3"/><path d="M${x + k * 0.25} ${y + k * 0.52}l${k * 0.17} ${k * 0.17} ${k * 0.33}-${k * 0.36}" fill="none" stroke="#55ff55" stroke-width="3" stroke-linecap="square"/></g>`;
+}
 /** Spielfeldfarben für hell oder dunkel (z. B. für die Pixel-Symbole der Werkzeuge). */
 export function palette(dunkel: boolean): typeof HELL {
   return dunkel ? DUNKEL : HELL;
@@ -603,8 +617,8 @@ export class WeltAnsicht {
       const neu = z.neu === k || (z.ausNeu && z.aus) ? " neu" : "";
       // Steht Niki darauf, leuchtet statt der LED ein Schein unter ihm (aus: gar nichts)
       if (k === nikiFeld) {
-        if (!z.aus) leds += `<g class="wp unter-niki ${zustand(k)}${neu}" data-feld="${k}" style="${takt}">${scheinUnterNiki(X(x) + ZELLE / 2, X(y) + ZELLE / 2)}</g>`;
-      } else leds += `<g class="wp ${zustand(k)}${neu}" data-feld="${k}" style="${takt}">${led(X(x), X(y), f.scheiben > 0, dunkel)}</g>`;
+        if (!z.aus) leds += `<g class="wp unter-niki ${zustand(k)}${neu}" data-feld="${k}" style="${takt}">${retro() ? dosWegpunkt(X(x), X(y), true) : scheinUnterNiki(X(x) + ZELLE / 2, X(y) + ZELLE / 2)}</g>`;
+      } else leds += `<g class="wp ${zustand(k)}${neu}" data-feld="${k}" style="${takt}">${retro() ? dosWegpunkt(X(x), X(y), false, f.scheiben > 0) : led(X(x), X(y), f.scheiben > 0, dunkel)}</g>`;
       const ziele: string[] = [];
       for (let dx = -1; dx <= 1; dx++)
         for (let dy = -1; dy <= 1; dy++) {
@@ -776,7 +790,7 @@ export class WeltAnsicht {
         if (!f.mauer) s = f.markiert ? weg("") : markierung(x, y);
         break;
       case "wegpunkt":
-        if (!f.mauer && !f.ziel) s = f.wegpunkt ? weg("") : `<g class="wp rot">${led(X(x), X(y), f.scheiben > 0, farben.dunkel)}</g>`;
+        if (!f.mauer && !f.ziel) s = f.wegpunkt ? weg("") : `<g class="wp rot">${retro() ? dosWegpunkt(X(x), X(y), false, f.scheiben > 0) : led(X(x), X(y), f.scheiben > 0, farben.dunkel)}</g>`;
         break;
       case "niki":
         if (!f.mauer && !aufNiki) {
