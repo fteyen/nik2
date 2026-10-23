@@ -1573,3 +1573,6 @@ html.kontrast .blocklyToolboxSelected .blocklyTreeRowContentContainer, html.kont
 .blocklyToolbox .blocklyToolboxCategoryLabel[data-kurz] { width: 52px; font-size: 0 !important; }
 .blocklyToolbox .blocklyToolboxCategoryLabel[data-kurz]::after { content: attr(data-kurz); font-size: 11px; }
 html.kontrast .blocklyToolbox .blocklyToolboxCategoryLabel[data-kurz]::after { font-size: 20px; }
+/* Retro-DOS: im großen Spielfeld „Rückgängig“ abgekürzt, damit es in den Knopf passt */
+html.kontrast .bau-rueckgaengig > span:not(.sym) { font-size: 0 !important; }
+html.kontrast .bau-rueckgaengig > span:not(.sym)::after { content: "Rückg."; font-size: 20px; }
