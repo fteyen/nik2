@@ -1576,3 +1576,9 @@ html.kontrast .blocklyToolbox .blocklyToolboxCategoryLabel[data-kurz]::after { f
 /* Retro-DOS: im großen Spielfeld „Rückgängig“ abgekürzt, damit es in den Knopf passt */
 html.kontrast .bau-rueckgaengig > span:not(.sym) { font-size: 0 !important; }
 html.kontrast .bau-rueckgaengig > span:not(.sym)::after { content: "Rückg."; font-size: 20px; }
+/* Retro-DOS: Darüberfahren kehrt die Farben um (Fläche in Knopffarbe, Zeichen und Text schwarz) */
+@media (hover: hover) {
+  html.kontrast header #neu:hover, html.kontrast header #oeffnen:hover, html.kontrast header #sichern:hover, html.kontrast header #ausfuehren:hover, html.kontrast header #schritt:hover, html.kontrast header #stopp:hover, html.kontrast header #anfang:hover, html.kontrast header #bleiben:hover, html.kontrast header #einstellungen:hover, html.kontrast header #konto-knopf:hover { background: var(--dosk) !important; color: #000 !important; }
+  html.kontrast header #neu:hover *, html.kontrast header #oeffnen:hover *, html.kontrast header #sichern:hover *, html.kontrast header #ausfuehren:hover *, html.kontrast header #schritt:hover *, html.kontrast header #stopp:hover *, html.kontrast header #anfang:hover *, html.kontrast header #bleiben:hover *, html.kontrast header #einstellungen:hover *, html.kontrast header #konto-knopf:hover * { color: #000 !important; }
+  html.kontrast header #konto-knopf:hover #avatar, html.kontrast header #konto-knopf:hover #avatar span { background: #000 !important; color: var(--dos-gelb) !important; }
+}
