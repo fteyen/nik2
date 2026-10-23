@@ -23,6 +23,7 @@ import { figurBild, FIGUREN, WeltAnsicht, faviconSvg } from "./view";
 import { type Feld, GROESSE, kopiereWelt, leereWelt, linksVon, MAX_VORRAT, type NikiZustand, rechtsVon, SCHRITT, type Welt } from "./world";
 import { leseWeltDatei, schreibeWeltDatei, erkenneDatei } from "./worldFile";
 import { freigabe, ladeFreigaben } from "./freigaben";
+import { dosFigur } from "./dosPixel";
 import { pruefeText, richteEingabePruefungEin } from "./eingabe";
 
 Blockly.setLocale(De as unknown as Record<string, string>);
@@ -491,7 +492,9 @@ function aktualisiereFavicon(): void {
   const url = `data:image/svg+xml,${encodeURIComponent(faviconSvg(nr, document.documentElement.dataset.thema === "dunkel"))}`;
   for (const link of document.querySelectorAll<HTMLLinkElement>('link[rel="icon"], link[rel="apple-touch-icon"]')) link.href = url;
   const logo = document.querySelector<HTMLImageElement>("header h1.marke img");
-  if (logo) logo.src = url;
+  // Retro-DOS (Kontrast, Logo L3): Pixelbild der Figur im Doppelrahmen; das Favicon bleibt
+  const dos = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-16 -16 32 32" shape-rendering="crispEdges"><rect x="-16" y="-16" width="32" height="32" fill="#000"/>${dosFigur(nr)}</svg>`;
+  if (logo) logo.src = document.documentElement.classList.contains("kontrast") ? `data:image/svg+xml,${encodeURIComponent(dos)}` : url;
 }
 for (const k of themaWahl.querySelectorAll<HTMLButtonElement>("button")) k.addEventListener("click", () => setzeThema(k.dataset.thema as Thema));
 // Pfeiltasten in der Darstellungs-Auswahl wie bei einer Radiogruppe
