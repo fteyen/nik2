@@ -1660,3 +1660,13 @@ html.kontrast .blocklyWarningIcon .blocklyIconShape, html.kontrast .blocklyIconG
 html.kontrast .blocklyIconGroup .blocklyIconSymbol { fill: var(--dos-gelb) !important; font-family: "VT323", ui-monospace, monospace !important; font-weight: 400 !important; }
 html.kontrast .blocklyBubble .blocklyDraggable > path, html.kontrast .blocklyBubbleBackground { fill: #000 !important; stroke: var(--dos-gelb) !important; }
 html.kontrast .blocklyBubble text, html.kontrast .blocklyBubbleText { fill: var(--dos-gelb) !important; font-family: "VT323", ui-monospace, monospace !important; }
+/* Retro-DOS: Lesezeichen immer gleich groß, einfacher Rahmen; gesetzt nur mit umgekehrten Farben */
+html.kontrast #lesezeichen button, html.kontrast #lesezeichen button[aria-pressed], html.kontrast #lesezeichen .lz-spiel { border: 2px solid currentColor !important; padding: 0 6px !important; box-sizing: border-box; }
+html.kontrast #lesezeichen button[aria-pressed="true"][data-art="g"] { border-color: var(--dos-gruen) !important; }
+html.kontrast #lesezeichen button[aria-pressed="true"][data-art="l"] { border-color: var(--dos-gelb) !important; }
+/* Retro-DOS: Logo L3 Menükachel (Pixel-Niki im Doppelrahmen, „Niki“ in DOS-Schrift, „Neo“ als gelbe Kachel) */
+html.kontrast header h1.marke { gap: 8px; }
+html.kontrast header h1.marke img { width: 28px; height: 28px; border: 3px double #fff; padding: 1px; background: #000; image-rendering: pixelated; box-sizing: content-box; }
+html.kontrast header h1.marke > span:not(.neo) { font-family: "VT323", ui-monospace, monospace; font-size: 30px !important; font-weight: 400; color: #fff; line-height: 1; }
+html.kontrast header h1.marke .neo { background: #ffff55 !important; color: #000 !important; padding: 0 6px; font-family: "VT323", ui-monospace, monospace; font-weight: 400; font-size: 30px !important; line-height: 1; box-shadow: 4px 4px 0 #555 !important; margin-left: -2px; }
+html.kontrast header.mini h1.marke .neo { display: none; }
