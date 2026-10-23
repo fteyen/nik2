@@ -174,6 +174,17 @@ export async function anmelden(name: string): Promise<Ergebnis> {
   return { ok: true, konto, vorher: Number(a.vorher) || undefined };
 }
 
+/** Vorname für die Urkunde ohne Anmeldung: Eingabeprüfung auf dem Server (wie beim Anlegen), nichts wird gespeichert.
+ *  null: der Server ist nicht erreichbar. */
+export async function vornamePruefen(vorname: string): Promise<{ ok: true; vorname: string } | { ok: false; fehler: string } | null> {
+  try {
+    const a = await rufe("vorname_pruefen", { vorname });
+    return a.ok === true && typeof a.vorname === "string" ? { ok: true, vorname: a.vorname } : { ok: false, fehler: String(a.fehler ?? "Dieser Vorname geht nicht.") };
+  } catch {
+    return null;
+  }
+}
+
 export async function anlegen(vorname: string): Promise<Ergebnis> {
   const a = await rufe("anlegen", { vorname, geraet: geraetId() });
   if (a.ok !== true) return { ok: false, fehler: String(a.fehler ?? "Das Anlegen hat nicht geklappt.") };

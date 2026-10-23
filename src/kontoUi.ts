@@ -424,12 +424,24 @@ export function richteKontoEin(u: KontoUmgebung): void {
     const k = konto.angemeldet();
     const feld = el("input", { type: "text", maxLength: 30, autocomplete: "off", placeholder: "Vorname" });
     const meldung = el("p", { klasse: "konto-klein" });
-    knopf.addEventListener("click", () => {
-      const vorname = k ? k.vorname : pruefeVorname(feld.value);
+    knopf.addEventListener("click", async () => {
+      let vorname = k ? k.vorname : pruefeVorname(feld.value);
       if (!vorname) {
         meldung.textContent = "Bitte gib deinen Vornamen ein (nur Buchstaben).";
         feld.focus();
         return;
+      }
+      // ohne Anmeldung: dieselbe Eingabeprüfung wie beim Anlegen (auf dem Server)
+      if (!k && konto.verfuegbar()) {
+        knopf.disabled = true;
+        const p = await konto.vornamePruefen(vorname);
+        knopf.disabled = false;
+        if (!p || !p.ok) {
+          meldung.textContent = p ? p.fehler : "Der Server ist nicht erreichbar. Bitte versuche es gleich noch einmal.";
+          feld.focus();
+          return;
+        }
+        vorname = p.vorname;
       }
       zeigeMenue(false);
       dialog.close(); // das Statistik-Fenster läge sonst über der Urkunde

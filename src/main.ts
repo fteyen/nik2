@@ -1255,6 +1255,8 @@ bleibenKnopf.addEventListener("click", () => {
 /** konsoleBehalten: Meldungen stehen lassen (nach dem Rennen gegen die Zeit bleibt das Ergebnis sichtbar). */
 function zumAnfang(dauer = 0, konsoleBehalten = false): void {
   geloestGemeldet = false;
+  angestossen = false;
+  window.clearTimeout(gewinnTimer);
   beendeRuecksetzCountdown();
   if (typeof beendeZurueck === "function") beendeZurueck();
   stoppe();
@@ -1355,6 +1357,7 @@ function einSchritt(): boolean {
       markiereKurz(e.blockId, true);
     }
     if (e instanceof NikiFehler && e.anstoss) {
+      merkeAnprall();
       ansicht.anstossen();
       ansicht.beschaedige(welt, e.mauer);
       ansicht.beben();
@@ -1458,7 +1461,13 @@ function direkt(typ: string): void {
     meldeSchritt(typ);
     // direkt gesteuert: keine Rückmeldung zu den Bausteinen; „Geschafft“ nur einmal (nicht bei jeder Drehung auf dem Ziel)
     // „Geschafft“ nur einmal: erst „Zum Anfang“ (oder neu laden) setzt es zurück
-    if (aufgabeGeloest() && !geloestGemeldet) meldeEnde(false);
+    // erst 0,5 s später, falls Niki gleich danach noch gegen eine Mauer fährt
+    if (aufgabeGeloest() && !geloestGemeldet) {
+      window.clearTimeout(gewinnTimer);
+      gewinnTimer = window.setTimeout(() => {
+        if (aufgabeGeloest() && !geloestGemeldet) meldeEnde(false);
+      }, 500);
+    }
     // Spiel gegen die Zeit: am Ziel ist das Rennen vorbei (geschafft oder nicht), nach 10 s geht es zum Anfang
     if (imSpiel && welt.felder[welt.niki.x][welt.niki.y].ziel) {
       if (zeitspiel) beendeZeitspiel();
@@ -1467,6 +1476,7 @@ function direkt(typ: string): void {
   } catch (e) {
     zeichne();
     if (e instanceof NikiFehler && e.anstoss) {
+      merkeAnprall();
       ansicht.anstossen();
       ansicht.beschaedige(welt, e.mauer);
       ansicht.beben();
@@ -1696,7 +1706,8 @@ function meldeSchritt(typ: string | undefined): void {
   } else if (typ === "vorwaerts" && welt.felder[x][y].ziel && !geloestGemeldet) {
     // nach „Geschafft“ nicht noch einmal (erst wieder nach „Zum Anfang“)
     const offen = offeneAufgaben();
-    if (!offen.length) melde("Ziel erreicht.", "erfolg");
+    if (angestossen) melde("Ziel erreicht, aber Niki ist vorher gegen eine Mauer gefahren. Mit „Zum Anfang“ noch einmal.", "fehler");
+    else if (!offen.length) melde("Ziel erreicht.", "erfolg");
     else {
       melde(`Zu früh am Ziel: ${offen.join(", ")}.`, "fehler");
       ansicht.zeigeFehlendes();
@@ -2030,6 +2041,14 @@ document.addEventListener("pointerdown", (e) => {
 }, true);
 
 let geloestGemeldet = false;
+/** Niki ist in diesem Versuch gegen eine Mauer gefahren: dann gibt es kein „Geschafft“ (zurück mit „Zum Anfang“). */
+let angestossen = false;
+/** wartet 0,5 s, bevor eine direkt gesteuerte Lösung als geschafft gilt */
+let gewinnTimer: number | undefined;
+function merkeAnprall(): void {
+  angestossen = true;
+  window.clearTimeout(gewinnTimer);
+}
 function meldeEnde(mitBausteinen = true): void {
   if (aufgabeGeloest() && geloestGemeldet) {
     melde("Das Ziel hast du schon erreicht. Mit „Zum Anfang“ geht es noch einmal von vorn.");
@@ -2055,6 +2074,7 @@ function meldeEnde(mitBausteinen = true): void {
   const gibtZiel = entwurf.felder.flat().some((f) => f.ziel);
   const hatteScheiben = entwurf.felder.flat().some((f) => f.scheiben > 0);
   const offen: string[] = [];
+  if (angestossen) offen.push("Niki ist gegen eine Mauer gefahren (mit „Zum Anfang“ noch einmal versuchen)");
   const rest = restScheiben();
   if (aktuellerPfad && jedesFeldEins.has(aktuellerPfad)) {
     const { leer, doppelt } = raumBelegung();
@@ -2097,6 +2117,7 @@ function raumBelegung(): { leer: number; doppelt: number } {
   return { leer, doppelt };
 }
 function aufgabeGeloest(): boolean {
+  if (angestossen) return false; // nach einem Anprall nicht mehr lösbar
   const start = entwurf.felder.flat();
   const jetzt = welt.felder.flat();
   const gibtZiel = start.some((f) => f.ziel);
@@ -2774,7 +2795,21 @@ function levelName(datei: string): string {
     .replace(/^Lange Schatzkammer$/, "Lange Schatzkammer");
 }
 
-const GRUESSE = ["Hallo! Ich bin Niki.", "Hi, schön dass du da bist!", "Hallo! Niki ist bereit.", "Servus! Los geht's."];
+const GRUESSE = [
+  "Hallo! Ich bin Niki.",
+  "Hi, schön dass du da bist!",
+  "Hallo! Niki ist bereit.",
+  "Hallo! Schön, dich zu sehen.",
+  "Hey, da bist du ja!",
+  "Hallo! Meine Räder sind startklar.",
+  "Hi! Ich bin bereit für neue Aufgaben.",
+  "Hallo! Zeig mir, was ich tun soll.",
+  "Piep piep! Niki ist wach.",
+  "Hallo! Heute programmieren wir zusammen.",
+  "Hi! Ich warte auf dein Programm.",
+  "Guten Tag! Niki meldet sich zum Dienst.",
+  "Hallo! Lass uns knobeln.",
+];
 
 /** Niki begrüßt den Spieler: er winkt, ein kurzer Ton, und ein Gruß erscheint in der Konsole. */
 function begruesse(text: string): void {

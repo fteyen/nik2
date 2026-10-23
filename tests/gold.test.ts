@@ -32,6 +32,7 @@ const LOESUNG: Record<string, string> = {
   "AB2/niki25.xml": "wh 5 [dl gv dr gv] wh 5 [gv] na",
   "AB2/niki26.xml": "whs (nicht fb?) [falls (vf?) [gv] sonst [dl gv dr]] na",
   "AB2/niki27.xml": "wh 2 [gv] wh 3 [dl wh 3 [gv] dr wh 3 [gv]] wh 2 [gv] na", // Überhang: die Treppe aus 26 läuft hier gegen eine Mauer
+  "AB2/niki28.xml": "whs (vf?) [gv]", // bis zum Wegpunkt vor der Mauer
   "AB2/niki29.xml": "whs (vf?) [whs (fb?) [na] gv]",
   "AB2/niki30.xml": "whs (vf?) [whs (fb?) [na] gv] wh 2 [dl] whs (nicht ze?) [gv]",
   "AB2/niki31.xml": "whs (vf?) [falls (fb?) [na] gv]",
