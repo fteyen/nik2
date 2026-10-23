@@ -203,6 +203,8 @@ export async function zeigeLevelwahl(gewaehlt: (text: string, name: string, pfad
         const baender = document.createElement("span");
         baender.className = "karte-lz";
         baender.innerHTML = (lz.g ? band("g", true, 26, 26, dunkel, 18) : "") + (lz.l ? band("l", true, 26, 26, dunkel, 18) : "") + (lz.p ? band(lz.p, true, 32, 32, dunkel, 18) : "");
+        // Darstellung „Kontrast“: Textmarken statt Bänder (style.css)
+        baender.insertAdjacentHTML("beforeend", `<span class="lz-dos" aria-hidden="true">${lz.g ? "[√]" : ""}${lz.l ? "[!]" : ""}${lz.p === "gold" ? '<b class="g">[G]</b>' : lz.p === "silber" ? '<b class="s">[S]</b>' : ""}</span>`);
         karte.append(baender);
         karte.title = [beschreibung(lz), karte.title].filter(Boolean).join(" · ");
       }
