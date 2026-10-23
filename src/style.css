@@ -1686,3 +1686,5 @@ html.kontrast #tempo-wert::before { content: "["; color: #fff; } html.kontrast #
 html.kontrast .einstellungen-liste .zeile.tempo:hover #tempo-wert { background: #000 !important; }
 html.kontrast .tempo-regler #tempo-wert { order: 10; margin-left: 4px; }
 html.kontrast .m-sym { background: none !important; border: 0 !important; }
+/* Retro-DOS: Benutzer-Menü ohne Gold- und Silber-Zahnräder */
+html.kontrast .rang-zeile > svg, html.kontrast .baender-text svg, html.kontrast .feier-toast svg { display: none !important; }
