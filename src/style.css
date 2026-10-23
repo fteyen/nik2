@@ -1622,3 +1622,6 @@ html.kontrast #immer { position: absolute; opacity: 0; width: 1px; height: 1px; 
 html.kontrast #immer-label::after { content: "[ ]\Aimmer" !important; white-space: pre; text-align: center; line-height: 1; color: #fff; font-family: "VT323", ui-monospace, monospace; }
 html.kontrast #immer-label:has(#immer:checked)::after { content: "[x]\Aimmer" !important; color: var(--dos-gelb); }
 html.kontrast #immer-label:has(#immer:focus-visible) { outline: 2px solid var(--dos-gelb); }
+/* Knöpfe mit vorübergehendem Text (Sicher?, Rückg.): feste Breite, Text bleibt in einer Zeile */
+header #neu, header #anfang { overflow: hidden; }
+header #neu .btn-text, header #anfang .btn-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

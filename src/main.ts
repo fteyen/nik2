@@ -53,7 +53,13 @@ function setzeSymbol(sym: HTMLElement, zeichen: string): void {
   sym.innerHTML = kopfSymbol(name);
   sym.dataset.sym = name;
 }
+/** immerText: vorübergehender Zustand (Nachfrage, Rückgängig, Countdown). Dann bleibt der Knopf so breit wie vorher,
+ *  damit die anderen Knöpfe der Reihe nicht verrutschen; zeigte er nur das Symbol, bleibt es beim Symbol. */
 function beschrifte(knopf: HTMLButtonElement, zeichen: string, text: string, immerText = false): void {
+  const alterText = knopf.querySelector<HTMLElement>(".btn-text");
+  const zeigteText = !!alterText && getComputedStyle(alterText).display !== "none";
+  if (immerText && !knopf.style.width) knopf.style.width = `${knopf.getBoundingClientRect().width}px`;
+  if (!immerText) knopf.style.width = "";
   knopf.innerHTML = "";
   const sym = document.createElement("span");
   sym.className = "sym";
@@ -65,7 +71,7 @@ function beschrifte(knopf: HTMLButtonElement, zeichen: string, text: string, imm
   knopf.append(sym, t);
   knopf.title = text;
   knopf.setAttribute("aria-label", text);
-  knopf.classList.toggle("immer-text", immerText);
+  knopf.classList.toggle("immer-text", immerText && (zeigteText || knopf.classList.contains("immer-text")));
   passeLeistenAn();
 }
 
@@ -1298,10 +1304,10 @@ function starteRuecksetzCountdown(sekunden = 5, konsoleBehalten = false): void {
   let rest = sekunden;
   anfangKnopf.classList.add("countdown");
   bleibenKnopf.hidden = false;
-  beschrifte(anfangKnopf, "⏮", `Zum Anfang (${rest})`, true);
+  beschrifte(anfangKnopf, "⏮", `Anfang (${rest})`, true);
   ruecksetzTimer = window.setInterval(() => {
     rest--;
-    if (rest > 0) beschrifte(anfangKnopf, "⏮", `Zum Anfang (${rest})`, true);
+    if (rest > 0) beschrifte(anfangKnopf, "⏮", `Anfang (${rest})`, true);
     else zumAnfang(0, konsoleBehalten);
   }, 1000);
 }
@@ -2593,7 +2599,7 @@ anfangKnopf.addEventListener("click", () => {
   }
   if (nachfrageTimer === undefined) {
     anfangKnopf.classList.add("nachfragen");
-    beschrifte(anfangKnopf, "⏮", "Wirklich zum Anfang?", true);
+    beschrifte(anfangKnopf, "⏮", "Sicher?", true);
     nachfrageTimer = window.setTimeout(beendeNachfrage, 3000);
     return;
   }
@@ -2603,12 +2609,12 @@ anfangKnopf.addEventListener("click", () => {
   vorDemZuruecksetzen = gesichert;
   let rest = 5;
   anfangKnopf.classList.add("rueckgaengig");
-  beschrifte(anfangKnopf, "↶", `Rückgängig (${rest})`, true);
+  beschrifte(anfangKnopf, "↶", `Rückg. (${rest})`, true);
   window.clearInterval(zurueckTimer);
   zurueckTimer = window.setInterval(() => {
     rest--;
     if (rest <= 0) beendeZurueck();
-    else beschrifte(anfangKnopf, "↶", `Rückgängig (${rest})`, true);
+    else beschrifte(anfangKnopf, "↶", `Rückg. (${rest})`, true);
   }, 1000);
 });
 function holeZurueck(): void {
@@ -2691,7 +2697,7 @@ neuKnopf.addEventListener("click", () => {
   // wie „Zum Anfang“: erst nachfragen (3 Sekunden), der zweite Klick legt die neue Welt an
   if (neuNachfrage === undefined) {
     neuKnopf.classList.add("nachfragen");
-    beschrifte(neuKnopf, "✚", "Wirklich neue Welt?", true);
+    beschrifte(neuKnopf, "✚", "Sicher?", true);
     neuNachfrage = window.setTimeout(beendeNeuNachfrage, 3000);
     return;
   }
@@ -2704,11 +2710,11 @@ neuKnopf.addEventListener("click", () => {
   begruesse("Willkommen in deiner neuen Welt. Bau mir etwas!");
   let rest = 5;
   neuKnopf.classList.add("rueckgaengig");
-  beschrifte(neuKnopf, "↶", `Rückgängig (${rest})`, true);
+  beschrifte(neuKnopf, "↶", `Rückg. (${rest})`, true);
   rueckgaengigTimer = window.setInterval(() => {
     rest--;
     if (rest <= 0) beendeRueckgaengig();
-    else beschrifte(neuKnopf, "↶", `Rückgängig (${rest})`, true);
+    else beschrifte(neuKnopf, "↶", `Rückg. (${rest})`, true);
   }, 1000);
 });
 
