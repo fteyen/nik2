@@ -1538,3 +1538,10 @@ html.kontrast .direkt-knopf:hover span, html.kontrast .direkt-knopf:hover svg { 
 html.kontrast .steuer-innen, html.kontrast .steuer-unterteil, html.kontrast .steuerkreuz { background: #000 !important; border-color: #555 !important; }
 html.kontrast .direkt-knopf { width: auto !important; min-width: 60px; padding: 0 8px !important; border: 3px double #fff !important; background: #000 !important; }
 html.kontrast .direkt-knopf span { line-height: 1; }
+/* Retro-DOS: keine Farbverläufe (auch nicht am Vorrat) */
+html.kontrast *:not(.sym-kontrast), html.kontrast *::before, html.kontrast *::after { background-image: none !important; }
+html.kontrast .vorrat-box, html.kontrast .vorrat-box *, html.kontrast #vorrat-anzeige { background: #000 !important; color: #fff !important; }
+html.kontrast .vorrat-box .pfeil { border: 2px solid #fff !important; }
+/* Retro-DOS: Knöpfe am Spielfeld ohne Beschriftung (nur Zeichen) */
+html.kontrast .direkt-knopf > span, html.kontrast .werkzeuge .btn-text, html.kontrast #bau .btn-text, html.kontrast #werkzeug-name { display: none !important; }
+html.kontrast .direkt-knopf { min-width: 44px; }
