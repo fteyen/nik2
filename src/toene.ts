@@ -20,6 +20,8 @@ function alsMuenze(fn: () => void): void {
 }
 
 let kontext: AudioContext | null = null;
+/** nur beim Ausmessen der Pegel gesetzt (messeTon) */
+let messKontext: AudioContext | null = null;
 let ausgang: GainNode | null = null;
 let an = true;
 
@@ -55,6 +57,7 @@ export function entsperreToene(): void {
 }
 
 function audio(): AudioContext | null {
+  if (messKontext) return messKontext;
   if (!an || !kontext || kontext.state !== "running") {
     if (an && kontext?.state === "suspended") void kontext.resume();
     return null;
@@ -120,7 +123,7 @@ function kling(ctx: AudioContext, start: number, grund: number, dauer = 0.35): v
 }
 
 /** Töne im Welt-Editor: Setzen klingt aufwärts, Entfernen abwärts; Mauern klacken bzw. krachen. */
-export function tonSetzen(art: "mauer" | "ziel" | "scheibe" | "niki"): void {
+function hellSetzen(art: "mauer" | "ziel" | "scheibe" | "niki"): void {
   const ctx = audio();
   if (!ctx) return;
   const t = ctx.currentTime;
@@ -137,7 +140,7 @@ export function tonSetzen(art: "mauer" | "ziel" | "scheibe" | "niki"): void {
   }
 }
 
-export function tonEntfernen(art: "mauer" | "ziel" | "scheibe"): void {
+function hellEntfernen(art: "mauer" | "ziel" | "scheibe"): void {
   const ctx = audio();
   if (!ctx) return;
   const t = ctx.currentTime;
@@ -157,7 +160,7 @@ export function tonEntfernen(art: "mauer" | "ziel" | "scheibe"): void {
 }
 
 /** Freundliches „Hal-lo“ zur Begrüßung: zwei Töne aufwärts. */
-export function tonHallo(): void {
+function hellHallo(): void {
   const ctx = audio();
   if (!ctx) return;
   const t = ctx.currentTime;
@@ -190,7 +193,7 @@ const MUENZ_KLAENGE: ((ctx: AudioContext, t: number, h: number) => void)[] = [
 
 /** Beim Aufnehmen: zufällig einer von drei ähnlichen metallischen Klängen mit Roboter-Ton, immer in gleicher Tonhöhe.
  */
-export function tonAufnehmen(anzahl = 1): void {
+function hellAufnehmen(anzahl = 1): void {
   const ctx = audio();
   if (!ctx) return;
   const t = ctx.currentTime;
@@ -211,7 +214,7 @@ const ZIEL_FANFAREN: { toene: [number, number, number][]; glitzer: [number, numb
   // 4: Roboter-Hüpfer: tief, hoch, tief, ganz hoch (D A D' F#' A')
   { toene: [[0, 293.66, 0.08], [0.1, 440, 0.08], [0.2, 587.33, 0.08], [0.32, 739.99, 0.12], [0.5, 587.33, 0.08], [0.6, 880, 0.45]], glitzer: [[0.66, 2217], [0.82, 2960]] },
 ];
-export function tonZiel(): void {
+function hellZiel(): void {
   const ctx = audio();
   if (!ctx) return;
   const t = ctx.currentTime;
@@ -223,7 +226,7 @@ export function tonZiel(): void {
 }
 
 /** Beim Anstoßen an Mauer oder Rand: dumpfes „Plopp“, danach ein leises, trauriges Roboter-„Oh-oh“ abwärts. */
-export function tonAnstossen(): void {
+function hellAnstossen(): void {
   const ctx = audio();
   if (!ctx) return;
   const t = ctx.currentTime;
@@ -233,7 +236,7 @@ export function tonAnstossen(): void {
 }
 
 /** Dumpfes, kurzes „Bonk“: das geht hier nicht. */
-export function tonUngueltig(): void {
+function hellUngueltig(): void {
   const ctx = audio();
   if (!ctx) return;
   const t = ctx.currentTime;
@@ -251,7 +254,7 @@ function kettenRauschen(ctx: AudioContext): AudioBuffer {
   for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
   return rauschPuffer;
 }
-export function tonKetten(dauer: number, dreh: boolean): void {
+function hellKetten(dauer: number, dreh: boolean): void {
   const ctx = audio();
   if (!ctx || !ausgang) return;
   const t = ctx.currentTime;
@@ -296,7 +299,7 @@ export function tonKetten(dauer: number, dreh: boolean): void {
 }
 
 /** Leiser, kurzer Klick: langer Druck hat ausgelöst. */
-export function tonKlick(): void {
+function hellKlick(): void {
   const ctx = audio();
   if (!ctx) return;
   alsMuenze(() => ton(ctx, ctx.currentTime, 1400, 0.04, "sine", 900));
@@ -338,7 +341,7 @@ function wpTon(ctx: AudioContext, f1: number, f2: number, t: number, d: number, 
   o.stop(t + d + 0.05);
 }
 /** Wegpunkt betreten: Lichtschalter, kurzes Doppel-Klicken, leises Anlaufen der Lampe */
-export function tonWegpunkt(): void {
+function hellWegpunkt(): void {
   const ctx = audio();
   if (!ctx) return;
   const t = ctx.currentTime + 0.02;
@@ -348,7 +351,7 @@ export function tonWegpunkt(): void {
   wpTon(ctx, 1400, 1600, t + 0.05, 0.12, 0.05);
 }
 /** Alle Wegpunkte grün: Hauptschalter, Brummen, die Lampen ploppen an */
-export function tonWegpunkteAlle(): void {
+function hellWegpunkteAlle(): void {
   const ctx = audio();
   if (!ctx) return;
   const t = ctx.currentTime + 0.05;
@@ -363,7 +366,7 @@ export function tonWegpunkteAlle(): void {
   }
 }
 /** Wegpunkte erlöschen: Ausschalt-Klick und Absinken; stoss: vorher ein dumpfer Schlag */
-export function tonWegpunkteAus(stoss: boolean): void {
+function hellWegpunkteAus(stoss: boolean): void {
   const ctx = audio();
   if (!ctx) return;
   const t = ctx.currentTime + 0.02;
@@ -375,7 +378,7 @@ export function tonWegpunkteAus(stoss: boolean): void {
   wpTon(ctx, 300, 60, t + 0.06, 0.35, 0.12, "sawtooth", 500);
 }
 /** Maus über einer LED: leises Knistern (ausgeschaltet leiser) */
-export function tonKnistern(aus: boolean): void {
+function hellKnistern(aus: boolean): void {
   const ctx = audio();
   if (!ctx) return;
   const t = ctx.currentTime + 0.01;
@@ -384,7 +387,7 @@ export function tonKnistern(aus: boolean): void {
 }
 
 /** Aufstieg in einen neuen Kranz-Rang: Rattern, das schneller wird, dann ein Glocken-„Ding“ (Diamant mit Funkeln). */
-export function tonKranz(art: "silber" | "gold" | "diamant"): void {
+function hellKranz(art: "silber" | "gold" | "diamant"): void {
   const ctx = audio();
   if (!ctx || !ausgang) return;
   const t = ctx.currentTime + 0.05;
@@ -426,4 +429,212 @@ export function tonKranz(art: "silber" | "gold" | "diamant"): void {
   glocke(midi(art === "silber" ? 91 : 96), z + 0.05, 1.5, 0.55);
   if (art !== "silber") glocke(midi(art === "diamant" ? 103 : 100), z + 0.05, 1.5, 0.3);
   if (art === "diamant") for (let i = 0; i < 6; i++) glocke(3000 + Math.random() * 1500, z + 0.2 + i * 0.08, 0.4, 0.1);
+}
+
+// ---------- Gleiche Lautstärke für alle Töne und DOS-Piepser (Darstellung „Kontrast“) ----------
+// Regel (Fabian 23.10.2026): Alle Töne klingen gleich laut wie heute „Ziel“ (mittlere Lautheit, RMS über die hörbare
+// Dauer, nach dem gemeinsamen Ausgang); Zahnrad-Töne halb so laut (−6 dB). Die Faktoren sind einmal ausgemessen
+// (rendere(), siehe unten) und hier als Konstanten eingetragen; zur Laufzeit wird nichts gemessen.
+const PEGEL: Record<string, number> = {
+  // ausgemessen am 23.10.2026 mit berechnePegel() (Spitze bleibt unter 0,9)
+  "setzen:mauer": 0.714,
+  "setzen:ziel": 1.012,
+  "setzen:scheibe": 1.392,
+  "setzen:niki": 1.005,
+  "entfernen:mauer": 0.998,
+  "entfernen:ziel": 1.013,
+  "entfernen:scheibe": 1.017,
+  "hallo": 1.236,
+  "aufnehmen": 1.022,
+  "ziel": 1,
+  "anstossen": 1.337,
+  "ungueltig": 0.843,
+  "ketten": 5.448,
+  "klick": 1.638,
+  "wegpunkt": 7.466,
+  "wegpunkteAlle": 2.272,
+  "wegpunkteAus": 1.574,
+  "knistern": 16.368,
+  "kranz:silber": 1.838,
+  "kranz:gold": 1.733,
+  "kranz:diamant": 1.882,
+  "dos:klick": 0.263,
+  "dos:hallo": 0.254,
+  "dos:ketten": 0.247,
+  "dos:zahnradAuf": 0.121,
+  "dos:zahnradAb": 0.121,
+  "dos:mauer": 0.23,
+  "dos:ungueltig": 0.272,
+  "dos:wegpunkt": 0.239,
+  "dos:ziel": 0.242,
+  "dos:kranz": 0.242,
+  "dos:wegpunkteAus": 0.248,
+};
+/** Töne, die halb so laut klingen sollen (Zahnräder, leise Rückmeldungen) */
+const HALB = new Set(["setzen:scheibe", "entfernen:scheibe", "aufnehmen", "knistern", "dos:zahnradAuf", "dos:zahnradAb"]);
+export const TON_NAMEN = [
+  "setzen:mauer", "setzen:ziel", "setzen:scheibe", "setzen:niki", "entfernen:mauer", "entfernen:ziel", "entfernen:scheibe",
+  "hallo", "aufnehmen", "ziel", "anstossen", "ungueltig", "ketten", "klick", "wegpunkt", "wegpunkteAlle", "wegpunkteAus", "knistern",
+  "kranz:silber", "kranz:gold", "kranz:diamant",
+  "dos:klick", "dos:hallo", "dos:ketten", "dos:zahnradAuf", "dos:zahnradAb", "dos:mauer", "dos:ungueltig", "dos:wegpunkt", "dos:ziel", "dos:kranz", "dos:wegpunkteAus",
+] as const;
+
+const kontrast = () => document.documentElement.classList.contains("kontrast");
+
+/** Spielt einen Ton mit seinem Pegelfaktor; in der Darstellung „Kontrast“ den DOS-Piepser (falls es einen gibt). */
+function klang(name: string, hell: () => void, dos?: [string, [number, number, number?][]] | null): void {
+  const vorher = LAUTSTAERKE;
+  try {
+    if (kontrast() && dos !== undefined) {
+      if (!dos) return; // im DOS-Modus still (z. B. Knistern)
+      LAUTSTAERKE = PEGEL[dos[0]] ?? 0.35;
+      piep(dos[1]);
+    } else {
+      LAUTSTAERKE = PEGEL[name] ?? 1;
+      hell();
+    }
+  } finally {
+    LAUTSTAERKE = vorher;
+  }
+}
+
+/** DOS-Systempiepser: Rechtecktöne [Frequenz Hz, Dauer ms, Pause danach ms], je 2 ms Ein- und 3 ms Ausblenden */
+function piep(folge: [number, number, number?][]): void {
+  const ctx = audio();
+  if (!ctx || !ausgang) return;
+  let t = ctx.currentTime + 0.005;
+  for (const [hz, ms, pause = 0] of folge) {
+    const d = ms / 1000;
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = "square";
+    osc.frequency.setValueAtTime(hz, t);
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(LAUTSTAERKE, t + 0.002);
+    g.gain.setValueAtTime(LAUTSTAERKE, t + Math.max(0.002, d - 0.003));
+    g.gain.linearRampToValueAtTime(0, t + d);
+    osc.connect(g).connect(ausgang);
+    osc.start(t);
+    osc.stop(t + d + 0.01);
+    t += d + pause / 1000;
+  }
+}
+const DOS_ZIEL: [number, number, number?][] = [[880, 80, 10], [1175, 80, 10], [1760, 160]];
+
+export function tonSetzen(art: "mauer" | "ziel" | "scheibe" | "niki"): void {
+  klang(`setzen:${art}`, () => hellSetzen(art), art === "scheibe" ? ["dos:zahnradAb", [[1320, 40]]] : ["dos:klick", [[1000, 14]]]);
+}
+export function tonEntfernen(art: "mauer" | "ziel" | "scheibe"): void {
+  klang(`entfernen:${art}`, () => hellEntfernen(art), ["dos:klick", [[1000, 14]]]);
+}
+export function tonHallo(): void {
+  klang("hallo", hellHallo, ["dos:hallo", [[880, 60, 20], [1320, 70]]]);
+}
+export function tonAufnehmen(anzahl = 1): void {
+  klang("aufnehmen", () => hellAufnehmen(anzahl), ["dos:zahnradAuf", [[1760, 40]]]);
+}
+export function tonZiel(): void {
+  klang("ziel", hellZiel, ["dos:ziel", DOS_ZIEL]);
+}
+export function tonAnstossen(): void {
+  klang("anstossen", hellAnstossen, ["dos:mauer", [[140, 180]]]);
+}
+export function tonUngueltig(): void {
+  klang("ungueltig", hellUngueltig, ["dos:ungueltig", [[220, 70, 50], [220, 70]]]);
+}
+export function tonKetten(dauer: number, dreh: boolean): void {
+  klang("ketten", () => hellKetten(dauer, dreh), ["dos:ketten", [[110, 22]]]);
+}
+export function tonKlick(): void {
+  klang("klick", hellKlick, ["dos:klick", [[1000, 14]]]);
+}
+export function tonWegpunkt(): void {
+  klang("wegpunkt", hellWegpunkt, ["dos:wegpunkt", [[1320, 50]]]);
+}
+export function tonWegpunkteAlle(): void {
+  klang("wegpunkteAlle", hellWegpunkteAlle, ["dos:ziel", DOS_ZIEL]);
+}
+export function tonWegpunkteAus(stoss: boolean): void {
+  klang("wegpunkteAus", () => hellWegpunkteAus(stoss), ["dos:wegpunkteAus", [[330, 60, 20], [220, 90]]]);
+}
+export function tonKnistern(aus: boolean): void {
+  klang("knistern", () => hellKnistern(aus), null);
+}
+export function tonKranz(art: "silber" | "gold" | "diamant"): void {
+  klang(`kranz:${art}`, () => hellKranz(art), ["dos:kranz", [[1047, 90, 10], [1319, 90, 10], [1568, 90, 10], [2093, 260]]]);
+}
+
+/** Nur zum Ausmessen der Pegel (Entwicklung): spielt einen Ton in einen OfflineAudioContext und liefert die
+ *  mittlere Lautheit (RMS) über die hörbare Dauer, nach dem gemeinsamen Ausgang. faktor: Pegel ohne PEGEL-Tabelle. */
+export async function messeTon(name: (typeof TON_NAMEN)[number], wiederholungen = 6): Promise<{ rms: number; spitze: number }> {
+  let summe = 0;
+  let hoechste = 0;
+  for (let w = 0; w < wiederholungen; w++) {
+    const offline = new OfflineAudioContext(1, 44100 * 3, 44100);
+    const altK = kontext;
+    const altA = ausgang;
+    const altAn = an;
+    const altP = PEGEL[name];
+    messKontext = offline as unknown as AudioContext;
+    ausgang = offline.createGain();
+    ausgang.gain.value = GESAMT_LAUTSTAERKE;
+    ausgang.connect(offline.destination);
+    an = true;
+    PEGEL[name] = 1;
+    const dos = name.startsWith("dos:");
+    document.documentElement.classList.toggle("kontrast", dos);
+    try {
+      spieleZumMessen(name);
+    } finally {
+      messKontext = null;
+      kontext = altK;
+      ausgang = altA;
+      an = altAn;
+      if (altP === undefined) delete PEGEL[name];
+      else PEGEL[name] = altP;
+    }
+    const daten = (await offline.startRendering()).getChannelData(0);
+    let spitze = 0;
+    for (const x of daten) spitze = Math.max(spitze, Math.abs(x));
+    hoechste = Math.max(hoechste, spitze);
+    const schwelle = spitze * 0.01;
+    let von = 0;
+    let bis = daten.length - 1;
+    while (von < bis && Math.abs(daten[von]) < schwelle) von++;
+    while (bis > von && Math.abs(daten[bis]) < schwelle) bis--;
+    let q = 0;
+    for (let i = von; i <= bis; i++) q += daten[i] * daten[i];
+    summe += Math.sqrt(q / Math.max(1, bis - von + 1));
+  }
+  return { rms: summe / wiederholungen, spitze: hoechste };
+}
+function spieleZumMessen(name: string): void {
+  const [art, wert] = name.split(":");
+  if (art === "setzen") return tonSetzen(wert as "mauer");
+  if (art === "entfernen") return tonEntfernen(wert as "mauer");
+  if (art === "kranz") return tonKranz(wert as "gold");
+  if (art === "dos") {
+    const zu: Record<string, () => void> = {
+      klick: tonKlick, hallo: tonHallo, ketten: () => tonKetten(0.2, false), zahnradAuf: () => tonAufnehmen(), zahnradAb: () => tonSetzen("scheibe"),
+      mauer: tonAnstossen, ungueltig: tonUngueltig, wegpunkt: tonWegpunkt, ziel: tonZiel, kranz: () => tonKranz("gold"), wegpunkteAus: () => tonWegpunkteAus(false),
+    };
+    return zu[wert]?.();
+  }
+  const zu: Record<string, () => void> = {
+    hallo: tonHallo, aufnehmen: () => tonAufnehmen(), ziel: tonZiel, anstossen: tonAnstossen, ungueltig: tonUngueltig, ketten: () => tonKetten(0.2, false),
+    klick: tonKlick, wegpunkt: tonWegpunkt, wegpunkteAlle: tonWegpunkteAlle, wegpunkteAus: () => tonWegpunkteAus(true), knistern: () => tonKnistern(false),
+  };
+  zu[name]?.();
+}
+/** Entwicklung: misst alle Töne und gibt die Faktoren für die PEGEL-Tabelle aus (Ziel = heutiges „Ziel“).
+ *  Kein Ton darf übersteuern: der Faktor wird so begrenzt, dass die Spitze unter 0,9 bleibt. */
+export async function berechnePegel(): Promise<Record<string, number>> {
+  const ziel = (await messeTon("ziel")).rms;
+  const neu: Record<string, number> = {};
+  for (const n of TON_NAMEN) {
+    const { rms, spitze } = await messeTon(n);
+    const f = rms > 0 ? (ziel * (HALB.has(n) ? 0.5 : 1)) / rms : 1;
+    neu[n] = Math.round(Math.min(f, 0.9 / Math.max(spitze, 1e-6)) * 1000) / 1000;
+  }
+  return neu;
 }
