@@ -1513,3 +1513,28 @@ html.kontrast .blocklyToolbox .blocklyToolboxCategoryLabel[data-kurz]::after { f
 html.kontrast #immer-label { font-size: 0 !important; }
 html.kontrast #immer-label::after { content: "immer"; font-size: 20px; letter-spacing: -1.5px; }
 html.kontrast .nikiKategorie .blocklyFlyoutLabelText { font-family: "VT323", ui-monospace, monospace !important; font-size: 20px !important; font-weight: 400; letter-spacing: 0; fill: #fff !important; }
+
+/* ---------- Retro-DOS, dritter Teil ---------- */
+/* keine Animationen und Übergänge (nur der blinkende Cursor bleibt, außer bei „Bewegung reduzieren“) */
+html.kontrast *, html.kontrast *::before, html.kontrast *::after { animation: none !important; transition: none !important; }
+html.kontrast:not(.ruhig) #konsole li:first-child::after { animation: dosCursor 1s steps(1) infinite !important; }
+/* Gewinnmeldung als Textmodus-Kasten */
+#welt .dos-gewinn-titel { font-family: "VT323", ui-monospace, monospace; font-size: 46px; fill: #55ff55; text-anchor: middle; }
+#welt .dos-gewinn-zeile { font-family: "VT323", ui-monospace, monospace; font-size: 24px; fill: #ffffff; text-anchor: middle; }
+/* Darüberfahren: Zeichen schwarz auf der Knopffarbe (nicht in der Knopffarbe verschwinden lassen) */
+@media (hover: hover) { html.kontrast header button:hover .sym, html.kontrast header button:hover .btn-text, html.kontrast header button:hover .pfeil { color: #000 !important; } }
+html.kontrast header button[aria-expanded="true"] .sym, html.kontrast header button[aria-expanded="true"] .btn-text { color: #000 !important; }
+html.kontrast button:hover .m-sym::before { color: #000; }
+/* Benutzer: Buchstabe in der DOS-Palette, kein Kranz */
+html.kontrast .kranz-svg { display: none !important; }
+html.kontrast #avatar { background: #000 !important; color: var(--dos-gelb) !important; border: 3px double var(--dos-gelb) !important; font-family: "VT323", ui-monospace, monospace; }
+html.kontrast #avatar span { color: var(--dos-gelb) !important; font-family: "VT323", ui-monospace, monospace; }
+@media (hover: hover) { html.kontrast header #konto-knopf:hover #avatar, html.kontrast header #konto-knopf:hover #avatar span { background: #000 !important; color: var(--dos-gelb) !important; } }
+/* Steuerung: Pixelschrift, weiße Schrift */
+html.kontrast .direkt-knopf, html.kontrast .direkt-knopf span { font-family: "VT323", ui-monospace, monospace !important; color: #fff !important; }
+html.kontrast .direkt-knopf svg { color: #fff; }
+html.kontrast .direkt-knopf:hover { background: var(--dos-gelb) !important; color: #000 !important; }
+html.kontrast .direkt-knopf:hover span, html.kontrast .direkt-knopf:hover svg { color: #000 !important; }
+html.kontrast .steuer-innen, html.kontrast .steuer-unterteil, html.kontrast .steuerkreuz { background: #000 !important; border-color: #555 !important; }
+html.kontrast .direkt-knopf { width: auto !important; min-width: 60px; padding: 0 8px !important; border: 3px double #fff !important; background: #000 !important; }
+html.kontrast .direkt-knopf span { line-height: 1; }

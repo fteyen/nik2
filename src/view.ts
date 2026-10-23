@@ -1091,6 +1091,17 @@ export class WeltAnsicht {
   freuen(x: number, y: number): void {
     const cx = X(x) + ZELLE / 2;
     const cy = X(y) + ZELLE / 2;
+    if (retro()) {
+      // Retro-DOS: ein Textmodus-Kasten statt Konfetti, ohne Bewegung
+      const mitte = BREITE / 2;
+      const kasten = svgTeil(`<g class="dos-gewinn"><rect x="${mitte - 150}" y="${mitte - 70}" width="300" height="110" fill="#000" stroke="#55ff55" stroke-width="3"/>
+        <rect x="${mitte - 143}" y="${mitte - 63}" width="286" height="96" fill="none" stroke="#55ff55" stroke-width="2"/>
+        <text x="${mitte}" y="${mitte - 22}" class="dos-gewinn-titel">GESCHAFFT!</text>
+        <text x="${mitte}" y="${mitte + 14}" class="dos-gewinn-zeile">[ OK ]  Niki ist am Ziel</text></g>`);
+      this.effekte.append(kasten);
+      window.setTimeout(() => kasten.remove(), 3200);
+      return;
+    }
     this.einmal(this.figur, "freuen", false);
     this.leuchte("lang");
     // Abschlussbild: großes „Geschafft!“ und Konfetti über der Welt

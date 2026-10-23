@@ -11,7 +11,7 @@ export function feiereKranz(huelle: HTMLElement, r: Rang): void {
   ebene.className = "feier-ebene";
   document.body.append(ebene);
   // Bewegung reduzieren: kein Zahnrad-Regen, nur Ton und Hinweis
-  const ruhig = document.documentElement.classList.contains("ruhig");
+  const ruhig = document.documentElement.classList.contains("ruhig") || document.documentElement.classList.contains("kontrast"); // Retro-DOS: ohne Bewegung
   const k = huelle.getBoundingClientRect();
   const x0 = k.left + k.width / 2;
   const y0 = k.top + k.height / 2;
