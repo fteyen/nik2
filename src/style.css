@@ -1545,3 +1545,21 @@ html.kontrast .vorrat-box .pfeil { border: 2px solid #fff !important; }
 /* Retro-DOS: Knöpfe am Spielfeld ohne Beschriftung (nur Zeichen) */
 html.kontrast .direkt-knopf > span, html.kontrast .werkzeuge .btn-text, html.kontrast #bau .btn-text, html.kontrast #werkzeug-name { display: none !important; }
 html.kontrast .direkt-knopf { min-width: 44px; }
+/* Retro-DOS: großes Spielfeld – „Zum Anfang“ und „Schließen“ wie die Knöpfe der Kopfleiste */
+html.kontrast .bau-anfang { --dosk: var(--dos-gelb); }
+html.kontrast .bau-verlassen { --dosk: #fff; }
+html.kontrast .bau-anfang, html.kontrast .bau-verlassen { background: #000 !important; color: var(--dosk) !important; border: 4px double var(--dosk) !important; font-family: "VT323", ui-monospace, monospace !important; }
+html.kontrast .bau-anfang .sym, html.kontrast .bau-anfang .sym::before { color: var(--dosk) !important; }
+@media (hover: hover) { html.kontrast .bau-anfang:hover, html.kontrast .bau-verlassen:hover { background: var(--dosk) !important; color: #000 !important; } html.kontrast .bau-anfang:hover .sym, html.kontrast .bau-anfang:hover .sym::before { color: #000 !important; } }
+html.kontrast .bau-anfang.nachfragen { --dosk: var(--dos-rot); }
+/* Retro-DOS: Spielfeldgröße als Buchstaben */
+html.kontrast .umschalter.fenster label svg { display: none; }
+html.kontrast .umschalter.fenster label { width: auto !important; padding: 0 6px !important; font-family: "VT323", ui-monospace, monospace; }
+html.kontrast .umschalter.fenster label:has(input[value="max"])::after { content: "gr."; }
+html.kontrast .umschalter.fenster label:has(input[value="normal"])::after { content: "mi."; }
+html.kontrast .umschalter.fenster label:has(input[value="klein"])::after { content: "kl."; }
+html.kontrast .umschalter.fenster label:has(input[value="aus"])::after { content: "aus."; }
+html.kontrast[data-thema] { --bau-grund: #000; --bau-flaeche: #000; --bau-rand: #aaaaaa; --bau-wahl: #ffff55; --bau-akzent: #ffff55; }
+html.kontrast #bau { background: #000 !important; }
+html.kontrast .bau-dock, html.kontrast #bau .bau-ausgabe, html.kontrast #bau .bau-steuer { background: #000 !important; border: 4px double var(--dos-grau) !important; }
+html.kontrast .bau-rueckgaengig { background: #000 !important; color: var(--dos-gelb) !important; border: 4px double var(--dos-gelb) !important; }
