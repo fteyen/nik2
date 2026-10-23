@@ -1726,17 +1726,23 @@ let goldTabelle: Record<string, number> = {};
 let ohneSchleife = new Set<string>();
 /** Level, in denen es Gold nur mit einer eigenen Anweisung gibt (AB5) */
 let mitEigenerAnweisung = new Set<string>();
-/** Level, die geschafft sind, sobald der Vorrat leer ist (AB4 A_3 Spirale) */
+/** Level, die geschafft sind, sobald der Vorrat leer ist (und alle Wegpunkte befahren, AB3 A_7) */
 let vorratLeer = new Set<string>();
+/** Level, die geschafft sind, wenn auf jedem vom Start erreichbaren Feld genau ein Zahnrad liegt (AB4 A_3 Spirale) */
+let jedesFeldEins = new Set<string>();
+/** Ordner, in denen es Silber nur mit Schleife gibt; ohne Schleife nur „geschafft“ (AB3) */
+let silberMitSchleife = new Set<string>();
 const brauchtAnweisung = (level: string) => !!aktuellerPfad && mitEigenerAnweisung.has(level);
 const brauchtSchleife = (level: string) => !(aktuellerPfad && ohneSchleife.has(level));
 const goldGeladen = fetch(`${import.meta.env.BASE_URL}levels/gold.json`)
   .then((a) => (a.ok ? a.json() : { grenzen: {} }))
-  .then((d: { grenzen?: Record<string, number>; ohneSchleife?: string[]; mitEigenerAnweisung?: string[]; vorratLeer?: string[] }) => {
+  .then((d: { grenzen?: Record<string, number>; ohneSchleife?: string[]; mitEigenerAnweisung?: string[]; vorratLeer?: string[]; jedesFeldEins?: string[]; silberMitSchleife?: string[] }) => {
     goldTabelle = d.grenzen ?? {};
     ohneSchleife = new Set(d.ohneSchleife ?? []);
     mitEigenerAnweisung = new Set(d.mitEigenerAnweisung ?? []);
     vorratLeer = new Set(d.vorratLeer ?? []);
+    jedesFeldEins = new Set(d.jedesFeldEins ?? []);
+    silberMitSchleife = new Set(d.silberMitSchleife ?? []);
     zeigeLesezeichen();
   })
   .catch(() => undefined);
@@ -1782,6 +1788,13 @@ function vergibBand(): { kopf: string; zeile?: string; neu: boolean } | null {
   const mitSchleife = brauchtSchleife(level);
   const mitAnweisung = brauchtAnweisung(level);
   const gold = grenze !== undefined && anzahl <= grenze && (schleife || !mitSchleife) && (anweisung || !mitAnweisung);
+  // AB3: ohne Schleife nur „geschafft“, Silber erst mit Schleife
+  if (!schleife && silberMitSchleife.has(level.split("/")[0])) {
+    const neu = !konto.lesezeichen(level).g;
+    konto.setzeLesezeichen(level, { g: true });
+    const zaehl = !levelInfo?.bausteine.includes("Wiederholschleife");
+    return { kopf: "Geschafft!", zeile: `Für Silber: eine Schleife [[${zaehl ? "wiederhole … mal" : "solange … wiederhole"}]]`, neu };
+  }
   const vorher = konto.lesezeichen(level).p;
   konto.setzeLesezeichen(level, { p: gold ? "gold" : "silber" });
   const neu = vorher !== konto.lesezeichen(level).p;
@@ -1843,7 +1856,7 @@ function meldeGoldHinweis(): void {
   const g = goldGrenze(level);
   const teile = [brauchtSchleife(level) ? "mindestens eine [[Schleife]]" : "", brauchtAnweisung(level) ? "eine [[eigene Anweisung]]" : ""].filter(Boolean);
   const extra = teile.length === 2 ? `, ${teile[0]} und ${teile[1]}` : teile.length ? ` und ${teile[0]}` : "";
-  melde(g !== undefined ? `Gold-Lesezeichen: höchstens ${g} ${g === 1 ? "Block" : "Blöcke"}${extra}. Silber gibt es fürs Erreichen des Ziels.` : "Lesezeichen: Silber gibt es fürs Erreichen des Ziels.", "info");
+  melde(g !== undefined ? `Gold-Lesezeichen: höchstens ${g} ${g === 1 ? "Block" : "Blöcke"}${extra}. ${silberMitSchleife.has(level.split("/")[0]) ? "Silber gibt es fürs Erreichen des Ziels mit einer [[Schleife]]." : "Silber gibt es fürs Erreichen des Ziels."}` : "Lesezeichen: Silber gibt es fürs Erreichen des Ziels.", "info");
 }
 new MutationObserver(() => zeigeLesezeichen()).observe(document.documentElement, { attributes: true, attributeFilter: ["data-thema"] });
 function benutzteBausteine(): Set<Baustein> {
@@ -2031,7 +2044,7 @@ function meldeEnde(mitBausteinen = true): void {
     melde(zeilen.join("\n"), "erfolg");
     if (mitBausteinen) konto.geschafft(aktuellesLevel || dateiname);
     if (band) {
-      zeigeLesezeichen(band.neu);
+      zeigeLesezeichen(band.neu && !!konto.lesezeichen(lzLevel()).p);
       document.dispatchEvent(new Event("niki-lesezeichen")); // Rang am Avatar und Zahlen im Menü
     }
     return;
@@ -2040,6 +2053,11 @@ function meldeEnde(mitBausteinen = true): void {
   const hatteScheiben = entwurf.felder.flat().some((f) => f.scheiben > 0);
   const offen: string[] = [];
   const rest = restScheiben();
+  if (aktuellerPfad && jedesFeldEins.has(aktuellerPfad)) {
+    const { leer, doppelt } = raumBelegung();
+    if (leer) offen.push(leer === 1 ? "1 Feld ohne Zahnrad" : `${leer} Felder ohne Zahnrad`);
+    if (doppelt) offen.push(doppelt === 1 ? "auf 1 Feld liegt mehr als ein Zahnrad" : `auf ${doppelt} Feldern liegt mehr als ein Zahnrad`);
+  }
   if (aktuellerPfad && vorratLeer.has(aktuellerPfad) && welt.niki.vorrat > 0) offen.push(welt.niki.vorrat === 1 ? "1 Zahnrad ist noch im Vorrat" : `${welt.niki.vorrat} Zahnräder sind noch im Vorrat`);
   if (hatteScheiben && rest > 0) offen.push(rest === 1 ? "1 Zahnrad liegt noch" : `${rest} Zahnräder liegen noch`);
   if (gibtZiel && !welt.felder[welt.niki.x][welt.niki.y].ziel) offen.push("Niki steht nicht auf dem Ziel");
@@ -2050,13 +2068,37 @@ function meldeEnde(mitBausteinen = true): void {
 }
 
 /** Gelöst: Es gab etwas zu tun, alles ist aufgenommen und Niki steht auf einem Ziel (falls es eins gibt). */
+/** Felder, die Niki von seinem Startfeld aus ohne Mauer erreicht: wie viele davon ohne Zahnrad und wie viele mit mehr als einem */
+function raumBelegung(): { leer: number; doppelt: number } {
+  const offen: [number, number][] = [[welt.start.x, welt.start.y]];
+  const gesehen = new Set<string>([`${welt.start.x},${welt.start.y}`]);
+  let leer = 0;
+  let doppelt = 0;
+  while (offen.length) {
+    const [x, y] = offen.pop()!;
+    const f = welt.felder[x][y];
+    if (f.scheiben === 0) leer++;
+    else if (f.scheiben > 1) doppelt++;
+    for (const [nx, ny] of [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]]) {
+      if (nx < 0 || ny < 0 || nx >= GROESSE || ny >= GROESSE || gesehen.has(`${nx},${ny}`) || welt.felder[nx][ny].mauer) continue;
+      gesehen.add(`${nx},${ny}`);
+      offen.push([nx, ny]);
+    }
+  }
+  return { leer, doppelt };
+}
 function aufgabeGeloest(): boolean {
   const start = entwurf.felder.flat();
   const jetzt = welt.felder.flat();
   const gibtZiel = start.some((f) => f.ziel);
   const hatteScheiben = start.some((f) => f.scheiben > 0);
   const hatWegpunkte = start.some((f) => f.wegpunkt);
-  // Vorrat ablegen (A3 Spirale): geschafft, sobald der Vorrat leer ist
+  // Raum auslegen (A3 Spirale): jedes erreichbare Feld genau ein Zahnrad
+  if (aktuellerPfad && jedesFeldEins.has(aktuellerPfad)) {
+    const { leer, doppelt } = raumBelegung();
+    return !leer && !doppelt;
+  }
+  // Vorrat ablegen (A7 Gänge): geschafft, sobald der Vorrat leer ist und alle Wegpunkte befahren sind
   if (aktuellerPfad && vorratLeer.has(aktuellerPfad)) return welt.niki.vorrat === 0 && (!gibtZiel || welt.felder[welt.niki.x][welt.niki.y].ziel) && fehlendeWegpunkte() === 0;
   if (!gibtZiel && !hatteScheiben && !hatWegpunkte) return false;
   const allesAufgenommen = jetzt.every((f) => f.scheiben === 0);
