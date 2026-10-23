@@ -1728,6 +1728,8 @@ let ohneSchleife = new Set<string>();
 let mitEigenerAnweisung = new Set<string>();
 /** Level, die geschafft sind, sobald der Vorrat leer ist (und alle Wegpunkte befahren, AB3 A_7) */
 let vorratLeer = new Set<string>();
+/** Level, die geschafft sind, wenn auf jedem Wegpunkt ein Zahnrad liegt (AB3 A_7: am Ende jedes Ganges) */
+let wegpunkteBelegt = new Set<string>();
 /** Level, die geschafft sind, wenn auf jedem vom Start erreichbaren Feld genau ein Zahnrad liegt (AB4 A_3 Spirale) */
 let jedesFeldEins = new Set<string>();
 /** Ordner, in denen es Silber nur mit Schleife gibt; ohne Schleife nur „geschafft“ (AB3) */
@@ -1736,12 +1738,13 @@ const brauchtAnweisung = (level: string) => !!aktuellerPfad && mitEigenerAnweisu
 const brauchtSchleife = (level: string) => !(aktuellerPfad && ohneSchleife.has(level));
 const goldGeladen = fetch(`${import.meta.env.BASE_URL}levels/gold.json`)
   .then((a) => (a.ok ? a.json() : { grenzen: {} }))
-  .then((d: { grenzen?: Record<string, number>; ohneSchleife?: string[]; mitEigenerAnweisung?: string[]; vorratLeer?: string[]; jedesFeldEins?: string[]; silberMitSchleife?: string[] }) => {
+  .then((d: { grenzen?: Record<string, number>; ohneSchleife?: string[]; mitEigenerAnweisung?: string[]; vorratLeer?: string[]; wegpunkteBelegt?: string[]; jedesFeldEins?: string[]; silberMitSchleife?: string[] }) => {
     goldTabelle = d.grenzen ?? {};
     ohneSchleife = new Set(d.ohneSchleife ?? []);
     mitEigenerAnweisung = new Set(d.mitEigenerAnweisung ?? []);
     vorratLeer = new Set(d.vorratLeer ?? []);
     jedesFeldEins = new Set(d.jedesFeldEins ?? []);
+    wegpunkteBelegt = new Set(d.wegpunkteBelegt ?? []);
     silberMitSchleife = new Set(d.silberMitSchleife ?? []);
     zeigeLesezeichen();
   })
@@ -2058,6 +2061,10 @@ function meldeEnde(mitBausteinen = true): void {
     if (leer) offen.push(leer === 1 ? "1 Feld ohne Zahnrad" : `${leer} Felder ohne Zahnrad`);
     if (doppelt) offen.push(doppelt === 1 ? "auf 1 Feld liegt mehr als ein Zahnrad" : `auf ${doppelt} Feldern liegt mehr als ein Zahnrad`);
   }
+  if (aktuellerPfad && wegpunkteBelegt.has(aktuellerPfad)) {
+    const n = wegpunkteOhneZahnrad();
+    if (n) offen.push(n === 1 ? "1 Gang ohne Zahnrad am Ende" : `${n} Gänge ohne Zahnrad am Ende`);
+  }
   if (aktuellerPfad && vorratLeer.has(aktuellerPfad) && welt.niki.vorrat > 0) offen.push(welt.niki.vorrat === 1 ? "1 Zahnrad ist noch im Vorrat" : `${welt.niki.vorrat} Zahnräder sind noch im Vorrat`);
   if (hatteScheiben && rest > 0) offen.push(rest === 1 ? "1 Zahnrad liegt noch" : `${rest} Zahnräder liegen noch`);
   if (gibtZiel && !welt.felder[welt.niki.x][welt.niki.y].ziel) offen.push("Niki steht nicht auf dem Ziel");
@@ -2068,6 +2075,8 @@ function meldeEnde(mitBausteinen = true): void {
 }
 
 /** Gelöst: Es gab etwas zu tun, alles ist aufgenommen und Niki steht auf einem Ziel (falls es eins gibt). */
+/** Wegpunkte, auf denen am Ende kein Zahnrad liegt */
+const wegpunkteOhneZahnrad = () => welt.felder.flat().filter((f) => f.wegpunkt && f.scheiben === 0).length;
 /** Felder, die Niki von seinem Startfeld aus ohne Mauer erreicht: wie viele davon ohne Zahnrad und wie viele mit mehr als einem */
 function raumBelegung(): { leer: number; doppelt: number } {
   const offen: [number, number][] = [[welt.start.x, welt.start.y]];
@@ -2098,7 +2107,9 @@ function aufgabeGeloest(): boolean {
     const { leer, doppelt } = raumBelegung();
     return !leer && !doppelt;
   }
-  // Vorrat ablegen (A7 Gänge): geschafft, sobald der Vorrat leer ist und alle Wegpunkte befahren sind
+  // Gänge (A7): auf jedem Wegpunkt liegt ein Zahnrad
+  if (aktuellerPfad && wegpunkteBelegt.has(aktuellerPfad)) return wegpunkteOhneZahnrad() === 0 && (!gibtZiel || welt.felder[welt.niki.x][welt.niki.y].ziel);
+  // Vorrat ablegen: geschafft, sobald der Vorrat leer ist und alle Wegpunkte befahren sind
   if (aktuellerPfad && vorratLeer.has(aktuellerPfad)) return welt.niki.vorrat === 0 && (!gibtZiel || welt.felder[welt.niki.x][welt.niki.y].ziel) && fehlendeWegpunkte() === 0;
   if (!gibtZiel && !hatteScheiben && !hatWegpunkte) return false;
   const allesAufgenommen = jetzt.every((f) => f.scheiben === 0);

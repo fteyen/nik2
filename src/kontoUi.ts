@@ -432,6 +432,7 @@ export function richteKontoEin(u: KontoUmgebung): void {
         return;
       }
       zeigeMenue(false);
+      dialog.close(); // das Statistik-Fenster läge sonst über der Urkunde
       void zeigeUrkunde(vorname, __BUILDNUMMER__);
     });
     return [el("div", { klasse: "urkunde-teil" }, ...(k ? [] : [el("label", {}, "Vorname für die Urkunde", feld)]), knopf, meldung)];
