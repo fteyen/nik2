@@ -1,5 +1,6 @@
 // Schrift lokal mitgeliefert (kein Abruf bei Google Fonts)
 import "@fontsource/atkinson-hyperlegible/700.css";
+import "@fontsource/vt323/latin-400.css"; // Pixelschrift nur für die Darstellung „Kontrast“
 import * as Blockly from "blockly";
 import * as konto from "./konto";
 import { richteKontoEin } from "./kontoUi";
@@ -428,8 +429,10 @@ const gemerkt = lies("niki.spielfeld");
 zeigeSpielfeld(gemerkt === "klein" || gemerkt === "aus" || gemerkt === "max" ? gemerkt : "normal");
 for (const feld of spielfeldWahl) feld.addEventListener("change", () => zeigeSpielfeld(feld.value as Spielfeld));
 
-// Hell / dunkel; die Wahl bleibt im Browser gespeichert.
-const themaKnopf = $<HTMLButtonElement>("thema");
+// Darstellung: hell, dunkel oder Kontrast (Retro-DOS „Schwarze Eingabe“); die Wahl bleibt im Browser gespeichert.
+// Kontrast benutzt innen den dunklen Modus (data-thema="dunkel") und zusätzlich html.kontrast.
+type Thema = "hell" | "dunkel" | "kontrast";
+const themaWahl = $<HTMLDivElement>("thema");
 const blocklyDunkel = Blockly.Theme.defineTheme("nikiDunkel", {
   name: "nikiDunkel",
   base: Blockly.Themes.Classic,
@@ -445,12 +448,32 @@ const blocklyDunkel = Blockly.Theme.defineTheme("nikiDunkel", {
     cursorColour: "#d0d0d0",
   },
 });
-function setzeThema(dunkel: boolean): void {
+const blocklyKontrast = Blockly.Theme.defineTheme("nikiKontrast", {
+  name: "nikiKontrast",
+  base: Blockly.Themes.Classic,
+  componentStyles: {
+    workspaceBackgroundColour: "#000000",
+    toolboxBackgroundColour: "#000000",
+    toolboxForegroundColour: "#ffffff",
+    flyoutBackgroundColour: "#000000",
+    flyoutForegroundColour: "#ffffff",
+    flyoutOpacity: 1,
+    scrollbarColour: "#aaaaaa",
+    insertionMarkerColour: "#ffff55",
+    cursorColour: "#ffff55",
+  },
+  fontStyle: { family: "VT323, ui-monospace, monospace", size: 15 },
+});
+function setzeThema(thema: Thema): void {
+  const dunkel = thema !== "hell";
+  const kontrast = thema === "kontrast";
   document.documentElement.dataset.thema = dunkel ? "dunkel" : "hell";
-  themaKnopf.setAttribute("aria-checked", String(dunkel));
-  ansicht.setzeThema(dunkel);
-  workspace.setTheme(dunkel ? blocklyDunkel : Blockly.Themes.Classic);
-  merke("niki.thema", dunkel ? "dunkel" : "hell");
+  document.documentElement.classList.toggle("kontrast", kontrast);
+  for (const k of themaWahl.querySelectorAll<HTMLButtonElement>("button")) k.setAttribute("aria-checked", String(k.dataset.thema === thema));
+  ansicht.setzeThema(dunkel, kontrast);
+  workspace.setTheme(kontrast ? blocklyKontrast : dunkel ? blocklyDunkel : Blockly.Themes.Classic);
+  faerbeBloeckeKontrast();
+  merke("niki.thema", thema);
   aktualisiereFavicon();
   if (typeof zeichneWerkzeugSymbole === "function" && document.querySelector(".werkzeuge")) window.setTimeout(zeichneWerkzeugSymbole, 0);
 }
@@ -463,10 +486,43 @@ function aktualisiereFavicon(): void {
   const logo = document.querySelector<HTMLImageElement>("header h1.marke img");
   if (logo) logo.src = url;
 }
-themaKnopf.addEventListener("click", () => setzeThema(document.documentElement.dataset.thema !== "dunkel"));
-setzeThema(lies("niki.thema") === "dunkel");
+for (const k of themaWahl.querySelectorAll<HTMLButtonElement>("button")) k.addEventListener("click", () => setzeThema(k.dataset.thema as Thema));
+// Pfeiltasten in der Darstellungs-Auswahl wie bei einer Radiogruppe
+themaWahl.addEventListener("keydown", (e) => {
+  if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+  const knoepfe = [...themaWahl.querySelectorAll<HTMLButtonElement>("button")];
+  const i = knoepfe.findIndex((k) => k.getAttribute("aria-checked") === "true");
+  const neu = knoepfe[(i + (e.key === "ArrowRight" ? 1 : knoepfe.length - 1)) % knoepfe.length];
+  setzeThema(neu.dataset.thema as Thema);
+  neu.focus();
+  e.preventDefault();
+});
+/** Kontrast: Bausteine schwarz, Rand und Schrift in der DOS-Farbe ihrer Gruppe (als CSS-Variable je Block). */
+const DOS_FARBE: Record<string, string> = { "#f0ad4e": "#ffff55", "#5b80a5": "#55ffff", "#5ba55b": "#55ff55", "#995ba5": "#ff55ff", "#5ba574": "#55ff55" };
+let faerbePlan = 0;
+function faerbeBloeckeKontrast(): void {
+  if (faerbePlan) return;
+  faerbePlan = requestAnimationFrame(() => {
+    faerbePlan = 0;
+    const an = document.documentElement.classList.contains("kontrast");
+    const flaechen = [workspace, (workspace.getToolbox()?.getFlyout() as Blockly.IFlyout | null)?.getWorkspace()];
+    for (const ws of flaechen) {
+      for (const b of ws?.getAllBlocks(false) ?? []) {
+        const root = (b as Blockly.BlockSvg).getSvgRoot?.();
+        if (!root) continue;
+        if (an) root.style.setProperty("--dos", DOS_FARBE[b.getColour().toLowerCase()] ?? "#ffffff");
+        else root.style.removeProperty("--dos");
+      }
+    }
+  });
+}
+// Vorgabe beim ersten Start: mehr Kontrast im System → Kontrast, sonst hell oder dunkel wie das System
+{
+  const gemerkt = lies("niki.thema");
+  setzeThema(gemerkt === "hell" || gemerkt === "dunkel" || gemerkt === "kontrast" ? gemerkt : matchMedia("(prefers-contrast: more)").matches ? "kontrast" : matchMedia("(prefers-color-scheme: dark)").matches ? "dunkel" : "hell");
+}
 
-// Einstellungen (Töne, Dunkelmodus, Figur) in einem Aufklappmenü; ein Klick daneben schließt es.
+// Einstellungen (Töne, Darstellung, Figur) in einem Aufklappmenü; ein Klick daneben schließt es.
 const einstellungenKnopf = $<HTMLButtonElement>("einstellungen");
 const einstellungenMenue = $<HTMLDivElement>("einstellungen-menue");
 function zeigeEinstellungen(offen: boolean): void {
@@ -744,6 +800,8 @@ for (const feld of document.querySelectorAll<HTMLInputElement>("input.schalter")
   feld.insertAdjacentHTML("afterend", '<span class="schalter-spur" aria-hidden="true"><span class="schalter-knopf"></span></span>');
 }
 menueSymbol($("thema").closest(".zeile"), "mond", $("thema").closest(".zeile")?.querySelector("span"));
+workspace.addChangeListener(() => faerbeBloeckeKontrast());
+(workspace.getToolbox()?.getFlyout() as Blockly.IFlyout | null)?.getWorkspace()?.addChangeListener(() => faerbeBloeckeKontrast());
 menueSymbol($("figur"), "figur", $("figur").querySelector("span"));
 menueSymbol($("info"), "blase", $("info").querySelector("span"));
 menueSymbol($("impressum-knopf"), "buch", $("impressum-knopf").querySelector("span"));

@@ -1354,3 +1354,99 @@ body.ohne-kurzschrift #kurzschrift, body.ohne-kurzschrift #einstellungen-menue .
 html.ruhig #programm .blocklyFlyoutBackground { fill: #dcdfe4 !important; transition: none; }
 html.ruhig[data-thema="dunkel"] #programm .blocklyFlyoutBackground { fill: #2a3142 !important; }
 .levelkarte .levelbild > svg.karte-schloss { width: 30% !important; height: auto !important; max-width: none; }
+
+/* ---------- Einstellungen: Darstellung als drei Segmentknöpfe (Hell, Dunkel, Kontrast) ---------- */
+.einstellungen-liste .darstellung-zeile { flex-direction: column; align-items: stretch; gap: 6px; padding-bottom: 8px; cursor: default; }
+.darstellung { display: flex; width: 100%; }
+.darstellung button { flex: 1; min-height: 0; padding: 7px 4px; border: 1px solid #245580; border-radius: 0; background: #fff; color: #337ab7; font-weight: 700; font-size: 13px;
+  display: flex; flex-direction: column; align-items: center; gap: 1px; line-height: 1.1; box-shadow: none; }
+.darstellung button + button { border-left-width: 0; }
+.darstellung button:first-child { border-radius: 7px 0 0 7px; }
+.darstellung button:last-child { border-radius: 0 7px 7px 0; }
+.darstellung button .d-sym { font-size: 16px; }
+.darstellung button[aria-checked="true"] { background: #337ab7; border-color: #337ab7; color: #fff; }
+.darstellung button:hover { filter: none; transform: none; }
+.darstellung button:focus-visible { outline: 2px solid #337ab7; outline-offset: 2px; }
+.sym-kontrast { display: inline-block; width: 1em; height: 1em; border-radius: 50%; border: 2px solid currentColor; background: linear-gradient(90deg, currentColor 50%, transparent 50%); vertical-align: -0.12em; }
+[data-thema="dunkel"] .darstellung button { background: #2c3750; color: #cfe0ff; border-color: #56658a; }
+[data-thema="dunkel"] .darstellung button[aria-checked="true"] { background: #5a95ff; border-color: #5a95ff; color: #0b1530; }
+
+/* ---------- Kontrast: Retro-DOS „Schwarze Eingabe“ (R2) ---------- */
+html.kontrast, html.kontrast[data-thema] {
+  --hintergrund: #000; --text: #fff; --feld: #000; --gitter: #555555; --rand: #ff5555; --fehler: #ff5555;
+  --dos-tuerkis: #00aaaa; --dos-grau: #aaaaaa; --dos-gelb: #ffff55; --dos-gruen: #55ff55; --dos-cyan: #55ffff; --dos-rot: #ff5555; --dos-lila: #ff55ff;
+}
+html.kontrast body, html.kontrast button, html.kontrast input, html.kontrast select, html.kontrast textarea, html.kontrast dialog { font-family: "VT323", ui-monospace, monospace !important; }
+html.kontrast body { font-size: 17px; background: #000; color: #fff; }
+html.kontrast *, html.kontrast *::before, html.kontrast *::after { border-radius: 0 !important; box-shadow: none !important; text-shadow: none !important; }
+html.kontrast :focus-visible { outline: 2px solid var(--dos-gelb) !important; outline-offset: 2px; }
+/* Kopfleiste: schwarz, Knöpfe mit Doppelrahmen in der Symbolfarbe */
+html.kontrast header { background: #000; border-bottom: 3px solid #555; }
+html.kontrast header h1.marke .neo { background: var(--dos-tuerkis); color: #000; }
+html.kontrast header .gruppe.datei, html.kontrast header .gruppe.steuerung, html.kontrast header .figur-insel { background: none !important; }
+html.kontrast header #neu, html.kontrast header #oeffnen, html.kontrast header #sichern { --dosk: var(--dos-cyan); }
+html.kontrast header #ausfuehren, html.kontrast header #schritt { --dosk: var(--dos-gruen); }
+html.kontrast header #stopp { --dosk: var(--dos-rot); }
+html.kontrast header #anfang, html.kontrast header #bleiben { --dosk: var(--dos-gelb); }
+html.kontrast header #einstellungen, html.kontrast header #konto-knopf { --dosk: #fff; }
+html.kontrast header #neu, html.kontrast header #oeffnen, html.kontrast header #sichern, html.kontrast header #ausfuehren, html.kontrast header #schritt, html.kontrast header #stopp, html.kontrast header #anfang, html.kontrast header #bleiben, html.kontrast header #einstellungen, html.kontrast header #konto-knopf {
+  background: #000 !important; color: var(--dosk) !important; border: 4px double var(--dosk) !important; animation: none !important; }
+html.kontrast header button .kopf-sym, html.kontrast header button .sym { color: var(--dosk) !important; }
+html.kontrast header button svg { stroke-linecap: square; stroke-linejoin: miter; }
+html.kontrast header #oeffnen[aria-expanded="true"], html.kontrast header #sichern[aria-expanded="true"], html.kontrast header #einstellungen[aria-expanded="true"], html.kontrast header #konto-knopf[aria-expanded="true"] { background: var(--dosk) !important; color: #000 !important; }
+@media (hover: hover) { html.kontrast header button:hover { background: var(--dosk, #fff) !important; color: #000 !important; } html.kontrast header button:hover .kopf-sym { color: #000 !important; } }
+html.kontrast header button[aria-expanded="true"] .kopf-sym { color: #000 !important; }
+html.kontrast header #neu.nachfragen, html.kontrast header #anfang.nachfragen { --dosk: var(--dos-rot); background: var(--dos-rot) !important; color: #000 !important; }
+/* Menüs und Fenster: schwarz mit grauem Doppelrahmen, Auswahl gelb */
+html.kontrast .einstellungen-liste, html.kontrast dialog { background: #000 !important; color: #fff !important; border: 4px double var(--dos-grau) !important; }
+html.kontrast .menue-gruppe { color: var(--dos-tuerkis) !important; }
+html.kontrast .menue-trenner { background: #555 !important; height: 2px; }
+html.kontrast .einstellungen-liste .zeile:hover, html.kontrast .einstellungen-liste button.zeile:hover { background: var(--dos-gelb) !important; color: #000 !important; }
+html.kontrast .einstellungen-liste small, html.kontrast .einstellungen-liste .zeile > span:last-child { color: inherit !important; }
+html.kontrast .einstellungen-liste .darstellung-zeile:hover { background: none !important; color: #fff !important; }
+html.kontrast .darstellung button { background: #000; color: #fff; border: 2px solid #fff; }
+html.kontrast .darstellung button + button { border-left-width: 0; }
+html.kontrast .darstellung button[aria-checked="true"] { background: var(--dos-gelb); border-color: var(--dos-gelb); color: #000; }
+html.kontrast .schalter-spur { background: #000 !important; border: 2px solid #fff; }
+html.kontrast input.schalter:checked + .schalter-spur { background: var(--dos-gelb) !important; border-color: var(--dos-gelb); }
+html.kontrast .schalter-knopf { background: #fff !important; }
+html.kontrast input.schalter:checked + .schalter-spur .schalter-knopf { background: #000 !important; }
+html.kontrast .m-sym { color: #fff !important; }
+html.kontrast input[type="range"] { accent-color: var(--dos-gelb); }
+html.kontrast dialog button, html.kontrast .konto-haupt, html.kontrast .konto-zweit { background: #000 !important; color: #fff !important; border: 4px double #fff !important; }
+html.kontrast dialog button:hover, html.kontrast .konto-haupt:hover { background: var(--dos-gelb) !important; color: #000 !important; border-color: var(--dos-gelb) !important; }
+html.kontrast dialog input, html.kontrast .konto-eingabe { background: #000 !important; color: #fff !important; border: 2px solid #fff !important; }
+/* Programmbereich als Fenster mit Titel */
+html.kontrast #programm { border: 4px double var(--dos-grau); }
+html.kontrast[data-thema][class] #programm .blocklyFlyoutBackground, html.kontrast[data-thema][class] #programm .blocklyMainBackground { fill: #000 !important; transition: none; }
+html.kontrast .blocklyToolbox, html.kontrast .blocklyToolboxDiv { background: #000 !important; border-right: 2px solid #555; }
+html.kontrast .blocklyToolboxCategory, html.kontrast .blocklyTreeRow { color: #fff !important; }
+html.kontrast .blocklyToolboxSelected, html.kontrast .blocklyTreeSelected { background: var(--dos-gelb) !important; color: #000 !important; }
+/* Bausteine: schwarz, Rand und Schrift in der DOS-Farbe der Gruppe (--dos am Block, siehe main.ts) */
+html.kontrast .blocklyDraggable > .blocklyPath { fill: #000 !important; stroke: var(--dos, #fff) !important; stroke-width: 3px !important; }
+html.kontrast .blocklyDraggable .blocklyText { fill: var(--dos, #fff) !important; font-family: "VT323", ui-monospace, monospace !important; }
+html.kontrast .blocklyEditableField > rect, html.kontrast .blocklyEditableText > rect { fill: #000 !important; stroke: var(--dos, #fff); }
+html.kontrast .blocklySelected > .blocklyPath { stroke: var(--dos-gelb) !important; }
+html.kontrast .nikiTrennlinie { stroke: #555 !important; }
+/* Konsole: Prompt „C:\NIKI>“ und blinkender Cursor (nicht bei „Bewegung reduzieren“) */
+html.kontrast #konsole { background: #000 !important; color: #fff !important; border: 4px double var(--dos-grau) !important; }
+html.kontrast #konsole li { background: none !important; color: #fff !important; border: 0 !important; }
+html.kontrast #konsole li::before { content: "C:\\NIKI> "; color: var(--dos-grau); }
+html.kontrast #konsole li:first-child::after { content: ""; display: inline-block; width: 0.55em; height: 0.95em; margin-left: 0.2em; background: #fff; vertical-align: -0.1em; animation: dosCursor 1s steps(1) infinite; }
+html.ruhig.kontrast #konsole li:first-child::after { animation: none; }
+@keyframes dosCursor { 50% { opacity: 0; } }
+html.kontrast #konsole li.erfolg { color: var(--dos-gruen) !important; }
+html.kontrast #konsole li.fehler { color: var(--dos-rot) !important; }
+html.kontrast #konsole .etikett { background: #000 !important; color: var(--dos-gelb) !important; border: 2px solid currentColor; }
+/* Laschen unten wie die DOS-Fußleiste: türkis mit schwarzer Schrift, aktiv gelb */
+html.kontrast .steuer-lasche, html.kontrast .kurz-lasche { background: var(--dos-tuerkis) !important; color: #000 !important; border: 0 !important; }
+html.kontrast .steuer-lasche[aria-expanded="true"], html.kontrast .steuer-unterteil:not(.zu) .steuer-lasche, html.kontrast .kurzschrift:not(.zu) .kurz-lasche { background: var(--dos-gelb) !important; color: #000 !important; }
+html.kontrast .lasche-punkt { background: #000 !important; opacity: 1 !important; }
+html.kontrast #kurz { background: #000 !important; color: #fff !important; border: 2px solid #fff !important; }
+/* Spielfeld: schwarz, gestricheltes graues Gitter, Rahmen und Mauern rot */
+html.kontrast #welt .gitter line { stroke: #555 !important; stroke-dasharray: 2 6; }
+html.kontrast #welt .rahmen { stroke: var(--dos-rot) !important; }
+html.kontrast #welt .rahmen-innen { display: none; }
+html.kontrast #welt .boden { filter: none !important; }
+html.kontrast .direkt-knopf, html.kontrast .vorrat-box, html.kontrast .umschalter label, html.kontrast .werkzeuge label { background: #000 !important; color: #fff !important; border: 2px solid #fff !important; }
+html.kontrast .umschalter label:has(input:checked), html.kontrast .werkzeuge label:has(input:checked) { background: var(--dos-gelb) !important; color: #000 !important; border-color: var(--dos-gelb) !important; }

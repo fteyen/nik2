@@ -45,22 +45,27 @@
       <div class="gruppe einstellungen menue">
         <button id="einstellungen" type="button" aria-haspopup="true" aria-expanded="false" title="Einstellungen" aria-label="Einstellungen"><span class="sym" aria-hidden="true">⚙</span><span class="btn-text">Einstellungen</span><span class="pfeil"> ▾</span></button>
         <div id="einstellungen-menue" class="einstellungen-liste" hidden>
+          <div class="menue-gruppe" aria-hidden="true">Aussehen</div>
+          <div class="zeile darstellung-zeile"><span>Darstellung</span>
+            <div id="thema" class="darstellung" role="radiogroup" aria-label="Darstellung">
+              <button type="button" role="radio" aria-checked="true" data-thema="hell"><span class="d-sym" aria-hidden="true">☀</span>Hell</button>
+              <button type="button" role="radio" aria-checked="false" data-thema="dunkel"><span class="d-sym" aria-hidden="true">☾</span>Dunkel</button>
+              <button type="button" role="radio" aria-checked="false" data-thema="kontrast"><span class="d-sym sym-kontrast" aria-hidden="true"></span>Kontrast</button>
+            </div>
+          </div>
+          <button id="figur" class="zeile figur-zeile" type="button"><span>Figur</span><span id="figur-name">Niki ›</span></button>
+          <label class="zeile"><span class="zeile-text"><span class="mit-unter">Bewegung reduzieren<small>weniger Animationen</small></span></span><input id="ruhig" class="schalter" type="checkbox" role="switch" /></label>
+          <label class="zeile" id="funken-zeile" hidden><span class="zeile-text"><span class="mit-unter">Funkenschweif<small>Belohnung fürs Knobeln</small></span></span><input id="funken" class="schalter" type="checkbox" role="switch" /></label>
+          <div class="menue-trenner" aria-hidden="true"></div>
           <div class="menue-gruppe" aria-hidden="true">Spielen</div>
           <label class="zeile tempo" title="Tempo"><span>Tempo</span><span class="tempo-regler"><input id="tempo" type="range" min="0" max="10" value="3" aria-label="Tempo" /><output id="tempo-wert" for="tempo">3</output></span></label>
           <label class="zeile"><span>Töne</span><input id="toene" class="schalter" type="checkbox" role="switch" checked /></label>
           <div class="menue-trenner" aria-hidden="true"></div>
-          <div class="menue-gruppe" aria-hidden="true">Anzeige</div>
+          <div class="menue-gruppe" aria-hidden="true">Programmieren</div>
           <label class="zeile"><span>Steuerung anzeigen</span><input id="steuerung-zeigen" class="schalter" type="checkbox" role="switch" /></label>
           <label class="zeile"><span>Kurzschrift anzeigen</span><input id="kurz-zeigen" class="schalter" type="checkbox" role="switch" /></label>
-          <div class="zeile"><span>Dunkelmodus</span>
-            <button id="thema" class="thema-schalter" type="button" role="switch" aria-checked="false" aria-label="Dunkler Modus" title="Hell / dunkel umschalten">
-              <span class="spur"><span class="schieber"><span class="sonne">☀</span><span class="mond">☾</span></span></span>
-            </button>
-          </div>
-          <label class="zeile"><span class="zeile-text"><span class="mit-unter">Bewegung reduzieren<small>weniger Animationen</small></span></span><input id="ruhig" class="schalter" type="checkbox" role="switch" /></label>
-          <label class="zeile" id="funken-zeile" hidden><span class="zeile-text"><span class="mit-unter">Funkenschweif<small>Belohnung fürs Knobeln</small></span></span><input id="funken" class="schalter" type="checkbox" role="switch" /></label>
           <div class="menue-trenner" aria-hidden="true"></div>
-          <button id="figur" class="zeile figur-zeile" type="button"><span>Figur</span><span id="figur-name">Niki ›</span></button>
+          <div class="menue-gruppe" aria-hidden="true">Über Niki Neo</div>
           <button id="info" class="zeile figur-zeile" type="button"><span>Info</span><span>Über Niki Neo ›</span></button>
           <button id="impressum-knopf" class="zeile figur-zeile" type="button"><span>Impressum</span><span>Lizenz, Daten ›</span></button>
         </div>
@@ -208,7 +213,7 @@
         <h4>Welche Daten werden genau gespeichert?</h4>
         <p><strong>Im Browser auf deinem Gerät</strong> (ohne und mit Anmeldung):</p>
         <ul>
-          <li>deine Einstellungen: Tempo, Töne, Dunkelmodus, Bewegung reduzieren, Figur, Spielfeldgröße, Steuerung, Lage des Steuerkreuzes, Kurzschrift</li>
+          <li>deine Einstellungen: Tempo, Töne, Darstellung, Bewegung reduzieren, Figur, Spielfeldgröße, Steuerung, Lage des Steuerkreuzes, Kurzschrift</li>
           <li>eine zufällige Gerätekennung für die Anmeldesperre</li>
           <li>ohne Anmeldung außerdem: Meine Level, Meine Anweisungen, die zuletzt geöffnete Welt, die Statistik, die Bestzeiten und die Lesezeichen (geschafft, Merken, Gold oder Silber, Gold-Grenzen eigener Level)</li>
         </ul>

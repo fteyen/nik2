@@ -56,6 +56,23 @@ const DUNKEL: typeof HELL = {
   startpfeil: "#9cc2ff",
   schatten: "#0b1020",
 };
+/** Kontrast (Retro-DOS „Schwarze Eingabe“): wie dunkel, aber volle Farben ohne Verläufe */
+const KONTRAST: typeof HELL = {
+  ...DUNKEL,
+  koerper: ["#ffffff", "#ffffff"],
+  muenze: ["#55ffff", "#55ffff"],
+  muenzRand: "#55ffff",
+  nabe: "#000000",
+  hinterrad: "#55ffff",
+  fuge: "#ff5555",
+  ziegel: ["#ff5555"],
+  mauerRand: "#ff5555",
+  ziel: "#000000",
+  zielErreicht: "#003300",
+  markiert: "#333333",
+  startpfeil: "#aaaaaa",
+  schatten: "#000000",
+};
 let farben = HELL;
 /** Spielfeldfarben für hell oder dunkel (z. B. für die Pixel-Symbole der Werkzeuge). */
 export function palette(dunkel: boolean): typeof HELL {
@@ -816,9 +833,9 @@ export class WeltAnsicht {
     if (this.letzteWelt) this.zeichne(this.letzteWelt);
   }
 
-  /** Hell oder dunkel; zeichnet die Welt sofort neu. */
-  setzeThema(dunkel: boolean): void {
-    farben = dunkel ? DUNKEL : HELL;
+  /** Hell, dunkel oder Kontrast; zeichnet die Welt sofort neu. */
+  setzeThema(dunkel: boolean, kontrast = false): void {
+    farben = kontrast ? KONTRAST : dunkel ? DUNKEL : HELL;
     this.funken.setzeFigur(FIGUREN[figurNr].name, FIGUREN[figurNr].c0, dunkel);
     this.defsEl.innerHTML = defs();
     this.svg.classList.toggle("dunkel", dunkel);
