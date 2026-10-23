@@ -672,6 +672,12 @@ body.ohne-spielfeld .konsole-lasche { display: none; }
 [aria-expanded="true"] > .lasche-punkt { background: #2fd35a; opacity: 1; box-shadow: 0 0 3.5px #2fd35a, 0 0 9px rgba(47, 211, 90, 0.7); animation: laschePunkt 2.4s ease-in-out infinite; }
 @keyframes laschePunkt { 50% { box-shadow: 0 0 2px #2fd35a, 0 0 4px rgba(47, 211, 90, 0.35); } }
 html.ruhig [aria-expanded="true"] > .lasche-punkt { animation: none; }
+/* Hinweis nach dem Laden eines Levels: Lasche „Konsole“ blinkt dreimal und leuchtet aus */
+@keyframes konsoleHinweis { 0%, 55%, 100% { opacity: 0; } 22% { opacity: 1; } }
+.steuer-lasche.konsole-lasche::after { content: ""; position: absolute; inset: -1px; border-radius: inherit; pointer-events: none; opacity: 0;
+  background: rgba(255, 196, 70, 0.28); box-shadow: 0 0 4px 2px #ffb02e, 0 0 14px 4px rgba(255, 176, 46, 0.6); }
+.steuer-lasche.konsole-lasche.hinweis::after { animation: konsoleHinweis 1.2s ease-in-out 3; }
+html.ruhig .steuer-lasche.konsole-lasche.hinweis::after { animation: none; opacity: 1; }
 /* iPad: die Lasche bleibt sichtbar, das Kreuz schwebt; „an“ färbt die Lasche wie offen */
 .steuer-unterteil.an .steuer-lasche { background: #f7f9fc; }
 .steuer-unterteil.an .steuer-lasche .pf { transform: rotate(180deg); }
@@ -1331,6 +1337,10 @@ html.ruhig header .lesezeichen button:hover, html.ruhig header .lesezeichen .lz-
 #programm .blocklyFlyoutBackground { fill: color-mix(in srgb, var(--kategorie-farbe, #ddd) 10%, #dcdfe4) !important; transition: fill 0.8s ease-in-out; }
 [data-thema="dunkel"] #programm .blocklyFlyoutBackground { fill: color-mix(in srgb, var(--kategorie-farbe, #333) 14%, #2a3142) !important; }
 /* Bewegung reduzieren: keine Einfärbung, die Blockleiste bleibt grau */
+.urkunde-teil { display: flex; flex-direction: column; gap: 6px; margin: 10px 0 4px; }
+.urkunde-teil label { display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
+/* Freigabe „Kurzschrift aus“: Feld, Lasche und Einstellung ausgeblendet */
+body.ohne-kurzschrift #kurzschrift, body.ohne-kurzschrift #einstellungen-menue .zeile:has(#kurz-zeigen) { display: none !important; }
 html.ruhig #programm .blocklyFlyoutBackground { fill: #dcdfe4 !important; transition: none; }
 html.ruhig[data-thema="dunkel"] #programm .blocklyFlyoutBackground { fill: #2a3142 !important; }
 .levelkarte .levelbild > svg.karte-schloss { width: 30% !important; height: auto !important; max-width: none; }

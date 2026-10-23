@@ -21,6 +21,7 @@ import { registriereToolbox, setzeImmerAnzeigen, toolboxPlugins } from "./toolbo
 import { figurBild, FIGUREN, WeltAnsicht, faviconSvg } from "./view";
 import { type Feld, GROESSE, kopiereWelt, leereWelt, linksVon, MAX_VORRAT, type NikiZustand, type Welt } from "./world";
 import { leseWeltDatei, schreibeWeltDatei, erkenneDatei } from "./worldFile";
+import { freigabe, ladeFreigaben } from "./freigaben";
 
 Blockly.setLocale(De as unknown as Record<string, string>);
 definiereBloecke();
@@ -368,6 +369,13 @@ function messeKonsole(): void {
   const unten = document.getElementById("steuer-unterteil");
   const innen = unten?.querySelector<HTMLElement>(".steuer-innen");
   if (unten) spalte.style.setProperty("--konsole-unten", `${Math.round(unten.offsetHeight + (unten.classList.contains("zu") || !innen ? 0 : innen.offsetHeight))}px`);
+}
+/** Neues Level mit Ziel in der Konsole: die Lasche blinkt kurz auf (bei „Bewegung reduzieren“ leuchtet sie nur). */
+function weiseAufKonsoleHin(): void {
+  konsoleLasche.classList.remove("hinweis");
+  void konsoleLasche.offsetWidth;
+  konsoleLasche.classList.add("hinweis");
+  window.setTimeout(() => konsoleLasche.classList.remove("hinweis"), 3600);
 }
 konsoleLasche.addEventListener("click", () => {
   setzeKonsole(document.body.classList.contains("konsole-zu"));
@@ -1304,6 +1312,12 @@ window.setInterval(() => {
   else ansicht.wegpunktEffekt(f, "zuck", true, 450);
 }, 1100);
 
+/** Ein Level gilt als bearbeitet, sobald darin einmal ein Programm gestartet wurde (für die Urkunde). */
+function merkeBearbeitet(): void {
+  const level = lzLevel();
+  if (level && !konto.lesezeichen(level).b) konto.setzeLesezeichen(level, { b: true });
+}
+
 /** Führt einen Schritt aus; gibt false zurück, wenn das Programm beendet ist. */
 function einSchritt(): boolean {
   try {
@@ -1314,6 +1328,7 @@ function einSchritt(): boolean {
       aufgesammelt = 0;
       melde("Programm gestartet.");
       sperreDirekt();
+      merkeBearbeitet();
     }
     const vorher: [number, number] = [welt.niki.x, welt.niki.y];
     const r = lauf.next();
@@ -1875,6 +1890,7 @@ function beendeZeitspiel(): void {
   $("stoppuhr").classList.remove("laeuft");
 }
 function starteZeitspiel(): void {
+  if (!zeitspiel && freigabe().zeitspiel === "aus") return;
   if (zeitspiel) {
     beendeZeitspiel();
     melde("Zeitspiel abgebrochen.");
@@ -1952,7 +1968,7 @@ function zeitspielGeschafft(): void {
 /** „Gegen die Zeit“ nur im großen Spielfeld und nur, wenn die Welt ein Ziel hat. */
 function zeigeStoppuhr(): void {
   const gross = document.body.classList.contains("max-spielfeld");
-  $("stoppuhr").hidden = !gross || !entwurf.felder.flat().some((f) => f.ziel);
+  $("stoppuhr").hidden = !gross || freigabe().zeitspiel === "aus" || !entwurf.felder.flat().some((f) => f.ziel);
 }
 $("stoppuhr").addEventListener("click", () => {
   $("stoppuhr").blur(); // sonst drückt die Leertaste den Knopf statt einzusammeln
@@ -2697,11 +2713,14 @@ function begruesse(text: string): void {
   ansicht.winken();
   tonHallo();
   // Der Tipp zuerst, damit die Begrüßung (neueste Meldung) oben steht.
-  const tipp = melde(TIPPS[Math.floor(Math.random() * TIPPS.length)], "tipp");
-  window.setTimeout(() => {
-    tipp.classList.add("verblassen");
-    window.setTimeout(() => tipp.remove(), 600);
-  }, 8000);
+  const tipps = TIPPS.filter((t) => freigabe().kurzschrift === "an" || !/Kurzschrift/.test(t));
+  if (freigabe().tipps === "an") {
+    const tipp = melde(tipps[Math.floor(Math.random() * tipps.length)], "tipp");
+    window.setTimeout(() => {
+      tipp.classList.add("verblassen");
+      window.setTimeout(() => tipp.remove(), 600);
+    }, 8000);
+  }
   melde(`${GRUESSE[Math.floor(Math.random() * GRUESSE.length)]} ${text}`, "begruessung");
 }
 
@@ -2737,7 +2756,10 @@ function oeffneWelt(text: string, name: string, pfad = ""): void {
   if (pfad) {
     void ladeLevelInfo(pfad).then((info) => {
       levelInfo = info;
-      if (info) melde(`Ziel: ${info.ziel} ${info.bausteine.length ? `Empfohlene Bausteine: ${info.bausteine.map((b) => `[[${b}]]`).join(" ")}` : "Dafür reichen die [[Anweisungen]]."}`, "info");
+      if (info) {
+        melde(`Ziel: ${info.ziel} ${info.bausteine.length ? `Empfohlene Bausteine: ${info.bausteine.map((b) => `[[${b}]]`).join(" ")}` : "Dafür reichen die [[Anweisungen]]."}`, "info");
+        weiseAufKonsoleHin();
+      }
     });
   }
   try {
@@ -2884,12 +2906,26 @@ richteKontoEin({
   },
 });
 
+// Freigaben aus der Werkstatt: Stoppuhr, Kurzschrift und Tipps richten sich danach
+document.addEventListener("niki-freigaben", () => {
+  zeigeStoppuhr();
+  $("sichern-online").hidden = freigabe().hochladen === "aus";
+  if (freigabe().zeitspiel === "aus" && zeitspiel) beendeZeitspiel();
+  const ohneKurz = freigabe().kurzschrift === "aus";
+  if (ohneKurz !== document.body.classList.contains("ohne-kurzschrift")) {
+    document.body.classList.toggle("ohne-kurzschrift", ohneKurz);
+    Blockly.svgResize(workspace);
+  }
+  if (freigabe().tipps === "aus") for (const li of konsole.querySelectorAll("li.tipp")) li.remove();
+});
+void ladeFreigaben();
+
 // Tastenkürzel: Alt+K Kurzschrift, Alt+L Steuerung ein/aus (auch beim Tippen; e.code, weil Alt/Wahltaste Sonderzeichen erzeugt)
 document.addEventListener("keydown", (e) => {
   if (!e.altKey || e.ctrlKey || e.metaKey || e.repeat) return;
   if (e.code === "KeyK") {
     e.preventDefault();
-    document.dispatchEvent(new Event("niki-kurzschrift-umschalten"));
+    if (freigabe().kurzschrift === "an") document.dispatchEvent(new Event("niki-kurzschrift-umschalten"));
   } else if (e.code === "KeyL") {
     e.preventDefault();
     $("steuer-lasche").click();

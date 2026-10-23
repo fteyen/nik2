@@ -33,7 +33,9 @@ function seite(string $titel, string $inhalt): never
         . '.zahl b{display:block;font-size:22px}.zahl span{font-size:13px;color:#5a6576}table{border-collapse:collapse;width:100%;font-size:14px}'
         . 'td,th{text-align:left;padding:4px 6px;border-bottom:1px solid #eef1f6}th{color:#5a6576;font-weight:600}td.r,th.r{text-align:right}'
         . 'input,button{font:inherit;padding:8px 10px;border-radius:8px;border:1px solid #c3cad6}button{background:#1f5fae;color:#fff;border-color:#1f5fae;cursor:pointer}'
-        . 'code{background:#f4f6fa;padding:2px 5px;border-radius:5px;word-break:break-all}.fehler{color:#b52b27}.klein{font-size:13px;color:#5a6576}'
+        . 'code{background:#f4f6fa;padding:2px 5px;border-radius:5px;word-break:break-all}.fehler{color:#b52b27}.ok{color:#1d7a3a}.klein{font-size:13px;color:#5a6576}'
+        . 'table.freigaben td{vertical-align:top;padding:8px 6px}tr.anders td{background:#fff6dc}.markiert{color:#a35f00}select{font:inherit;padding:6px 8px;border-radius:8px;border:1px solid #c3cad6}'
+        . 'button.zweit{background:#fff;color:#1f5fae}button.nachfragen{background:#b52b27;border-color:#b52b27;color:#fff}button:disabled{opacity:.45;cursor:default}'
         . '</style></head><body><main><h1>' . $titel . '</h1>' . $inhalt . '</main></body></html>';
     exit;
 }
@@ -75,6 +77,20 @@ if (isset($_GET['ab'])) {
     header('Location: ' . $selbst, true, 303);
     exit;
 }
+
+// ---------- Freigaben ändern (mit Formular-Schlüssel gegen fremde Seiten) ----------
+$_SESSION['werkstatt_token'] ??= bin2hex(random_bytes(16));
+$meldung = '';
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['freigaben'])) {
+    if (!hash_equals($_SESSION['werkstatt_token'], (string) ($_POST['token'] ?? ''))) $meldung = '<p class="fehler">Bitte die Seite neu laden und noch einmal speichern.</p>';
+    else {
+        speichereFreigaben(isset($_POST['zuruecksetzen']) ? [] : (array) ($_POST['f'] ?? []));
+        header('Location: ' . $selbst . '&gespeichert=' . (isset($_POST['zuruecksetzen']) ? 'standard' : '1'), true, 303);
+        exit;
+    }
+}
+if (($_GET['gespeichert'] ?? '') === '1') $meldung = '<p class="ok">Gespeichert. Die Freigaben gelten ab dem nächsten Laden der Seite.</p>';
+if (($_GET['gespeichert'] ?? '') === 'standard') $meldung = '<p class="ok">Alle Freigaben stehen wieder auf dem Standard.</p>';
 
 // ---------- Zahlen sammeln ----------
 $pdo = db();
@@ -144,7 +160,26 @@ $geloescht = werkstattWert('geloescht');
 $kachel = fn (string $wert, string $text): string => '<div class="zahl"><b>' . $e($wert) . '</b><span>' . $e($text) . '</span></div>';
 $de = fn (int|float $n, int $nk = 0): string => number_format($n, $nk, ',', '.');
 
-$html = '<section><h2>Benutzer</h2><div class="zahlen">'
+// Freigaben: je Option der Standard, veränderte sind markiert
+$wertText = ['an' => 'an', 'aus' => 'aus', 'offen' => 'alle offen', 'nacheinander' => 'nacheinander', 'immer' => 'immer', 'lehrling' => 'ab Lehrling', 'geselle' => 'ab Geselle', 'meister' => 'ab Meister'];
+$aktuell = freigaben();
+$geaendert = 0;
+$zeilen = '';
+foreach (FREIGABEN as $name => [$standard, $werte, $titelF, $erklaerung]) {
+    $anders = $aktuell[$name] !== $standard;
+    if ($anders) $geaendert++;
+    $wahl = '<select name="f[' . $e($name) . ']">';
+    foreach ($werte as $w) $wahl .= '<option value="' . $e($w) . '"' . ($w === $aktuell[$name] ? ' selected' : '') . '>' . $e($wertText[$w] ?? $w) . '</option>';
+    $wahl .= '</select>';
+    $zeilen .= '<tr' . ($anders ? ' class="anders"' : '') . '><td><b>' . $e($titelF) . '</b><br><span class="klein">' . $e($erklaerung) . '</span></td><td>' . $wahl . '</td><td class="klein">Standard: ' . $e($wertText[$standard] ?? $standard) . ($anders ? '<br><b class="markiert">geändert</b>' : '') . '</td></tr>';
+}
+$html = '<section><h2>Freigaben</h2>' . $meldung . '<form method="post" action="' . $e($selbst) . '"><input type="hidden" name="freigaben" value="1"><input type="hidden" name="token" value="' . $e($_SESSION['werkstatt_token']) . '">'
+    . '<table class="freigaben">' . $zeilen . '</table><p><button class="bestaetigen" data-frage="Die Freigaben gelten dann für alle Benutzer. Wirklich übernehmen?">Übernehmen</button> <button name="zuruecksetzen" value="1" class="zweit bestaetigen" data-frage="Alle Freigaben auf den Standard zurücksetzen?"' . ($geaendert ? '' : ' disabled') . '>Alle zurücksetzen</button>'
+    . ' <span class="klein">' . ($geaendert ? $e($geaendert . ' von ' . count(FREIGABEN) . ' geändert') : 'Alles steht auf dem Standard.') . '</span></p></form></section>'
+    // doppelte Bestätigung: erster Klick fragt auf dem Knopf nach, der zweite öffnet eine Rückfrage
+    . '<script>document.querySelectorAll("button.bestaetigen").forEach(function(k){var t=k.textContent,u;k.addEventListener("click",function(e){if(!k.classList.contains("nachfragen")){e.preventDefault();k.classList.add("nachfragen");k.textContent="Sicher? Noch einmal drücken";u=setTimeout(function(){k.classList.remove("nachfragen");k.textContent=t},5000);return}clearTimeout(u);if(!confirm(k.dataset.frage)){e.preventDefault();k.classList.remove("nachfragen");k.textContent=t}})});</script>';
+
+$html .= '<section><h2>Benutzer</h2><div class="zahlen">'
     . $kachel($de($benutzer), 'Benutzer insgesamt') . $kachel($de($neuHeute), 'neu heute') . $kachel($de($neu7), 'neu in 7 Tagen')
     . $kachel($de($aktiv7), 'aktiv in 7 Tagen') . $kachel($de($aktiv30), 'aktiv in 30 Tagen') . $kachel($de($baldWeg), 'werden in 30 Tagen gelöscht')
     . $kachel($de($geloescht), 'vom Cronjob gelöscht (gesamt)') . '</div></section>';

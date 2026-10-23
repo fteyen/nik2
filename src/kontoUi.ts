@@ -5,6 +5,8 @@ import { erkenneDatei } from "./worldFile";
 import { symbol } from "./symbole";
 import { kranz, metallZahnrad, miniBand, rang } from "./lesezeichen";
 import { feiereKranz } from "./feier";
+import { freigabe } from "./freigaben";
+import { urkundeFrei, zeigeUrkunde } from "./urkunde";
 
 /** Text eines Menüeintrags ändern, ohne sein Symbol zu verlieren */
 function setzeMenueText(el: HTMLElement, text: string): void {
@@ -105,9 +107,10 @@ export function richteKontoEin(u: KontoUmgebung): void {
     }
     const { gold, silber } = konto.baender();
     const r = rang(gold, silber);
+    const stufen = freigabe().stufen === "an"; // Werkstatt: Meisterstufen und Feier
     huelle.querySelector(".kranz-svg")?.remove();
-    huelle.classList.toggle("mit-kranz", !!r.art);
-    if (r.art) huelle.insertAdjacentHTML("afterbegin", kranz(r));
+    huelle.classList.toggle("mit-kranz", stufen && !!r.art);
+    if (stufen && r.art) huelle.insertAdjacentHTML("afterbegin", kranz(r));
     // Aufstieg feiern, je Rang nur einmal (gemerkt je Benutzer bzw. Gerät); erst wenn die Level-Liste bekannt ist
     if (konto.vorgegebeneBekannt()) {
       const merkName = `niki.kranz.${k?.name ?? "geraet"}`;
@@ -119,7 +122,7 @@ export function richteKontoEin(u: KontoUmgebung): void {
       }
       if (gefeiert < 0) gefeiert = r.stufe; // zum ersten Mal: der heutige Rang gilt als schon gefeiert
       else if (r.stufe > gefeiert) {
-        feiereKranz(huelle, r);
+        if (stufen) feiereKranz(huelle, r);
         gefeiert = r.stufe;
       }
       try {
@@ -136,6 +139,10 @@ export function richteKontoEin(u: KontoUmgebung): void {
   // für main.ts: nach Figurwechsel neu einfärben, nach neuen Lesezeichen den Kranz prüfen
   document.addEventListener("niki-figur", zeigeAvatar);
   document.addEventListener("niki-lesezeichen", () => {
+    zeigeAvatar();
+    zeigeZeilen();
+  });
+  document.addEventListener("niki-freigaben", () => {
     zeigeAvatar();
     zeigeZeilen();
   });
@@ -161,7 +168,7 @@ export function richteKontoEin(u: KontoUmgebung): void {
         teile.push(zeile("Benutzer löschen", "›", zeigeLoeschen, "gefahr"));
       } else {
         teile.push(zeile("Anmelden", "›", zeigeAnmelden));
-        teile.push(zeile("Benutzer anlegen", "›", zeigeAnlegen));
+        if (freigabe().anmeldung === "an") teile.push(zeile("Benutzer anlegen", "›", zeigeAnlegen));
       }
     }
     else teile.push(el("p", { klasse: "zeile konto-klein" }, "Anmelden geht nur auf der Website mit Server."));
@@ -188,7 +195,7 @@ export function richteKontoEin(u: KontoUmgebung): void {
     const knopf = el("button", { type: "submit", klasse: "konto-haupt" }, "Anmelden");
     const anlegenLink = el("button", { type: "button", klasse: "konto-link" }, "Noch keinen Benutzer? Hier anlegen");
     anlegenLink.addEventListener("click", zeigeAnlegen);
-    const form = el("form", { klasse: "konto-form" }, el("label", {}, "Dein Benutzername", feld), knopf, meldung, anlegenLink);
+    const form = el("form", { klasse: "konto-form" }, el("label", {}, "Dein Benutzername", feld), knopf, meldung, ...(freigabe().anmeldung === "an" ? [anlegenLink] : []));
     const sperre = () => {
       window.clearInterval(sperrTimer);
       const rest = konto.sperreRest();
@@ -399,8 +406,33 @@ export function richteKontoEin(u: KontoUmgebung): void {
       reihe("Gefahrene Strecke (1 Feld = 1 m)", km),
       baenderReihe(),
       ...(fakt ? [el("p", { klasse: "konto-fakt" }, fakt)] : []),
+      ...urkundeTeil(),
       zuruecksetzenKnopf(),
     );
+  }
+
+  /** Urkunde zum Ausdrucken (ab der Meisterstufe aus der Werkstatt, Standard Lehrling); ohne Anmeldung mit selbst eingetipptem Vornamen */
+  function urkundeTeil(): HTMLElement[] {
+    const { frei, hinweis } = urkundeFrei();
+    if (freigabe().urkunde === "aus") return [];
+    const knopf = el("button", { type: "button", klasse: "konto-haupt urkunde-knopf" }, "Urkunde drucken");
+    if (!frei) {
+      knopf.disabled = true;
+      return [el("div", { klasse: "urkunde-teil" }, knopf, el("p", { klasse: "konto-klein" }, hinweis))];
+    }
+    const k = konto.angemeldet();
+    const feld = el("input", { type: "text", maxLength: 30, autocomplete: "off", placeholder: "Vorname" });
+    const meldung = el("p", { klasse: "konto-klein" });
+    knopf.addEventListener("click", () => {
+      const vorname = k ? k.vorname : pruefeVorname(feld.value);
+      if (!vorname) {
+        meldung.textContent = "Bitte gib deinen Vornamen ein (nur Buchstaben).";
+        feld.focus();
+        return;
+      }
+      if (!zeigeUrkunde(vorname, __BUILDNUMMER__)) meldung.textContent = "Der Browser hat das Fenster blockiert. Bitte erlaube Pop-ups für diese Seite.";
+    });
+    return [el("div", { klasse: "urkunde-teil" }, ...(k ? [] : [el("label", {}, "Vorname für die Urkunde", feld)]), knopf, meldung)];
   }
 
   /** „Gold 4 · Silber 7“ mit kleinen Bändern */
@@ -421,6 +453,7 @@ export function richteKontoEin(u: KontoUmgebung): void {
       z.innerHTML = `${metallZahnrad(art, 20, dunkel)}<span>${name}</span><b>${n}</b>`;
       return z;
     };
+    if (freigabe().stufen === "aus") return [zahl("gold", "Gold", gold), zahl("silber", "Silber", silber)];
     const rz = el("div", { klasse: "zeile rang-zeile rang-name" }, el("b", {}, r.stufe ? `Meisterstufe: ${r.name}` : r.name));
     if (r.weiter) {
       const [jetzt, ziel, hinweis] = r.weiter;
