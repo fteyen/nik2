@@ -1582,3 +1582,18 @@ html.kontrast .bau-rueckgaengig > span:not(.sym)::after { content: "Rückg."; fo
   html.kontrast header #neu:hover *, html.kontrast header #oeffnen:hover *, html.kontrast header #sichern:hover *, html.kontrast header #ausfuehren:hover *, html.kontrast header #schritt:hover *, html.kontrast header #stopp:hover *, html.kontrast header #anfang:hover *, html.kontrast header #bleiben:hover *, html.kontrast header #einstellungen:hover *, html.kontrast header #konto-knopf:hover * { color: #000 !important; }
   html.kontrast header #konto-knopf:hover #avatar, html.kontrast header #konto-knopf:hover #avatar span { background: #000 !important; color: var(--dos-gelb) !important; }
 }
+/* Retro-DOS: Lesezeichen über dem Spielfeld als Textknöpfe [g] [m] [s] in ihrer Farbe */
+html.kontrast #lesezeichen { z-index: 50 !important; }
+html.kontrast #lesezeichen button { position: relative; z-index: 50; transform: none !important; background: #000 !important; border: 3px double currentColor !important; padding: 0 6px !important; min-height: 0; height: auto; font-family: "VT323", ui-monospace, monospace; font-size: 20px !important; line-height: 1.1; opacity: 1 !important; }
+html.kontrast #lesezeichen button[data-art="g"] { color: var(--dos-gruen) !important; }
+html.kontrast #lesezeichen button[data-art="l"] { color: var(--dos-gelb) !important; }
+html.kontrast #lesezeichen button[data-art="silber"] { color: var(--dos-grau) !important; }
+html.kontrast #lesezeichen button[data-art="gold"] { color: var(--dos-gelb) !important; }
+html.kontrast #lesezeichen button[aria-pressed="false"] { border-style: solid !important; border-width: 1px !important; }
+html.kontrast #lesezeichen button[aria-pressed="false"]::before { opacity: 0.6; }
+html.kontrast #lesezeichen button[data-art="g"]::before { content: "[g]" !important; }
+html.kontrast #lesezeichen button[data-art="l"]::before { content: "[m]" !important; }
+html.kontrast #lesezeichen button[data-art="gold"]::before, html.kontrast #lesezeichen button[data-art="silber"]::before { content: "[s]" !important; }
+@media (hover: hover) { html.kontrast #lesezeichen button:hover { background: currentColor !important; } html.kontrast #lesezeichen button:hover::before { color: #000; opacity: 1; } }
+html.kontrast #lesezeichen { overflow: visible !important; }
+html.kontrast #lesezeichen button { top: -20px !important; }
