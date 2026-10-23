@@ -1632,3 +1632,14 @@ html.kontrast #welt .dos-punkt, html.kontrast .weltbild .dos-punkt { fill: #555;
 html.kontrast #welt .dos-spur { fill: #555; stroke: none; }
 html.kontrast #welt .dos-zahl, html.kontrast .weltbild .dos-zahl { font-family: "VT323", ui-monospace, monospace; font-size: 18px; text-anchor: middle; dominant-baseline: central; }
 html.kontrast #welt .feld-hover { fill: none !important; stroke: #fff !important; stroke-width: 2.5 !important; stroke-dasharray: 4 3; }
+/* Retro-DOS: Lesezeichen vom Spiel (Silber, Gold) als Textmarke [s] */
+html.kontrast #lesezeichen .lz-spiel svg { display: none !important; }
+html.kontrast #lesezeichen .lz-spiel { position: relative; top: -20px; z-index: 50; display: inline-block; transform: none !important; background: #000; border: 3px double currentColor; padding: 0 6px; font-family: "VT323", ui-monospace, monospace; font-size: 20px; line-height: 1.1; animation: none !important; }
+html.kontrast #lesezeichen .lz-spiel::before { content: "[s]"; }
+html.kontrast #lesezeichen .lz-spiel[data-art="silber"] { color: var(--dos-grau); }
+html.kontrast #lesezeichen .lz-spiel[data-art="gold"] { color: var(--dos-gelb); }
+/* Retro-DOS: Schloss „Spielfeld sperren“ als Textzeichen */
+html.kontrast .werkzeuge .sperre .sym > *, html.kontrast .werkzeuge .sperre .sym img { display: none !important; }
+html.kontrast .werkzeuge .sperre .sym { font-size: 0 !important; }
+html.kontrast .werkzeuge .sperre .sym::before { content: "[ ]"; font-size: 20px; font-family: "VT323", ui-monospace, monospace; color: #fff; }
+html.kontrast .werkzeuge .sperre:has(input:checked) .sym::before { content: "[#]"; color: #000; }
