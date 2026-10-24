@@ -148,6 +148,14 @@ export function richteKurzHilfeEin(feld: HTMLInputElement, spiegel: HTMLElement,
     } else if (e.key === "Backspace" && pos === ende && links && PAAR[links] === rechts) {
       e.preventDefault(); // leeres Paar: beide Klammern löschen
       setze(pos - 1, pos + 1, "", 0);
+    } else if (/^\d$/.test(e.key) && pos === ende && /(^|[\s[\]])wh$/i.test(feld.value.slice(0, pos))) {
+      // „wh3“: gleich die Zählschleife „wh 3 []“, der Cursor steht in der Klammer
+      e.preventDefault();
+      setze(pos, pos, ` ${e.key} []`, 4);
+    } else if (/^\d$/.test(e.key) && pos === ende && rechts === "]" && /(^|[\s[\]])wh \d \[$/i.test(feld.value.slice(0, pos))) {
+      // gleich danach eine zweite Ziffer: sie gehört zur Zahl („wh 3 []“ + 0 → „wh 30 []“)
+      e.preventDefault();
+      setze(pos - 2, pos - 2, e.key, 3);
     } else if (e.key === " " && pos === ende && rechts !== "[") {
       // nach „wh 4“ oder „whs (…)“ / „falls (…)“ folgt gleich der Rumpf
       const vorher = feld.value.slice(0, pos);
