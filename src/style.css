@@ -1967,3 +1967,38 @@ html.kontrast #bau .stoppuhr { padding: 2px 10px !important; min-height: 0 !impo
 /* Großes Spielfeld: kein Werkzeugname im Dock (sonst zu breit), der Sperr-Knopf bleibt */
 html.kontrast #bau .werkzeuge #werkzeug-name { display: none !important; }
 html.kontrast #bau .werkzeuge { flex-wrap: nowrap; }
+
+/* ---------- Spiel gegen die Zeit: Stoppuhr-Fenster „Geschafft“ (Z2) ---------- */
+.zeit-fenster { position: absolute; z-index: 16; left: 50%; top: 50%; width: 72%; max-width: 520px; box-sizing: border-box; transform: translate(-50%, -50%);
+  display: flex; flex-direction: column; gap: 10px; padding: 18px 20px 16px; background: #fff; color: var(--text); border-radius: 14px;
+  box-shadow: 0 18px 50px rgba(20, 40, 80, 0.32); animation: zfAuf 0.45s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
+@keyframes zfAuf { from { transform: translate(-50%, -50%) scale(0.6); opacity: 0; } to { transform: translate(-50%, -50%) scale(1); opacity: 1; } }
+html.ruhig .zeit-fenster { animation: none; }
+.zeit-fenster.zf-neu { border: 4px solid #f0b400; }
+.zf-kopf { font-size: 24px; font-weight: 800; color: #2c7a3c; }
+.zf-zeit { font: 700 clamp(32px, 6vw, 52px) ui-monospace, Consolas, monospace; font-variant-numeric: tabular-nums; text-align: center; padding: 10px; border-radius: 10px; background: #f1f4f9; }
+.zf-band { align-self: center; padding: 4px 16px; border-radius: 999px; background: linear-gradient(#ffe27a, #f0b400); color: #5a3a00; font-weight: 800; font-size: 17px; }
+.zf-zeile { display: flex; align-items: baseline; gap: 8px; font-size: 16px; }
+.zf-zeile .zf-punkte { flex: 1; }
+.zf-zeile b { font-family: ui-monospace, Consolas, monospace; font-variant-numeric: tabular-nums; }
+.zf-unten { display: flex; justify-content: flex-end; }
+.zf-ok { min-width: 88px; background: #2e8b3e; border-color: #226b2f; color: #fff; font-weight: 700; }
+[data-thema="dunkel"] .zeit-fenster { background: #232c40; box-shadow: 0 18px 50px rgba(0, 0, 0, 0.5); }
+[data-thema="dunkel"] .zf-kopf { color: #6fd486; }
+[data-thema="dunkel"] .zf-zeit { background: #1b2333; }
+/* Retro-DOS: wie die Menüs M2 */
+html.kontrast .zeit-fenster { background: #0000aa !important; color: #fff; border: 4px double #fff !important; border-radius: 0; box-shadow: 8px 8px 0 #555; padding-top: 22px; font-family: "VT323", ui-monospace, monospace; animation: none; }
+html.kontrast .zf-kopf { position: absolute; top: -15px; left: 50%; transform: translateX(-50%); padding: 0 8px; background: #0000aa; color: var(--dos-gelb); font: 400 24px/1 "VT323", ui-monospace, monospace; text-transform: uppercase; letter-spacing: 0.06em; }
+html.kontrast .zf-kopf > span { display: none; }
+html.kontrast .zf-kopf::before { content: "GESCHAFFT"; }
+html.kontrast .zf-zeit { background: #000; color: var(--dos-gruen); border-radius: 0; font: 400 clamp(40px, 7vw, 60px) "VT323", ui-monospace, monospace !important; }
+html.kontrast .zf-band { border-radius: 0; background: var(--dos-gelb); color: #000; font: 400 22px "VT323", ui-monospace, monospace !important; text-transform: uppercase; }
+html.kontrast:not(.ruhig) .zf-band { animation: zfBlinken 1s steps(1) infinite !important; }
+@keyframes zfBlinken { 50% { visibility: hidden; } }
+html.kontrast .zf-zeile, html.kontrast .zf-zeile span { font-size: 22px !important; }
+html.kontrast .zf-zeile .zf-punkte { border-bottom: 2px dotted #aaaaaa; transform: translateY(-5px); }
+html.kontrast .zf-zeile b { color: var(--dos-gelb); font: 400 22px "VT323", ui-monospace, monospace !important; }
+html.kontrast .zf-unten { justify-content: center; }
+html.kontrast .zf-ok { background: #00aaaa !important; color: #000 !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; font: 400 22px "VT323", ui-monospace, monospace !important; padding: 2px 16px !important; }
+html.kontrast .zf-ok::before { content: "[ "; } html.kontrast .zf-ok::after { content: " ]"; }
+html.kontrast .zf-ok:hover, html.kontrast .zf-ok:focus-visible { background: var(--dos-gelb) !important; }

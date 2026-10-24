@@ -2065,6 +2065,7 @@ function beendeZeitspiel(): void {
 }
 function starteZeitspiel(): void {
   if (!zeitspiel && freigabe().zeitspiel === "aus") return;
+  schliesseZeitFenster();
   if (zeitspiel) {
     beendeZeitspiel();
     melde("Zeitspiel abgebrochen.");
@@ -2116,11 +2117,16 @@ function starteZeitspiel(): void {
   };
   zeige();
 }
-/** Aufgabe gelöst: Zeit stoppen, mit letzter und bester Zeit vergleichen, nur die Bestzeit speichern. */
-function zeitspielGeschafft(): void {
-  if (!zeitspiel || zeitspiel.phase !== "laeuft") return;
+/** Aufgabe gelöst: Zeit stoppen, mit letzter und bester Zeit vergleichen, nur die Bestzeit speichern.
+ *  Liefert true, wenn das Stoppuhr-Fenster (Z2) erscheint; dann entfällt das große „Geschafft“. */
+function zeitspielGeschafft(): boolean {
+  if (!zeitspiel || zeitspiel.phase !== "laeuft") return false;
   const zeit = Math.round((zeitspiel.ende ?? performance.now()) - zeitspiel.start);
   const meter = zeitspiel.meter;
+  // die Uhr oben rechts bleibt mit der Endzeit stehen, bis das Fenster zugeht
+  const uhr = zeitspiel.anzeige;
+  zeitspiel.anzeige = null;
+  if (uhr) uhr.textContent = formatZeit(zeit);
   beendeZeitspiel();
   const level = aktuellesLevel || dateiname;
   const letzte = letzteZeiten.get(level);
@@ -2138,6 +2144,44 @@ function zeitspielGeschafft(): void {
     teile.push(beste === undefined ? "Deine erste Bestzeit!" : `Neue Bestzeit! Vorher ${formatZeit(beste)}.`);
   } else teile.push(`Bestzeit: ${formatZeit(beste)}.`);
   melde(teile.join(" "), "statistik");
+  zeigeZeitFenster(zeit, beste, uhr);
+  return true;
+}
+/** Differenz in Sekunden mit Millisekunden, z. B. „0,412 s“ */
+const formatAbstand = (ms: number) => `${(Math.abs(ms) / 1000).toFixed(3).replace(".", ",")} s`;
+let schliesseZeitFenster: () => void = () => {};
+// „Zum Anfang“ und „Verlassen“ schließen das Stoppuhr-Fenster
+document.addEventListener("click", (e) => {
+  if ((e.target as HTMLElement | null)?.closest("#anfang, #bau-anfang, #bau-verlassen")) schliesseZeitFenster();
+}, true);
+/** Z2: Stoppuhr-Fenster mittig über dem Spielfeld; bleibt bis OK, Enter, Escape oder „Zum Anfang“. */
+function zeigeZeitFenster(zeit: number, beste: number | undefined, uhr: HTMLElement | null): void {
+  schliesseZeitFenster();
+  const neu = beste === undefined || zeit < beste;
+  const zeile = (name: string, wert: string) => `<div class="zf-zeile"><span>${name}</span><span class="zf-punkte" aria-hidden="true"></span><b>${wert}</b></div>`;
+  const fenster = document.createElement("div");
+  fenster.className = `zeit-fenster${neu ? " zf-neu" : ""}`;
+  fenster.setAttribute("role", "dialog");
+  fenster.setAttribute("aria-label", "Geschafft");
+  fenster.innerHTML = `<div class="zf-kopf"><span>Geschafft!</span></div><div class="zf-zeit">${formatZeit(zeit)}</div>${
+    beste === undefined ? `<div class="zf-band">Deine erste Bestzeit!</div>`
+    : neu ? `<div class="zf-band">Neue Bestzeit!</div>${zeile("alte Bestzeit", formatZeit(beste))}${zeile("schneller um", formatAbstand(beste - zeit))}`
+    : `${zeile("Bestzeit", formatZeit(beste))}${zeile("fehlen noch", formatAbstand(zeit - beste))}`
+  }<div class="zf-unten"><button type="button" class="zf-ok">OK</button></div>`;
+  svg.parentElement!.append(fenster);
+  const taste = (e: KeyboardEvent) => {
+    if (e.key !== "Enter" && e.key !== "Escape") return;
+    e.preventDefault();
+    schliesseZeitFenster();
+  };
+  schliesseZeitFenster = () => {
+    fenster.remove();
+    uhr?.remove();
+    document.removeEventListener("keydown", taste, true);
+    schliesseZeitFenster = () => {};
+  };
+  fenster.querySelector(".zf-ok")!.addEventListener("click", () => schliesseZeitFenster());
+  document.addEventListener("keydown", taste, true);
 }
 /** „Gegen die Zeit“ nur im großen Spielfeld und nur, wenn die Welt ein Ziel hat. */
 function zeigeStoppuhr(): void {
@@ -2201,8 +2245,7 @@ function meldeEnde(mitBausteinen = true): void {
   if (aufgabeGeloest()) {
     geloestGemeldet = true;
     konsoleOben();
-    zeitspielGeschafft();
-    ansicht.freuen(welt.niki.x, welt.niki.y);
+    if (!zeitspielGeschafft()) ansicht.freuen(welt.niki.x, welt.niki.y);
     tonZiel();
     // eine Meldung: fette Kopfzeile (mit Lesezeichen), darunter Gold-Hinweis und Bausteine
     const band = mitBausteinen ? vergibBand() : null;
