@@ -452,6 +452,13 @@ function passeSpielfeldHoeheAn(): void {
   window.setTimeout(messeKonsole, 0);
 }
 window.addEventListener("resize", () => window.setTimeout(passeSpielfeldHoeheAn, 30));
+// Erst wenn die Schriften geladen sind (VT323 in der kontrastreichen Darstellung), stimmen die Breiten der Werkzeugleiste;
+// sonst bricht sie beim ersten Laden um und das Spielfeld bleibt zu schmal. Darum dann noch einmal von der vollen Größe aus.
+document.fonts?.ready.then(() => {
+  if (!spielfeldBasis) return;
+  document.documentElement.style.setProperty("--spielfeld", `${spielfeldBasis}px`);
+  window.setTimeout(passeSpielfeldHoeheAn, 30);
+});
 /** Größe des Spielfelds im Modus „max“: so groß, wie Breite und Höhe es zulassen. */
 function maxGroesse(): number {
   // Platz zwischen Dock oben, Steuerung links (ca. 110 px) und Ausgabe rechts (ca. 200 px)
