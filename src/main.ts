@@ -23,7 +23,7 @@ import { figurBild, FIGUREN, WeltAnsicht, faviconSvg } from "./view";
 import { type Feld, GROESSE, kopiereWelt, leereWelt, linksVon, MAX_VORRAT, type NikiZustand, rechtsVon, SCHRITT, type Welt } from "./world";
 import { leseWeltDatei, schreibeWeltDatei, erkenneDatei } from "./worldFile";
 import { freigabe, ladeFreigaben } from "./freigaben";
-import { dosFigur } from "./dosPixel";
+import { dosFigur, dosWerkzeug } from "./dosPixel";
 import { aktualisiereDosText, starteDosText } from "./dosText";
 import { pruefeText, richteEingabePruefungEin } from "./eingabe";
 
@@ -647,7 +647,8 @@ function zeichneWerkzeugSymbole(): void {
   for (const feld of document.querySelectorAll<HTMLInputElement>('input[name="werkzeug"]')) {
     const label = feld.closest("label")!;
     const sym = label.querySelector<HTMLElement>(".sym");
-    if (sym) sym.innerHTML = pixelSymbol(WERKZEUG_SYMBOL[feld.value] ?? "", dunkel, figur);
+    // Retro-DOS (S1): das D2-Pixelbild, das auf dem Feld landet
+    if (sym) sym.innerHTML = document.documentElement.classList.contains("kontrast") ? dosWerkzeug(feld.value, figur) : pixelSymbol(WERKZEUG_SYMBOL[feld.value] ?? "", dunkel, figur);
     label.style.setProperty("--wf", werkzeugFarbe(feld.value, dunkel, figur));
   }
   zeigeWerkzeugFarbe();

@@ -79,3 +79,18 @@ export function dosWegpunkt(x: number, y: number, g = 28): string {
 }
 /** Muster für markierte Felder: dunkelgrünes 2-px-Raster; rotes Schachbrett für ungültige Klicks (gesperrtes Spielfeld) */
 export const DOS_DEFS = `<pattern id="raster-d2" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="4" fill="#003d1a"/><rect width="2" height="2" fill="#00aa00"/></pattern><pattern id="raster-rot" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="4" fill="#000"/><rect width="2" height="2" fill="#ff5555"/><rect x="2" y="2" width="2" height="2" fill="#ff5555"/></pattern>`;
+/** Löschen-Werkzeug: weißes Pixel-X */
+const KREUZ = ["ww......ww", "www....www", ".www..www.", "..wwwwww..", "...wwww...", "...wwww...", "..wwwwww..", ".www..www.", "www....www", "ww......ww"];
+/** Werkzeug-Knopf (S1): das Pixelbild, das auf dem Feld landet, 32 × 32 */
+export function dosWerkzeug(art: string, figur: number): string {
+  const innen: Record<string, () => string> = {
+    niki: () => `<g transform="translate(20 20)">${dosFigur(figur)}</g>`,
+    mauer: () => dosMauer(0, 0),
+    scheibe: () => pix(SP.rad, 3, 3, { c: TUERKIS }, 34),
+    loeschen: () => pix(KREUZ, 6, 6, { w: "#ffffff" }, 28),
+    ziel: () => pix(SP.fahne, 4, 4, { g: GRUEN }, 32),
+    markieren: () => `<defs>${DOS_DEFS}</defs><rect x="4" y="4" width="32" height="32" fill="url(#raster-d2)"/>`,
+    wegpunkt: () => pix(SP.raute, 4, 4, { p: PINK }, 32),
+  };
+  return `<svg viewBox="0 0 40 40" width="32" height="32" shape-rendering="crispEdges" aria-hidden="true">${innen[art]?.() ?? ""}</svg>`;
+}

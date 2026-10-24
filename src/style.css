@@ -1804,3 +1804,24 @@ html.kontrast .einstellungen-liste .menue-gruppe { font-weight: 400 !important; 
 html.kontrast .levelleer-sym { display: none !important; }
 html.kontrast .levelleer { color: var(--dos-gelb) !important; }
 html.kontrast .levelleer::before { content: "[!] "; white-space: pre; }
+
+/* ---------- Retro-DOS: Spielfeld-Knöpfe als Pixel-Kacheln (S1) ---------- */
+html.kontrast .werkzeuge label:not(.sperre) { width: 44px !important; height: 44px !important; padding: 0 !important; display: inline-flex !important; align-items: center; justify-content: center; background: #000 !important; border: 2px solid #fff !important; border-radius: 0 !important; }
+html.kontrast .werkzeuge label .sym svg { display: block; width: 32px; height: 32px; filter: none !important; }
+html.kontrast .werkzeuge label:has(input:checked) { background: #000 !important; color: #fff !important; border: 2px solid var(--dos-gelb) !important; box-shadow: 0 0 0 3px #000, 0 0 0 5px var(--dos-gelb) !important; }
+html.kontrast .werkzeuge .sperre:has(input:checked) .sym::before { content: "[X]"; color: var(--dos-gelb); }
+html.kontrast .werkzeuge.gesperrt label:not(.sperre) { opacity: 0.4; filter: none !important; }
+/* darunter: Werkzeug: <Name> */
+html.kontrast .werkzeuge { flex-wrap: wrap; }
+html.kontrast .werkzeuge #werkzeug-name { display: block !important; visibility: visible !important; flex-basis: 100%; color: var(--dos-gelb) !important; font: 20px/1.2 "VT323", ui-monospace, monospace !important; background: none !important; border: 0 !important; padding: 2px 0 0 !important; }
+html.kontrast .werkzeuge #werkzeug-name::before { content: "Werkzeug: "; color: var(--m2-leise); }
+html.kontrast .werkzeuge #werkzeug-name.leer { color: var(--m2-leise) !important; }
+html.kontrast .werkzeuge #werkzeug-name.leer::before { content: none; }
+html.kontrast .werkzeuge.gesperrt #werkzeug-name { font-size: 0 !important; }
+html.kontrast .werkzeuge.gesperrt #werkzeug-name::before { content: "Spielfeld gesperrt"; font-size: 20px; color: var(--m2-leise); }
+/* Vorrat [-] 2 [+] */
+html.kontrast .vorrat-box .pfeil { font-size: 0 !important; width: auto !important; min-width: 0 !important; padding: 0 6px !important; border: 2px solid #fff !important; border-radius: 0 !important; }
+html.kontrast #vorrat-weniger::before { content: "-"; font: 20px/1.1 "VT323", ui-monospace, monospace; }
+html.kontrast #vorrat-mehr::before { content: "+"; font: 20px/1.1 "VT323", ui-monospace, monospace; }
+html.kontrast .vorrat-box .pfeil:hover { background: var(--dos-gelb) !important; color: #000 !important; }
+html.kontrast #vorrat-anzeige { border: 2px solid #555 !important; padding: 0 6px !important; border-radius: 0 !important; color: var(--dos-gelb) !important; }
