@@ -1,7 +1,7 @@
 // Kurzschreibweise vom Arbeitsblatt, z. B. „wh 4 [na gv] dr whs(vf?) [gv]“, in beide Richtungen:
 // Blockly-XML → Kurzschrift (Anzeige) und Kurzschrift → Blockly-XML (Eingabe).
 //
-//   gv dl dr na la                 gehe vor, drehe links/rechts, nimm auf, lege ab
+//   gv dl dr na lg                 gehe vor, drehe links/rechts, nimm auf, lege ab (das alte „la“ wird weiter gelesen)
 //   wh 3 [ … ]                     Zählschleife
 //   whs (Bedingung) [ … ]          solange … wiederhole
 //   falls (Bedingung) [mache] [ … ] [sonst [ … ]]
@@ -21,7 +21,7 @@ export class KurzschriftFehler extends Error {
 
 // ohne Prototyp: „constructor“ oder „__proto__“ dürfen keine eingebauten Eigenschaften treffen
 const tabelle = (o: Record<string, string>): Record<string, string> => Object.assign(Object.create(null) as Record<string, string>, o);
-const ANWEISUNGEN: Record<string, string> = tabelle({ gv: "vorwaerts", dl: "drehelinks", dr: "dreherechts", na: "nimmauf", la: "legeab" });
+const ANWEISUNGEN: Record<string, string> = tabelle({ gv: "vorwaerts", dl: "drehelinks", dr: "dreherechts", na: "nimmauf", lg: "legeab" });
 const ABFRAGEN: Record<string, string> = tabelle({
   vf: "vornefrei",
   lf: "linksfrei",
@@ -31,6 +31,8 @@ const ABFRAGEN: Record<string, string> = tabelle({
   ze: "zielerreicht",
 });
 const KUERZEL_VON = tabelle(Object.fromEntries(Object.entries(ANWEISUNGEN).map(([k, v]) => [v, k])));
+// „lege ab“ hieß früher „la“ (Fabian 24.10.2026: jetzt „lg“); beim Einlesen gilt beides, angezeigt wird „lg“
+ANWEISUNGEN.la = "legeab";
 const ABFRAGE_VON = tabelle(Object.fromEntries(Object.entries(ABFRAGEN).map(([k, v]) => [v, k])));
 const SCHLUESSELWOERTER = new Set(["wh", "whs", "falls", "mache", "sonst", "nicht", "und", "oder", "anweisung"]);
 
