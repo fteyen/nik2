@@ -2148,6 +2148,13 @@ $("stoppuhr").addEventListener("click", () => {
   $("stoppuhr").blur(); // sonst drückt die Leertaste den Knopf statt einzusammeln
   starteZeitspiel();
 });
+// Taste T startet (oder beendet) das Spiel gegen die Zeit, wie der Knopf „[T] Gegen die Zeit“
+document.addEventListener("keydown", (e) => {
+  if (e.key.toLowerCase() !== "t" || e.ctrlKey || e.metaKey || e.altKey || e.repeat || $("stoppuhr").hidden) return;
+  if ((e.target as HTMLElement | null)?.closest("input, textarea, select, [contenteditable], .blocklyWidgetDiv, dialog")) return;
+  e.preventDefault();
+  starteZeitspiel();
+});
 const TASTENHILFE = "Tasten: W vor, A links drehen, D rechts drehen, S umdrehen, E oder Leertaste nimm auf, Q lege ab.";
 
 // iPad: Nach „Geschafft“ bleibt die Konsole 5 s oben eingeblendet und gleitet dann nach unten.
