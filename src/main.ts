@@ -3366,6 +3366,9 @@ document.addEventListener("keydown", (e) => {
 }, true);
 
 // ---------- iPad: Seiten-Zoom aus, langer Druck, Schwung ----------
+// Safari am iPad stellt sonst eine alte Scroll-Lage wieder her; dann liegt die Menüleiste unter der Adressleiste
+if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+window.addEventListener("load", () => window.scrollTo(0, 0));
 // Safari zoomt trotz Viewport-Angabe mit zwei Fingern; das löst ungewollte Auswahlen aus. Der Zoom im Programmbereich bleibt (Blockly).
 for (const art of ["gesturestart", "gesturechange"]) document.addEventListener(art, (e) => e.preventDefault(), { passive: false } as AddEventListenerOptions);
 document.addEventListener(
