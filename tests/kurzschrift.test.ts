@@ -80,8 +80,9 @@ describe("Kurzschrift Eingabeprüfung", () => {
   it("höchstens 99 Wiederholungen", () => {
     expect(vonKurzschrift("wh 500 [gv]")).toContain('<field name="NUM">99</field>');
   });
-  it("neue Namen nur Buchstaben und höchstens 10, vorhandene bleiben", () => {
-    expect(vonKurzschrift("anweisung sammle_alles_ein [na] sammle_alles_ein")).toContain('<field name="NAME">sammlealle</field>');
+  it("neue Namen nur Buchstaben und höchstens 15, vorhandene bleiben", () => {
+    expect(vonKurzschrift("anweisung sammle_alle_Zahnraeder [na] sammle_alle_Zahnraeder")).toContain('<field name="NAME">sammlealleZahnr</field>');
+    expect(vonKurzschrift("befehl gangErkunden [dr gv] gangErkunden")).toContain('<field name="NAME">gangErkunden</field>');
     expect(vonKurzschrift("anweisung drehe_um [dl dl] drehe_um", ["drehe um"])).toContain('<field name="NAME">drehe um</field>');
   });
 });
