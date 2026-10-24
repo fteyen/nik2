@@ -3059,7 +3059,7 @@ const TIPPS_ALLE = [
   "Tipp: Mit dem Werkzeug „Niki“ setzt du Niki auf ein anderes Feld. Ein Klick auf ihn dreht ihn.",
   "Tipp: Unten im Feld „Kurzschrift“ kannst du Programme auch eintippen, z. B. wh 3 [gv].",
   "Tipp: Gibt es Wegpunkte, wird das Ziel erst grün, wenn Niki über alle gefahren ist.",
-  "Tipp: Mit dem gelben Lesezeichen merkst du dir ein Level. In der Levelauswahl kannst du danach filtern.",
+  "Tipp: Mit dem gelben Lesezeichen „Merken“ hebst du dir ein Level auf. In der Levelauswahl kannst du danach filtern.",
 ];
 // Tipps mit Tastenkürzeln nur, wenn es eine Tastatur gibt (nicht auf dem iPad ohne Tastatur)
 const TIPPS_TASTEN = [
