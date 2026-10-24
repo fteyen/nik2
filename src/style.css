@@ -1441,7 +1441,7 @@ html.kontrast #konsole .etikett { background: #000 !important; color: var(--dos-
 /* Laschen unten wie die DOS-Fußleiste: türkis mit schwarzer Schrift, aktiv gelb */
 html.kontrast .steuer-lasche, html.kontrast .kurz-lasche { background: var(--dos-tuerkis) !important; color: #000 !important; border: 0 !important; }
 html.kontrast .steuer-lasche[aria-expanded="true"], html.kontrast .steuer-unterteil:not(.zu) .steuer-lasche, html.kontrast .kurzschrift:not(.zu) .kurz-lasche { background: var(--dos-gelb) !important; color: #000 !important; }
-html.kontrast .lasche-punkt { background: #000 !important; opacity: 1 !important; }
+html.kontrast .lasche-punkt { display: none !important; } /* Retro-DOS: kein Statuspunkt auf den Laschen */
 html.kontrast #kurz { background: #000 !important; color: #fff !important; border: 2px solid #fff !important; }
 /* Spielfeld: schwarz, gestricheltes graues Gitter, Rahmen und Mauern rot */
 html.kontrast #welt .gitter line { stroke: #555 !important; stroke-dasharray: 2 6; }
