@@ -254,7 +254,35 @@ function kettenRauschen(ctx: AudioContext): AudioBuffer {
   for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
   return rauschPuffer;
 }
-function hellKetten(dauer: number, dreh: boolean): void {
+/** Fahrgeräusch im Spiel gegen die Zeit (F3 Trippelschritte): zwei helle Tipp-Töne pro Schritt, beim Drehen ein Ton, der nach oben rutscht. */
+function hellTrippeln(dauer: number, dreh: boolean): void {
+  const ctx = audio();
+  if (!ctx || !ausgang) return;
+  const t = ctx.currentTime;
+  const tipp = (ti: number, von: number, bis: number, du: number, p: number) => {
+    const o = ctx.createOscillator();
+    const f = ctx.createBiquadFilter();
+    const g = ctx.createGain();
+    o.type = "triangle";
+    o.frequency.setValueAtTime(von, ti);
+    o.frequency.exponentialRampToValueAtTime(bis, ti + du);
+    f.type = "lowpass";
+    f.frequency.value = 2500;
+    g.gain.setValueAtTime(0, ti);
+    g.gain.linearRampToValueAtTime(p * LAUTSTAERKE, ti + 0.004);
+    g.gain.exponentialRampToValueAtTime(0.001, ti + du);
+    o.connect(f).connect(g).connect(ausgang!);
+    o.start(ti);
+    o.stop(ti + du + 0.02);
+  };
+  if (dreh) tipp(t + 0.02, 500, 900, Math.min(0.16, Math.max(0.12, dauer) * 0.6), 0.4);
+  else {
+    tipp(t + 0.02, 740, 620, 0.07, 0.45);
+    tipp(t + Math.max(0.12, dauer) * 0.5, 620, 520, 0.07, 0.4);
+  }
+}
+/** früheres Fahrgeräusch (Kettenklackern), nicht mehr in Gebrauch */
+export function hellKetten(dauer: number, dreh: boolean): void {
   const ctx = audio();
   if (!ctx || !ausgang) return;
   const t = ctx.currentTime;
@@ -449,7 +477,7 @@ const PEGEL: Record<string, number> = {
   "ziel": 1,
   "anstossen": 1.337,
   "ungueltig": 0.843,
-  "ketten": 5.448,
+  "ketten": 0.587, // F3 Trippelschritte, −12 dB (24.10.2026)
   "klick": 1.638,
   "wegpunkt": 7.466,
   "wegpunkteAlle": 2.272,
@@ -472,6 +500,8 @@ const PEGEL: Record<string, number> = {
 };
 /** Töne, die halb so laut klingen sollen (Zahnräder, leise Rückmeldungen) */
 const HALB = new Set(["setzen:scheibe", "entfernen:scheibe", "aufnehmen", "knistern", "dos:zahnradAuf", "dos:zahnradAb"]);
+/** Töne, die nur ein Viertel so laut klingen (−12 dB): das Fahrgeräusch im Spiel gegen die Zeit (Fabian 24.10.: „leise“) */
+const VIERTEL = new Set(["ketten"]);
 export const TON_NAMEN = [
   "setzen:mauer", "setzen:ziel", "setzen:scheibe", "setzen:niki", "entfernen:mauer", "entfernen:ziel", "entfernen:scheibe",
   "hallo", "aufnehmen", "ziel", "anstossen", "ungueltig", "ketten", "klick", "wegpunkt", "wegpunkteAlle", "wegpunkteAus", "knistern",
@@ -543,7 +573,7 @@ export function tonUngueltig(): void {
   klang("ungueltig", hellUngueltig, ["dos:ungueltig", [[220, 70, 50], [220, 70]]]);
 }
 export function tonKetten(dauer: number, dreh: boolean): void {
-  klang("ketten", () => hellKetten(dauer, dreh), ["dos:ketten", [[110, 22]]]);
+  klang("ketten", () => hellTrippeln(dauer, dreh), ["dos:ketten", [[110, 22]]]);
 }
 export function tonKlick(): void {
   klang("klick", hellKlick, ["dos:klick", [[1000, 14]]]);
@@ -633,7 +663,7 @@ export async function berechnePegel(): Promise<Record<string, number>> {
   const neu: Record<string, number> = {};
   for (const n of TON_NAMEN) {
     const { rms, spitze } = await messeTon(n);
-    const f = rms > 0 ? (ziel * (HALB.has(n) ? 0.5 : 1)) / rms : 1;
+    const f = rms > 0 ? (ziel * (VIERTEL.has(n) ? 0.25 : HALB.has(n) ? 0.5 : 1)) / rms : 1;
     neu[n] = Math.round(Math.min(f, 0.9 / Math.max(spitze, 1e-6)) * 1000) / 1000;
   }
   return neu;
