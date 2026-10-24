@@ -938,6 +938,22 @@ const ruhigeAnsicht = () => document.documentElement.classList.contains("ruhig")
     const links = tb ? tb.getWidth() + tb.getFlyout().getWidth() + 8 : 8;
     zeile.style.setProperty("--lasche-links", `${links}px`);
   };
+  // L2: Knopf „Groß“ neben der Lasche; die Kurzschrift wächst dann nach oben in die Programmfläche
+  const gross = $<HTMLButtonElement>("kurz-gross");
+  const setzeGross = (an: boolean) => {
+    zeile.classList.toggle("gross", an);
+    gross.setAttribute("aria-pressed", String(an));
+    gross.querySelector(".kg-sym")!.textContent = an ? "⤡" : "⤢";
+    merke("niki.kurzGross", an ? "an" : "aus");
+    $("kurz").setAttribute("wrap", an ? "soft" : "off");
+    Blockly.svgResize(workspace);
+    window.setTimeout(() => markiereKurz(null), 0); // Spiegel neu umbrechen (erst nach dem Laden der Seite)
+  };
+  gross.addEventListener("click", () => {
+    setzeGross(!zeile.classList.contains("gross"));
+    if (!matchMedia("(pointer: coarse)").matches) window.setTimeout(() => kurzFeld.focus(), 0);
+  });
+  setzeGross(lies("niki.kurzGross") === "an");
   lageLasche();
   window.addEventListener("resize", lageLasche);
   window.setTimeout(lageLasche, 500);
@@ -1665,7 +1681,7 @@ function sperreDirekt(): void {
   for (const k of document.querySelectorAll<HTMLButtonElement>(".direkt-knopf")) k.disabled = gesperrt;
   // Blöcke und Kurzschrift lassen sich nicht ändern, solange das Programm läuft oder pausiert
   if (workspace.isReadOnly() !== gesperrt) workspace.setIsReadOnly(gesperrt);
-  $<HTMLInputElement>("kurz").readOnly = gesperrt;
+  $<HTMLTextAreaElement>("kurz").readOnly = gesperrt;
   document.body.classList.toggle("bloecke-gesperrt", gesperrt);
 }
 
@@ -2846,9 +2862,10 @@ neuKnopf.addEventListener("click", () => {
 
 // Kurzschrift unter den Blöcken: zeigt das Programm laufend an; Eintippen und „In Blöcke“ (oder Enter)
 // ersetzt das Programm. Esc verwirft die Eingabe.
-const kurzFeld = $<HTMLInputElement>("kurz");
+const kurzFeld = $<HTMLTextAreaElement>("kurz");
 const kurzFehler = $<HTMLParagraphElement>("kurz-fehler");
 const kurzSpiegel = $<HTMLDivElement>("kurz-spiegel");
+const kurzSchrift = $("kurzschrift");
 // Vorschläge, Klammern und Farben beim Tippen (vor den übrigen Tasten-Handlern, damit Esc zuerst die Vorschläge schließt)
 richteKurzHilfeEin(kurzFeld, kurzSpiegel, () => definitionen().map((b) => (b.getFieldValue("NAME") as string).replace(/\s+/g, "_")));
 let kurzGeaendert = false;
@@ -2881,6 +2898,14 @@ function markiereKurz(blockId: string | null, warnung = false): void {
   mark.append(faerbeKurz(text.slice(von, bis), namen));
   kurzSpiegel.append(faerbeKurz(text.slice(0, von), namen), mark, faerbeKurz(text.slice(bis), namen));
   // hervorgehobenen Befehl ins Sichtfeld scrollen
+  if (kurzSchrift.classList.contains("gross")) {
+    const oben = mark.offsetTop - 6;
+    const unten = mark.offsetTop + mark.offsetHeight + 6;
+    if (oben < kurzFeld.scrollTop) kurzFeld.scrollTop = oben;
+    else if (unten > kurzFeld.scrollTop + kurzFeld.clientHeight) kurzFeld.scrollTop = unten - kurzFeld.clientHeight;
+    kurzSpiegel.scrollTop = kurzFeld.scrollTop;
+    return void kurzSpiegel.dispatchEvent(new Event("neu-gezeichnet"));
+  }
   const links = mark.offsetLeft - 12;
   const rechts = mark.offsetLeft + mark.offsetWidth + 12;
   if (links < kurzFeld.scrollLeft) kurzFeld.scrollLeft = links;
@@ -2905,8 +2930,17 @@ function uebernimmKurzschrift(): void {
 workspace.addChangeListener((e) => {
   if (!e.isUiEvent) zeigeKurzschrift();
 });
-kurzFeld.addEventListener("scroll", () => (kurzSpiegel.scrollLeft = kurzFeld.scrollLeft));
+kurzFeld.addEventListener("scroll", () => {
+  kurzSpiegel.scrollLeft = kurzFeld.scrollLeft;
+  kurzSpiegel.scrollTop = kurzFeld.scrollTop;
+});
 kurzFeld.addEventListener("input", () => {
+  // Zeilenumbrüche (z. B. eingefügter Text) werden zu Leerzeichen, die Kurzschrift ist eine Zeile
+  if (/[\r\n]/.test(kurzFeld.value)) {
+    const pos = kurzFeld.selectionStart;
+    kurzFeld.value = kurzFeld.value.replace(/\r?\n|\r/g, " ");
+    kurzFeld.setSelectionRange(pos, pos);
+  }
   kurzGeaendert = true;
   markiereKurz(null);
   kurzFehler.textContent = "";

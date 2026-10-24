@@ -215,7 +215,12 @@ body.max-spielfeld #weltbereich > .spielfeldleiste, body.max-spielfeld .werkzeug
 /* Ein- und ausklappbar über eine Lasche am unteren Rand des Programmbereichs (Standard: eingeklappt) */
 .kurzschrift { position: relative; }
 .kurzschrift.zu { padding: 0; gap: 0; }
-.kurzschrift.zu > :not(.kurz-lasche) { display: none !important; }
+.kurzschrift.zu > :not(.kurz-laschen) { display: none !important; }
+/* Lasche und Knopf „Groß“ sitzen nebeneinander über dem oberen Rand */
+.kurz-laschen { position: absolute; left: var(--lasche-links, 8px); top: -28px; z-index: 40; display: flex; gap: 4px; align-items: flex-end; }
+.kurz-laschen > .kurz-lasche, .kurz-laschen > .kurz-gross { position: static; }
+.kurzschrift.zu .kurz-gross { display: none; }
+@media (pointer: coarse) { .kurz-laschen { top: -25px; } }
 .kurz-lasche { position: absolute; left: var(--lasche-links, 8px); top: -28px; z-index: 40; width: 128px; height: 28px; padding: 0 9px; display: flex; align-items: center; gap: 6px; font-size: 13px !important;
   border: 1px solid #d9dee6; border-bottom: 0; border-radius: 5px 5px 0 0; background: #f3f5f8; color: #2a3140; font: 700 11px "Atkinson Hyperlegible", system-ui, sans-serif; }
 .kurz-lasche:hover, .kurz-lasche:active { background: #e8edf4; }
@@ -2058,3 +2063,34 @@ html.kontrast .einstellungen-liste .darstellung button { width: 100%; justify-co
 #konsole li.tipp { font-size: 90%; opacity: 0.75; }
 html.kontrast #konsole li.tipp { font-size: inherit; opacity: 1; color: #aaaaaa !important; }
 html.kontrast #konsole li.tipp * { color: #aaaaaa !important; }
+
+/* ---------- Kurzschrift als mehrzeiliges Feld (Textarea), im kleinen Zustand wie eine Zeile ---------- */
+#kurz { display: block; resize: none; overflow: hidden; white-space: pre; overflow-wrap: normal; }
+#kurz-spiegel { overflow-wrap: normal; }
+/* Knopf „Groß“ rechts neben der Lasche (L2) */
+.kurz-gross { height: 28px; min-height: 0; padding: 0 10px; display: flex; align-items: center; gap: 4px;
+  border: 1px solid #d9dee6; border-bottom: 0; border-radius: 5px 5px 0 0; background: #f3f5f8; color: #2a3140; font: 700 11px "Atkinson Hyperlegible", system-ui, sans-serif; white-space: nowrap; }
+.kurz-gross, .kurz-gross:hover, .kurz-gross:active { transform: none !important; box-shadow: none !important; }
+.kurz-gross:hover { background: #e8edf4; }
+.kurz-gross .kg-sym { font-size: 13px; }
+.kurz-gross[aria-pressed="true"] { background: #2f6fd6; border-color: #2f6fd6; color: #fff; }
+[data-thema="dunkel"] .kurz-gross { background: #252e44; border-color: #3a4560; color: #e6eaf2; }
+[data-thema="dunkel"] .kurz-gross[aria-pressed="true"] { background: #8fb6ff; border-color: #8fb6ff; color: #fff; }
+@media (pointer: coarse) { .kurz-gross { height: 25px; min-width: 44px; font-size: 15px !important; } }
+html.kontrast .kurz-gross { background: #00aaaa !important; color: #000 !important; border: 0 !important; border-radius: 0 !important; font: 400 20px "VT323", ui-monospace, monospace !important; }
+html.kontrast .kurz-gross .kg-sym { display: none; }
+html.kontrast .kurz-gross { font-size: 0 !important; }
+html.kontrast .kurz-gross::before { content: "[GROSS]"; font-size: 20px; }
+html.kontrast .kurz-gross[aria-pressed="true"] { background: #ffff55 !important; }
+/* große Ansicht: die Leiste wächst nach oben bis etwa 30 % unter die Oberkante der Programmfläche */
+.kurzschrift.gross:not(.zu) { flex: 0 0 70%; display: grid; grid-template-columns: auto 1fr auto; grid-template-rows: 1fr auto; align-items: start; min-height: 0; box-sizing: border-box; }
+.kurzschrift.gross:not(.zu) > label { grid-column: 1; grid-row: 1; padding-top: 8px; }
+.kurzschrift.gross:not(.zu) .kurz-feld { grid-column: 2; grid-row: 1; height: 100%; min-height: 0; align-self: stretch; }
+.kurzschrift.gross:not(.zu) #kurz-umwandeln { grid-column: 3; grid-row: 1; }
+.kurzschrift.gross:not(.zu) #kurz-fehler { grid-column: 1 / -1; grid-row: 2; }
+.kurzschrift.gross #kurz, .kurzschrift.gross #kurz-spiegel { height: 100%; font-size: 26px; line-height: 1.4; padding: 6px 10px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.kurzschrift.gross #kurz { overflow-y: auto; }
+.kurzschrift.gross #kurz-spiegel { overflow: hidden; }
+html.kontrast .kurzschrift.gross #kurz, html.kontrast .kurzschrift.gross #kurz-spiegel { font-size: 34px !important; line-height: 1.2; }
+/* Bildlaufleiste im großen Feld: im Spiegel denselben Platz freihalten, damit die Zeilen gleich umbrechen */
+.kurzschrift.gross #kurz, .kurzschrift.gross #kurz-spiegel { scrollbar-gutter: stable; }

@@ -42,7 +42,7 @@ const PAAR: Record<string, string> = { "[": "]", "(": ")" };
 
 /** Richtet die Hilfen am Kurzschrift-Feld ein; spiegel: farbige Anzeige über dem Feld; eigene: Namen der eigenen Anweisungen.
  *  Vorschläge (G1): der Rest des ersten passenden Kürzels steht blass direkt hinter dem Cursor. */
-export function richteKurzHilfeEin(feld: HTMLInputElement, spiegel: HTMLElement, eigene: () => string[]): void {
+export function richteKurzHilfeEin(feld: HTMLTextAreaElement, spiegel: HTMLElement, eigene: () => string[]): void {
   let treffer: Vorschlag[] = [];
   let wahl = 0;
   let wortLaenge = 0;
