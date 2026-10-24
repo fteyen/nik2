@@ -2083,7 +2083,7 @@ html.kontrast .kurz-gross { font-size: 0 !important; }
 html.kontrast .kurz-gross::before { content: "[GROSS]"; font-size: 20px; }
 html.kontrast .kurz-gross[aria-pressed="true"] { background: #ffff55 !important; }
 /* große Ansicht: die Leiste wächst nach oben bis etwa 30 % unter die Oberkante der Programmfläche */
-.kurzschrift.gross:not(.zu) { flex: 0 0 70%; display: grid; grid-template-columns: auto 1fr auto; grid-template-rows: 1fr auto; align-items: start; min-height: 0; box-sizing: border-box; }
+.kurzschrift.gross:not(.zu) { flex: 0 0 35%; display: grid; grid-template-columns: auto 1fr auto; grid-template-rows: 1fr auto; align-items: start; min-height: 0; box-sizing: border-box; }
 .kurzschrift.gross:not(.zu) > label { grid-column: 1; grid-row: 1; padding-top: 8px; }
 .kurzschrift.gross:not(.zu) .kurz-feld { grid-column: 2; grid-row: 1; height: 100%; min-height: 0; align-self: stretch; }
 .kurzschrift.gross:not(.zu) #kurz-umwandeln { grid-column: 3; grid-row: 1; }
