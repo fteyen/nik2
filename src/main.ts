@@ -2309,7 +2309,7 @@ function bearbeiteFeld(x: number, y: number): void {
   merkeZuletzt();
   if (sperreFeld.checked) {
     ungueltig(x, y);
-    melde("Das Spielfeld ist gesperrt. Zum Bearbeiten das Schloss 🔒 lösen.", "fehler");
+    melde(`Das Spielfeld ist gesperrt. Zum Bearbeiten das Schloss ${document.documentElement.classList.contains("kontrast") ? "[#]" : "🔒"} lösen.`, "fehler");
     return;
   }
   const werkzeug = (document.querySelector('input[name="werkzeug"]:checked') as HTMLInputElement | null)?.value;
