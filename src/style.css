@@ -1947,3 +1947,16 @@ html.kontrast .einstellungen-liste .zeile:hover > span:last-child:not(:first-chi
 /* Retro-DOS: laufender Block in der Kurzschrift als gelber Textbalken (umgekehrte Farben) */
 html.kontrast #kurz-spiegel mark { background: var(--dos-gelb) !important; color: #000 !important; border-radius: 0 !important; box-shadow: none !important; font-weight: 400 !important; }
 html.kontrast #kurz-spiegel mark.warnung { background: var(--dos-rot) !important; color: #000 !important; }
+/* ---------- Retro-DOS: Spiel gegen die Zeit ---------- */
+html.kontrast .stoppuhr { background: #000 !important; color: var(--dos-gelb) !important; border: 2px solid var(--dos-gelb) !important; border-radius: 0 !important; box-shadow: none !important; filter: none !important; font: 400 20px "VT323", ui-monospace, monospace !important; transform: none !important; }
+html.kontrast .stoppuhr .sym { display: none !important; }
+html.kontrast .stoppuhr .btn-text { display: inline !important; color: inherit !important; }
+html.kontrast .stoppuhr .btn-text::before { content: "[T] "; white-space: pre; }
+html.kontrast .stoppuhr:hover, html.kontrast .stoppuhr:focus-visible { background: var(--dos-gelb) !important; color: #000 !important; }
+html.kontrast .stoppuhr.laeuft { color: var(--dos-rot) !important; border-color: var(--dos-rot) !important; }
+html.kontrast .stoppuhr.laeuft:hover { background: var(--dos-rot) !important; color: #000 !important; }
+html.kontrast .zeit-countdown { background: rgba(0, 0, 0, 0.55) !important; border-radius: 0 !important; text-shadow: none !important; font: 400 clamp(64px, 18vw, 140px) "VT323", ui-monospace, monospace !important; color: var(--dos-gelb) !important; }
+html.kontrast .zeit-countdown span { background: #000; border: 4px double var(--dos-gelb); padding: 0 0.4em; line-height: 1.1; animation: none !important; }
+html.kontrast .zeit-uhr { background: #000 !important; color: var(--dos-cyan) !important; border: 3px double var(--dos-cyan) !important; border-radius: 0 !important; font: 400 28px "VT323", ui-monospace, monospace !important; padding: 0 10px !important; }
+html.kontrast #bau .stoppuhr .btn-text, html.kontrast #bau #stoppuhr .btn-text { display: inline !important; }
+html.kontrast #bau .stoppuhr { padding: 2px 10px !important; min-height: 0 !important; }
