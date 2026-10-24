@@ -40,9 +40,10 @@ KUERZEL.splice(5, 0,
 
 const PAAR: Record<string, string> = { "[": "]", "(": ")" };
 
-/** Richtet die Hilfen am Kurzschrift-Feld ein; spiegel: farbige Anzeige über dem Feld; eigene: Namen der eigenen Anweisungen.
+/** Richtet die Hilfen am Kurzschrift-Feld ein; spiegel: farbige Anzeige über dem Feld; eigene: Namen der eigenen Anweisungen;
+ *  weiter: Ziel für Tab, wenn kein Vorschlag steht (der Knopf „In Blöcke“).
  *  Vorschläge (G1): der Rest des ersten passenden Kürzels steht blass direkt hinter dem Cursor. */
-export function richteKurzHilfeEin(feld: HTMLInputElement, spiegel: HTMLElement, eigene: () => string[]): void {
+export function richteKurzHilfeEin(feld: HTMLInputElement, spiegel: HTMLElement, eigene: () => string[], weiter?: HTMLElement): void {
   let treffer: Vorschlag[] = [];
   let wahl = 0;
   let wortLaenge = 0;
@@ -124,7 +125,7 @@ export function richteKurzHilfeEin(feld: HTMLInputElement, spiegel: HTMLElement,
         wahl = (wahl + (e.key === "ArrowDown" ? 1 : treffer.length - 1)) % treffer.length;
         return zeichneGeist();
       }
-      if (e.key === "Tab") {
+      if (e.key === "Tab" && !e.shiftKey) {
         e.preventDefault();
         return uebernimm(wahl);
       }
@@ -134,6 +135,12 @@ export function richteKurzHilfeEin(feld: HTMLInputElement, spiegel: HTMLElement,
         return schliesse();
       }
       if (e.key === "Enter") schliesse(); // Enter wandelt weiter um und übernimmt nichts
+    }
+    // ohne Vorschlag springt Tab auf „In Blöcke“ (auch in Safari, das Knöpfe sonst überspringt)
+    if (e.key === "Tab" && !e.shiftKey && weiter) {
+      e.preventDefault();
+      schliesse();
+      return weiter.focus();
     }
     if (feld.readOnly) return;
     if (PAAR[e.key]) {

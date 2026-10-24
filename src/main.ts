@@ -2850,7 +2850,7 @@ const kurzFeld = $<HTMLInputElement>("kurz");
 const kurzFehler = $<HTMLParagraphElement>("kurz-fehler");
 const kurzSpiegel = $<HTMLDivElement>("kurz-spiegel");
 // Vorschläge, Klammern und Farben beim Tippen (vor den übrigen Tasten-Handlern, damit Esc zuerst die Vorschläge schließt)
-richteKurzHilfeEin(kurzFeld, kurzSpiegel, () => definitionen().map((b) => (b.getFieldValue("NAME") as string).replace(/\s+/g, "_")));
+richteKurzHilfeEin(kurzFeld, kurzSpiegel, () => definitionen().map((b) => (b.getFieldValue("NAME") as string).replace(/\s+/g, "_")), $("kurz-umwandeln"));
 let kurzGeaendert = false;
 let kurzStellen = new Map<string, [number, number]>();
 /** Nach Enter in der Kurzschrift: hinten ein Leerzeichen, damit gleich der nächste Befehl folgen kann */
