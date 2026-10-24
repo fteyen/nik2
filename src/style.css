@@ -1825,3 +1825,86 @@ html.kontrast #vorrat-weniger::before { content: "-"; font: 20px/1.1 "VT323", ui
 html.kontrast #vorrat-mehr::before { content: "+"; font: 20px/1.1 "VT323", ui-monospace, monospace; }
 html.kontrast .vorrat-box .pfeil:hover { background: var(--dos-gelb) !important; color: #000 !important; }
 html.kontrast #vorrat-anzeige { border: 2px solid #555 !important; padding: 0 6px !important; border-radius: 0 !important; color: var(--dos-gelb) !important; }
+
+/* ---------- iPad: größere Menüs zum Tippen (T1), am Rechner wie bisher ---------- */
+.tempo-knopf { display: none; }
+@media (pointer: coarse) {
+  #oeffnen-menue, #sichern-menue, .einstellungen-liste { min-width: 340px; padding: 6px 0; border-radius: 14px; max-height: calc(100dvh - 70px); overflow-y: auto; overscroll-behavior: contain; }
+  #einstellungen-menue { min-width: 380px; }
+  /* am rechten Rand nicht abschneiden */
+  .gruppe.datei .menue:last-of-type #sichern-menue { max-width: calc(100vw - 16px); }
+  #oeffnen-menue button, #sichern-menue button, .einstellungen-liste .zeile { min-height: 56px; padding: 6px 20px; font-size: 18px; white-space: nowrap; border-radius: 0; }
+  #oeffnen-menue button, #sichern-menue button { display: flex; align-items: center; gap: 12px; width: 100%; }
+  .einstellungen-liste small { font-size: 13px; }
+  .m-sym { width: 36px; height: 36px; border-radius: 9px; }
+  .m-sym svg { width: 24px; height: 24px; }
+  .menue-gruppe { font-size: 13px; padding: 14px 20px 2px; }
+  .menue-trenner { height: 1px; margin: 6px 20px; }
+  #oeffnen-menue button:active, #sichern-menue button:active, .einstellungen-liste .zeile:active { background: #e3eefb; }
+  [data-thema="dunkel"] #oeffnen-menue button:active, [data-thema="dunkel"] #sichern-menue button:active, [data-thema="dunkel"] .einstellungen-liste .zeile:active { background: #3a4764; }
+  /* Darstellung und Schalter */
+  .einstellungen-liste .darstellung-zeile { flex-wrap: wrap; }
+  .darstellung { margin: 0 0 6px; width: 100%; }
+  .darstellung button { min-height: 56px; flex: 1; font-size: 18px; }
+  .schalter-spur { width: 52px; height: 32px; border-radius: 16px; }
+  .schalter-knopf { width: 26px; height: 26px; }
+  input.schalter:checked + .schalter-spur .schalter-knopf { transform: translateX(20px); }
+  /* Tempo: runde Knöpfe − und + mit der Zahl dazwischen */
+  .einstellungen-liste .tempo-regler input[type="range"] { display: none; }
+  .tempo-regler { gap: 10px; }
+  .tempo-knopf { display: grid; place-items: center; width: 44px; height: 44px; min-height: 0; padding: 0; border: 0; border-radius: 50%; background: #e8eef8; color: #2f6fb3; font: 700 26px/1 system-ui, sans-serif; box-shadow: none; }
+  .tempo-knopf:active { background: #d3e1f5; }
+  [data-thema="dunkel"] .tempo-knopf { background: #3a4764; color: #8fb6ff; }
+  #tempo-wert { font-size: 20px; font-weight: 700; color: #2f6fb3; min-width: 1.6em; text-align: center; }
+  [data-thema="dunkel"] #tempo-wert { color: #8fb6ff; }
+  /* Retro-DOS: gleiche Maße, aber eckig und mit Textknöpfen [-] [+] */
+  html.kontrast #oeffnen-menue, html.kontrast #sichern-menue, html.kontrast .einstellungen-liste { padding-top: 16px !important; }
+  html.kontrast #oeffnen-menue button, html.kontrast #sichern-menue button, html.kontrast .einstellungen-liste .zeile { min-height: 56px; padding: 6px 20px !important; }
+  html.kontrast .einstellungen-liste .menue-gruppe { padding: 14px 20px 2px !important; }
+  html.kontrast .einstellungen-liste .menue-trenner { margin: 6px 20px 0 !important; }
+  html.kontrast .darstellung button { min-height: 56px; }
+  html.kontrast .tempo-regler::before { content: none !important; }
+  html.kontrast #tempo { display: none; }
+  html.kontrast .tempo-knopf { position: relative; z-index: 1; border-radius: 0; background: #000 !important; color: #fff !important; border: 2px solid #fff !important; font: 26px/1 "VT323", ui-monospace, monospace !important; }
+  html.kontrast .tempo-knopf:active { background: var(--m2-wahl) !important; color: #000 !important; }
+  html.kontrast #tempo-wert::before { content: none !important; }
+  html.kontrast #tempo-wert { font-weight: 400; color: var(--dos-gelb) !important; }
+  html.kontrast .einstellungen-liste .zeile:active { background: var(--m2-wahl) !important; }
+}
+@media (pointer: coarse) {
+  .einstellungen-liste button.zeile, .einstellungen-liste .figur-zeile { padding: 6px 20px; }
+  .tempo-regler .tier, .tempo-regler > span:has(svg) { display: none; }
+  #tempo-weniger { order: 1; } #tempo-wert { order: 2; } #tempo-mehr { order: 3; }
+  #tempo-wert { background: none; }
+}
+
+/* ---------- Retro-DOS am iPad: Knopfkästen (D2), ergänzt M2 und T1 ---------- */
+@media (pointer: coarse) {
+  html.kontrast #oeffnen-menue, html.kontrast #sichern-menue, html.kontrast .einstellungen-liste { min-width: 420px !important; }
+  html.kontrast #oeffnen-menue button, html.kontrast #sichern-menue button, html.kontrast .einstellungen-liste .zeile { min-height: 56px; padding: 4px 20px !important; font-size: 24px !important; white-space: nowrap; }
+  html.kontrast #oeffnen-menue button *, html.kontrast #sichern-menue button *, html.kontrast .einstellungen-liste .zeile * { font-size: 24px !important; }
+  html.kontrast .einstellungen-liste .zeile small { font-size: 20px !important; }
+  html.kontrast #oeffnen-menue button:active, html.kontrast #sichern-menue button:active, html.kontrast .einstellungen-liste .zeile:active { background: var(--m2-wahl) !important; color: #000 !important; }
+  /* Schalter: Kasten rechts, an [ AN ] gelb gefüllt, aus [ AUS ] */
+  html.kontrast .einstellungen-liste .schalter-spur { display: grid !important; place-items: center; min-width: 84px; min-height: 44px; border: 3px double #fff !important; }
+  html.kontrast .einstellungen-liste .schalter-spur::before { content: "[ AUS ]" !important; color: #fff !important; font-size: 22px; }
+  html.kontrast .einstellungen-liste input.schalter:checked + .schalter-spur { background: var(--dos-gelb) !important; border-color: var(--dos-gelb) !important; }
+  html.kontrast .einstellungen-liste input.schalter:checked + .schalter-spur::before { content: "[ AN ]" !important; color: #000 !important; }
+  /* Darstellung: drei gleich breite Kästen */
+  html.kontrast .einstellungen-liste .darstellung-zeile { min-height: 0; }
+  html.kontrast .darstellung { display: flex !important; gap: 8px; margin: 4px 0 8px !important; width: 100%; }
+  html.kontrast .darstellung button, html.kontrast .darstellung button + button { flex: 1 1 0; min-height: 56px; justify-content: center; align-items: center !important; border: 3px double #fff !important; font-size: 24px !important; }
+  html.kontrast .darstellung button::before, html.kontrast .darstellung button[aria-checked="true"]::before { content: none !important; }
+  html.kontrast .darstellung button[aria-checked="true"] { background: var(--dos-gelb) !important; border-color: var(--dos-gelb) !important; color: #000 !important; }
+  html.kontrast .darstellung button:active { background: var(--m2-wahl) !important; color: #000 !important; }
+  /* Tempo: Kästen - und + mit gelber Zahl dazwischen */
+  html.kontrast .tempo-knopf { width: 52px; height: 44px; border: 3px double #fff !important; font-size: 28px !important; }
+  html.kontrast #tempo-wert { font-size: 28px !important; min-width: 1.4em; }
+  html.kontrast .einstellungen-liste .zeile.tempo:active { background: transparent !important; }
+}
+@media (pointer: coarse) {
+  html.kontrast .einstellungen-liste input.schalter + .schalter-spur { border: 3px double #fff !important; }
+  html.kontrast .einstellungen-liste input.schalter:checked + .schalter-spur { border: 3px double var(--dos-gelb) !important; }
+  html.kontrast .tempo-regler #tempo-weniger { order: 1; } html.kontrast .tempo-regler #tempo-wert { order: 2; margin: 0 4px; text-align: center; } html.kontrast .tempo-regler #tempo-mehr { order: 3; }
+}
+@media (pointer: coarse) { html.kontrast .tempo-knopf { background: transparent !important; } html.kontrast .tempo-knopf:active { background: var(--m2-wahl) !important; } }

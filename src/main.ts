@@ -2561,6 +2561,14 @@ tempoFeld.addEventListener("input", () => {
   tempoWert.textContent = tempoFeld.value;
   tempoBalken();
 });
+// iPad (T1): runde Knöpfe − und + statt des Schiebereglers
+for (const [id, schritt] of [["tempo-weniger", -1], ["tempo-mehr", 1]] as const)
+  $(id).addEventListener("click", (e) => {
+    e.preventDefault(); // nicht den Regler im Label auslösen
+    tempoFeld.value = String(Math.min(10, Math.max(0, Number(tempoFeld.value) + schritt)));
+    tempoFeld.dispatchEvent(new Event("input", { bubbles: true }));
+    tempoFeld.dispatchEvent(new Event("change", { bubbles: true }));
+  });
 
 $("schritt").addEventListener("click", () => {
   beendeRuecksetzCountdown();
