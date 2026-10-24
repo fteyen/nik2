@@ -1008,7 +1008,9 @@ export class WeltAnsicht {
 
   /** Ungültiger Klick im Editor: rotes Aufblitzen und Wackeln des Feldes. */
   ungueltig(x: number, y: number): void {
-    const r = el("rect", { x: X(x) + 2, y: X(y) + 2, width: ZELLE - 4, height: ZELLE - 4, rx: 5, class: "ungueltig" });
+    const r = retro()
+      ? svgTeil(`<g class="dos-ungueltig" shape-rendering="crispEdges"><rect x="${X(x)}" y="${X(y)}" width="${ZELLE}" height="${ZELLE}" fill="url(#raster-rot)"/><rect x="${X(x) + 1.5}" y="${X(y) + 1.5}" width="${ZELLE - 3}" height="${ZELLE - 3}" fill="none" stroke="#ff5555" stroke-width="3"/></g>`)
+      : el("rect", { x: X(x) + 2, y: X(y) + 2, width: ZELLE - 4, height: ZELLE - 4, rx: 5, class: "ungueltig" });
     this.effekte.append(r);
     window.setTimeout(() => r.remove(), 600);
   }

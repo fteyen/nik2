@@ -1691,3 +1691,5 @@ html.kontrast .rang-zeile > svg, html.kontrast .baender-text svg, html.kontrast 
 /* Retro-DOS: kein Vorhängeschloss auf verhüllten Knobel-Karten, keine Werkzeug-Kachel neben dem Mauszeiger */
 html.kontrast .karte-schloss { display: none !important; }
 html.kontrast .zeiger-werkzeug { display: none !important; }
+/* Retro-DOS: Spielfeldrahmen mit eckigen Ecken */
+html.kontrast #welt .rahmen, html.kontrast #welt .boden { rx: 0; ry: 0; }

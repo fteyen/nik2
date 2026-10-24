@@ -77,5 +77,5 @@ export function dosWegpunkt(x: number, y: number, g = 28): string {
   const kreuz = `<path d="M${x + o + 9 * k} ${y + o + 9 * k}l${10 * k} ${10 * k}M${x + o + 19 * k} ${y + o + 9 * k}l-${10 * k} ${10 * k}" stroke="#000" stroke-width="${3 * k}"/>`;
   return `<g class="rt">${pix(SP.raute, x + o, y + o, { p: PINK }, g)}</g><g class="off">${pix(SP.raute, x + o, y + o, { p: GRAU }, g)}${kreuz}</g><g class="gr">${pix(SP.raute, x + o, y + o, { p: GRUEN }, g)}${haken}</g>`;
 }
-/** Muster für markierte Felder: dunkelgrünes 2-px-Raster */
-export const DOS_DEFS = `<pattern id="raster-d2" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="4" fill="#003d1a"/><rect width="2" height="2" fill="#00aa00"/></pattern>`;
+/** Muster für markierte Felder: dunkelgrünes 2-px-Raster; rotes Schachbrett für ungültige Klicks (gesperrtes Spielfeld) */
+export const DOS_DEFS = `<pattern id="raster-d2" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="4" fill="#003d1a"/><rect width="2" height="2" fill="#00aa00"/></pattern><pattern id="raster-rot" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="4" fill="#000"/><rect width="2" height="2" fill="#ff5555"/><rect x="2" y="2" width="2" height="2" fill="#ff5555"/></pattern>`;
