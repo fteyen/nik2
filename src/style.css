@@ -1693,3 +1693,114 @@ html.kontrast .karte-schloss { display: none !important; }
 html.kontrast .zeiger-werkzeug { display: none !important; }
 /* Retro-DOS: Spielfeldrahmen mit eckigen Ecken */
 html.kontrast #welt .rahmen, html.kontrast #welt .boden { rx: 0; ry: 0; }
+
+/* ---------- Retro-DOS: Menüs und Fenster einheitlich (M2 Blau, wie MS-DOS Edit) ---------- */
+html.kontrast { --m2-grund: #0000aa; --m2-wahl: #00aaaa; --m2-leise: #aaaaaa; }
+html.kontrast #oeffnen-menue, html.kontrast #sichern-menue, html.kontrast .einstellungen-liste, html.kontrast dialog {
+  background: var(--m2-grund) !important; color: #fff !important; border: 4px double #fff !important; border-radius: 0 !important;
+  box-shadow: 10px 10px 0 #555 !important; overflow: visible !important; backdrop-filter: none !important;
+}
+html.kontrast #oeffnen-menue, html.kontrast #sichern-menue, html.kontrast .einstellungen-liste { padding: 14px 0 6px !important; }
+/* Menüname gelb, mittig im oberen Rahmen */
+html.kontrast #oeffnen-menue::before, html.kontrast #sichern-menue::before, html.kontrast .einstellungen-liste::before {
+  position: absolute; top: -15px; left: 50%; transform: translateX(-50%); padding: 0 8px; background: var(--m2-grund);
+  color: var(--dos-gelb); font: 24px/1 "VT323", ui-monospace, monospace; text-transform: uppercase; letter-spacing: 0.06em; white-space: nowrap;
+}
+html.kontrast #oeffnen-menue::before { content: "Öffnen"; }
+html.kontrast #sichern-menue::before { content: "Sichern"; }
+html.kontrast #einstellungen-menue::before { content: "Einstellungen"; }
+html.kontrast #konto-menue::before { content: "Benutzer"; }
+/* Zeilen: Text links, Wert rechts gelb, Auswahl als türkiser Balken über die volle Breite */
+html.kontrast #oeffnen-menue button, html.kontrast #sichern-menue button, html.kontrast .einstellungen-liste .zeile {
+  background: transparent !important; color: #fff !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; padding: 4px 14px !important; margin: 0 !important;
+}
+html.kontrast #oeffnen-menue button:hover, html.kontrast #oeffnen-menue button:focus-visible, html.kontrast #sichern-menue button:hover, html.kontrast #sichern-menue button:focus-visible,
+html.kontrast .einstellungen-liste .zeile:hover, html.kontrast .einstellungen-liste .zeile:focus-visible, html.kontrast .einstellungen-liste .zeile:focus-within {
+  background: var(--m2-wahl) !important; color: #000 !important; outline: none !important;
+}
+html.kontrast .einstellungen-liste .zeile:hover *, html.kontrast .einstellungen-liste .zeile:focus-within *, html.kontrast #oeffnen-menue button:hover *, html.kontrast #sichern-menue button:hover * { color: #000 !important; }
+html.kontrast .einstellungen-liste .darstellung-zeile:hover, html.kontrast .einstellungen-liste .darstellung-zeile:focus-within { background: transparent !important; }
+html.kontrast .einstellungen-liste .darstellung-zeile:hover > span, html.kontrast .einstellungen-liste .darstellung-zeile:focus-within > span { color: #fff !important; }
+html.kontrast #oeffnen-menue .m-sym, html.kontrast #sichern-menue .m-sym, html.kontrast .einstellungen-liste .m-sym { display: none !important; }
+html.kontrast .einstellungen-liste .zeile > span:last-child:not(:first-child), html.kontrast .einstellungen-liste .rang-zeile b, html.kontrast #figur-name { color: var(--dos-gelb) !important; }
+html.kontrast .einstellungen-liste small, html.kontrast .einstellungen-liste .konto-klein { color: var(--m2-leise) !important; }
+/* Zeilen, die ein Fenster öffnen, enden auf „...“ */
+html.kontrast .einstellungen-liste .figur-zeile > span:first-child::after { content: " ..."; }
+/* Gruppennamen gelb, Trenner doppelte graue Linie */
+html.kontrast .einstellungen-liste .menue-gruppe { color: var(--dos-gelb) !important; text-transform: uppercase; letter-spacing: 0.06em; font-size: 22px !important; padding: 8px 14px 2px !important; }
+html.kontrast .einstellungen-liste .menue-trenner { background: none !important; height: 0 !important; border-top: 3px double var(--m2-leise); opacity: 0.6; margin: 6px 14px 0 !important; }
+html.kontrast #oeffnen-anweisungen, html.kontrast #sichern-anweisungen { margin-bottom: 10px !important; position: relative; }
+html.kontrast #oeffnen-anweisungen::after, html.kontrast #sichern-anweisungen::after { content: ""; position: absolute; left: 14px; right: 14px; bottom: -7px; border-top: 3px double var(--m2-leise); opacity: 0.6; }
+/* Schalter als [X] und [ ] in Gelb rechts */
+html.kontrast .einstellungen-liste .schalter-spur { background: none !important; border: 0 !important; width: auto !important; height: auto !important; box-shadow: none !important; }
+html.kontrast .einstellungen-liste .schalter-knopf { display: none !important; }
+html.kontrast .einstellungen-liste .schalter-spur::before { content: "[ ]"; color: var(--dos-gelb); white-space: pre; font-family: "VT323", ui-monospace, monospace; }
+html.kontrast .einstellungen-liste input.schalter:checked + .schalter-spur::before { content: "[X]"; }
+html.kontrast .einstellungen-liste .zeile:hover .schalter-spur::before { color: #000; }
+/* Darstellung: ( ) Hell  ( ) Dunkel  (*) Kontrast */
+html.kontrast .darstellung .d-sym { display: none !important; }
+html.kontrast .darstellung button { background: transparent !important; border: 0 !important; color: #fff !important; padding: 2px 6px !important; border-radius: 0 !important; box-shadow: none !important; }
+html.kontrast .darstellung button::before { content: "( ) "; white-space: pre; }
+html.kontrast .darstellung button[aria-checked="true"] { color: var(--dos-gelb) !important; }
+html.kontrast .darstellung button[aria-checked="true"]::before { content: "(*) "; }
+html.kontrast .darstellung button:hover, html.kontrast .darstellung button:focus-visible { background: var(--m2-wahl) !important; color: #000 !important; outline: none !important; }
+/* Tempo: - [===       ] +  3 */
+html.kontrast .tempo-regler { position: relative; }
+html.kontrast .tempo-regler::after { content: none !important; }
+html.kontrast #tempo { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; margin: 0; cursor: pointer; }
+html.kontrast #tempo-wert, html.kontrast .einstellungen-liste .zeile.tempo:hover #tempo-wert { background: transparent !important; color: var(--dos-gelb) !important; margin-left: 4px; }
+html.kontrast #tempo-wert::before { content: attr(data-balken); white-space: pre; color: var(--dos-gelb); }
+html.kontrast #tempo-wert::after { content: none !important; }
+html.kontrast .tempo-regler::before { color: var(--dos-gelb) !important; }
+html.kontrast .einstellungen-liste .zeile.tempo:hover #tempo-wert, html.kontrast .einstellungen-liste .zeile.tempo:hover #tempo-wert::before, html.kontrast .einstellungen-liste .zeile.tempo:hover .tempo-regler::before { color: #000 !important; }
+/* Benutzer: Rang gelb, Fortschritt als [##........]  3/10 */
+html.kontrast .einstellungen-liste .rang-name > b { color: var(--dos-gelb) !important; font-weight: 400; }
+html.kontrast .rang-leiste { background: none !important; border: 0 !important; height: auto !important; border-radius: 0 !important; }
+html.kontrast .rang-leiste .rang-fuellung { display: none !important; }
+html.kontrast .rang-leiste::before { content: attr(data-dos); white-space: pre; color: var(--dos-gelb); font-family: "VT323", ui-monospace, monospace; }
+/* Fenster: Titel gelb links im oberen Rahmen, rechts [X] */
+html.kontrast dialog { padding-top: 10px !important; }
+html.kontrast dialog .levelkopf { background: transparent !important; border: 0 !important; }
+html.kontrast dialog .levelkopf h2, html.kontrast dialog > h2 { color: var(--dos-gelb) !important; background: var(--m2-grund) !important; text-transform: uppercase; letter-spacing: 0.06em; font-weight: 400 !important; font-size: 24px !important; }
+html.kontrast dialog .levelkopf h2 { position: absolute; top: -15px; left: 14px; margin: 0 !important; padding: 0 8px !important; line-height: 1 !important; }
+html.kontrast dialog .schliessen, html.kontrast dialog .schliessen:hover { position: absolute !important; top: -15px !important; right: 14px !important; background: var(--m2-grund) !important; border: 0 !important; color: #fff !important; font-size: 0 !important; padding: 0 6px !important; width: auto !important; height: auto !important; min-width: 0 !important; box-shadow: none !important; border-radius: 0 !important; }
+html.kontrast dialog .schliessen::before { content: "[X]"; font: 24px/1 "VT323", ui-monospace, monospace; }
+html.kontrast dialog .schliessen:hover::before, html.kontrast dialog .schliessen:focus-visible::before { background: var(--m2-wahl); color: #000; }
+/* Level auswählen: Zeilen ORDNER / BAUSTEINE / LESEZEICHEN mit gelbem Etikett */
+html.kontrast #levelwahl .reiter::before { content: "Ordner:"; color: var(--dos-gelb); text-transform: uppercase; letter-spacing: 0.04em; min-width: 7.5em; }
+html.kontrast #levelwahl .reiter { align-items: baseline; flex-wrap: wrap; gap: 4px 10px; }
+html.kontrast #levelwahl .levelfilter-label { color: var(--dos-gelb) !important; text-transform: uppercase; letter-spacing: 0.04em; min-width: 7.5em; font-weight: 400 !important; }
+html.kontrast #levelwahl .reiter button, html.kontrast #levelwahl .levelfilter button { background: transparent !important; color: #fff !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; padding: 0 6px !important; }
+html.kontrast #levelwahl .reiter button small { color: inherit !important; }
+html.kontrast #levelwahl .reiter button[aria-selected="true"] { background: var(--m2-wahl) !important; color: #000 !important; }
+html.kontrast #levelwahl .reiter button:hover, html.kontrast #levelwahl .levelfilter button:hover, html.kontrast #levelwahl .levelfilter button:focus-visible { background: var(--m2-wahl) !important; color: #000 !important; outline: none !important; }
+html.kontrast #levelwahl .reiter button:hover *, html.kontrast #levelwahl .levelfilter button:hover * { color: #000 !important; }
+html.kontrast #levelwahl .levelfilter .baustein-schild::before { content: "[ ] "; white-space: pre; }
+html.kontrast #levelwahl .levelfilter .baustein-schild[aria-pressed="true"]::before { content: "[X] "; }
+html.kontrast #levelwahl .levelfilter .baustein-schild[aria-pressed="true"], html.kontrast #levelwahl .f-lz[aria-pressed="true"], html.kontrast #levelwahl .f-lz[aria-pressed="true"] span { color: var(--dos-gelb) !important; background: transparent !important; }
+html.kontrast #levelwahl .f-lz, html.kontrast #levelwahl .f-lz span { color: #fff !important; }
+html.kontrast #levelwahl .f-lz::before { content: "( ) " !important; white-space: pre; color: inherit !important; margin: 0 !important; }
+html.kontrast #levelwahl .f-lz[aria-pressed="true"]::before { content: "(*) " !important; color: var(--dos-gelb) !important; }
+html.kontrast #levelwahl .f-lz:hover, html.kontrast #levelwahl .f-lz:hover span, html.kontrast #levelwahl .f-lz:hover::before { color: #000 !important; }
+html.kontrast #levelwahl .knobel-sperre { background: transparent !important; border: 0 !important; color: #fff !important; }
+/* Karten mit grauem Doppelrahmen, beim Darüberfahren gelb; Kürzel als [Anw] [Abfr] [falls] [whs] */
+html.kontrast #levelwahl .levelkarte, html.kontrast #figurwahl .figurkarte { background: transparent !important; border: 3px double var(--m2-leise) !important; border-radius: 0 !important; box-shadow: none !important; color: #fff !important; }
+html.kontrast #levelwahl .levelkarte:hover, html.kontrast #levelwahl .levelkarte:focus-visible, html.kontrast #figurwahl .figurkarte:hover, html.kontrast #figurwahl .figurkarte:focus-visible { border-color: var(--dos-gelb) !important; outline: none !important; }
+html.kontrast #levelwahl .levelkarte .baustein-schild.kreis { background: transparent !important; border: 0 !important; color: var(--m2-leise) !important; width: auto !important; height: auto !important; border-radius: 0 !important; padding: 0 !important; box-shadow: none !important; font-size: inherit !important; }
+html.kontrast #levelwahl .levelkarte .baustein-schild.kreis::before { content: "["; }
+html.kontrast #levelwahl .levelkarte .baustein-schild.kreis::after { content: "]"; }
+/* Figur: (*) Niki, ( ) Nova usw. */
+html.kontrast #figurwahl .figurkarte > span::before { content: "( ) "; white-space: pre; }
+html.kontrast #figurwahl .figurkarte[aria-pressed="true"] { border-color: var(--dos-gelb) !important; }
+html.kontrast #figurwahl .figurkarte[aria-pressed="true"] > span { color: var(--dos-gelb) !important; }
+html.kontrast #figurwahl .figurkarte[aria-pressed="true"] > span::before { content: "(*) "; }
+html.kontrast #oeffnen-menue, html.kontrast #sichern-menue { width: max-content !important; min-width: 300px; max-width: none !important; }
+html.kontrast #oeffnen-menue button, html.kontrast #sichern-menue button { white-space: nowrap; width: 100%; text-align: left; }
+html.kontrast .darstellung button { display: inline-flex !important; flex-direction: row !important; align-items: baseline; white-space: nowrap; gap: 0 !important; }
+html.kontrast .einstellungen-liste input.schalter:checked + .schalter-spur, html.kontrast .einstellungen-liste input.schalter + .schalter-spur { background: none !important; border: 0 !important; }
+html.kontrast .einstellungen-liste { min-width: 360px !important; }
+html.kontrast .einstellungen-liste .zeile > span { white-space: nowrap; }
+html.kontrast .einstellungen-liste .menue-gruppe { font-weight: 400 !important; }
+html.kontrast .levelleer-sym { display: none !important; }
+html.kontrast .levelleer { color: var(--dos-gelb) !important; }
+html.kontrast .levelleer::before { content: "[!] "; white-space: pre; }
