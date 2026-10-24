@@ -40,10 +40,9 @@ KUERZEL.splice(5, 0,
 
 const PAAR: Record<string, string> = { "[": "]", "(": ")" };
 
-/** Richtet die Hilfen am Kurzschrift-Feld ein; spiegel: farbige Anzeige über dem Feld; eigene: Namen der eigenen Anweisungen;
- *  weiter: Ziel für Tab, wenn kein Vorschlag steht (der Knopf „In Blöcke“).
+/** Richtet die Hilfen am Kurzschrift-Feld ein; spiegel: farbige Anzeige über dem Feld; eigene: Namen der eigenen Anweisungen.
  *  Vorschläge (G1): der Rest des ersten passenden Kürzels steht blass direkt hinter dem Cursor. */
-export function richteKurzHilfeEin(feld: HTMLInputElement, spiegel: HTMLElement, eigene: () => string[], weiter?: HTMLElement): void {
+export function richteKurzHilfeEin(feld: HTMLInputElement, spiegel: HTMLElement, eigene: () => string[]): void {
   let treffer: Vorschlag[] = [];
   let wahl = 0;
   let wortLaenge = 0;
@@ -136,12 +135,8 @@ export function richteKurzHilfeEin(feld: HTMLInputElement, spiegel: HTMLElement,
       }
       if (e.key === "Enter") schliesse(); // Enter wandelt weiter um und übernimmt nichts
     }
-    // ohne Vorschlag springt Tab auf „In Blöcke“ (auch in Safari, das Knöpfe sonst überspringt)
-    if (e.key === "Tab" && !e.shiftKey && weiter) {
-      e.preventDefault();
-      schliesse();
-      return weiter.focus();
-    }
+    // Tab verlässt das Feld nie (Fabian 24.10.): ohne Vorschlag passiert nichts; Umschalt+Tab geht rückwärts hinaus
+    if (e.key === "Tab" && !e.shiftKey) return void e.preventDefault();
     if (feld.readOnly) return;
     if (PAAR[e.key]) {
       // Klammer auf: die schließende gleich dazu, Cursor dazwischen (eine Auswahl wird eingeklammert)
