@@ -482,6 +482,7 @@ function setzeThema(thema: Thema): void {
   workspace.setTheme(kontrast ? blocklyKontrast : dunkel ? blocklyDunkel : Blockly.Themes.Classic);
   (workspace.getToolbox() as unknown as { refreshSelection?: () => void } | null)?.refreshSelection?.(); // Trenner neu (Schriftgröße)
   faerbeBloeckeKontrast();
+  dosArbeitsflaeche();
   aktualisiereDosText();
   merke("niki.thema", thema);
   aktualisiereFavicon();
@@ -512,6 +513,21 @@ themaWahl.addEventListener("keydown", (e) => {
 /** Kontrast: Bausteine schwarz, Rand und Schrift in der DOS-Farbe ihrer Gruppe (als CSS-Variable je Block). */
 const DOS_FARBE: Record<string, string> = { "#f0ad4e": "#ffff55", "#5b80a5": "#55ffff", "#5ba55b": "#55ff55", "#995ba5": "#ff55ff", "#5ba574": "#55ff55" };
 let faerbePlan = 0;
+/** Retro-DOS: Zoom-Knöpfe und Papierkorb der Arbeitsfläche als Textkästen (per CSS nur im Kontrast sichtbar, Funktion bleibt). */
+function dosArbeitsflaeche(): void {
+  const ns = "http://www.w3.org/2000/svg";
+  const kasten = (g: Element | null, text: string, x: number, y: number, b: number, h: number) => {
+    if (!g || g.querySelector(".dos-kasten")) return;
+    const k = document.createElementNS(ns, "g");
+    k.setAttribute("class", "dos-kasten");
+    k.innerHTML = `<rect x="${x}" y="${y}" width="${b}" height="${h}"/><text x="${x + b / 2}" y="${y + h / 2}">${text}</text>`;
+    g.append(k);
+  };
+  kasten(document.querySelector(".blocklyZoomReset"), "Mitte", -24, 1, 56, 30);
+  kasten(document.querySelector(".blocklyZoomIn"), "+", -24, 1, 56, 30);
+  kasten(document.querySelector(".blocklyZoomOut"), "-", -24, 1, 56, 30);
+  kasten(document.querySelector(".blocklyTrash"), "Papierkorb", -64, 18, 111, 36);
+}
 function faerbeBloeckeKontrast(): void {
   if (faerbePlan) return;
   faerbePlan = requestAnimationFrame(() => {
