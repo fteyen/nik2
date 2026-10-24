@@ -2094,3 +2094,21 @@ html.kontrast .kurz-gross[aria-pressed="true"] { background: #ffff55 !important;
 html.kontrast .kurzschrift.gross #kurz, html.kontrast .kurzschrift.gross #kurz-spiegel { font-size: 34px !important; line-height: 1.2; }
 /* Bildlaufleiste im großen Feld: im Spiegel denselben Platz freihalten, damit die Zeilen gleich umbrechen */
 .kurzschrift.gross #kurz, .kurzschrift.gross #kurz-spiegel { scrollbar-gutter: stable; }
+/* Kurzschrift-Lasche (und „Groß“) unten am Rand, auf derselben Höhe wie die Laschen Konsole und Steuerung (Fabian 24.10.) */
+#programmbereich { position: relative; padding-bottom: 28px; box-sizing: border-box; background: #f7f9fc; }
+[data-thema="dunkel"] #programmbereich { background: #252e44; }
+html.kontrast #programmbereich { background: #000; }
+.kurzschrift { position: static; }
+.kurz-laschen, .kurz-laschen { top: auto !important; bottom: 0; align-items: flex-start; }
+.kurz-laschen > .kurz-lasche, .kurz-laschen > .kurz-gross { border-radius: 0 0 5px 5px !important; border-top: 0 !important; border-bottom: 1px solid #d9dee6; }
+[data-thema="dunkel"] .kurz-laschen > .kurz-lasche, [data-thema="dunkel"] .kurz-laschen > .kurz-gross { border-bottom-color: #3a4560; }
+html.kontrast .kurz-laschen > .kurz-lasche, html.kontrast .kurz-laschen > .kurz-gross { border: 0 !important; }
+@media (pointer: coarse) { #programmbereich { padding-bottom: 25px; } }
+/* iPad: die drei Darstellungs-Knöpfe passen auch mit „Kontrastreiche Darstellung“ ins Menü */
+@media (pointer: coarse) {
+  html:not(.kontrast) .darstellung button { white-space: normal; min-width: 0; font-size: 15px; line-height: 1.15; padding: 4px 6px; hyphens: manual; }
+}
+/* iPad hochkant (Seite scrollt): die Menüleiste bleibt oben sichtbar */
+@media (max-width: 900px) {
+  header { position: sticky; top: 0; background: var(--hintergrund); }
+}
