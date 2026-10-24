@@ -479,6 +479,8 @@ export function richteKontoEin(u: KontoUmgebung): void {
       const fuell = el("div", { klasse: "rang-fuellung" });
       fuell.style.width = `${Math.min(100, (jetzt / ziel) * 100)}%`;
       fuell.style.background = r.art === null ? "#a3adbb" : "#d39a12";
+      const voll = Math.min(10, Math.round((jetzt / ziel) * 10));
+      leiste.dataset.dos = `[${"#".repeat(voll)}${".".repeat(10 - voll)}]  ${jetzt}/${ziel}`; // Retro-DOS: Textbalken
       leiste.append(fuell);
       rz.append(leiste, el("small", {}, hinweis));
     }

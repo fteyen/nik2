@@ -24,6 +24,7 @@ import { type Feld, GROESSE, kopiereWelt, leereWelt, linksVon, MAX_VORRAT, type 
 import { leseWeltDatei, schreibeWeltDatei, erkenneDatei } from "./worldFile";
 import { freigabe, ladeFreigaben } from "./freigaben";
 import { dosFigur } from "./dosPixel";
+import { aktualisiereDosText, starteDosText } from "./dosText";
 import { pruefeText, richteEingabePruefungEin } from "./eingabe";
 
 Blockly.setLocale(De as unknown as Record<string, string>);
@@ -481,6 +482,7 @@ function setzeThema(thema: Thema): void {
   workspace.setTheme(kontrast ? blocklyKontrast : dunkel ? blocklyDunkel : Blockly.Themes.Classic);
   (workspace.getToolbox() as unknown as { refreshSelection?: () => void } | null)?.refreshSelection?.(); // Trenner neu (Schriftgröße)
   faerbeBloeckeKontrast();
+  aktualisiereDosText();
   merke("niki.thema", thema);
   aktualisiereFavicon();
   if (typeof zeichneWerkzeugSymbole === "function" && document.querySelector(".werkzeuge")) window.setTimeout(zeichneWerkzeugSymbole, 0);
@@ -2550,7 +2552,14 @@ $("ausfuehren").addEventListener("click", ausfuehren);
 // Tempo-Regler zeigt seine Stufe an
 const tempoFeld = $<HTMLInputElement>("tempo");
 const tempoWert = $<HTMLOutputElement>("tempo-wert");
-tempoFeld.addEventListener("input", () => (tempoWert.textContent = tempoFeld.value));
+/** Retro-DOS: Textbalken „[===       ] +“ vor der Zahl (per CSS nur im Kontrast sichtbar) */
+const tempoBalken = () => (tempoWert.dataset.balken = `[${"=".repeat(Number(tempoFeld.value))}${" ".repeat(10 - Number(tempoFeld.value))}] +  `);
+tempoBalken();
+starteDosText();
+tempoFeld.addEventListener("input", () => {
+  tempoWert.textContent = tempoFeld.value;
+  tempoBalken();
+});
 
 $("schritt").addEventListener("click", () => {
   beendeRuecksetzCountdown();
