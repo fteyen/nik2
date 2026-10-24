@@ -2043,3 +2043,18 @@ html.kontrast #kurz::placeholder { color: #aaaaaa; -webkit-text-fill-color: #aaa
 #kurz-spiegel .k-geist { color: #9aa3b2 !important; font-weight: 400 !important; }
 [data-thema="dunkel"] #kurz-spiegel .k-geist { color: #6a7590 !important; }
 html.kontrast #kurz-spiegel .k-geist { color: #555555 !important; }
+/* Kurzschrift-Lasche so breit wie ihr Inhalt, damit der Pfeil ganz hineinpasst (Kontrast bleibt, wie er ist) */
+html:not(.kontrast) .kurz-lasche { width: auto; min-width: 128px; white-space: nowrap; flex: none; }
+html:not(.kontrast) .kurz-lasche .kurz-pfeil { margin-left: 6px; }
+@media (pointer: coarse) { html:not(.kontrast) .kurz-lasche { width: auto; min-width: 150px; } }
+/* „Kontrastreiche Darstellung“ ist lang: im DOS-Menü stehen die drei Möglichkeiten untereinander */
+html.kontrast .einstellungen-liste .darstellung { flex-direction: column !important; align-items: flex-start !important; width: 100%; }
+html.kontrast .einstellungen-liste .darstellung button { width: 100%; justify-content: flex-start; }
+@media (pointer: coarse) {
+  html.kontrast .einstellungen-liste .darstellung { flex-direction: row !important; align-items: stretch !important; }
+  html.kontrast .einstellungen-liste .darstellung button { white-space: normal !important; justify-content: center; text-align: center; line-height: 1.05; }
+}
+/* Tipps leiser als echte Meldungen */
+#konsole li.tipp { font-size: 90%; opacity: 0.75; }
+html.kontrast #konsole li.tipp { font-size: inherit; opacity: 1; color: #aaaaaa !important; }
+html.kontrast #konsole li.tipp * { color: #aaaaaa !important; }
