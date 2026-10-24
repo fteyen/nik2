@@ -2,7 +2,7 @@
 // „…“ wird zu „...“, „›“ fällt weg (die Zeile bekommt per CSS „ ...“), Kürzel „?“ wird zu „Abfr“.
 // Die Originaltexte bleiben gemerkt und kommen bei Hell und Dunkel zurück.
 
-const BEREICHE = "#oeffnen-menue, #sichern-menue, #einstellungen-menue, #konto-menue, #kurz-vorschlaege, dialog";
+const BEREICHE = "#oeffnen-menue, #sichern-menue, #einstellungen-menue, #konto-menue, dialog";
 const original = new WeakMap<Text, string>();
 const kontrast = () => document.documentElement.classList.contains("kontrast");
 

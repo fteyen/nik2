@@ -2850,7 +2850,7 @@ const kurzFeld = $<HTMLInputElement>("kurz");
 const kurzFehler = $<HTMLParagraphElement>("kurz-fehler");
 const kurzSpiegel = $<HTMLDivElement>("kurz-spiegel");
 // Vorschläge, Klammern und Farben beim Tippen (vor den übrigen Tasten-Handlern, damit Esc zuerst die Vorschläge schließt)
-richteKurzHilfeEin(kurzFeld, $("kurz-vorschlaege"), () => definitionen().map((b) => (b.getFieldValue("NAME") as string).replace(/\s+/g, "_")));
+richteKurzHilfeEin(kurzFeld, kurzSpiegel, () => definitionen().map((b) => (b.getFieldValue("NAME") as string).replace(/\s+/g, "_")));
 let kurzGeaendert = false;
 let kurzStellen = new Map<string, [number, number]>();
 /** Nach Enter in der Kurzschrift: hinten ein Leerzeichen, damit gleich der nächste Befehl folgen kann */
@@ -2873,7 +2873,7 @@ function markiereKurz(blockId: string | null, warnung = false): void {
   const namen = new Set(definitionen().map((b) => (b.getFieldValue("NAME") as string).replace(/\s+/g, "_").toLowerCase()));
   kurzSpiegel.replaceChildren(faerbeKurz(text, namen)); // der Spiegel zeigt immer den ganzen Text, farbig wie die Blöcke
   kurzSpiegel.scrollLeft = kurzFeld.scrollLeft;
-  if (!stelle) return;
+  if (!stelle) return void kurzSpiegel.dispatchEvent(new Event("neu-gezeichnet"));
   kurzSpiegel.replaceChildren();
   const [von, bis] = stelle;
   const mark = document.createElement("mark");
@@ -2886,6 +2886,7 @@ function markiereKurz(blockId: string | null, warnung = false): void {
   if (links < kurzFeld.scrollLeft) kurzFeld.scrollLeft = links;
   else if (rechts > kurzFeld.scrollLeft + kurzFeld.clientWidth) kurzFeld.scrollLeft = rechts - kurzFeld.clientWidth;
   kurzSpiegel.scrollLeft = kurzFeld.scrollLeft;
+  kurzSpiegel.dispatchEvent(new Event("neu-gezeichnet"));
 }
 function uebernimmKurzschrift(): void {
   if (timer !== undefined || lauf !== null) return; // Blöcke sind gesperrt, solange das Programm läuft
@@ -3064,7 +3065,7 @@ const TIPPS_TASTEN = [
   "Tipp: Mit E nimmt Niki ein Zahnrad auf, mit Q legt er eines ab.",
   "Tipp: Strg+Z macht bei den Blöcken den letzten Schritt rückgängig, Strg+Y wiederholt ihn.",
   "Tipp: Mit Strg+C und Strg+V kopierst du einen Block; Entf löscht den ausgewählten Block.",
-  "Tipp: In der Kurzschrift wandelt Enter den Text in Blöcke um.",
+  "Tipp: In der Kurzschrift übernimmt Enter den Text in Blöcke, Strg+Enter startet das Programm gleich.",
   "Tipp: Mit Alt+K blendest du die Kurzschrift ein und aus, mit Alt+L die Steuerung.",
   "Tipp: Alle Tastenkürzel stehen unter Einstellungen → Info.",
 ];
@@ -3300,7 +3301,7 @@ document.addEventListener("keydown", (e) => {
     $("ausfuehren").click();
   } else if (e.key === "Escape" && !e.ctrlKey && !e.metaKey && !e.altKey) {
     if (timer === undefined && !lauf) return;
-    const offen = document.querySelector("dialog[open], .zeit-fenster, #kurz-vorschlaege:not([hidden]), #oeffnen-menue:not([hidden]), #sichern-menue:not([hidden]), .einstellungen-liste:not([hidden])");
+    const offen = document.querySelector("dialog[open], .zeit-fenster, #kurz-spiegel .k-geist, #oeffnen-menue:not([hidden]), #sichern-menue:not([hidden]), .einstellungen-liste:not([hidden])");
     if (offen || Blockly.WidgetDiv.isVisible() || Blockly.DropDownDiv.isVisible()) return;
     $("stopp").click();
   } else if (e.altKey && e.code === "KeyZ" && !e.ctrlKey && !e.metaKey) {

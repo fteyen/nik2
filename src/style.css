@@ -2003,7 +2003,7 @@ html.kontrast .zf-ok { background: #00aaaa !important; color: #000 !important; b
 html.kontrast .zf-ok::before { content: "[ "; } html.kontrast .zf-ok::after { content: " ]"; }
 html.kontrast .zf-ok:hover, html.kontrast .zf-ok:focus-visible { background: var(--dos-gelb) !important; }
 
-/* ---------- Kurzschrift: Farben wie die Blöcke (Idee 6) und Vorschläge beim Tippen (Idee 1) ---------- */
+/* ---------- Kurzschrift: Farben wie die Blöcke (Idee 6) ---------- */
 #kurz-spiegel .k-anweisung, #kurz-spiegel .k-abfrage, #kurz-spiegel .k-schleife, #kurz-spiegel .k-verzweigung, #kurz-spiegel .k-eigene, #kurz-spiegel .k-logik { font-weight: 700; }
 #kurz-spiegel .k-anweisung { color: #b86e0a; }
 #kurz-spiegel .k-abfrage, #kurz-spiegel .k-verzweigung { color: #3d6590; }
@@ -2019,19 +2019,9 @@ html.kontrast .zf-ok:hover, html.kontrast .zf-ok:focus-visible { background: var
 [data-thema="dunkel"] #kurz-spiegel .k-klammer { color: #8a93a3; }
 /* gelber Laufbalken und rote Fehlermarkierung haben Vorrang */
 #kurz-spiegel mark span { color: inherit !important; }
-/* Vorschläge: eine Reihe unter dem Feld */
 .kurz-vorschlaege { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 6px; margin: 0; }
 .kurz-vorschlaege[hidden] { display: none; }
-.kurz-vorschlag { display: inline-flex; align-items: baseline; gap: 6px; min-height: 32px; padding: 3px 10px; border: 1px solid #c9d2df; border-radius: 8px; background: #fff; color: var(--text); font: inherit; cursor: pointer; box-shadow: none; }
-.kurz-vorschlag b { font-family: ui-monospace, Consolas, monospace; }
-.kurz-vorschlag small { color: #5f6b7d; font-size: 12px; }
-.kurz-vorschlag[aria-selected="true"] { background: #e3eefb; border-color: #2f6fd6; }
-.kurz-vorschlag:hover { background: #eaf2fb; transform: none; }
-[data-thema="dunkel"] .kurz-vorschlag { background: #2c3750; border-color: #3d4a66; }
-[data-thema="dunkel"] .kurz-vorschlag small { color: #b8c2d6; }
-[data-thema="dunkel"] .kurz-vorschlag[aria-selected="true"] { background: #3a4764; border-color: #8fb6ff; }
-@media (pointer: coarse) { .kurz-vorschlag { min-height: 44px; padding: 6px 12px; } }
-/* Retro-DOS: Farben der Kontrast-Blöcke, kein Fett; Vorschläge wie die Menüs M2 */
+/* Retro-DOS: Farben der Kontrast-Blöcke, kein Fett */
 html.kontrast #kurz-spiegel span { font-weight: 400 !important; }
 html.kontrast #kurz-spiegel .k-anweisung { color: #ffff55; }
 html.kontrast #kurz-spiegel .k-abfrage, html.kontrast #kurz-spiegel .k-verzweigung, html.kontrast #kurz-spiegel .k-logik { color: #55ffff; }
@@ -2039,11 +2029,6 @@ html.kontrast #kurz-spiegel .k-schleife { color: #55ff55; }
 html.kontrast #kurz-spiegel .k-eigene { color: #ff55ff; }
 html.kontrast #kurz-spiegel .k-klammer { color: #aaaaaa; }
 html.kontrast .kurz-vorschlaege { gap: 0; background: #0000aa; border: 4px double #fff; box-shadow: 6px 6px 0 #555; padding: 2px 0; }
-html.kontrast .kurz-vorschlag { background: transparent !important; border: 0 !important; border-radius: 0 !important; color: #fff !important; font-family: "VT323", ui-monospace, monospace !important; padding: 2px 12px !important; }
-html.kontrast .kurz-vorschlag b { font-family: inherit; font-weight: 400; color: #fff; }
-html.kontrast .kurz-vorschlag small { color: #aaaaaa; font-size: 20px; }
-html.kontrast .kurz-vorschlag[aria-selected="true"], html.kontrast .kurz-vorschlag:hover { background: #00aaaa !important; }
-html.kontrast .kurz-vorschlag[aria-selected="true"] *, html.kontrast .kurz-vorschlag:hover * { color: #000 !important; }
 /* Retro-DOS: das Eingabefeld bleibt durchsichtig, damit der farbige Spiegel darunter zu sehen ist */
 html.kontrast #kurz { color: transparent !important; -webkit-text-fill-color: transparent; background: transparent !important; caret-color: #fff; }
 html.kontrast .kurz-feld { background: #000 !important; }
@@ -2054,3 +2039,7 @@ html.kontrast #kurz::placeholder { color: #aaaaaa; -webkit-text-fill-color: #aaa
 #kurz::placeholder { -webkit-text-fill-color: #8a93a3; }
 [data-thema="dunkel"] #kurz { caret-color: #eef2fa; }
 [data-thema="dunkel"] #kurz-spiegel { color: #eef2fa; }
+/* Kurzschrift G1: Vorschlag als blasser Rest hinter dem Cursor */
+#kurz-spiegel .k-geist { color: #9aa3b2 !important; font-weight: 400 !important; }
+[data-thema="dunkel"] #kurz-spiegel .k-geist { color: #6a7590 !important; }
+html.kontrast #kurz-spiegel .k-geist { color: #555555 !important; }

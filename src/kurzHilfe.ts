@@ -1,5 +1,5 @@
 // Hilfen beim Tippen der Kurzschrift (Fabian 24.10.2026, Ideen 1, 2 und 6):
-//  1 Vorschläge zum aktuellen Wort (Tab oder Klick übernimmt, Pfeile wählen, Esc schließt)
+//  1 Vorschlag zum aktuellen Wort blass hinter dem Cursor (G1: Tab übernimmt, Pfeile blättern, Esc blendet aus)
 //  2 Klammern schließen sich selbst; nach „wh 4“, „whs (…)“ und „falls (…)“ folgt mit der Leertaste gleich „[]“
 //  6 Farben der Befehle im Spiegel über dem Eingabefeld (wie die Kategorien der Blöcke)
 
@@ -40,55 +40,67 @@ KUERZEL.splice(5, 0,
 
 const PAAR: Record<string, string> = { "[": "]", "(": ")" };
 
-/** Richtet die Hilfen am Kurzschrift-Feld ein; eigene: Namen der eigenen Anweisungen; liste: Platz für die Vorschläge. */
-export function richteKurzHilfeEin(feld: HTMLInputElement, liste: HTMLElement, eigene: () => string[]): void {
+/** Richtet die Hilfen am Kurzschrift-Feld ein; spiegel: farbige Anzeige über dem Feld; eigene: Namen der eigenen Anweisungen.
+ *  Vorschläge (G1): der Rest des ersten passenden Kürzels steht blass direkt hinter dem Cursor. */
+export function richteKurzHilfeEin(feld: HTMLInputElement, spiegel: HTMLElement, eigene: () => string[]): void {
   let treffer: Vorschlag[] = [];
   let wahl = 0;
+  let wortLaenge = 0;
   const geaendert = () => feld.dispatchEvent(new Event("input", { bubbles: true }));
   const setze = (von: number, bis: number, text: string, cursor: number) => {
     feld.setRangeText(text, von, bis, "end");
     feld.setSelectionRange(von + cursor, von + cursor);
     geaendert();
   };
+  const offen = () => treffer.length > 0;
+  const entferneGeist = () => spiegel.querySelector(".k-geist")?.remove();
   const schliesse = () => {
     treffer = [];
-    liste.hidden = true;
-    liste.replaceChildren();
+    entferneGeist();
   };
-  /** aktuelles Wort links vom Cursor */
+  /** aktuelles Wort links vom Cursor; nur, wenn der Cursor am Wortende steht */
   const wort = (): [number, string] => {
     const pos = feld.selectionStart ?? 0;
     const m = /[A-Za-zÄÖÜäöüß_]+$/.exec(feld.value.slice(0, pos));
-    return m && feld.selectionStart === feld.selectionEnd ? [pos - m[0].length, m[0]] : [pos, ""];
+    const amEnde = !/[A-Za-zÄÖÜäöüß_?]/.test(feld.value[pos] ?? "");
+    return m && amEnde && feld.selectionStart === feld.selectionEnd ? [pos - m[0].length, m[0]] : [pos, ""];
+  };
+  /** blasse Ergänzung in den Spiegel an die Cursor-Stelle setzen */
+  const zeichneGeist = () => {
+    entferneGeist();
+    const v = treffer[wahl];
+    if (!v) return;
+    const rest = v.einfuegen.slice(wortLaenge).trimEnd();
+    let stelle = feld.selectionStart ?? 0;
+    const gang = document.createTreeWalker(spiegel, NodeFilter.SHOW_TEXT);
+    for (let n = gang.nextNode() as Text | null; n; n = gang.nextNode() as Text | null) {
+      if (stelle <= n.length) {
+        const geist = Object.assign(document.createElement("span"), { className: "k-geist", textContent: rest });
+        const danach = n.splitText(stelle);
+        // nicht in einer farbigen oder markierten Hülle, sonst erbt die Ergänzung deren Farbe
+        let ziel: Node = danach;
+        while (ziel.parentNode && ziel.parentNode !== spiegel && ziel.previousSibling === null) ziel = ziel.parentNode;
+        if (ziel.parentNode === spiegel && ziel !== danach) spiegel.insertBefore(geist, ziel.nextSibling);
+        else danach.parentNode!.insertBefore(geist, danach);
+        return;
+      }
+      stelle -= n.length;
+    }
+    spiegel.append(Object.assign(document.createElement("span"), { className: "k-geist", textContent: rest }));
   };
   const zeige = () => {
     const [, w] = wort();
     if (!w) return schliesse();
     const klein = w.toLowerCase();
     const alle: Vorschlag[] = [...KUERZEL, ...eigene().map((n) => ({ zeige: n, einfuegen: `${n} `, cursor: n.length + 1, bedeutung: "eigene Anweisung" }))];
-    const vorne = alle.filter((v) => v.zeige.toLowerCase().startsWith(klein));
-    const bedeutung = alle.filter((v) => !vorne.includes(v) && v.bedeutung.toLowerCase().split(/[\s…]+/).some((t) => t.startsWith(klein)));
-    treffer = [...vorne, ...bedeutung].slice(0, 5);
-    // nur das schon fertig getippte Kürzel ohne Vorlage: nichts anbieten
-    if (treffer.length === 1 && treffer[0].zeige.replace(/\?$/, "").toLowerCase() === klein && treffer[0].einfuegen.trim() === treffer[0].zeige) treffer = [];
-    if (!treffer.length) return schliesse();
+    // nur echte Fortsetzungen des getippten Worts, und nur, wenn noch etwas zu ergänzen ist
+    treffer = alle.filter((v) => v.einfuegen.toLowerCase().startsWith(klein) && v.einfuegen.slice(w.length).trim() !== "");
     wahl = 0;
-    liste.replaceChildren(...treffer.map((v, i) => {
-      const k = document.createElement("button");
-      k.type = "button";
-      k.className = "kurz-vorschlag";
-      k.tabIndex = -1;
-      k.setAttribute("aria-selected", String(i === wahl));
-      k.append(Object.assign(document.createElement("b"), { textContent: v.zeige }), Object.assign(document.createElement("small"), { textContent: v.bedeutung }));
-      k.addEventListener("pointerdown", (e) => {
-        e.preventDefault(); // Fokus bleibt im Feld
-        uebernimm(i);
-      });
-      return k;
-    }));
-    liste.hidden = false;
+    wortLaenge = w.length;
+    zeichneGeist();
   };
-  const markiere = () => liste.querySelectorAll(".kurz-vorschlag").forEach((k, i) => k.setAttribute("aria-selected", String(i === wahl)));
+  // zeichnet die App den Spiegel neu (Farben, Laufbalken), kommt die Ergänzung wieder dazu
+  spiegel.addEventListener("neu-gezeichnet", zeichneGeist);
   const uebernimm = (i: number) => {
     const v = treffer[i];
     if (!v) return;
@@ -106,11 +118,11 @@ export function richteKurzHilfeEin(feld: HTMLInputElement, liste: HTMLElement, e
     const ende = feld.selectionEnd ?? pos;
     const rechts = feld.value[pos];
     const links = feld.value[pos - 1];
-    if (!liste.hidden) {
+    if (offen()) {
       if (e.key === "ArrowDown" || e.key === "ArrowUp") {
         e.preventDefault();
         wahl = (wahl + (e.key === "ArrowDown" ? 1 : treffer.length - 1)) % treffer.length;
-        return markiere();
+        return zeichneGeist();
       }
       if (e.key === "Tab") {
         e.preventDefault();
