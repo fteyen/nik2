@@ -22,6 +22,11 @@ describe("Kurzschrift", () => {
     expect(rund("wh 4 [gv] whs(vf?) [gv] falls(fb?) [na]")).toBe("wh 4 [gv] whs (vf?) [gv] falls (fb?) [na]");
     expect(rund("falls(vf?) [gv] sonst [dl] whs(vf? und nicht fb?) [gv]")).toBe("falls (vf?) [gv] sonst [dl] whs (vf? und nicht fb?) [gv]");
     expect(rund("befehl umdrehen [dl dl] umdrehen")).toBe("befehl umdrehen [dl dl]  umdrehen");
+    // weitere Beispiele aus dem Arbeitsheft „Programmieren mit Niki“
+    expect(rund("whs(nicht fb?) [gv]")).toBe("whs (nicht fb?) [gv]");
+    expect(rund("wh 4 [na gv] dr whs(vf?) [gv]")).toBe("wh 4 [na gv] dr whs (vf?) [gv]");
+    expect(rund("wh 4 [na gv] na dr gv dr wh 4 [na gv] na dl gv")).toBe("wh 4 [na gv] na dr gv dr wh 4 [na gv] na dl gv");
+    expect(rund("befehl reihe [whs (fb?) [na] gv] reihe")).toBe("befehl reihe [whs (fb?) [na] gv]  reihe");
   });
 
   it("kennt sonst, und/oder und eigene Anweisungen", () => {
