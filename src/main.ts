@@ -1191,7 +1191,7 @@ function gemerkteAnweisungen(): Record<string, string> {
 function definitionen(): Blockly.BlockSvg[] {
   return workspace.getTopBlocks(true).filter((b) => b.type === "procedures_defnoreturn");
 }
-// Eingabeprüfung am Block: neue Namen eigener Anweisungen nur Buchstaben, höchstens 10 (wie in der Kurzschrift);
+// Eingabeprüfung am Block: neue Namen eigener Anweisungen nur Buchstaben, höchstens 15 (wie in der Kurzschrift);
 // „wiederhole n mal“ höchstens 99. Vorhandene Namen bleiben, bis man sie ändert.
 workspace.addChangeListener((e) => {
   if (e.type !== Blockly.Events.BLOCK_CREATE) return;

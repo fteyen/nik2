@@ -47,9 +47,10 @@ describe("Namen ersetzen (Beispiel-Liste)", () => {
 });
 
 describe("Name einer eigenen Anweisung", () => {
-  it("nur Buchstaben, höchstens 10", () => {
+  it("nur Buchstaben, höchstens 15", () => {
     expect(anweisungsName("drehe um")).toBe("dreheum");
-    expect(anweisungsName("sammle_alles_ein!")).toBe("sammlealle");
+    expect(anweisungsName("sammle_alles_ein!")).toBe("sammleallesein");
+    expect(anweisungsName("sammle_alle_Zahnraeder")).toBe("sammlealleZahnr");
     expect(anweisungsName("Gänge2")).toBe("Gänge");
   });
 });

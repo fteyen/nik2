@@ -179,7 +179,7 @@ class Leser {
     private bekannt: Set<string> = new Set(),
   ) {}
 
-  /** Neue Namen: nur Buchstaben, höchstens 10 (Leerzeichen und Unterstriche fallen weg). */
+  /** Neue Namen: nur Buchstaben, höchstens 15 (Leerzeichen und Unterstriche fallen weg). */
   private name(text: string): string {
     return this.bekannt.has(text.toLowerCase()) ? text.replace(/_/g, " ") : anweisungsName(text) || text.replace(/_/g, " ");
   }
