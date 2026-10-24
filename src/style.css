@@ -1401,7 +1401,7 @@ html.kontrast header #neu.nachfragen, html.kontrast header #anfang.nachfragen { 
 html.kontrast .einstellungen-liste, html.kontrast dialog { background: #000 !important; color: #fff !important; border: 4px double var(--dos-grau) !important; }
 html.kontrast .menue-gruppe { color: var(--dos-tuerkis) !important; }
 html.kontrast .menue-trenner { background: #555 !important; height: 2px; }
-html.kontrast .einstellungen-liste .zeile:hover, html.kontrast .einstellungen-liste button.zeile:hover { background: var(--dos-gelb) !important; color: #000 !important; }
+html.kontrast .einstellungen-liste .zeile:hover, html.kontrast .einstellungen-liste button.zeile:hover { background: var(--m2-wahl) !important; color: #000 !important; }
 html.kontrast .einstellungen-liste small, html.kontrast .einstellungen-liste .zeile > span:last-child { color: inherit !important; }
 html.kontrast .einstellungen-liste .darstellung-zeile:hover { background: none !important; color: #fff !important; }
 html.kontrast .darstellung button { background: #000; color: #fff; border: 2px solid #fff; }
@@ -1942,3 +1942,5 @@ html.kontrast .steuer-lasche[aria-expanded="true"] > span:not(.lasche-punkt):not
 /* ---------- Retro-DOS: Kurzschrift in derselben Schrift und Größe wie die Konsole ---------- */
 html.kontrast #kurz, html.kontrast #kurz-spiegel, html.kontrast #kurz-fehler { font-family: "VT323", ui-monospace, monospace !important; font-size: 20px !important; }
 html.kontrast #kurz-lasche, html.kontrast #kurz-lasche[aria-expanded="true"], html.kontrast #konsole-lasche, html.kontrast #konsole-lasche[aria-expanded="true"], html.kontrast #steuer-lasche, html.kontrast #steuer-lasche[aria-expanded="true"] { background: #00aaaa !important; color: #000 !important; opacity: 1 !important; filter: none !important; }
+/* Retro-DOS: auf dem türkisen Balken auch der gelbe Wert schwarz (Figur, Info, Impressum) */
+html.kontrast .einstellungen-liste .zeile:hover > span:last-child:not(:first-child), html.kontrast .einstellungen-liste .zeile:focus-visible > span:last-child:not(:first-child), html.kontrast .einstellungen-liste .zeile:hover #figur-name, html.kontrast .einstellungen-liste .zeile:focus-visible #figur-name { color: #000 !important; }
