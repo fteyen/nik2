@@ -3058,6 +3058,8 @@ const TIPPS_ALLE = [
   "Tipp: Wähle das Werkzeug „Niki“ und klicke auf Niki, dann dreht er sich.",
   "Tipp: Mit dem Werkzeug „Niki“ setzt du Niki auf ein anderes Feld. Ein Klick auf ihn dreht ihn.",
   "Tipp: Unten im Feld „Kurzschrift“ kannst du Programme auch eintippen, z. B. wh 3 [gv].",
+  "Tipp: Gibt es Wegpunkte, wird das Ziel erst grün, wenn Niki über alle gefahren ist.",
+  "Tipp: Mit dem gelben Lesezeichen merkst du dir ein Level. In der Levelauswahl kannst du danach filtern.",
 ];
 // Tipps mit Tastenkürzeln nur, wenn es eine Tastatur gibt (nicht auf dem iPad ohne Tastatur)
 const TIPPS_TASTEN = [
@@ -3067,6 +3069,7 @@ const TIPPS_TASTEN = [
   "Tipp: Mit Strg+C und Strg+V kopierst du einen Block; Entf löscht den ausgewählten Block.",
   "Tipp: In der Kurzschrift übernimmt Enter den Text in Blöcke, Strg+Enter startet das Programm gleich.",
   "Tipp: Mit Alt+K blendest du die Kurzschrift ein und aus, mit Alt+L die Steuerung.",
+  "Tipp: Esc stoppt ein laufendes Programm, Alt+Z bringt Niki zum Anfang.",
   "Tipp: Alle Tastenkürzel stehen unter Einstellungen → Info.",
 ];
 const TIPPS = matchMedia("(pointer: coarse)").matches && !matchMedia("(any-pointer: fine)").matches ? TIPPS_ALLE : [...TIPPS_ALLE, ...TIPPS_TASTEN];
