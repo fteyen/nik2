@@ -309,6 +309,17 @@ class Leser {
   }
 }
 
+/** Art eines Worts für die Farben im Kurzschrift-Feld (wie die Kategorien der Blöcke). */
+export function wortArt(wort: string): "anweisung" | "abfrage" | "schleife" | "verzweigung" | "logik" | "eigene" {
+  const k = wort.toLowerCase().replace(/\?$/, "");
+  if (ANWEISUNGEN[k]) return "anweisung";
+  if (ABFRAGEN[k]) return "abfrage";
+  if (k === "wh" || k === "whs") return "schleife";
+  if (k === "falls" || k === "sonst" || k === "mache") return "verzweigung";
+  if (k === "nicht" || k === "und" || k === "oder") return "logik";
+  return "eigene"; // befehl, anweisung und die Namen eigener Anweisungen
+}
+
 /** Wandelt Kurzschrift in Blockly-XML um; wirft KurzschriftFehler mit Position bei Fehlern. */
 export function vonKurzschrift(eingabe: string, bekannt: string[] = []): string {
   const leser = new Leser(zerlege(eingabe), eingabe.length, new Set(bekannt.map((n) => n.replace(/\s+/g, "_").toLowerCase())));

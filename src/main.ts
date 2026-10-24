@@ -25,6 +25,7 @@ import { leseWeltDatei, schreibeWeltDatei, erkenneDatei } from "./worldFile";
 import { freigabe, ladeFreigaben } from "./freigaben";
 import { dosFigur, dosWerkzeug } from "./dosPixel";
 import { aktualisiereDosText, starteDosText } from "./dosText";
+import { faerbeKurz, richteKurzHilfeEin } from "./kurzHilfe";
 import { pruefeText, richteEingabePruefungEin } from "./eingabe";
 
 Blockly.setLocale(De as unknown as Record<string, string>);
@@ -2848,6 +2849,8 @@ neuKnopf.addEventListener("click", () => {
 const kurzFeld = $<HTMLInputElement>("kurz");
 const kurzFehler = $<HTMLParagraphElement>("kurz-fehler");
 const kurzSpiegel = $<HTMLDivElement>("kurz-spiegel");
+// Vorschläge, Klammern und Farben beim Tippen (vor den übrigen Tasten-Handlern, damit Esc zuerst die Vorschläge schließt)
+richteKurzHilfeEin(kurzFeld, $("kurz-vorschlaege"), () => definitionen().map((b) => (b.getFieldValue("NAME") as string).replace(/\s+/g, "_")));
 let kurzGeaendert = false;
 let kurzStellen = new Map<string, [number, number]>();
 /** Nach Enter in der Kurzschrift: hinten ein Leerzeichen, damit gleich der nächste Befehl folgen kann */
@@ -2867,15 +2870,16 @@ function zeigeKurzschrift(): void {
 function markiereKurz(blockId: string | null, warnung = false): void {
   const text = kurzFeld.value;
   const stelle = blockId && !kurzGeaendert ? kurzStellen.get(blockId) : undefined;
-  kurzSpiegel.replaceChildren(text); // der Spiegel zeigt immer den ganzen Text
+  const namen = new Set(definitionen().map((b) => (b.getFieldValue("NAME") as string).replace(/\s+/g, "_").toLowerCase()));
+  kurzSpiegel.replaceChildren(faerbeKurz(text, namen)); // der Spiegel zeigt immer den ganzen Text, farbig wie die Blöcke
   kurzSpiegel.scrollLeft = kurzFeld.scrollLeft;
   if (!stelle) return;
   kurzSpiegel.replaceChildren();
   const [von, bis] = stelle;
   const mark = document.createElement("mark");
   if (warnung) mark.className = "warnung";
-  mark.textContent = text.slice(von, bis);
-  kurzSpiegel.append(text.slice(0, von), mark, text.slice(bis));
+  mark.append(faerbeKurz(text.slice(von, bis), namen));
+  kurzSpiegel.append(faerbeKurz(text.slice(0, von), namen), mark, faerbeKurz(text.slice(bis), namen));
   // hervorgehobenen Befehl ins Sichtfeld scrollen
   const links = mark.offsetLeft - 12;
   const rechts = mark.offsetLeft + mark.offsetWidth + 12;
@@ -3296,7 +3300,7 @@ document.addEventListener("keydown", (e) => {
     $("ausfuehren").click();
   } else if (e.key === "Escape" && !e.ctrlKey && !e.metaKey && !e.altKey) {
     if (timer === undefined && !lauf) return;
-    const offen = document.querySelector("dialog[open], .zeit-fenster, #oeffnen-menue:not([hidden]), #sichern-menue:not([hidden]), .einstellungen-liste:not([hidden])");
+    const offen = document.querySelector("dialog[open], .zeit-fenster, #kurz-vorschlaege:not([hidden]), #oeffnen-menue:not([hidden]), #sichern-menue:not([hidden]), .einstellungen-liste:not([hidden])");
     if (offen || Blockly.WidgetDiv.isVisible() || Blockly.DropDownDiv.isVisible()) return;
     $("stopp").click();
   } else if (e.altKey && e.code === "KeyZ" && !e.ctrlKey && !e.metaKey) {
