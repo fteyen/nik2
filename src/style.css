@@ -2114,3 +2114,7 @@ html.kontrast .kurz-laschen > .kurz-lasche, html.kontrast .kurz-laschen > .kurz-
 }
 /* Menüs, die höher sind als der Bildschirm, scrollen; ihre Zeilen dürfen dabei nicht zusammengedrückt werden (iPad quer) */
 #oeffnen-menue > *, #sichern-menue > *, .einstellungen-liste > *, .konto-zeilen > * { flex-shrink: 0; }
+/* die Laschen behalten ihre Höhe, auch wenn am iPad Knöpfe sonst mindestens 44 px hoch sind (sonst liegen sie über dem Feld) */
+.kurz-laschen > .kurz-lasche, .kurz-laschen > .kurz-gross { min-height: 0 !important; height: 28px !important; box-sizing: border-box; }
+@media (pointer: coarse) { .kurz-laschen > .kurz-lasche, .kurz-laschen > .kurz-gross { height: 25px !important; } }
+.steuer-lasche { min-height: 0 !important; box-sizing: border-box; }
