@@ -1908,3 +1908,37 @@ html.kontrast #vorrat-anzeige { border: 2px solid #555 !important; padding: 0 6p
   html.kontrast .tempo-regler #tempo-weniger { order: 1; } html.kontrast .tempo-regler #tempo-wert { order: 2; margin: 0 4px; text-align: center; } html.kontrast .tempo-regler #tempo-mehr { order: 3; }
 }
 @media (pointer: coarse) { html.kontrast .tempo-knopf { background: transparent !important; } html.kontrast .tempo-knopf:active { background: var(--m2-wahl) !important; } }
+
+/* ---------- Retro-DOS: Arbeitsfläche (Idee 5) ---------- */
+.dos-kasten { display: none; }
+html.kontrast .blocklyZoom > image, html.kontrast .blocklyZoom > svg, html.kontrast .blocklyTrash > image, html.kontrast .blocklyTrash > .blocklyTrashLid { display: none; }
+html.kontrast .dos-kasten { display: inline; cursor: pointer; }
+html.kontrast .dos-kasten rect { fill: #000; stroke: #fff; stroke-width: 3px; }
+html.kontrast .dos-kasten text { fill: #fff; font: 22px "VT323", ui-monospace, monospace; text-anchor: middle; dominant-baseline: central; }
+html.kontrast .blocklyZoom:hover .dos-kasten rect, html.kontrast .blocklyZoom:active .dos-kasten rect { fill: var(--dos-gelb); stroke: var(--dos-gelb); }
+html.kontrast .blocklyZoom:hover .dos-kasten text, html.kontrast .blocklyZoom:active .dos-kasten text { fill: #000; }
+html.kontrast .blocklyTrash .dos-kasten rect { stroke: #aaa; }
+html.kontrast .blocklyTrash .dos-kasten text { fill: #aaa; font-size: 20px; }
+html.kontrast body:has(.blocklyDraggingDelete) .blocklyTrash .dos-kasten rect { stroke: var(--dos-rot); }
+html.kontrast body:has(.blocklyDraggingDelete) .blocklyTrash .dos-kasten text { fill: var(--dos-rot); }
+html.kontrast .blocklyZoom, html.kontrast .blocklyTrash { opacity: 1 !important; }
+/* Bildlaufleisten eckig: Leiste grau auf dunkler Schiene */
+html.kontrast .blocklyScrollbarHandle { rx: 0; ry: 0; fill: #aaa !important; fill-opacity: 1 !important; }
+html.kontrast .blocklyScrollbarBackground { fill: #333 !important; fill-opacity: 1 !important; }
+
+/* ---------- Retro-DOS: Laschen nur mit Wort, aktive mit „*“ (Idee 6) ---------- */
+html.kontrast .steuer-lasche .pf, html.kontrast .kurz-lasche .kurz-pfeil { display: none !important; }
+html.kontrast .steuer-lasche, html.kontrast .kurz-lasche { background: #00aaaa !important; color: #000 !important; }
+html.kontrast .steuer-lasche > span, html.kontrast .kurz-lasche > span { color: #000 !important; }
+html.kontrast .steuer-lasche[aria-expanded="true"] > span:not(.lasche-punkt):not(.pf)::after, html.kontrast .kurz-lasche[aria-expanded="true"] > span:not(.lasche-punkt):not(.kurz-pfeil)::after { content: " *"; white-space: pre; color: #005500; }
+/* ---------- Retro-DOS: Lesezeichen oben rechts mit ganzen Wörtern (Idee 8), im schmalen Fenster Kurzformen ---------- */
+@media (min-width: 900px) {
+  html.kontrast #lesezeichen button[data-art="g"]::before { content: "geschafft" !important; }
+  html.kontrast #lesezeichen button[data-art="l"]::before { content: "Merken" !important; }
+  html.kontrast #lesezeichen button[data-art="gold"]::before, html.kontrast #lesezeichen .lz-spiel[data-art="gold"]::before { content: "Gold" !important; }
+  html.kontrast #lesezeichen button[data-art="silber"]::before, html.kontrast #lesezeichen .lz-spiel[data-art="silber"]::before { content: "Silber" !important; }
+  html.kontrast #lesezeichen button, html.kontrast #lesezeichen .lz-spiel { border: 3px double currentColor !important; }
+}
+/* ---------- Retro-DOS: Kurzschrift in derselben Schrift und Größe wie die Konsole ---------- */
+html.kontrast #kurz, html.kontrast #kurz-spiegel, html.kontrast #kurz-fehler { font-family: "VT323", ui-monospace, monospace !important; font-size: 20px !important; }
+html.kontrast #kurz-lasche, html.kontrast #kurz-lasche[aria-expanded="true"], html.kontrast #konsole-lasche, html.kontrast #konsole-lasche[aria-expanded="true"], html.kontrast #steuer-lasche, html.kontrast #steuer-lasche[aria-expanded="true"] { background: #00aaaa !important; color: #000 !important; opacity: 1 !important; filter: none !important; }
