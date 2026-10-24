@@ -2953,7 +2953,7 @@ kurzFeld.addEventListener("blur", () => {
   workspace.highlightBlock(null);
 });
 kurzFeld.addEventListener("keydown", (e) => {
-  if (e.key === "Enter") {
+  if (e.key === "Enter" && !e.ctrlKey && !e.metaKey) {
     // Enter baut die Blöcke, hängt ein Leerzeichen an und wartet auf den nächsten Befehl (der Cursor bleibt im Feld)
     e.preventDefault();
     kurzWeiter = true;
@@ -3280,6 +3280,30 @@ document.addEventListener("keydown", (e) => {
     $("steuer-lasche").click();
   }
 });
+
+// Tastenkürzel (Fabian 24.10.): Strg/⌘+Enter Ausführen (auch aus der Kurzschrift), Esc Stopp, Alt/⌥+Z Zum Anfang.
+// In der Erfassungsphase, damit Esc ein offenes Menü oder Fenster zuerst nur schließt (die schließen sich danach selbst).
+document.addEventListener("keydown", (e) => {
+  if (e.repeat) return;
+  const ziel = e.target as HTMLElement | null;
+  if (e.key === "Enter" && (e.ctrlKey || e.metaKey) && !e.altKey) {
+    if (ziel?.closest("dialog, .blocklyWidgetDiv")) return;
+    e.preventDefault();
+    if (document.activeElement === kurzFeld && kurzGeaendert) {
+      uebernimmKurzschrift();
+      if (kurzFehler.textContent) return;
+    }
+    $("ausfuehren").click();
+  } else if (e.key === "Escape" && !e.ctrlKey && !e.metaKey && !e.altKey) {
+    if (timer === undefined && !lauf) return;
+    const offen = document.querySelector("dialog[open], .zeit-fenster, #oeffnen-menue:not([hidden]), #sichern-menue:not([hidden]), .einstellungen-liste:not([hidden])");
+    if (offen || Blockly.WidgetDiv.isVisible() || Blockly.DropDownDiv.isVisible()) return;
+    $("stopp").click();
+  } else if (e.altKey && e.code === "KeyZ" && !e.ctrlKey && !e.metaKey) {
+    e.preventDefault(); // sonst tippt die Wahltaste ein Sonderzeichen
+    (document.getElementById("bau-anfang") ?? $("anfang")).click();
+  }
+}, true);
 
 // ---------- iPad: Seiten-Zoom aus, langer Druck, Schwung ----------
 // Safari zoomt trotz Viewport-Angabe mit zwei Fingern; das löst ungewollte Auswahlen aus. Der Zoom im Programmbereich bleibt (Blockly).
