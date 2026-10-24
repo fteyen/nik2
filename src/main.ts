@@ -7,7 +7,7 @@ import { richteKontoEin } from "./kontoUi";
 import { AKZENT, CHEVRON, KOPF_ZEICHEN, kopfSymbol, symbol } from "./symbole";
 import { pixelSymbol, werkzeugFarbe, WERKZEUG_SYMBOL } from "./pixel";
 import { langerDruck, schwung, zeigeBlase, zeigeDruckMenue } from "./druck";
-import { bandKopf, beschreibung } from "./lesezeichen";
+import { bandKopf, beschreibung, rang } from "./lesezeichen";
 import * as De from "blockly/msg/de";
 import { definiereBloecke, passeBlockTexteAn, werkzeugkasten } from "./blocks";
 import { Interpreter, NikiFehler, type AbfrageFeld, type Schritt } from "./interpreter";
@@ -3038,24 +3038,45 @@ const GRUESSE = [
   "Hallo! Lass uns knobeln.",
 ];
 
-/** Niki begrüßt den Spieler: er winkt, ein kurzer Ton, und ein Gruß erscheint in der Konsole. */
+/** heutiges Datum als Schlüssel, z. B. „2026-10-24“ */
+function heute(): string {
+  const d = new Date();
+  return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+}
+/** Niki begrüßt den Spieler: er winkt, ein kurzer Ton, und ein Gruß erscheint in der Konsole.
+ *  Ruhigere Konsole (Fabian 24.10.2026): jeder Tipp nur einmal pro Gerät, höchstens einer am Tag, keine Tipps ab Rang
+ *  Schrauber; der Gruß („Hallo! …“) nur beim ersten Öffnen am Tag, danach steht nur der Text. */
 function begruesse(text: string): void {
   ansicht.winken();
   tonHallo();
+  const tag = heute();
   // Der Tipp zuerst, damit die Begrüßung (neueste Meldung) oben steht.
-  const tipps = TIPPS.filter((t) => freigabe().kurzschrift === "an" || !/Kurzschrift/.test(t));
-  if (freigabe().tipps === "an") {
-    const tipp = melde(tipps[Math.floor(Math.random() * tipps.length)], "tipp");
-    window.setTimeout(() => {
-      tipp.classList.add("verblassen");
-      window.setTimeout(() => tipp.remove(), 600);
-    }, 8000);
+  if (freigabe().tipps === "an" && lies("niki.tipp.tag") !== tag) {
+    const { gold, silber } = konto.baender();
+    let gezeigt: string[] = [];
+    try {
+      gezeigt = JSON.parse(lies("niki.tipps.gezeigt") ?? "[]") as string[];
+    } catch {
+      // kaputter Eintrag: von vorn
+    }
+    const offen = TIPPS.filter((t) => (freigabe().kurzschrift === "an" || !/Kurzschrift/.test(t)) && !gezeigt.includes(t));
+    if (rang(gold, silber).stufe === 0 && offen.length) {
+      const neu = offen[Math.floor(Math.random() * offen.length)];
+      merke("niki.tipps.gezeigt", JSON.stringify([...gezeigt, neu]));
+      merke("niki.tipp.tag", tag);
+      const tipp = melde(neu, "tipp");
+      window.setTimeout(() => {
+        tipp.classList.add("verblassen");
+        window.setTimeout(() => tipp.remove(), 600);
+      }, 8000);
+    }
   }
-  melde(`${GRUESSE[Math.floor(Math.random() * GRUESSE.length)]} ${text}`, "begruessung");
+  const gruss = lies("niki.gruss.tag") !== tag;
+  if (gruss) merke("niki.gruss.tag", tag);
+  melde(gruss ? `${GRUESSE[Math.floor(Math.random() * GRUESSE.length)]} ${text}` : text, "begruessung");
 }
 
 const TIPPS_ALLE = [
-  "Tipp: Wähle das Werkzeug „Niki“ und klicke auf Niki, dann dreht er sich.",
   "Tipp: Mit dem Werkzeug „Niki“ setzt du Niki auf ein anderes Feld. Ein Klick auf ihn dreht ihn.",
   "Tipp: Unten im Feld „Kurzschrift“ kannst du Programme auch eintippen, z. B. wh 3 [gv].",
   "Tipp: Gibt es Wegpunkte, wird das Ziel erst grün, wenn Niki über alle gefahren ist.",
@@ -3063,12 +3084,9 @@ const TIPPS_ALLE = [
 ];
 // Tipps mit Tastenkürzeln nur, wenn es eine Tastatur gibt (nicht auf dem iPad ohne Tastatur)
 const TIPPS_TASTEN = [
-  "Tipp: Mit W, A, D und S steuerst du Niki direkt: vor, links, rechts, umdrehen.",
-  "Tipp: Mit E nimmt Niki ein Zahnrad auf, mit Q legt er eines ab.",
+  "Tipp: Mit W, A, D und S steuerst du Niki, E nimmt ein Zahnrad auf, Q legt eines ab.",
   "Tipp: Strg+Z macht bei den Blöcken den letzten Schritt rückgängig, Strg+Y wiederholt ihn.",
-  "Tipp: Mit Strg+C und Strg+V kopierst du einen Block; Entf löscht den ausgewählten Block.",
   "Tipp: In der Kurzschrift übernimmt Enter den Text in Blöcke, Strg+Enter startet das Programm gleich.",
-  "Tipp: Mit Alt+K blendest du die Kurzschrift ein und aus, mit Alt+L die Steuerung.",
   "Tipp: Esc stoppt ein laufendes Programm, Alt+Z bringt Niki zum Anfang.",
   "Tipp: Alle Tastenkürzel stehen unter Einstellungen → Info.",
 ];
