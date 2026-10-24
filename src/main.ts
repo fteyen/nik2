@@ -1595,11 +1595,17 @@ function direkt(typ: string): void {
       window.clearTimeout(gewinnTimer);
       gewinnTimer = window.setTimeout(() => {
         if (aufgabeGeloest() && !geloestGemeldet) meldeEnde(false);
+        else if (zeitspiel?.ende !== undefined) beendeZeitspiel();
       }, 500);
     }
     // Spiel gegen die Zeit: am Ziel ist das Rennen vorbei (geschafft oder nicht), nach 10 s geht es zum Anfang
     if (imSpiel && welt.felder[welt.niki.x][welt.niki.y].ziel) {
-      if (zeitspiel) beendeZeitspiel();
+      if (zeitspiel?.phase === "laeuft" && aufgabeGeloest() && !geloestGemeldet) {
+        // Uhr anhalten; die Zeit meldet „Geschafft“ nach 0,5 s (zeitspielGeschafft), dann endet das Spiel
+        zeitspiel.ende ??= performance.now();
+        window.clearInterval(zeitspiel.uhr);
+        if (zeitspiel.anzeige) zeitspiel.anzeige.textContent = formatZeit(zeitspiel.ende - zeitspiel.start);
+      } else if (zeitspiel) beendeZeitspiel();
       starteRuecksetzCountdown(10, true);
     }
   } catch (e) {
@@ -2037,7 +2043,8 @@ function bausteinZeile(): string | null {
 // Countdown 3, 2, 1, dann läuft die Uhr, bis alle Zahnräder eingesammelt sind und Niki am Ziel steht.
 // Verglichen wird mit der letzten Zeit (nur solange die Seite offen ist) und der Bestzeit (gespeichert).
 const letzteZeiten = new Map<string, number>();
-let zeitspiel: { phase: "countdown" | "laeuft"; start: number; uhr: number | undefined; anzeige: HTMLElement | null; meter: number } | null = null;
+/** ende: Zeitpunkt der Ankunft am Ziel (die Uhr steht, „Geschafft“ kommt erst nach 0,5 s) */
+let zeitspiel: { phase: "countdown" | "laeuft"; start: number; uhr: number | undefined; anzeige: HTMLElement | null; meter: number; ende?: number } | null = null;
 /** Zeit als Sekunden mit Millisekunden, z. B. „12,345 s“. */
 function formatZeit(ms: number): string {
   return `${(ms / 1000).toFixed(3).replace(".", ",")} s`;
@@ -2112,7 +2119,7 @@ function starteZeitspiel(): void {
 /** Aufgabe gelöst: Zeit stoppen, mit letzter und bester Zeit vergleichen, nur die Bestzeit speichern. */
 function zeitspielGeschafft(): void {
   if (!zeitspiel || zeitspiel.phase !== "laeuft") return;
-  const zeit = Math.round(performance.now() - zeitspiel.start);
+  const zeit = Math.round((zeitspiel.ende ?? performance.now()) - zeitspiel.start);
   const meter = zeitspiel.meter;
   beendeZeitspiel();
   const level = aktuellesLevel || dateiname;
@@ -2177,6 +2184,7 @@ let gewinnTimer: number | undefined;
 function merkeAnprall(): void {
   angestossen = true;
   window.clearTimeout(gewinnTimer);
+  if (zeitspiel?.ende !== undefined) beendeZeitspiel(); // am Ziel angehalten, dann doch angestoßen: kein „Geschafft“
 }
 function meldeEnde(mitBausteinen = true): void {
   if (aufgabeGeloest() && geloestGemeldet) {
