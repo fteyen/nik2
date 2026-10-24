@@ -2154,7 +2154,7 @@ let schliesseZeitFenster: () => void = () => {};
 document.addEventListener("click", (e) => {
   if ((e.target as HTMLElement | null)?.closest("#anfang, #bau-anfang, #bau-verlassen")) schliesseZeitFenster();
 }, true);
-/** Z2: Stoppuhr-Fenster mittig über dem Spielfeld; bleibt bis OK, Enter, Escape oder „Zum Anfang“. */
+/** Z2: Stoppuhr-Fenster mittig über dem Spielfeld; zu mit OK, E, Leertaste, Enter, Escape oder „Zum Anfang“, sonst nach 7 s. */
 function zeigeZeitFenster(zeit: number, beste: number | undefined, uhr: HTMLElement | null): void {
   schliesseZeitFenster();
   const neu = beste === undefined || zeit < beste;
@@ -2170,11 +2170,14 @@ function zeigeZeitFenster(zeit: number, beste: number | undefined, uhr: HTMLElem
   }<div class="zf-unten"><button type="button" class="zf-ok">OK</button></div>`;
   svg.parentElement!.append(fenster);
   const taste = (e: KeyboardEvent) => {
-    if (e.key !== "Enter" && e.key !== "Escape") return;
+    if (!["Enter", "Escape", " ", "e", "E"].includes(e.key)) return;
     e.preventDefault();
+    e.stopPropagation(); // E und Leertaste sollen Niki nicht aufnehmen lassen
     schliesseZeitFenster();
   };
+  const zu = window.setTimeout(() => schliesseZeitFenster(), 7000);
   schliesseZeitFenster = () => {
+    window.clearTimeout(zu);
     fenster.remove();
     uhr?.remove();
     document.removeEventListener("keydown", taste, true);
