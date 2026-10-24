@@ -1944,3 +1944,6 @@ html.kontrast #kurz, html.kontrast #kurz-spiegel, html.kontrast #kurz-fehler { f
 html.kontrast #kurz-lasche, html.kontrast #kurz-lasche[aria-expanded="true"], html.kontrast #konsole-lasche, html.kontrast #konsole-lasche[aria-expanded="true"], html.kontrast #steuer-lasche, html.kontrast #steuer-lasche[aria-expanded="true"] { background: #00aaaa !important; color: #000 !important; opacity: 1 !important; filter: none !important; }
 /* Retro-DOS: auf dem türkisen Balken auch der gelbe Wert schwarz (Figur, Info, Impressum) */
 html.kontrast .einstellungen-liste .zeile:hover > span:last-child:not(:first-child), html.kontrast .einstellungen-liste .zeile:focus-visible > span:last-child:not(:first-child), html.kontrast .einstellungen-liste .zeile:hover #figur-name, html.kontrast .einstellungen-liste .zeile:focus-visible #figur-name { color: #000 !important; }
+/* Retro-DOS: laufender Block in der Kurzschrift als gelber Textbalken (umgekehrte Farben) */
+html.kontrast #kurz-spiegel mark { background: var(--dos-gelb) !important; color: #000 !important; border-radius: 0 !important; box-shadow: none !important; font-weight: 400 !important; }
+html.kontrast #kurz-spiegel mark.warnung { background: var(--dos-rot) !important; color: #000 !important; }
