@@ -2850,10 +2850,14 @@ const kurzFehler = $<HTMLParagraphElement>("kurz-fehler");
 const kurzSpiegel = $<HTMLDivElement>("kurz-spiegel");
 let kurzGeaendert = false;
 let kurzStellen = new Map<string, [number, number]>();
+/** Nach Enter in der Kurzschrift: hinten ein Leerzeichen, damit gleich der nächste Befehl folgen kann */
+let kurzWeiter = false;
 function zeigeKurzschrift(): void {
   if (kurzGeaendert) return;
   const { text, stellen } = zuKurzschriftMitStellen(programmXml());
-  kurzFeld.value = text;
+  const mitLeer = kurzWeiter && document.activeElement === kurzFeld && text !== "";
+  kurzFeld.value = mitLeer ? `${text} ` : text;
+  if (mitLeer) kurzFeld.setSelectionRange(kurzFeld.value.length, kurzFeld.value.length);
   kurzStellen = stellen;
   kurzFehler.textContent = "";
   markiereKurz(null);
@@ -2936,13 +2940,26 @@ workspace.addChangeListener((e) => {
 });
 document.addEventListener("selectionchange", () => document.activeElement === kurzFeld && zeigeBefehlAmCursor());
 kurzFeld.addEventListener("blur", () => {
+  if (kurzWeiter) {
+    kurzWeiter = false;
+    if (!kurzGeaendert && kurzFeld.value.endsWith(" ")) {
+      kurzFeld.value = kurzFeld.value.trimEnd();
+      markiereKurz(null);
+    }
+  }
   if (lauf || timer !== undefined || !cursorBlock) return;
   cursorBlock = null;
   markiereKurz(null);
   workspace.highlightBlock(null);
 });
 kurzFeld.addEventListener("keydown", (e) => {
-  if (e.key === "Enter") uebernimmKurzschrift();
+  if (e.key === "Enter") {
+    // Enter baut die Blöcke, hängt ein Leerzeichen an und wartet auf den nächsten Befehl (der Cursor bleibt im Feld)
+    e.preventDefault();
+    kurzWeiter = true;
+    uebernimmKurzschrift();
+    if (kurzFehler.textContent) kurzWeiter = false;
+  }
   if (e.key === "Escape") {
     kurzGeaendert = false;
     zeigeKurzschrift();
