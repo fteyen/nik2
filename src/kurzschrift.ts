@@ -5,7 +5,7 @@
 //   wh 3 [ … ]                     Zählschleife
 //   whs (Bedingung) [ … ]          solange … wiederhole
 //   falls (Bedingung) [mache] [ … ] [sonst [ … ]]
-//   anweisung Name [ … ]           eigene Anweisung definieren; Aufruf einfach mit Name
+//   befehl Name [ … ]              eigene Anweisung definieren; Aufruf einfach mit Name (früher „anweisung“)
 //   Bedingungen: vf? lf? rf? fb? hv? ze?, nicht …, … und …, … oder …, Klammern
 
 import { anweisungsName, MAX_WIEDERHOLUNGEN } from "./namen";
@@ -34,7 +34,8 @@ const KUERZEL_VON = tabelle(Object.fromEntries(Object.entries(ANWEISUNGEN).map((
 // „lege ab“ hieß früher „la“ (Fabian 24.10.2026: jetzt „lg“); beim Einlesen gilt beides, angezeigt wird „lg“
 ANWEISUNGEN.la = "legeab";
 const ABFRAGE_VON = tabelle(Object.fromEntries(Object.entries(ABFRAGEN).map(([k, v]) => [v, k])));
-const SCHLUESSELWOERTER = new Set(["wh", "whs", "falls", "mache", "sonst", "nicht", "und", "oder", "anweisung"]);
+// „befehl“ wie auf dem Arbeitsblatt „Nikis Befehle auf einen Blick“; das frühere „anweisung“ wird weiter gelesen
+const SCHLUESSELWOERTER = new Set(["wh", "whs", "falls", "mache", "sonst", "nicht", "und", "oder", "befehl", "anweisung"]);
 
 // ---------- Blöcke → Kurzschrift ----------
 
@@ -138,7 +139,7 @@ function kurzschriftRoh(programmXml: string): string {
   const teile: string[] = [];
   for (const b of bloecke) {
     if (b.getAttribute("type") === "procedures_defnoreturn" && !deaktiviert(b)) {
-      teile.push(`anweisung ${feld(b, "NAME").replace(/\s+/g, "_")} ${rumpfText(b, "STACK")}`);
+      teile.push(`befehl ${feld(b, "NAME").replace(/\s+/g, "_")} ${rumpfText(b, "STACK")}`);
     }
   }
   const start = bloecke.find((b) => b.getAttribute("type") === "programm");
@@ -247,7 +248,7 @@ class Leser {
       }
       return `<block type="if"><value name="if0">${bed}</value>${dann ? `<statement name="do0">${dann}</statement>` : ""}</block>`;
     }
-    if (k === "anweisung") {
+    if (k === "befehl" || k === "anweisung") {
       const name = this.nimm();
       if (!/^[A-Za-zÄÖÜäöüß_]+$/.test(name.text) || SCHLUESSELWOERTER.has(name.text.toLowerCase()) || ANWEISUNGEN[name.text.toLowerCase()]) {
         throw new KurzschriftFehler("Nach „anweisung“ muss ein Name stehen.", name.pos);

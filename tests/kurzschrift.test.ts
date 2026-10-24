@@ -16,10 +16,18 @@ describe("Kurzschrift", () => {
     expect(rund("dl wh 3[] gv  dr")).toBe("dl wh 3 [] gv dr");
   });
 
+  it("versteht die Tabelle „Nikis Befehle auf einen Blick“ (lg, befehl)", () => {
+    expect(rund("gv dl dr na lg")).toBe("gv dl dr na lg");
+    expect(rund("la")).toBe("lg");
+    expect(rund("wh 4 [gv] whs(vf?) [gv] falls(fb?) [na]")).toBe("wh 4 [gv] whs (vf?) [gv] falls (fb?) [na]");
+    expect(rund("falls(vf?) [gv] sonst [dl] whs(vf? und nicht fb?) [gv]")).toBe("falls (vf?) [gv] sonst [dl] whs (vf? und nicht fb?) [gv]");
+    expect(rund("befehl umdrehen [dl dl] umdrehen")).toBe("befehl umdrehen [dl dl]  umdrehen");
+  });
+
   it("kennt sonst, und/oder und eigene Anweisungen", () => {
     expect(rund("falls (fb? und hv?) mache [na] sonst [dl]")).toBe("falls (fb? und hv?) [na] sonst [dl]");
     expect(rund("whs (nicht (vf? oder lf?)) [dr]")).toBe("whs (nicht (vf? oder lf?)) [dr]");
-    expect(rund("anweisung Ecke [dl gv dr] Ecke Ecke")).toBe("anweisung Ecke [dl gv dr]  Ecke Ecke");
+    expect(rund("anweisung Ecke [dl gv dr] Ecke Ecke")).toBe("befehl Ecke [dl gv dr]  Ecke Ecke");
   });
 
   it("meldet Fehler mit Stelle", () => {
