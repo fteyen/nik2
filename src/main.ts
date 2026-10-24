@@ -237,6 +237,27 @@ function haenge(el: Element | null, ziel: Element): void {
   bauPlaetze.push([el, el.parentNode!, el.nextSibling]);
   ziel.append(el);
 }
+/** Großes Spielfeld (K3): Lage der Ausgabe aus der Spielfeld-Karte berechnen; ist rechts weniger als 240 px frei, bleibt sie am Rand. */
+function legeAusgabe(): void {
+  const bau = document.getElementById("bau");
+  const ausgabe = document.getElementById("bau-ausgabe");
+  const karte = bau?.querySelector(".welt-huelle");
+  if (!bau || !ausgabe || !karte) return;
+  const r = karte.getBoundingClientRect();
+  const von = r.right + 24;
+  const bis = innerWidth - 16;
+  const breite = Math.min(480, bis - von);
+  const k3 = breite >= 240 && innerWidth > 760;
+  bau.classList.toggle("k3", k3);
+  for (const e of ["left", "top", "width", "height", "max-height"]) ausgabe.style.removeProperty(e);
+  if (!k3) return;
+  const setze = (e: string, v: number) => ausgabe.style.setProperty(e, `${Math.round(v)}px`, "important");
+  setze("left", von + (bis - von - breite) / 2);
+  setze("top", r.top);
+  setze("width", breite);
+  setze("height", r.height);
+  setze("max-height", r.height);
+}
 function betreteBau(): void {
   if (document.getElementById("bau")) return;
   const bau = document.createElement("div");
@@ -270,6 +291,11 @@ function betreteBau(): void {
   haenge(document.querySelector("#steuerleiste"), $("bau-steuer"));
   haenge(document.querySelector(".welt-huelle"), $("bau-feld"));
   haenge(document.querySelector("#konsole"), $("bau-ausgabe"));
+  // K3: Ausgabe bündig mit dem Spielfeld, höchstens 480 px breit, mittig im freien Raum rechts davon
+  const beobachter = new ResizeObserver(() => legeAusgabe());
+  beobachter.observe(bau);
+  beobachter.observe(document.querySelector(".welt-huelle")!);
+  window.setTimeout(legeAusgabe, 60);
   $("bau-verlassen").addEventListener("click", () => zeigeSpielfeld("normal"));
   // Wie der Knopf in der Kopfleiste: erster Klick fragt nach (Fragezeichen), der zweite setzt zurück
   $("bau-anfang").addEventListener("click", () => {
@@ -432,6 +458,7 @@ function maxGroesse(): number {
 }
 window.addEventListener("resize", () => {
   if (document.body.classList.contains("max-spielfeld")) document.documentElement.style.setProperty("--spielfeld", `${maxGroesse()}px`);
+  window.setTimeout(legeAusgabe, 60);
 });
 const gemerkt = lies("niki.spielfeld");
 zeigeSpielfeld(gemerkt === "klein" || gemerkt === "aus" || gemerkt === "max" ? gemerkt : "normal");

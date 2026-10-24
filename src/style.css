@@ -1960,3 +1960,7 @@ html.kontrast .zeit-countdown span { background: #000; border: 4px double var(--
 html.kontrast .zeit-uhr { background: #000 !important; color: var(--dos-cyan) !important; border: 3px double var(--dos-cyan) !important; border-radius: 0 !important; font: 400 28px "VT323", ui-monospace, monospace !important; padding: 0 10px !important; }
 html.kontrast #bau .stoppuhr .btn-text, html.kontrast #bau #stoppuhr .btn-text { display: inline !important; }
 html.kontrast #bau .stoppuhr { padding: 2px 10px !important; min-height: 0 !important; }
+/* Großes Spielfeld (K3): Ausgabe frei über dem Raum rechts vom Spielfeld; die Spalte behält ihre Breite, damit das Spielfeld nicht wandert */
+#bau.k3 { grid-template-columns: auto 1fr 240px; }
+#bau.k3 .bau-ausgabe { position: fixed; box-sizing: border-box; margin: 0; z-index: 31; align-self: auto; }
+@media (pointer: coarse) { #bau.k3 { grid-template-columns: auto auto minmax(182px, 1fr); } }
