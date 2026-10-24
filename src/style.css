@@ -120,7 +120,7 @@ body.max-spielfeld > header, body.max-spielfeld > main { display: none !importan
 #bau .werkzeuge label .btn-text { display: block !important; font-size: 10px; line-height: 1.1; color: var(--text); white-space: nowrap; }
 #bau .werkzeuge label:has(input:checked) { background: var(--bau-wahl); border-color: var(--bau-akzent); }
 #bau .werkzeuge label:has(input:checked) .btn-text { color: var(--bau-akzent); font-weight: 700; }
-#bau .werkzeug-name, #bau .sperre { display: none !important; }
+#bau .werkzeug-name { display: none !important; }
 .bau-trenner { width: 1px; align-self: stretch; margin: 6px 2px; background: var(--bau-rand); }
 #bau .vorrat-box { display: inline-flex; align-items: center; gap: 4px; font-size: 0; }
 #bau .vorrat-box > * { font-size: 16px; }
@@ -1964,3 +1964,6 @@ html.kontrast #bau .stoppuhr { padding: 2px 10px !important; min-height: 0 !impo
 #bau.k3 { grid-template-columns: auto 1fr 240px; }
 #bau.k3 .bau-ausgabe { position: fixed; box-sizing: border-box; margin: 0; z-index: 31; align-self: auto; }
 @media (pointer: coarse) { #bau.k3 { grid-template-columns: auto auto minmax(182px, 1fr); } }
+/* Großes Spielfeld: kein Werkzeugname im Dock (sonst zu breit), der Sperr-Knopf bleibt */
+html.kontrast #bau .werkzeuge #werkzeug-name { display: none !important; }
+html.kontrast #bau .werkzeuge { flex-wrap: nowrap; }
