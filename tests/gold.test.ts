@@ -57,9 +57,9 @@ LOESUNG["AB5/Schnitzeljagd.xml"] = "anweisung abbiegen [falls (fb?) [na dl] sons
 LOESUNG["AB5/Kletterpark.xml"] = "anweisung klettere [dl whs (nicht rf?) [gv] dr gv gv dr whs (vf?) [gv] dl] whs (nicht ze?) [falls (vf?) [gv] sonst [klettere]]";
 LOESUNG["AB5/Staffellauf-Fundstuecke.xml"] = "anweisung schritt [falls (fb?) [na] falls (vf?) [gv] sonst [dl gv dr gv gv dr gv dl]] whs (lf?) [schritt] dl dl whs (nicht ze?) [schritt]";
 // Spirale: Zahnrad ablegen, an der Mauer oder vor einem schon gelegten Zahnrad rechts abbiegen
-LOESUNG["AB4/A_3_Spirale.xml"] = "whs (hv?) [la falls (vf?) [gv falls (fb?) [dr dr gv dl gv]] sonst [dr gv]]";
+LOESUNG["AB4/A_3_Spirale.xml"] = "whs (hv?) [lg falls (vf?) [gv falls (fb?) [dr dr gv dl gv]] sonst [dr gv]]";
 // Gänge: in jeden Gang bis zum Wegpunkt, ein Zahnrad ablegen, zurück
-LOESUNG["AB3/A_7_Gaenge.xml"] = "wh 7 [dr whs (vf?) [gv] la dl dl whs (vf?) [gv] dr falls (vf?) [gv gv]]";
+LOESUNG["AB3/A_7_Gaenge.xml"] = "wh 7 [dr whs (vf?) [gv] lg dl dl whs (vf?) [gv] dr falls (vf?) [gv gv]]";
 LOESUNG["AB4/A_2_Vorratsammeln.xml"] = "anweisung Z [whs (fb?) [na]] anweisung R [Z wh 2 [gv Z]] R dl gv dl R dr gv dr R";
 
 // Labyrinth (nach dem Blockly-Labyrinth), Gold nur mit Schleife
