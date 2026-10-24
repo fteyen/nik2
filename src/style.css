@@ -2112,3 +2112,5 @@ html.kontrast .kurz-laschen > .kurz-lasche, html.kontrast .kurz-laschen > .kurz-
 @media (max-width: 900px) {
   header { position: sticky; top: 0; background: var(--hintergrund); }
 }
+/* Menüs, die höher sind als der Bildschirm, scrollen; ihre Zeilen dürfen dabei nicht zusammengedrückt werden (iPad quer) */
+#oeffnen-menue > *, #sichern-menue > *, .einstellungen-liste > *, .konto-zeilen > * { flex-shrink: 0; }
