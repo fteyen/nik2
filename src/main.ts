@@ -1988,7 +1988,7 @@ function zaehleBloecke(): { anzahl: number; schleife: boolean; anweisung: boolea
   return { anzahl, schleife, anweisung };
 }
 /** Vergibt Silber oder Gold; gibt Kopfzeile und Gold-Hinweis für die Erfolgsmeldung zurück (null: kein Band). */
-function vergibBand(): { kopf: string; zeile?: string; neu: boolean } | null {
+function vergibBand(): { kopf: string; zeile?: string; dosZeile?: string; neu: boolean } | null {
   const level = lzLevel();
   // Silber und Gold nur in den vorgegebenen Leveln (nicht in eigenen Leveln und nicht in den Beispielen)
   if (!level || !gibtBand()) return null;
@@ -2019,7 +2019,9 @@ function vergibBand(): { kopf: string; zeile?: string; neu: boolean } | null {
     fehlt.push(`eine Schleife [[${zaehl ? "wiederhole … mal" : "solange … wiederhole"}]]`);
   }
   if (mitAnweisung && !anweisung) fehlt.push("eine [[eigene Anweisung]]");
-  return { kopf: "Geschafft! Silber-Lesezeichen", zeile: fehlt.length ? `Für Gold: ${fehlt.join(" und ")}` : undefined, neu };
+  // DOS (D2): kurz, was für Gold fehlt, z. B. „Für Gold: 2 Blöcke weniger.“ oder „Für Gold: mit Schleife.“
+  const kurz = [anzahl > grenze ? `${bl(anzahl - grenze)} weniger` : "", mitSchleife && !schleife ? "mit Schleife" : "", mitAnweisung && !anweisung ? "mit eigener Anweisung" : ""].filter(Boolean);
+  return { kopf: "Geschafft! Silber-Lesezeichen", zeile: fehlt.length ? `Für Gold: ${fehlt.join(" und ")}` : undefined, dosZeile: kurz.length ? `Für Gold: ${kurz.join(" und ")}.` : undefined, neu };
 }
 const lzBehaelter = $("lesezeichen");
 /** Zeichnet die Lesezeichen an der Kopfleiste; neu: das Band vom Spiel fällt herein. */
@@ -2321,9 +2323,19 @@ function meldeEnde(mitBausteinen = true): void {
     // eine Meldung: fette Kopfzeile (mit Lesezeichen), darunter Gold-Hinweis und Bausteine
     const band = mitBausteinen ? vergibBand() : null;
     // E2: der Ton verrät, was es geworden ist (erst nach vergibBand)
-    tonErfolg(imRennen ? "zeit" : band?.kopf.includes("Gold") ? "gold" : band?.kopf.includes("Silber") ? "silber" : "geschafft");
-    const zeilen = [`**${band?.kopf ?? "Geschafft! Niki freut sich."}**`, band?.zeile, mitBausteinen ? bausteinZeile() : null].filter(Boolean);
-    melde(zeilen.join("\n"), "erfolg");
+    const stufe = band?.kopf.includes("Gold") ? "gold" : band?.kopf.includes("Silber") ? "silber" : "geschafft";
+    tonErfolg(imRennen ? "zeit" : stufe);
+    if (document.documentElement.classList.contains("dos")) {
+      // D2 „Sternchen-Zeile“ (Fabian 25.10.): *** GOLD *** / *** SILBER *** vor der Kopfzeile, sonst nur „GESCHAFFT.“
+      const marke = band && stufe !== "geschafft" ? (stufe === "gold" ? "*** GOLD ***" : "*** SILBER ***") : "";
+      const zeilen = band && marke ? [`**${band.kopf}**`, stufe === "silber" ? band.dosZeile : band.zeile, mitBausteinen ? bausteinZeile() : null] : ["**GESCHAFFT.**"];
+      const li = melde(zeilen.filter(Boolean).join("\n"), "erfolg");
+      li.classList.add(`dos-${stufe}`);
+      if (marke) li.querySelector("strong")?.prepend(Object.assign(document.createElement("span"), { className: "dos-marke", textContent: `${marke} ` }));
+    } else {
+      const zeilen = [`**${band?.kopf ?? "Geschafft! Niki freut sich."}**`, band?.zeile, mitBausteinen ? bausteinZeile() : null].filter(Boolean);
+      melde(zeilen.join("\n"), "erfolg");
+    }
     if (mitBausteinen) konto.geschafft(aktuellesLevel || dateiname);
     if (band) {
       zeigeLesezeichen(band.neu && !!konto.lesezeichen(lzLevel()).p);

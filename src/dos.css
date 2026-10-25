@@ -142,3 +142,11 @@ html.dos *, html.dos *::before, html.dos *::after { animation: none !important; 
 /* Übergänge aus, außer Nikis Fahren selbst (sonst springt er von Feld zu Feld) */
 html.dos *:not(.niki), html.dos *::before, html.dos *::after { transition: none !important; }
 html.dos .steuer-lasche.konsole-lasche.hinweis::after { box-shadow: none !important; background: rgba(255, 255, 85, 0.25); outline: 2px solid #ffff55; outline-offset: -2px; }
+
+/* Belohnungen D2 „Sternchen-Zeile“ (Fabian 25.10.): Geschafft-Zeile mit Farbbalken links, Marke *** GOLD *** / *** SILBER *** */
+html.dos #konsole li:is(.dos-gold, .dos-silber, .dos-geschafft) { background: #00004a !important; border-left-width: 6px !important; color: #fff !important; }
+html.dos #konsole li.dos-gold { border-left-color: #ffff55 !important; }
+html.dos #konsole li.dos-silber { border-left-color: #aaaaaa !important; }
+html.dos #konsole li.dos-geschafft { border-left-color: #55ff55 !important; color: #55ff55 !important; }
+html.dos #konsole li.dos-gold .dos-marke { color: #ffff55; }
+html.dos #konsole li.dos-silber .dos-marke { color: #aaaaaa; }
