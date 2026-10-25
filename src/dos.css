@@ -214,3 +214,8 @@ html.dos svg.blocklySvg .blocklySelected > .blocklyPath, html.dos svg.blocklySvg
   html.dos body #bau #bau-anfang:hover:not(.nachfragen) :is(.kopf-sym, .sym, .btn-text, svg) { color: #000 !important; -webkit-text-fill-color: #000; }
   html.dos body #bau #bau-verlassen:hover:not(.__d1):not(.__d2):not(.__d3):not(.__d4) { --kf: #ff5555 !important; background: #ff5555 !important; border-color: #ff5555 !important; color: #fff !important; }
 }
+/* DOS: Knöpfe in Fenstern beim Darüberfahren flach #5555ff mit weißer Schrift */
+@media (hover: hover) {
+  html.dos body :is(dialog, .zeit-fenster, .rang-fenster) :is(#__dos, button):hover:not(:disabled):not(.levelkarte):not(.figurkarte):not(.baustein-schild):not(.f-lz):not(.__d1):not(.__d2) {
+    background: #5555ff !important; border-color: #5555ff !important; color: #fff !important; box-shadow: none !important; filter: none !important; }
+}
