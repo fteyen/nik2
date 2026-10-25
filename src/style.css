@@ -2225,3 +2225,14 @@ html:not(.kontrast) .werkzeuge .werkzeug-bild { display: block; width: 30px; hei
 html:not(.kontrast) .werkzeuge label:has(input[name="werkzeug"]:checked) { background: #fff; border-color: var(--ring-l2); box-shadow: 0 0 0 2px var(--ring-l2); }
 html[data-thema="dunkel"]:not(.kontrast) .werkzeuge label:has(input[name="werkzeug"]:checked) { background: #32405c; }
 html:not(.kontrast) .werkzeuge label:has(input[name="werkzeug"]:checked) .btn-text { color: var(--text); }
+/* Spielfeld sperren S1 (Fabian 25.10.): Silberschloss auf Feldgrund, gesperrt rot mit rotem Rahmen statt roter Füllung (DOS bleibt) */
+.werkzeuge .schloss { display: block; width: 30px; height: 30px; }
+.schloss-schatten { fill: #000; opacity: 0.15; }
+[data-thema="dunkel"] .schloss-schatten { opacity: 0.3; }
+.werkzeuge .sperre .schloss-zu, .werkzeuge .sperre:has(input:checked) .schloss-offen { display: none; }
+.werkzeuge .sperre:has(input:checked) .schloss-zu { display: inline; }
+html:not(.kontrast) .werkzeuge .sperre, html:not(.kontrast) .werkzeuge .sperre:has(input:checked) { background: #fff; padding: 0 4px; }
+html[data-thema="dunkel"]:not(.kontrast) .werkzeuge .sperre, html[data-thema="dunkel"]:not(.kontrast) .werkzeuge .sperre:has(input:checked) { background: #32405c; }
+html:not(.kontrast) .werkzeuge .sperre:has(input:checked) { border-color: #d9534f; box-shadow: 0 0 0 2px #d9534f; }
+html[data-thema="dunkel"]:not(.kontrast) .werkzeuge .sperre:has(input:checked) { border-color: #ff6b6b; box-shadow: 0 0 0 2px #ff6b6b; }
+html:not(.kontrast) .werkzeuge .sperre:has(input:checked) .btn-text { color: var(--text); }
