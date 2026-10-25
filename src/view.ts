@@ -449,6 +449,24 @@ export function weltBild(w: Welt): SVGSVGElement {
   return svg;
 }
 
+/** Werkzeug-Knopf F2 (Hell/Dunkel): dasselbe Bild wie auf dem Feld, herangezoomt; Niki mit ganzem Feld.
+ *  Die Verläufe (Zahnrad, Nadel, Figur) kommen aus den defs des Spielfelds. Leer bei unbekanntem Werkzeug. */
+export function werkzeugBild(werkzeug: string): string {
+  const a = X(0);
+  const inhalt: Record<string, () => string> = {
+    niki: () => `<g transform="translate(${a + ZELLE / 2} ${a + ZELLE / 2})">${figurMarkup()}</g>`,
+    mauer: () => mauer(0, 0),
+    scheibe: () => muenze(0, 0, 1, true),
+    ziel: () => zielFlaeche(0, 0) + nadel(0, 0, false),
+    markieren: () => markierung(0, 0),
+    wegpunkt: () => led(a, a, false, farben.dunkel),
+  };
+  if (!inhalt[werkzeug]) return "";
+  // 15 % je Seite enger, damit das Bild den Knopf füllt; Niki braucht das ganze Feld
+  const r = werkzeug === "niki" ? 0 : 6;
+  return `<svg class="weltbild werkzeug-bild" viewBox="${a + r} ${a + r} ${ZELLE - 2 * r} ${ZELLE - 2 * r}" aria-hidden="true">${inhalt[werkzeug]()}</svg>`;
+}
+
 /** Zeichnet die Welt. Niki bleibt dasselbe Element, damit Fahren und Drehen weich animiert werden. */
 export class WeltAnsicht {
   private felder: SVGElement;
