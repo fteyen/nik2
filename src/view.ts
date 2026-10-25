@@ -953,7 +953,13 @@ export class WeltAnsicht {
         schatten.push(`<polygon points="${huelle([...punkte, ...weit]).map((p) => p.map((z) => z.toFixed(1)).join(",")).join(" ")}" fill="#000"/>`);
       }
     }
-    maske.innerHTML = `<rect x="-60" y="-200" width="400" height="400" fill="#fff"/>${schatten.join("")}`;
+    // Licht nur auf der Spielfläche, nicht über den roten Rand hinaus (Fabian 25.10.): die Fläche in Nikis Lage
+    const links = -(nx * ZELLE + ZELLE / 2);
+    const oben = -(ny * ZELLE + ZELLE / 2);
+    const rechts = links + GROESSE * ZELLE;
+    const unten = oben + GROESSE * ZELLE;
+    const flaeche = [lokal(links, oben), lokal(rechts, oben), lokal(rechts, unten), lokal(links, unten)].map((p) => p.map((z) => z.toFixed(1)).join(",")).join(" ");
+    maske.innerHTML = `<polygon points="${flaeche}" fill="#fff"/>${schatten.join("")}`;
   }
 
   /** Im Dunkeln: Mauern und Münzen in den zwei Feldern vor Niki liegen im Scheinwerferlicht. */
