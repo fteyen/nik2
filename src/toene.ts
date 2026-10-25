@@ -508,6 +508,15 @@ const PEGEL: Record<string, number> = {
   "r1:wegpunkteAus": 0.718,
   "r1:ziel": 0.321,
   "r1:kranz": 0.286,
+  // Erfolgs-Töne E2 (25.10.2026, mit messeTon gleich laut wie „Ziel“, nie lauter)
+  "dos:erfolg-zeit": 0.138,
+  "dos:erfolg-geschafft": 0.137,
+  "dos:erfolg-silber": 0.138,
+  "dos:erfolg-gold": 0.138,
+  "r1:erfolg-zeit": 0.321,
+  "r1:erfolg-geschafft": 0.321,
+  "r1:erfolg-silber": 0.321,
+  "r1:erfolg-gold": 0.317,
 };
 /** Töne, die halb so laut klingen sollen (Zahnräder, leise Rückmeldungen) */
 const HALB = new Set(["setzen:scheibe", "entfernen:scheibe", "aufnehmen", "knistern", "dos:zahnradAuf", "dos:zahnradAb", "r1:zahnradAuf", "r1:zahnradAb"]);
@@ -519,6 +528,7 @@ export const TON_NAMEN = [
   "kranz:silber", "kranz:gold", "kranz:diamant",
   "dos:klick", "dos:hallo", "dos:ketten", "dos:zahnradAuf", "dos:zahnradAb", "dos:mauer", "dos:ungueltig", "dos:wegpunkt", "dos:ziel", "dos:kranz", "dos:wegpunkteAus",
   "r1:klick", "r1:hallo", "r1:zahnradAuf", "r1:zahnradAb", "r1:mauer", "r1:ungueltig", "r1:wegpunkt", "r1:ziel", "r1:kranz", "r1:wegpunkteAus",
+  "dos:erfolg-zeit", "dos:erfolg-geschafft", "dos:erfolg-silber", "dos:erfolg-gold", "r1:erfolg-zeit", "r1:erfolg-geschafft", "r1:erfolg-silber", "r1:erfolg-gold",
 ] as const;
 
 const kontrast = () => document.documentElement.classList.contains("dos"); // DOS-Töne in der Darstellung „Kontrast“
@@ -595,6 +605,17 @@ export function tonAufnehmen(anzahl = 1): void {
 }
 export function tonZiel(): void {
   klang("ziel", hellZiel, ["dos:ziel", DOS_ZIEL]);
+}
+/** Erfolgs-Töne E2 „Kurz“ (Fabian 25.10.): je Erfolg eine eigene kurze Folge (Hell/Dunkel als R1, DOS als Piepser) */
+export type Erfolg = "zeit" | "geschafft" | "silber" | "gold";
+const ERFOLG_FOLGE: Record<Erfolg, [number, number, number?][]> = {
+  zeit: [[1568, 40, 40], [2093, 120]],
+  geschafft: [[1175, 70, 10], [1760, 140]],
+  silber: [[880, 70, 10], [1175, 70, 10], [1760, 160]],
+  gold: [[1047, 80, 10], [1319, 80, 10], [1568, 80, 10], [2093, 240]],
+};
+export function tonErfolg(art: Erfolg): void {
+  klang("ziel", hellZiel, [`dos:erfolg-${art}`, ERFOLG_FOLGE[art]]);
 }
 export function tonAnstossen(): void {
   klang("anstossen", hellAnstossen, ["dos:mauer", [[140, 180]]]);
@@ -677,6 +698,7 @@ function spieleZumMessen(name: string): void {
     const zu: Record<string, () => void> = {
       klick: tonKlick, hallo: tonHallo, ketten: () => tonKetten(0.2, false), zahnradAuf: () => tonAufnehmen(), zahnradAb: () => tonSetzen("scheibe"),
       mauer: tonAnstossen, ungueltig: tonUngueltig, wegpunkt: tonWegpunkt, ziel: tonZiel, kranz: () => tonKranz("gold"), wegpunkteAus: () => tonWegpunkteAus(false),
+      "erfolg-zeit": () => tonErfolg("zeit"), "erfolg-geschafft": () => tonErfolg("geschafft"), "erfolg-silber": () => tonErfolg("silber"), "erfolg-gold": () => tonErfolg("gold"),
     };
     return zu[wert]?.();
   }
