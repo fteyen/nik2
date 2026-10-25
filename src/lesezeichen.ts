@@ -117,7 +117,7 @@ export function rang(gold: number, silber: number): Rang {
   if (gold >= 30) return { art: "diamant", stufe: 3, name: "Robotik-Profi", weiter: null };
   if (gold >= 15) return { art: "gold", stufe: 2, name: "Programmierer", weiter: [gold, 30, "Robotik-Profi ab 30 Gold"] };
   if (baender >= 10) return { art: "silber", stufe: 1, name: "Schrauber", weiter: [gold, 15, "Programmierer ab 15 Gold"] };
-  return { art: null, stufe: 0, name: "noch kein Rang", weiter: [baender, 10, "Schrauber ab 10 Leveln mit Lesezeichen"] };
+  return { art: null, stufe: 0, name: "noch kein Rang", weiter: [baender, 10, "Schrauber ab 10 Leveln mit Silber oder Gold"] };
 }
 /** Zahnradkranz (40 × 40) hinter dem Avatar. */
 export function kranz(r: Rang): string {

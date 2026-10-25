@@ -487,7 +487,7 @@ export function richteKontoEin(u: KontoUmgebung): void {
     return [zahl("gold", "Gold", gold), zahl("silber", "Silber", silber), rz];
   }
   function baenderReihe(): HTMLDivElement {
-    return el("div", { klasse: "statistik-reihe" }, el("span", {}, "Lesezeichen vom Spiel"), el("strong", {}, baenderText()));
+    return el("div", { klasse: "statistik-reihe" }, el("span", {}, "Silber und Gold"), el("strong", {}, baenderText()));
   }
   /** Wie „Zum Anfang“: erster Klick fragt nach (rot, pulsierend), erst der zweite setzt zurück. */
   function zuruecksetzenKnopf(): HTMLButtonElement {
