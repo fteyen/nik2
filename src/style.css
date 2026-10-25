@@ -2241,3 +2241,5 @@ html:not(.kontrast) .werkzeuge .sperre:has(input:checked) .btn-text { color: var
   header :is(#neu, #oeffnen, #sichern, #ausfuehren, #schritt, #stopp, #anfang, #bleiben, #einstellungen, #konto-knopf) {
     width: 72px !important; min-width: 72px !important; max-width: 72px !important; padding-inline: 0 !important; justify-content: center; box-sizing: border-box; }
 }
+/* iPad: „In Blöcke“ so hoch wie das Kurzschrift-Feld (44 px) statt der allgemeinen 48 px (Fabian 25.10.) */
+@media (pointer: coarse) { #kurz-umwandeln { height: 44px; min-height: 44px !important; padding: 0 14px; font-size: 16px; line-height: 1; white-space: nowrap; box-sizing: border-box; } }
