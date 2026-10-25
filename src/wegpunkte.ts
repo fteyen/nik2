@@ -17,7 +17,10 @@ export interface WegpunktZustand {
 let nummer = 0;
 /** Farben der roten Lampe (hell, mittel, dunkel); im DOS-Stil Magenta */
 let ledRot: [string, string, string] = ["#ffb3b3", "#e23b3b", "#9b1515"];
+/** Kontrast (DOS-Palette): grüne Wegpunkte wie bisher mit Hof; Hell und Dunkel: grünes Feld (S2) */
+let dosStil = false;
 export function setzeLedFarbe(dos: boolean): void {
+  dosStil = dos;
   ledRot = dos ? ["#ffaaff", "#ff55ff", "#aa00aa"] : ["#ffb3b3", "#e23b3b", "#9b1515"];
 }
 const zahnradPfad = (z: number, ro: number, ri: number): string => {
@@ -41,7 +44,8 @@ export function led(a: number, b: number, belegt: boolean, dunkel: boolean): str
   const ox = belegt ? a - 1 : a;
   const oy = belegt ? b - 1 : b;
   const id = `wp${nummer++}`;
-  const lampe = (k: string, d: string, kl: string) => `<g class="${kl}"><circle cx="20" cy="20" r="17" fill="url(#${id}${k}s)"/>
+  // S2 (Fabian 25.10.): die grüne Lampe ohne Hof, dafür ein grünes Feld (feldGruen); nichts leuchtet über das eigene Feld hinaus
+  const lampe = (k: string, d: string, kl: string) => `<g class="${kl}">${k === "g" && !dosStil ? "" : `<circle cx="20" cy="20" r="17" fill="url(#${id}${k}s)"/>`}
    <circle cx="20" cy="20" r="8.5" fill="url(#${id}${k})" stroke="${d}" stroke-width="1.2"/>
    <circle cx="20" cy="20" r="3.4" fill="#fff" opacity=".55"/>
    <ellipse cx="17" cy="16.6" rx="3.2" ry="2" fill="#fff" opacity=".9" transform="rotate(-35 17 16.6)"/></g>`;
@@ -57,9 +61,10 @@ export function led(a: number, b: number, belegt: boolean, dunkel: boolean): str
     )
     .join("");
   const versatz = (((a * 7 + b * 3) % 47) / 10).toFixed(1);
+  const feldGruen = dosStil ? "" : `<rect class="gr" x="${a + 1.5}" y="${b + 1.5}" width="37" height="37" rx="4" fill="#2fbf55" fill-opacity="${dunkel ? 0.16 : 0.14}" stroke="#2fbf55" stroke-width="1" stroke-opacity="${dunkel ? 0.35 : 0.45}"/>`;
   return `<defs>${verlaeufe}<radialGradient id="${id}o" cx=".45" cy=".42" r=".7"><stop offset="0" stop-color="#9aa3b2"/><stop offset=".55" stop-color="#5b6474"/><stop offset="1" stop-color="#2f3542"/></radialGradient></defs>
-  <g transform="translate(${ox} ${oy}) scale(${sc})">
-   <circle class="glanz lgl" cx="20" cy="20" r="26" fill="#7dff9a" opacity="0" style="filter:blur(5px)"/>
+  ${feldGruen}<g transform="translate(${ox} ${oy}) scale(${sc})">
+   ${dosStil ? `<circle class="glanz lgl" cx="20" cy="20" r="26" fill="#7dff9a" opacity="0" style="filter:blur(5px)"/>` : ""}
    ${lampe("r", ledRot[2], "rt blink")}<g class="off"><circle cx="20" cy="20" r="8.5" fill="url(#${id}o)" stroke="${dunkel ? "#151b28" : "#3b4250"}" stroke-width="1.2"/><ellipse cx="17" cy="16.6" rx="3.2" ry="2" fill="#fff" opacity=".35" transform="rotate(-35 17 16.6)"/></g>${lampe("g", "#14652a", "gr pop")}<g class="blitz" style="animation-delay:-${versatz}s"><circle cx="20" cy="20" r="14" fill="#eaffef" opacity=".55" style="filter:blur(3px)"/><circle cx="20" cy="20" r="7" fill="#fff"/></g>
   </g>`;
 }
@@ -69,7 +74,9 @@ export function scheinUnterNiki(cx: number, cy: number): string {
   const id = `wn${nummer++}`;
   const teil = (k: string, m: string, h: string, kl: string) =>
     `<g class="${kl}"><radialGradient id="${id}${k}" gradientUnits="userSpaceOnUse" cx="${cx}" cy="${cy}" r="24"><stop offset=".45" stop-color="${m}" stop-opacity=".85"/><stop offset="1" stop-color="${m}" stop-opacity="0"/></radialGradient><circle cx="${cx}" cy="${cy}" r="24" fill="url(#${id}${k})"/><rect x="${cx - 16}" y="${cy - 17}" width="30" height="34" rx="9" fill="${h}" opacity=".9" style="filter:blur(2px)"/></g>`;
-  return teil("r", "#e23b3b", "#ffb3b3", "rt blink") + teil("g", "#2fbf55", "#c4ffd2", "gr unter-pop");
+  // S2: grün nur als Feld unter Niki, ohne Hof
+  const gruen = dosStil ? teil("g", "#2fbf55", "#c4ffd2", "gr unter-pop") : `<g class="gr unter-pop"><rect x="${cx - 18.5}" y="${cy - 18.5}" width="37" height="37" rx="4" fill="#2fbf55" opacity=".18"/></g>`;
+  return teil("r", "#e23b3b", "#ffb3b3", "rt blink") + gruen;
 }
 
 /** Schwacher Lichtschein auf Mauern und Zahnrädern in den 8 Nachbarfeldern; ziele: Rechtecke bzw. Zahnräder dort. */
@@ -78,7 +85,9 @@ export function schein(cx: number, cy: number, ziele: string[], dunkel: boolean)
   const id = `ws${nummer++}`;
   const verlauf = (k: string, c: string) =>
     `<radialGradient id="${id}${k}" gradientUnits="userSpaceOnUse" cx="${cx}" cy="${cy}" r="58"><stop offset=".3" stop-color="${c}" stop-opacity="${dunkel ? 0.38 : 0.34}"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`;
-  return `<defs>${verlauf("r", "#ffb3a6")}${verlauf("g", "#a8ffbe")}</defs><g class="rt blink" fill="url(#${id}r)">${ziele.join("")}</g><g class="gr" fill="url(#${id}g)">${ziele.join("")}</g>`;
+  // S2: grüne Wegpunkte färben die Nachbarn nicht mehr (nur im Kontrast-Stil wie bisher)
+  const gruen = dosStil ? `<g class="gr" fill="url(#${id}g)">${ziele.join("")}</g>` : "";
+  return `<defs>${verlauf("r", "#ffb3a6")}${verlauf("g", "#a8ffbe")}</defs><g class="rt blink" fill="url(#${id}r)">${ziele.join("")}</g>${gruen}`;
 }
 export const scheinMauer = (a: number, b: number) => `<rect x="${a + 1}" y="${b + 1}" width="38" height="38" rx="3"/>`;
 export const scheinZahnrad = (a: number, b: number) => `<path d="${zahnradPfad(10, 14, 11.5)}" transform="translate(${a + 20} ${b + 20})"/>`;
