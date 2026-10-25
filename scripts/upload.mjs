@@ -2,9 +2,9 @@
 // Zugangsdaten kommen aus .vscode/sftp.json (nicht im Git). Auf dem Server wird nichts gelöscht,
 // Dateien, die nicht in dist/ liegen (z. B. api/config.php), bleiben unberührt.
 // Das Passwort geht nur über stdin an curl, nie auf die Kommandozeile oder in die Ausgabe.
-import { readFileSync, readdirSync, existsSync } from "node:fs";
-import { join, relative, resolve } from "node:path";
-import { spawn } from "node:child_process";
+import { readFileSync, readdirSync, existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { dirname, join, relative, resolve } from "node:path";
+import { spawn, spawnSync } from "node:child_process";
 
 const wurzel = resolve(import.meta.dirname, "..");
 const konfDatei = join(wurzel, ".vscode", "sftp.json");
@@ -45,7 +45,21 @@ liste.forEach((datei, i) => {
 });
 
 console.log(`Upload: ${liste.length} Dateien aus ${relative(wurzel, quelle)}/ nach ${konf.remotePath} …`);
-const p = spawn(curl, ["-K", "-"], { stdio: ["pipe", "pipe", "pipe"] });
+// Schlüssel des Servers: beim ersten Mal per ssh-keyscan gemerkt (.vscode/upload-home, nicht im Git),
+// danach prüft curl jede Verbindung dagegen
+const heim = join(wurzel, ".vscode", "upload-home");
+const bekannt = join(heim, ".ssh", "known_hosts");
+if (!existsSync(bekannt)) {
+  const scan = spawnSync("ssh-keyscan", ["-T", "10", "-t", "ed25519,rsa", "-p", String(konf.port ?? 22), konf.host], { encoding: "utf8" });
+  if (!scan.stdout?.trim()) {
+    console.error("Upload: Der Schlüssel des Servers ließ sich nicht abfragen (ssh-keyscan).");
+    process.exit(1);
+  }
+  mkdirSync(dirname(bekannt), { recursive: true });
+  writeFileSync(bekannt, scan.stdout);
+  console.log("Upload: Schlüssel des Servers gemerkt.");
+}
+const p = spawn(curl, ["-K", "-"], { stdio: ["pipe", "pipe", "pipe"], env: { ...process.env, CURL_HOME: heim, HOME: heim } });
 let aus = "";
 let fehlerText = "";
 p.stdout.on("data", (d) => { aus += d; });
