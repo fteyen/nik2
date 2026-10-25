@@ -14,7 +14,7 @@ import { Interpreter, NikiFehler, type AbfrageFeld, type Schritt } from "./inter
 import { registriereKlappKnopf } from "./klappen";
 import { tonKnistern, tonWegpunkt, tonWegpunkteAlle, tonWegpunkteAus } from "./toene";
 import { MAX_WEGPUNKTE, type WegpunktZustand } from "./wegpunkte";
-import { entsperreToene, tonKetten, setzeToene, tonUngueltig, tonAnstossen, tonHallo, tonAufnehmen, tonEntfernen, tonSetzen, tonZiel } from "./toene";
+import { entsperreToene, tonErfolg, tonKetten, setzeToene, tonUngueltig, tonAnstossen, tonHallo, tonAufnehmen, tonEntfernen, tonSetzen } from "./toene";
 import { KurzschriftFehler, vonKurzschrift, zuKurzschriftMitStellen } from "./kurzschrift";
 import { anweisungsName, MAX_WIEDERHOLUNGEN } from "./namen";
 import { ladeLevelText, zeigeLevelwahl, ladeLevelInfo, vorgegebenePfade, ladeKnobelPfade, type Baustein, type LevelInfo } from "./levelwahl";
@@ -2302,10 +2302,11 @@ function meldeEnde(mitBausteinen = true): void {
     konsoleOben();
     const imRennen = zeitspielGeschafft();
     if (!imRennen) ansicht.freuen(welt.niki.x, welt.niki.y);
-    tonZiel();
-    if (imRennen && !mitBausteinen) return; // Spiel gegen die Zeit: nur die eine Zeile aus zeitspielGeschafft (K1)
+    if (imRennen && !mitBausteinen) return void tonErfolg("zeit"); // Spiel gegen die Zeit: nur die eine Zeile aus zeitspielGeschafft (K1)
     // eine Meldung: fette Kopfzeile (mit Lesezeichen), darunter Gold-Hinweis und Bausteine
     const band = mitBausteinen ? vergibBand() : null;
+    // E2: der Ton verrät, was es geworden ist (erst nach vergibBand)
+    tonErfolg(imRennen ? "zeit" : band?.kopf.includes("Gold") ? "gold" : band?.kopf.includes("Silber") ? "silber" : "geschafft");
     const zeilen = [`**${band?.kopf ?? "Geschafft! Niki freut sich."}**`, band?.zeile, mitBausteinen ? bausteinZeile() : null].filter(Boolean);
     melde(zeilen.join("\n"), "erfolg");
     if (mitBausteinen) konto.geschafft(aktuellesLevel || dateiname);
