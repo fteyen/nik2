@@ -521,7 +521,7 @@ export const TON_NAMEN = [
   "r1:klick", "r1:hallo", "r1:zahnradAuf", "r1:zahnradAb", "r1:mauer", "r1:ungueltig", "r1:wegpunkt", "r1:ziel", "r1:kranz", "r1:wegpunkteAus",
 ] as const;
 
-const kontrast = () => document.documentElement.classList.contains("kontrast");
+const kontrast = () => document.documentElement.classList.contains("dos"); // DOS-Töne in der Darstellung „Kontrast“
 /** Töne in Hell und Dunkel: „r1“ = weicher Piepser mit derselben Tonfolge wie DOS (Fabian 25.10.), „klassisch“ = die früheren Klänge */
 const HELL_STIL: "r1" | "klassisch" = "r1";
 
@@ -642,7 +642,7 @@ export async function messeTon(name: (typeof TON_NAMEN)[number], wiederholungen 
     an = true;
     PEGEL[name] = 1;
     const dos = name.startsWith("dos:");
-    document.documentElement.classList.toggle("kontrast", dos);
+    document.documentElement.classList.toggle("dos", dos);
     try {
       spieleZumMessen(name);
     } finally {

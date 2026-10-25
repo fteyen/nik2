@@ -1,0 +1,67 @@
+/* Darstellung „Kontrast“ seit 25.10.2026 (html.dos): Aufbau, Größen und Abstände wie der Dunkelmodus, Farben aus der
+   DOS-Palette. Die Farbregeln des Dunkelmodus stehen umgerechnet in dosFarben.css (npm run dosfarben); hier nur, was
+   darüber hinausgeht. Kein Leuchten, keine Bewegung (html.dos setzt zusätzlich html.ruhig). */
+
+:root.dos[data-thema="dunkel"] {
+  --hintergrund: #000033;
+  --text: #ffffff;
+  --feld: #000000;
+  --gitter: #22226a;
+  --rand: #00aaaa;
+  --knopf: #0000aa;
+  --knopf-rand: #5555ff;
+  --knopf-aktiv: #0000aa;
+  --ring-l2: #ffff55;
+}
+html.dos body { background: var(--hintergrund); color: var(--text); }
+html.dos :focus-visible { outline-color: #ffff55 !important; }
+
+/* Kopfleiste: Knöpfe wie im Dunkelmodus, mit DOS-Farben gefüllt */
+html.dos header :is(#neu, #oeffnen, #sichern) { --kf: #0000aa !important; }
+html.dos header :is(#ausfuehren, #schritt) { --kf: #00aa00 !important; color: #000 !important; }
+html.dos header :is(#ausfuehren, #schritt) :is(.kopf-sym, .sym, .btn-text) { color: #000 !important; }
+html.dos header #stopp { --kf: #aa0000 !important; }
+html.dos header :is(#anfang, #bleiben) { --kf: #aa5500 !important; }
+html.dos header :is(#einstellungen, #konto-knopf) { --kf: #00004a !important; color: #fff !important; border-color: #5555ff !important; }
+html.dos header :is(#einstellungen, #konto-knopf) .kopf-sym { color: #fff; }
+html.dos header .gruppe.datei, html.dos header .gruppe.steuerung, html.dos header .figur-insel { background: none; }
+
+/* Menüs und Fenster: Doppelrahmen innen (ändert keine Maße), harter Schatten, eckig */
+html.dos :is(#oeffnen-menue, #sichern-menue, .einstellungen-liste, .druck-menue, dialog) {
+  background: #00004a; color: #fff; border-color: transparent !important; border-radius: 0 !important;
+  outline: 4px double #aaaaaa; outline-offset: -4px; box-shadow: 8px 8px 0 #000 !important; }
+html.dos dialog::backdrop { background: rgba(0, 0, 51, 0.6); }
+/* Fenstertitel mittig auf dem oberen Rahmen, gelb in VT323; die Überschrift im Fenster entfällt dafür */
+html.dos :is(#oeffnen-menue, #sichern-menue, #einstellungen-menue, #konto-menue)::before {
+  position: absolute; top: -12px; left: 50%; transform: translateX(-50%); padding: 0 8px; background: #00004a; color: #ffff55;
+  font: 24px/24px "VT323", ui-monospace, monospace; text-transform: uppercase; white-space: nowrap; pointer-events: none; }
+html.dos #oeffnen-menue::before { content: "Öffnen"; }
+html.dos #sichern-menue::before { content: "Sichern"; }
+html.dos #einstellungen-menue::before { content: "Einstellungen"; }
+html.dos #konto-menue::before { content: "Benutzer"; }
+html.dos dialog .levelkopf h2, html.dos #konto > h2, html.dos dialog > h2 {
+  position: absolute; top: -2px; left: 50%; transform: translateX(-50%); z-index: 2; margin: 0; padding: 0 8px; background: #00004a; color: #ffff55;
+  font: 24px/24px "VT323", ui-monospace, monospace !important; text-transform: uppercase; white-space: nowrap; }
+/* VT323 nur für Gruppennamen im Menü und Zwischenüberschriften; Zeilenhöhe wie im Dunkelmodus */
+html.dos .menue-gruppe { font-family: "VT323", ui-monospace, monospace; font-size: 15px; font-weight: 400; line-height: 12px; }
+html.dos .info-inhalt h3 { font-family: "VT323", ui-monospace, monospace; font-weight: 400; color: #55ffff; }
+
+/* Blöcke: Form wie im Dunkelmodus, DOS-Farben mit dunklerem Rand, schwarze Schrift (Farben je Block aus main.ts) */
+html.dos .blocklyDraggable > .blocklyPath, html.dos .blocklyDraggable > .blocklyPathDark, html.dos .blocklyDraggable > .blocklyPathLight {
+  fill: var(--dos, #ffffff) !important; stroke: var(--dos-rand, #aaaaaa) !important; }
+html.dos .blocklyDraggable .blocklyText { fill: #000 !important; }
+html.dos .blocklyDraggable .blocklyEditableText > rect { fill: #fff !important; fill-opacity: 1 !important; stroke: #000 !important; }
+html.dos .blocklyDraggable .blocklyEditableText .blocklyText { fill: #000 !important; }
+
+/* Spielfeld: Rahmen außen #00aaaa, innen #55ffff, eckig, ohne weichen Schatten; kein Scheinwerfer, kein Blinken */
+html.dos #welt .rahmen { stroke: #00aaaa; rx: 0; ry: 0; }
+html.dos #welt .rahmen-innen { stroke: #55ffff; rx: 0; ry: 0; }
+html.dos #welt .boden { rx: 0; ry: 0; filter: none; }
+html.dos #welt [filter="url(#schatten)"] { filter: none; }
+html.dos #welt .scheinwerfer, html.dos .weltbild .scheinwerfer, html.dos #welt .glanz { display: none !important; }
+html.dos #welt *, html.dos .werkzeuge * { animation: none !important; }
+
+/* Werkzeuge: Feldbilder (F2) auf Feldgrund, gewähltes Werkzeug mit gelbem Rahmen innen */
+html.dos .werkzeuge label:not(.sperre), html.dos .werkzeuge .sperre, html.dos .werkzeuge .sperre:has(input:checked) { background: var(--feld) !important; }
+html.dos .werkzeuge label:has(input[name="werkzeug"]:checked) { border-color: #ffff55 !important; box-shadow: inset 0 0 0 2px #ffff55 !important; background: var(--feld) !important; }
+html.dos .werkzeuge .sperre:has(input:checked) { border-color: #ff5555 !important; box-shadow: inset 0 0 0 2px #ff5555 !important; }

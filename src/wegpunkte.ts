@@ -15,6 +15,11 @@ export interface WegpunktZustand {
 }
 
 let nummer = 0;
+/** Farben der roten Lampe (hell, mittel, dunkel); im DOS-Stil Magenta */
+let ledRot: [string, string, string] = ["#ffb3b3", "#e23b3b", "#9b1515"];
+export function setzeLedFarbe(dos: boolean): void {
+  ledRot = dos ? ["#ffaaff", "#ff55ff", "#aa00aa"] : ["#ffb3b3", "#e23b3b", "#9b1515"];
+}
 const zahnradPfad = (z: number, ro: number, ri: number): string => {
   let s = "";
   const st = (2 * Math.PI) / z;
@@ -42,7 +47,7 @@ export function led(a: number, b: number, belegt: boolean, dunkel: boolean): str
    <ellipse cx="17" cy="16.6" rx="3.2" ry="2" fill="#fff" opacity=".9" transform="rotate(-35 17 16.6)"/></g>`;
   const verlaeufe = (
     [
-      ["r", "#ffb3b3", "#e23b3b", "#9b1515"],
+      ["r", ...ledRot],
       ["g", "#c4ffd2", "#2fbf55", "#14652a"],
     ] as const
   )
@@ -55,7 +60,7 @@ export function led(a: number, b: number, belegt: boolean, dunkel: boolean): str
   return `<defs>${verlaeufe}<radialGradient id="${id}o" cx=".45" cy=".42" r=".7"><stop offset="0" stop-color="#9aa3b2"/><stop offset=".55" stop-color="#5b6474"/><stop offset="1" stop-color="#2f3542"/></radialGradient></defs>
   <g transform="translate(${ox} ${oy}) scale(${sc})">
    <circle class="glanz lgl" cx="20" cy="20" r="26" fill="#7dff9a" opacity="0" style="filter:blur(5px)"/>
-   ${lampe("r", "#9b1515", "rt blink")}<g class="off"><circle cx="20" cy="20" r="8.5" fill="url(#${id}o)" stroke="${dunkel ? "#151b28" : "#3b4250"}" stroke-width="1.2"/><ellipse cx="17" cy="16.6" rx="3.2" ry="2" fill="#fff" opacity=".35" transform="rotate(-35 17 16.6)"/></g>${lampe("g", "#14652a", "gr pop")}<g class="blitz" style="animation-delay:-${versatz}s"><circle cx="20" cy="20" r="14" fill="#eaffef" opacity=".55" style="filter:blur(3px)"/><circle cx="20" cy="20" r="7" fill="#fff"/></g>
+   ${lampe("r", ledRot[2], "rt blink")}<g class="off"><circle cx="20" cy="20" r="8.5" fill="url(#${id}o)" stroke="${dunkel ? "#151b28" : "#3b4250"}" stroke-width="1.2"/><ellipse cx="17" cy="16.6" rx="3.2" ry="2" fill="#fff" opacity=".35" transform="rotate(-35 17 16.6)"/></g>${lampe("g", "#14652a", "gr pop")}<g class="blitz" style="animation-delay:-${versatz}s"><circle cx="20" cy="20" r="14" fill="#eaffef" opacity=".55" style="filter:blur(3px)"/><circle cx="20" cy="20" r="7" fill="#fff"/></g>
   </g>`;
 }
 

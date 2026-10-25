@@ -1,0 +1,109 @@
+/* Automatisch erzeugt mit „npm run dosfarben“ aus den Dunkel-Regeln in style.css: nicht von Hand ändern. */
+[data-thema="dunkel"].dos #tempo-wert { background: #00004a; color: #55ffff; }
+[data-thema="dunkel"].dos { --bau-grund: #000033; --bau-flaeche: #00004a; --bau-rand: #0000aa; --bau-wahl: #00004a; --bau-akzent: #ffff55; }
+[data-thema="dunkel"].dos { --fs-rand: #3a3a9a; --fs-flaeche: #00004a; --fs-wahl: #5555ff; --fs-symbol: #ffffff; --fs-symbol-wahl: #000033; }
+[data-thema="dunkel"].dos .kurz-lasche { background: #00004a; border-color: #0000aa; color: #ffffff; }
+[data-thema="dunkel"].dos .kurzschrift:not(.zu) .kurz-lasche { background: #00004a; border-color: #3a3a9a; }
+[data-thema="dunkel"].dos .werkzeuge label { background: #00004a; border-color: #aaaaaa; }
+[data-thema="dunkel"].dos { --tipp-flaeche: #ffffff; --tipp-name: #000033; --tipp-satz: #3a3a9a; }
+[data-thema="dunkel"].dos .kreuz { border-color: #3a3a9a; }
+[data-thema="dunkel"].dos .konto-knopf { background: #0000aa; border-color: #3a3a9a; }
+[data-thema="dunkel"].dos .avatar:not(.angemeldet) { background: #00004a; color: #aaaaaa; }
+[data-thema="dunkel"].dos #konto { background: #00004a; }
+[data-thema="dunkel"].dos .konto-eingabe { background: #000033; border-color: #3a3a9a; }
+[data-thema="dunkel"].dos .konto-zweit { background: #0000aa; border-color: #3a3a9a; }
+[data-thema="dunkel"].dos .konto-link { color: #ffff55; }
+[data-thema="dunkel"].dos .meine-level-name { background: #0000aa; border-color: #3a3a9a; }
+[data-thema="dunkel"].dos .zahlwahl { background: #00004a; border-color: #3a3a9a; }
+[data-thema="dunkel"].dos .zahlwahl input { background: #000033; border-color: #3a3a9a; }
+[data-thema="dunkel"].dos .druck-menue { background: #00004a; border-color: #3a3a9a; }
+[data-thema="dunkel"].dos .feier-toast { background: #000033; border-color: #00004a; }
+[data-thema="dunkel"].dos .rang-leiste { background: #0000aa; }
+[data-thema="dunkel"].dos body:not(.max-spielfeld):not(.ohne-spielfeld) .steuer-unterteil > .steuer-innen { background: #00004a; border-top-color: #3a3a9a; }
+[data-thema="dunkel"].dos body:not(.max-spielfeld):not(.ohne-spielfeld) .steuer-lasche { border-color: #0000aa; }
+[data-thema="dunkel"].dos body:not(.max-spielfeld):not(.ohne-spielfeld) #weltbereich > #konsole { background: color-mix(in srgb, #00004a 94%, transparent); border-color: #3a3a9a; }
+[data-thema="dunkel"].dos .konsole-lasche[aria-expanded="true"] { background: #00004a; border-color: #3a3a9a; }
+[data-thema="dunkel"].dos .steuer-unterteil.an .steuer-lasche { background: #00004a; border-color: #3a3a9a; }
+[data-thema="dunkel"].dos .steuer-unterteil:not(.zu) { background: #00004a; border-top-color: #3a3a9a; }
+[data-thema="dunkel"].dos .steuer-lasche { background: #00004a; border-color: #0000aa; color: #ffffff; }
+[data-thema="dunkel"].dos .steuer-unterteil:not(.zu) .steuer-lasche { background: #00004a; border-color: #3a3a9a; }
+[data-thema="dunkel"].dos .menue-gruppe { color: #aaaaaa; }
+[data-thema="dunkel"].dos .menue-trenner { background: #00004a; }
+[data-thema="dunkel"].dos .mit-unter small { color: #aaaaaa; }
+[data-thema="dunkel"].dos .schalter-spur { background: #3a3a9a; }
+[data-thema="dunkel"].dos input.schalter:checked + .schalter-spur { background: #5555ff; }
+[data-thema="dunkel"].dos .einstellungen-liste .thema-schalter { background: #5555ff; }
+[data-thema="dunkel"].dos header .gruppe.datei { --insel: color-mix(in srgb, #1f5fae 34%, #000033); }
+[data-thema="dunkel"].dos header .gruppe.steuerung { --insel: color-mix(in srgb, #237a3b 34%, #000033); }
+[data-thema="dunkel"].dos header .figur-insel { --insel: color-mix(in srgb, var(--fig-c0, #5555ff) 40%, #000033); }
+[data-thema="dunkel"].dos header #einstellungen, [data-thema="dunkel"].dos header #konto-knopf { --kf: color-mix(in srgb, var(--fig-c0, #5555ff) 25%, #fff); }
+[data-thema="dunkel"].dos kbd { background: #00004a; border-color: #3a3a9a; color: #ffffff; }
+[data-thema="dunkel"].dos .einstellungen-liste { background: #00004a; border-color: #3a3a9a; }
+[data-thema="dunkel"].dos .einstellungen-liste .zeile:hover { background: #0000aa; }
+[data-thema="dunkel"].dos #figur-name { color: #aaaaaa; }
+[data-thema="dunkel"].dos #infoseite { background: #00004a; }
+[data-thema="dunkel"].dos .info-inhalt a { color: #ffff55; }
+[data-thema="dunkel"].dos #figurwahl { background: #00004a; }
+[data-thema="dunkel"].dos .figurkarte { background: #000033; border-color: #3a3a9a; }
+:root[data-thema="dunkel"].dos { --hintergrund: #000033; --text: #ffffff; --feld: #00004a; --gitter: #aaaaaa; --rand: #00aaaa; --fehler: #ff5555; --knopf: #0000aa; --knopf-rand: #5555ff; --knopf-aktiv: #0000aa; }
+[data-thema="dunkel"].dos header { border-bottom-color: #3a3a9a; }
+[data-thema="dunkel"].dos #welt .rahmen-innen { stroke: #55ffff; }
+[data-thema="dunkel"].dos .kurzschrift { background: #00004a; border-top-color: #3a3a9a; }
+[data-thema="dunkel"].dos .kurz-feld { background: #000033; }
+[data-thema="dunkel"].dos #kurz { border-color: #aaaaaa; }
+[data-thema="dunkel"].dos #kurz-spiegel mark { background: #aa5500; box-shadow: 0 0 0 2px #aa5500; }
+[data-thema="dunkel"].dos #kurz-spiegel mark.warnung { background: #aa0000; box-shadow: 0 0 0 2px #ff5555; }
+[data-thema="dunkel"].dos .umschalter label { background: #00004a; color: #aaaaaa; }
+[data-thema="dunkel"].dos #immer-label { border-bottom-color: #3a3a9a; }
+[data-thema="dunkel"].dos .blocklyToolboxCategoryLabel { color: #ffffff; }
+[data-thema="dunkel"].dos #konsole li { background: #00004a; border-left-color: #aaaaaa; color: #ffffff; }
+[data-thema="dunkel"].dos #konsole li.erfolg { background: #00004a; border-left-color: #55ff55; color: #55ff55; }
+[data-thema="dunkel"].dos #konsole li.fehler { background: #00004a; border-left-color: #ff5555; color: #ff5555; }
+[data-thema="dunkel"].dos #konsole li.statistik { background: #00004a; border-left-color: #55ffff; color: #55ffff; }
+[data-thema="dunkel"].dos #konsole li.begruessung { background: #00004a; border-left-color: #ffff55; color: #ffff55; }
+[data-thema="dunkel"].dos #oeffnen-menue, [data-thema="dunkel"].dos #sichern-menue, [data-thema="dunkel"].dos #levelwahl { background: #00004a; border-color: #3a3a9a; }
+[data-thema="dunkel"].dos #oeffnen-menue button:hover, [data-thema="dunkel"].dos #sichern-menue button:hover { background: #0000aa; }
+[data-thema="dunkel"].dos .levelkopf { border-bottom-color: #3a3a9a; }
+[data-thema="dunkel"].dos .reiter button { background: #0000aa; }
+[data-thema="dunkel"].dos .levelkarte { background: #000033; border-color: #3a3a9a; }
+[data-thema="dunkel"].dos .levelkarte:hover { background: #00004a; }
+[data-thema="dunkel"].dos .thema-schalter { background: #000033; border-color: #3a3a9a; }
+[data-thema="dunkel"].dos .thema-schalter .schieber { background: #aaaaaa; }
+[data-thema="dunkel"].dos .knobel-sperre { background: #00004a; border-color: #ffff55; color: #ffff55; }
+[data-thema="dunkel"].dos .konto-vorname { background: #00004a; color: #ff5555; }
+[data-thema="dunkel"].dos #programm .blocklyFlyoutBackground { fill: color-mix(in srgb, var(--kategorie-farbe, #333) 14%, #00004a) !important; }
+[data-thema="dunkel"].dos #welt .visier-feld { fill: #55ffff; stroke: #55ffff; }
+[data-thema="dunkel"].dos #welt .visier-linie { stroke: #55ffff; }
+html.ruhig[data-thema="dunkel"].dos #programm .blocklyFlyoutBackground { fill: #00004a !important; }
+[data-thema="dunkel"].dos .darstellung button { background: #00004a; color: #ffffff; border-color: #aaaaaa; }
+[data-thema="dunkel"].dos .darstellung button[aria-checked="true"] { background: #5555ff; border-color: #5555ff; color: #000033; }
+@media (pointer: coarse) {
+[data-thema="dunkel"].dos #oeffnen-menue button:active, [data-thema="dunkel"].dos #sichern-menue button:active, [data-thema="dunkel"].dos .einstellungen-liste .zeile:active { background: #0000aa; }
+[data-thema="dunkel"].dos .tempo-knopf { background: #0000aa; color: #ffff55; }
+[data-thema="dunkel"].dos #tempo-wert { color: #ffff55; }
+}
+[data-thema="dunkel"].dos .zeit-fenster { background: #000033; }
+[data-thema="dunkel"].dos .zf-kopf { color: #55ff55; }
+[data-thema="dunkel"].dos .zf-zeit { background: #000033; }
+[data-thema="dunkel"].dos #kurz-spiegel .k-anweisung { color: #ffff55; }
+[data-thema="dunkel"].dos #kurz-spiegel .k-abfrage, [data-thema="dunkel"].dos #kurz-spiegel .k-verzweigung { color: #55ffff; }
+[data-thema="dunkel"].dos #kurz-spiegel .k-logik { color: #55ffff; }
+[data-thema="dunkel"].dos #kurz-spiegel .k-schleife { color: #55ff55; }
+[data-thema="dunkel"].dos #kurz-spiegel .k-eigene { color: #ff55ff; }
+[data-thema="dunkel"].dos #kurz-spiegel .k-klammer { color: #aaaaaa; }
+[data-thema="dunkel"].dos #kurz { caret-color: #ffffff; }
+[data-thema="dunkel"].dos #kurz-spiegel { color: #ffffff; }
+[data-thema="dunkel"].dos #kurz-spiegel .k-geist { color: #aaaaaa !important; }
+[data-thema="dunkel"].dos .kurz-gross { background: #00004a; border-color: #0000aa; color: #ffffff; }
+[data-thema="dunkel"].dos .kurz-gross[aria-pressed="true"] { background: #ffff55; border-color: #ffff55; }
+[data-thema="dunkel"].dos:not(.kontrast) .vorrat-box .pfeil { border-color: #aaaaaa; }
+html[data-thema="dunkel"].dos:not(.kontrast) { --ring-l2: #ffff55; }
+@media (hover: hover) {
+html[data-thema="dunkel"].dos:not(.kontrast) .mit-symbol:not(:disabled):hover { background: #0000aa !important; }
+}
+html[data-thema="dunkel"].dos:not(.kontrast) .tempo-knopf { background: #00004a; border-color: #3a3a9a; }
+html[data-thema="dunkel"].dos:not(.kontrast) .tempo-knopf:active { background: #00004a; }
+html[data-thema="dunkel"].dos:not(.kontrast) #levelwahl :is(.baustein-schild.filter { border-color: #3a3a9a; }
+html[data-thema="dunkel"].dos:not(.kontrast) .werkzeuge label:not(.sperre) { background: #00004a; }
+html[data-thema="dunkel"].dos:not(.kontrast) .werkzeuge label:has(input[name="werkzeug"]:checked) { background: #00004a; }
+html[data-thema="dunkel"].dos:not(.kontrast) .werkzeuge .sperre, html[data-thema="dunkel"].dos:not(.kontrast) .werkzeuge .sperre:has(input:checked) { background: #00004a; }
