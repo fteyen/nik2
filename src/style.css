@@ -2178,3 +2178,12 @@ html.kontrast :is(button, header label, .lz-spiel):is(:hover, :active) :is(.sym-
   html:not(.kontrast) header .lesezeichen :is(button, .lz-spiel):hover:not(:disabled) { box-shadow: inset 0 0 14px rgba(255, 255, 255, 0.35) !important; }
   html.ruhig:not(.kontrast) header .lesezeichen :is(button, .lz-spiel):hover:not(:disabled) { box-shadow: none !important; }
 }
+/* Tempo T1 (Fabian 25.10.): runde Knöpfe − und + links und rechts vom Regler, nur Hell und Dunkel */
+html:not(.kontrast) .tempo-regler { gap: 6px; }
+html:not(.kontrast) .tempo-knopf { display: grid; place-items: center; width: 28px !important; height: 28px !important; min-width: 0 !important; min-height: 0 !important; padding: 0 !important; flex: none; border: 1px solid #c9d2df; border-radius: 50%;
+  background: #fff; color: var(--text); font: 700 17px/1 system-ui, sans-serif; box-shadow: none; cursor: pointer; }
+html[data-thema="dunkel"]:not(.kontrast) .tempo-knopf { background: #2c3750; border-color: #4a5674; }
+html:not(.kontrast) .tempo-knopf:disabled { opacity: 0.4; cursor: default; filter: none; }
+html:not(.kontrast) .tempo-knopf:active { background: #fff; }
+html[data-thema="dunkel"]:not(.kontrast) .tempo-knopf:active { background: #2c3750; }
+@media (pointer: coarse) { html:not(.kontrast) .tempo-knopf { width: 44px !important; height: 44px !important; font-size: 24px; } }

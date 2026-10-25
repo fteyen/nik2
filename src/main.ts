@@ -2670,13 +2670,20 @@ const tempoFeld = $<HTMLInputElement>("tempo");
 const tempoWert = $<HTMLOutputElement>("tempo-wert");
 /** Retro-DOS: Textbalken „[===       ]“ vor der Zahl (per CSS nur im Kontrast sichtbar) */
 const tempoBalken = () => (tempoWert.dataset.balken = `[${"=".repeat(Number(tempoFeld.value))}${" ".repeat(10 - Number(tempoFeld.value))}] `);
+/** − und + am Ende der Skala ausgrauen */
+const tempoGrenzen = () => {
+  $<HTMLButtonElement>("tempo-weniger").disabled = Number(tempoFeld.value) <= Number(tempoFeld.min);
+  $<HTMLButtonElement>("tempo-mehr").disabled = Number(tempoFeld.value) >= Number(tempoFeld.max);
+};
 tempoBalken();
+tempoGrenzen();
 starteDosText();
 tempoFeld.addEventListener("input", () => {
   tempoWert.textContent = tempoFeld.value;
   tempoBalken();
+  tempoGrenzen();
 });
-// iPad (T1): runde Knöpfe − und + statt des Schiebereglers
+// Knöpfe − und + neben dem Regler (am iPad statt des Reglers)
 for (const [id, schritt] of [["tempo-weniger", -1], ["tempo-mehr", 1]] as const)
   $(id).addEventListener("click", (e) => {
     e.preventDefault(); // nicht den Regler im Label auslösen
