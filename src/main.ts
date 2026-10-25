@@ -244,6 +244,11 @@ function legeAusgabe(): void {
   const ausgabe = document.getElementById("bau-ausgabe");
   const karte = bau?.querySelector(".welt-huelle");
   if (!bau || !ausgabe || !karte) return;
+  // Knöpfe oben rechts: reicht der Platz neben den Werkzeugen nicht, zeigen „Gegen die Zeit“ und „Zum Anfang“ nur ihr Symbol
+  bau.classList.remove("eng");
+  const dock = document.getElementById("bau-dock")?.getBoundingClientRect();
+  const rechts = document.getElementById("bau-rechts")?.getBoundingClientRect();
+  if (dock && rechts && innerWidth > 760 && dock.right > rechts.left - 8) bau.classList.add("eng");
   const r = karte.getBoundingClientRect();
   const von = r.right + 24;
   const bis = innerWidth - 16;
@@ -296,6 +301,7 @@ function betreteBau(): void {
   const beobachter = new ResizeObserver(() => legeAusgabe());
   beobachter.observe(bau);
   beobachter.observe(document.querySelector(".welt-huelle")!);
+  beobachter.observe($("bau-rechts"));
   window.setTimeout(legeAusgabe, 60);
   $("bau-verlassen").addEventListener("click", () => zeigeSpielfeld("normal"));
   // Wie der Knopf in der Kopfleiste: erster Klick fragt nach (Fragezeichen), der zweite setzt zurück

@@ -2238,3 +2238,5 @@ html:not(.kontrast) .werkzeuge .sperre:has(input:checked) .btn-text { color: var
   font-size: 16px; font-weight: 700; line-height: 1; gap: 8px; box-shadow: 0 3px 8px rgba(30, 110, 50, 0.3); box-sizing: border-box; }
 #bau .stoppuhr.laeuft { --kf: #c0392b; color: #fff; }
 #bau .stoppuhr .btn-text { white-space: normal; text-align: left; line-height: 1.05; }
+#bau.eng :is(.stoppuhr, .bau-anfang) .btn-text { display: none; }
+#bau.eng :is(.stoppuhr, .bau-anfang) { width: 48px; padding: 0; justify-content: center; }
