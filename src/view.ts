@@ -461,10 +461,27 @@ export function werkzeugBild(werkzeug: string): string {
     markieren: () => markierung(0, 0),
     wegpunkt: () => led(a, a, false, farben.dunkel),
   };
+  if (werkzeug === "loeschen") return radierer(farben.dunkel);
   if (!inhalt[werkzeug]) return "";
   // 15 % je Seite enger, damit das Bild den Knopf füllt; Niki braucht das ganze Feld
   const r = werkzeug === "niki" ? 0 : 6;
   return `<svg class="weltbild werkzeug-bild" viewBox="${a + r} ${a + r} ${ZELLE - 2 * r} ${ZELLE - 2 * r}" aria-hidden="true">${inhalt[werkzeug]()}</svg>`;
+}
+
+/** Löschen-Werkzeug L1: Radiergummi rot-weiß, schräg, mit Krümeln. */
+function radierer(dunkel: boolean): string {
+  const linie = dunkel ? "#151b28" : "#4b5260";
+  const kruemel = dunkel ? "#a4aec3" : "#9aa3b2";
+  return `<svg class="werkzeug-bild" viewBox="6 6 28 28" aria-hidden="true"><defs>
+    <linearGradient id="radiererWeiss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#c9d0dc"/></linearGradient>
+    <linearGradient id="radiererRot" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb3b3"/><stop offset=".55" stop-color="#e23b3b"/><stop offset="1" stop-color="#9b1515"/></linearGradient></defs>
+    <ellipse cx="20" cy="31.5" rx="9" ry="1.6" fill="#000" opacity="${dunkel ? 0.3 : 0.15}"/>
+    <g transform="rotate(-35 20 21)">
+      <rect x="9" y="15.5" width="22" height="11" rx="2.6" fill="url(#radiererWeiss)" stroke="${linie}" stroke-width="1.3"/>
+      <path d="M17 15.5H28.4a2.6 2.6 0 0 1 2.6 2.6V23.9a2.6 2.6 0 0 1-2.6 2.6H17Z" fill="url(#radiererRot)" stroke="#9b1515" stroke-width="1.3"/>
+      <rect x="19" y="17" width="9" height="2" rx="1" fill="#fff" opacity=".75"/>
+    </g>
+    <rect x="11" y="29" width="1.6" height="1.6" rx=".4" fill="${kruemel}"/><rect x="14.2" y="30.2" width="1.3" height="1.3" rx=".4" fill="${kruemel}"/><rect x="8.6" y="30.6" width="1.2" height="1.2" rx=".4" fill="${kruemel}"/></svg>`;
 }
 
 /** Zeichnet die Welt. Niki bleibt dasselbe Element, damit Fahren und Drehen weich animiert werden. */
