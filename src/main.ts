@@ -2754,6 +2754,8 @@ anfangKnopf.addEventListener("click", () => {
   if (nachfrageTimer === undefined) {
     anfangKnopf.classList.add("nachfragen");
     beschrifte(anfangKnopf, "⏮", "Sicher?", true);
+    anfangKnopf.title = "Sicher? Zum Anfang";
+    anfangKnopf.setAttribute("aria-label", "Sicher? Zum Anfang");
     nachfrageTimer = window.setTimeout(beendeNachfrage, 3000);
     return;
   }
@@ -2852,6 +2854,8 @@ neuKnopf.addEventListener("click", () => {
   if (neuNachfrage === undefined) {
     neuKnopf.classList.add("nachfragen");
     beschrifte(neuKnopf, "✚", "Sicher?", true);
+    neuKnopf.title = "Sicher? Neue Welt";
+    neuKnopf.setAttribute("aria-label", "Sicher? Neue Welt");
     neuNachfrage = window.setTimeout(beendeNeuNachfrage, 3000);
     return;
   }
