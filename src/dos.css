@@ -159,3 +159,11 @@ html.dos .rang-fenster .rf-frei { color: #fff; }
 html.dos .rang-fenster .rf-weiter { color: #aaaaaa; opacity: 1; }
 html.dos .rang-fenster .rf-ok { background: #00aaaa !important; color: #000 !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; font: 22px "VT323", ui-monospace, monospace; }
 html.dos :is(#rang-fenster, .rang-fenster) { border-color: #fff !important; background: #0000aa !important; }
+
+/* C1 „Klare Rahmen“ (Fabian 25.10.): blaue Trennlinien zwischen Blockleiste, Programm, Spielfeld und Konsole.
+   Als innere Schatten bzw. Umriss nach innen, damit sich keine Größen verschieben */
+html.dos .blocklyToolboxDiv, html.dos .blocklyToolbox { box-shadow: inset -2px 0 0 #5555ff !important; }
+html.dos .blocklyFlyoutBackground { stroke: #5555ff; stroke-width: 2px; }
+html.dos #weltbereich { box-shadow: inset 2px 0 0 #5555ff; }
+html.dos #konsole { outline: 2px solid #5555ff; outline-offset: -2px; }
+html.dos .blocklyToolboxCategory.blocklyToolboxSelected, html.dos .blocklyTreeRow.blocklyTreeSelected, html.dos .blocklyToolboxSelected { background-color: #0000aa !important; box-shadow: inset 0 0 0 2px #fff; }
