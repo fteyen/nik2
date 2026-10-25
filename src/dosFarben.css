@@ -18,7 +18,7 @@
 [data-thema="dunkel"].dos .zahlwahl { background: #00004a; border-color: #3a3a9a; }
 [data-thema="dunkel"].dos .zahlwahl input { background: #000033; border-color: #3a3a9a; }
 [data-thema="dunkel"].dos .druck-menue { background: #00004a; border-color: #3a3a9a; }
-[data-thema="dunkel"].dos .feier-toast { background: #000033; border-color: #00004a; }
+[data-thema="dunkel"].dos .rang-fenster { background: #00004a; }
 [data-thema="dunkel"].dos .rang-leiste { background: #0000aa; }
 [data-thema="dunkel"].dos body:not(.max-spielfeld):not(.ohne-spielfeld) .steuer-unterteil > .steuer-innen { background: #00004a; border-top-color: #3a3a9a; }
 [data-thema="dunkel"].dos body:not(.max-spielfeld):not(.ohne-spielfeld) .steuer-lasche { border-color: #0000aa; }

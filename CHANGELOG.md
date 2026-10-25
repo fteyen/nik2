@@ -2,6 +2,12 @@
 
 Buildnummer: yy.name, die Namen gehen alphabetisch von alex bis zoi und beginnen jedes Jahr neu. Sie steht in der App unter Einstellungen → Info.
 
+## 26.max
+- Neuer Kontrast-Stil: Aufbau und Größen wie der Dunkelmodus in den DOS-Farben, ganz ohne Animationen und Leuchteffekte.
+- Werkzeug-Knöpfe zeigen die Bilder vom Spielfeld; Wegpunkte und Ziel als ruhige Kachel im eigenen Feld.
+- Weichere Töne und eigene Erfolgs-Töne für Geschafft, Silber, Gold und das Spiel gegen die Zeit.
+- Rang als Ring am Benutzer-Knopf, neuer Rang mit Glanz und eigenem Fenster.
+
 ## 26.lea
 - Neuer Ordner „Knobeln“ mit 5 Leveln; wer alle schafft, bekommt den Funkenschweif.
 - Meisterstufe statt Kranz: Lehrling, Geselle und Meister (ab 30 Gold).
