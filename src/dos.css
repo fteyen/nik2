@@ -219,3 +219,7 @@ html.dos svg.blocklySvg .blocklySelected > .blocklyPath, html.dos svg.blocklySvg
   html.dos body :is(dialog, .zeit-fenster, .rang-fenster) :is(#__dos, button):hover:not(:disabled):not(.levelkarte):not(.figurkarte):not(.baustein-schild):not(.f-lz):not(.__d1):not(.__d2) {
     background: #5555ff !important; border-color: #5555ff !important; color: #fff !important; box-shadow: none !important; filter: none !important; }
 }
+/* Urkunde: Knöpfe über dem Blatt in DOS-Farben, beim Darüberfahren flach #5555ff */
+html.dos .urkunde-ebene .u-leiste button { background: #0000aa !important; border-color: #5555ff !important; color: #fff !important; border-radius: 0 !important; }
+html.dos .urkunde-ebene .u-leiste button.zweit { background: #00004a !important; }
+@media (hover: hover) { html.dos body .urkunde-ebene .u-leiste :is(#__dos, button):hover { background: #5555ff !important; } }
