@@ -1900,7 +1900,9 @@ function meldeSchritt(typ: string | undefined): void {
     const offen = offeneAufgaben();
     if (zeitspiel?.anprall) melde("Ziel erreicht, aber Niki ist in diesem Rennen gegen eine Mauer gefahren. Starte das Spiel gegen die Zeit noch einmal.", "fehler");
     else if (angestossen) melde("Ziel erreicht, aber Niki ist vorher gegen eine Mauer gefahren. Mit „Zum Anfang“ noch einmal.", "fehler");
-    else if (!offen.length) melde("Ziel erreicht.", "erfolg");
+    else if (!offen.length) {
+      if (zeitspiel?.phase !== "laeuft") melde("Ziel erreicht.", "erfolg"); // im Zeitspiel nur „Geschafft in …“ (K1)
+    }
     else {
       melde(`Zu früh am Ziel: ${offen.join(", ")}.`, "fehler");
       ansicht.zeigeFehlendes();
@@ -2181,28 +2183,18 @@ function starteZeitspiel(): void {
 function zeitspielGeschafft(): boolean {
   if (!zeitspiel || zeitspiel.phase !== "laeuft") return false;
   const zeit = Math.round((zeitspiel.ende ?? performance.now()) - zeitspiel.start);
-  const meter = zeitspiel.meter;
   // die Uhr oben rechts bleibt mit der Endzeit stehen, bis das Fenster zugeht
   const uhr = zeitspiel.anzeige;
   zeitspiel.anzeige = null;
   if (uhr) uhr.textContent = formatZeit(zeit);
   beendeZeitspiel();
   const level = aktuellesLevel || dateiname;
-  const letzte = letzteZeiten.get(level);
   const beste = konto.bestzeit(level);
   letzteZeiten.set(level, zeit);
-  // Geschwindigkeit: 1 Feld = 1 m, gerundet auf ganze km/h
-  const kmh = zeit > 0 ? Math.round((meter / (zeit / 1000)) * 3.6) : 0;
-  const teile = [`Zeit: ${formatZeit(zeit)}, ${meter} m mit ${kmh} km/h.`];
-  if (letzte !== undefined) {
-    const d = (letzte - zeit) / 1000;
-    teile.push(d > 0 ? `${d.toFixed(3).replace(".", ",")} s schneller als zuletzt.` : d < 0 ? `${(-d).toFixed(3).replace(".", ",")} s langsamer als zuletzt.` : "Genauso schnell wie zuletzt.");
-  }
-  if (beste === undefined || zeit < beste) {
-    konto.setzeBestzeit(level, zeit);
-    teile.push(beste === undefined ? "Deine erste Bestzeit!" : `Neue Bestzeit! Vorher ${formatZeit(beste)}.`);
-  } else teile.push(`Bestzeit: ${formatZeit(beste)}.`);
-  melde(teile.join(" "), "statistik");
+  // K1 (Fabian 25.10.): nur eine Zeile in der Konsole, die Einzelheiten zeigt das Stoppuhr-Fenster
+  const neu = beste === undefined || zeit < beste;
+  if (neu) konto.setzeBestzeit(level, zeit);
+  melde(`Geschafft in ${formatZeit(zeit)} (${neu ? "neue Bestzeit!" : `Bestzeit ${formatZeit(beste)}`}).`, "erfolg");
   zeigeZeitFenster(zeit, beste, uhr);
   return true;
 }
@@ -2308,8 +2300,10 @@ function meldeEnde(mitBausteinen = true): void {
   if (aufgabeGeloest()) {
     geloestGemeldet = true;
     konsoleOben();
-    if (!zeitspielGeschafft()) ansicht.freuen(welt.niki.x, welt.niki.y);
+    const imRennen = zeitspielGeschafft();
+    if (!imRennen) ansicht.freuen(welt.niki.x, welt.niki.y);
     tonZiel();
+    if (imRennen && !mitBausteinen) return; // Spiel gegen die Zeit: nur die eine Zeile aus zeitspielGeschafft (K1)
     // eine Meldung: fette Kopfzeile (mit Lesezeichen), darunter Gold-Hinweis und Bausteine
     const band = mitBausteinen ? vergibBand() : null;
     const zeilen = [`**${band?.kopf ?? "Geschafft! Niki freut sich."}**`, band?.zeile, mitBausteinen ? bausteinZeile() : null].filter(Boolean);
