@@ -543,6 +543,9 @@ export class WeltAnsicht {
   private wpSchein: SVGElement;
   private wpZustand: WegpunktZustand = { gruen: new Set(), aus: false, alle: false };
   private wpSchluessel = "";
+  /** Aufploppen bzw. Erlöschen nur einmal zeigen, nicht bei jedem Neuzeichnen (sonst blinken erreichte Wegpunkte bei jeder Bewegung) */
+  private wpNeuGezeigt = "";
+  private wpAusGezeigt = false;
   /** false, solange Niki noch auf dem Ziel steht, auf dem er begonnen hat (dann bleibt es rot) */
   zielAktiv = true;
   /** gerade auf dem Ziel angekommen: Nadel wackelt, Fläche leuchtet (nur bei diesem einen Zeichnen) */
@@ -655,7 +658,7 @@ export class WeltAnsicht {
     for (const [x, y] of liste) {
       const k = `${x},${y}`;
       const f = w.felder[x][y];
-      const neu = z.neu === k || (z.ausNeu && z.aus) ? " neu" : "";
+      const neu = (z.neu === k && this.wpNeuGezeigt !== k) || (z.ausNeu && z.aus && !this.wpAusGezeigt) ? " neu" : "";
       // Steht Niki darauf, leuchtet statt der LED ein Schein unter ihm (aus: gar nichts)
       if (k === nikiFeld) {
         if (!z.aus) leds += `<g class="wp unter-niki ${zustand(k)}${neu}" data-feld="${k}" style="${takt}">${retro() ? dosWp(X(x), X(y), true) : scheinUnterNiki(X(x) + ZELLE / 2, X(y) + ZELLE / 2)}</g>`;
@@ -672,6 +675,8 @@ export class WeltAnsicht {
       const sch = schein(X(x) + ZELLE / 2, X(y) + ZELLE / 2, ziele, dunkel);
       if (sch) licht += `<g class="wp ${zustand(k)}" data-feld="${k}" style="${takt}">${sch}</g>`;
     }
+    this.wpNeuGezeigt = z.gruen.size ? (z.neu ?? this.wpNeuGezeigt) : "";
+    this.wpAusGezeigt = z.aus && !!z.ausNeu;
     this.wpLeds.innerHTML = leds;
     this.wpSchein.innerHTML = licht;
     this.wpLeds.classList.toggle("alle", z.alle && !z.aus);
