@@ -1854,7 +1854,8 @@ function meldeSchritt(typ: string | undefined): void {
   } else if (typ === "vorwaerts" && welt.felder[x][y].ziel && !geloestGemeldet) {
     // nach „Geschafft“ nicht noch einmal (erst wieder nach „Zum Anfang“)
     const offen = offeneAufgaben();
-    if (angestossen) melde("Ziel erreicht, aber Niki ist vorher gegen eine Mauer gefahren. Mit „Zum Anfang“ noch einmal.", "fehler");
+    if (zeitspiel?.anprall) melde("Ziel erreicht, aber Niki ist in diesem Rennen gegen eine Mauer gefahren. Starte das Spiel gegen die Zeit noch einmal.", "fehler");
+    else if (angestossen) melde("Ziel erreicht, aber Niki ist vorher gegen eine Mauer gefahren. Mit „Zum Anfang“ noch einmal.", "fehler");
     else if (!offen.length) melde("Ziel erreicht.", "erfolg");
     else {
       melde(`Zu früh am Ziel: ${offen.join(", ")}.`, "fehler");
@@ -2057,7 +2058,8 @@ function bausteinZeile(): string | null {
 // Verglichen wird mit der letzten Zeit (nur solange die Seite offen ist) und der Bestzeit (gespeichert).
 const letzteZeiten = new Map<string, number>();
 /** ende: Zeitpunkt der Ankunft am Ziel (die Uhr steht, „Geschafft“ kommt erst nach 0,5 s) */
-let zeitspiel: { phase: "countdown" | "laeuft"; start: number; uhr: number | undefined; anzeige: HTMLElement | null; meter: number; ende?: number } | null = null;
+/** anprall: in diesem Rennen ist Niki gegen eine Mauer gefahren, dann gibt es kein „Geschafft“ (auch nicht nach „Zum Anfang“) */
+let zeitspiel: { phase: "countdown" | "laeuft"; start: number; uhr: number | undefined; anzeige: HTMLElement | null; meter: number; ende?: number; anprall?: boolean } | null = null;
 /** Zeit als Sekunden mit Millisekunden, z. B. „12,345 s“. */
 function formatZeit(ms: number): string {
   return `${(ms / 1000).toFixed(3).replace(".", ",")} s`;
@@ -2250,6 +2252,7 @@ let angestossen = false;
 let gewinnTimer: number | undefined;
 function merkeAnprall(): void {
   angestossen = true;
+  if (zeitspiel?.phase === "laeuft") zeitspiel.anprall = true;
   window.clearTimeout(gewinnTimer);
   if (zeitspiel?.ende !== undefined) beendeZeitspiel(); // am Ziel angehalten, dann doch angestoßen: kein „Geschafft“
 }
@@ -2277,6 +2280,7 @@ function meldeEnde(mitBausteinen = true): void {
   const gibtZiel = entwurf.felder.flat().some((f) => f.ziel);
   const hatteScheiben = entwurf.felder.flat().some((f) => f.scheiben > 0);
   const offen: string[] = [];
+  if (zeitspiel?.anprall && !angestossen) offen.push("Niki ist in diesem Rennen gegen eine Mauer gefahren (Spiel gegen die Zeit noch einmal starten)");
   if (angestossen) offen.push("Niki ist gegen eine Mauer gefahren (mit „Zum Anfang“ noch einmal versuchen)");
   const rest = restScheiben();
   if (aktuellerPfad && jedesFeldEins.has(aktuellerPfad)) {
@@ -2320,7 +2324,7 @@ function raumBelegung(): { leer: number; doppelt: number } {
   return { leer, doppelt };
 }
 function aufgabeGeloest(): boolean {
-  if (angestossen) return false; // nach einem Anprall nicht mehr lösbar
+  if (angestossen || zeitspiel?.anprall) return false; // nach einem Anprall nicht mehr lösbar (im Zeitspiel das ganze Rennen nicht)
   const start = entwurf.felder.flat();
   const jetzt = welt.felder.flat();
   const gibtZiel = start.some((f) => f.ziel);
