@@ -1,8 +1,15 @@
 // Fenster für die Urkunde in der App (der Server erlaubt keine Skripte in fremden Fenstern) mit Drucken,
-// „Als PDF herunterladen“ und Schließen. Das PDF schreibt Niki Neo selbst, ohne Bibliothek und ohne Server.
+// „Als PDF herunterladen“ und Schließen. Das PDF schreibt Niki Neo selbst, ohne Bibliothek und ohne Server:
+// es zeichnet das Blatt so nach, wie der Browser es anzeigt (Flächen, Rahmen, Linien, Wörter an ihrer Stelle).
+import "@fontsource/space-grotesk/latin-500.css";
+import "@fontsource/space-grotesk/latin-700.css";
+import "@fontsource/ibm-plex-sans/latin-400.css";
+import "@fontsource/ibm-plex-sans/latin-600.css";
+import "@fontsource/jetbrains-mono/latin-400.css";
+import "@fontsource/jetbrains-mono/latin-700.css";
 import { FARBE, urkundeBlatt } from "./urkunde";
 
-/** Aussehen des Blatts, nur innerhalb von .urkunde-ebene */
+/** Aussehen des Blatts I1 „Platine“, nur innerhalb von .urkunde-ebene (Maße wie A4 bei 96 dpi: 794 × 1123 px) */
 const URKUNDE_CSS = `
 .urkunde-ebene { position: fixed; inset: 0; z-index: 1000; background: rgba(20, 28, 40, 0.55); display: flex; flex-direction: column; align-items: center; overflow: auto; }
 .urkunde-ebene .u-leiste { position: sticky; top: 0; z-index: 1; display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; padding: 12px 16px; font: 700 15px system-ui, sans-serif; }
@@ -10,23 +17,41 @@ const URKUNDE_CSS = `
 .urkunde-ebene .u-leiste button.zweit { background: #fff; color: #1f5fae; }
 .urkunde-ebene .u-buehne { padding: 0 16px 24px; }
 .urkunde-ebene .u-skal { transform-origin: top left; }
-.urkunde-ebene .blatt { width: 210mm; height: 297mm; box-sizing: border-box; position: relative; overflow: hidden; background: #fff; color: ${FARBE.text};
-  font-family: "IBM Plex Mono", Consolas, Menlo, "DejaVu Sans Mono", "Courier New", monospace; font-size: 8.6pt; line-height: 1.38; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3); text-align: left; }
-.urkunde-ebene .blatt::before, .urkunde-ebene .blatt::after { content: ""; position: absolute; top: 0; bottom: 0; width: 13mm;
-  background: radial-gradient(circle at 6.5mm 6.35mm, #fff 0 1.9mm, #c4ccd6 1.9mm 2.15mm, transparent 2.2mm) 0 0 / 13mm 12.7mm repeat-y; border-right: 1px dashed #c4ccd6; }
-.urkunde-ebene .blatt::before { left: 0; }
-.urkunde-ebene .blatt::after { right: 0; border-right: 0; border-left: 1px dashed #c4ccd6; }
-.urkunde-ebene .innen { position: absolute; inset: 17mm 19mm 9mm 19mm; display: flex; flex-direction: column; gap: 3.2mm; }
-.urkunde-ebene pre { margin: 0; font: inherit; white-space: pre; }
-.urkunde-ebene .fett { font-weight: 700; }
-.urkunde-ebene .klein { font-size: 7.4pt; white-space: pre-wrap; }
-.urkunde-ebene .zentr { text-align: center; }
-.urkunde-ebene .kopf { color: ${FARBE.kopf}; }
-.urkunde-ebene .zier { color: ${FARBE.zier}; }
-.urkunde-ebene .banner { font-size: 13pt; line-height: 1; font-weight: 700; text-align: center; }
-.urkunde-ebene .gross { font-size: 15pt; font-weight: 700; letter-spacing: 0.3em; color: ${FARBE.kopf}; }
-.urkunde-ebene .zg { color: ${FARBE.gold}; font-weight: 700; } .urkunde-ebene .zs { color: ${FARBE.silber}; font-weight: 700; } .urkunde-ebene .zp { color: ${FARBE.geschafft}; font-weight: 700; }
-.urkunde-ebene .unten { margin-top: auto; padding-bottom: 8mm; }
+.urkunde-ebene .blatt { width: 210mm; height: 297mm; box-sizing: border-box; position: relative; overflow: hidden; background: #fff; color: ${FARBE.text}; text-align: left;
+  font: 14px/1.5 "IBM Plex Sans", system-ui, sans-serif; font-variant-numeric: tabular-nums; display: flex; flex-direction: column; padding: 34px; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3); }
+.urkunde-ebene .innen { flex: 1; min-height: 0; border: 2px solid ${FARBE.petrol}; border-radius: 14px; padding: 46px 50px 32px; display: flex; flex-direction: column; gap: 30px; position: relative; }
+.urkunde-ebene svg.lb { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.urkunde-ebene .kopf { text-align: center; }
+.urkunde-ebene .klein { font-size: 13px; letter-spacing: 0.3em; text-transform: uppercase; color: ${FARBE.petrol}; font-weight: 600; }
+.urkunde-ebene .titel { font: 700 52px/1 "Space Grotesk", sans-serif; letter-spacing: 0.04em; margin: 6px 0 22px; color: ${FARBE.petrol}; }
+.urkunde-ebene .name { font: 700 64px/1 "Space Grotesk", sans-serif; color: ${FARBE.text}; margin: 8px 0 10px; overflow-wrap: anywhere; }
+.urkunde-ebene .rang { display: inline-flex; align-items: center; gap: 14px; margin-top: 20px; border: 2px solid ${FARBE.petrol}; border-radius: 8px; padding: 8px 20px; }
+.urkunde-ebene .rang .chip { width: 34px; height: 34px; box-sizing: border-box; border: 3px solid ${FARBE.petrol}; border-radius: 5px; position: relative; display: inline-block; }
+.urkunde-ebene .rang .chip::before { content: ""; position: absolute; inset: 7px; background: ${FARBE.petrol}; border-radius: 2px; }
+.urkunde-ebene .rang b { font: 700 26px/1 "Space Grotesk", sans-serif; letter-spacing: 0.06em; color: ${FARBE.petrol}; }
+.urkunde-ebene .rang span { font-size: 12px; color: ${FARBE.leise}; text-align: left; line-height: 1.3; }
+.urkunde-ebene h2 { margin: 0 0 10px; font: 700 15px/1 "Space Grotesk", sans-serif; letter-spacing: 0.14em; text-transform: uppercase; display: flex; align-items: center; gap: 12px; color: ${FARBE.petrol}; }
+.urkunde-ebene h2::after { content: ""; flex: 1; border-top: 1.5px solid currentColor; opacity: 0.35; }
+.urkunde-ebene .stat { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 40px; row-gap: 6px; }
+.urkunde-ebene .stat div { display: flex; gap: 8px; min-width: 0; border-bottom: 1px dotted #b8c0cc; padding-bottom: 3px; }
+.urkunde-ebene .stat .l { flex: 1; }
+.urkunde-ebene .stat .w { font: 700 14px "JetBrains Mono", monospace; text-align: right; }
+.urkunde-ebene .ord { display: grid; grid-template-columns: 96px 1fr 104px; align-items: center; row-gap: 14px; column-gap: 14px; }
+.urkunde-ebene .ord .n { font-weight: 600; color: ${FARBE.petrol}; }
+.urkunde-ebene .ord .z { text-align: right; white-space: nowrap; font: 13px "JetBrains Mono", monospace; }
+.urkunde-ebene .ord .z b { display: inline-block; min-width: 4.6ch; }
+.urkunde-ebene .felder { display: flex; flex-wrap: wrap; gap: 4px; }
+.urkunde-ebene .f { width: 19px; height: 19px; box-sizing: border-box; border: 2px solid ${FARBE.offen}; border-radius: 4px; display: inline-block; }
+.urkunde-ebene .f.g { background: ${FARBE.gold}; border-color: ${FARBE.goldRand}; }
+.urkunde-ebene .f.s { background: ${FARBE.silber}; border-color: ${FARBE.silberRand}; }
+.urkunde-ebene .f.k { border-color: ${FARBE.geschafft}; background: repeating-linear-gradient(45deg, #fff 0 3px, ${FARBE.geschafft} 3px 5px); }
+.urkunde-ebene .f.b { border-color: #666; background: radial-gradient(circle, #666 0 3px, #fff 3.5px); }
+.urkunde-ebene .legende { display: flex; gap: 20px; flex-wrap: wrap; font-size: 12.5px; color: #4a5262; align-items: center; margin-top: 14px; }
+.urkunde-ebene .legende span { display: inline-flex; gap: 6px; align-items: center; }
+.urkunde-ebene .legende .f { width: 15px; height: 15px; }
+.urkunde-ebene .fuss { margin-top: auto; display: grid; grid-template-columns: 1fr 1fr; column-gap: 40px; font-size: 12px; }
+.urkunde-ebene .fuss div { border-top: 1.5px solid ${FARBE.text}; padding-top: 4px; color: ${FARBE.leise}; }
+.urkunde-ebene .fuss .v { font: 14px "JetBrains Mono", monospace; color: ${FARBE.text}; margin-bottom: 26px; border: 0; }
 @media print {
   @page { size: A4; margin: 0; }
   html, body { background: #fff !important; }
@@ -35,7 +60,7 @@ const URKUNDE_CSS = `
   .urkunde-ebene .u-leiste { display: none; }
   .urkunde-ebene .u-buehne { padding: 0; }
   .urkunde-ebene .u-skal { transform: none !important; width: auto !important; height: auto !important; }
-  .urkunde-ebene .blatt { box-shadow: none; height: 296.5mm; }
+  .urkunde-ebene .blatt { box-shadow: none; height: 296.5mm; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }`;
 
 /** Zeigt die Urkunde als Fenster in der App mit „Drucken“, „Als PDF herunterladen“ und „Schließen“. */
@@ -88,7 +113,7 @@ export async function zeigeUrkunde(vorname: string, build: string): Promise<void
   });
   knopf("Als PDF herunterladen", false, () => {
     const a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob([urkundePdf(skal.querySelector(".innen")!) as Uint8Array<ArrayBuffer>], { type: "application/pdf" }));
+    a.href = URL.createObjectURL(new Blob([urkundePdf(skal.querySelector(".blatt")!) as Uint8Array<ArrayBuffer>], { type: "application/pdf" }));
     a.download = `Urkunde-${vorname.replace(/[^\p{L}-]/gu, "") || "Niki"}.pdf`;
     document.body.append(a);
     a.click();
@@ -103,24 +128,29 @@ export async function zeigeUrkunde(vorname: string, build: string): Promise<void
   document.body.append(ebene);
   window.addEventListener("resize", passe);
   document.addEventListener("keydown", taste);
+  // erst mit den geladenen Schriften stimmen Zeilen und Breiten
+  await document.fonts?.ready;
   passe();
   leiste.querySelector("button")?.focus();
 }
 
-// ---------- PDF: eine A4-Seite, Schrift Courier (in jedem PDF-Leser vorhanden), Blockzeichen als Rechtecke ----------
+// ---------- PDF: eine A4-Seite, nachgezeichnet aus dem angezeigten Blatt ----------
+// Schriften: Helvetica für Space Grotesk und IBM Plex Sans, Courier für JetBrains Mono (in jedem PDF-Leser vorhanden).
 
-interface Stueck {
-  text: string;
-  farbe: string;
-  fett: boolean;
-  groesse: number;
-  abstand: number;
-}
 const MM = 72 / 25.4;
 const zahl = (n: number) => n.toFixed(2);
-const rgb = (hex: string) => {
-  const n = parseInt(hex.slice(1), 16);
-  return `${zahl(((n >> 16) & 255) / 255)} ${zahl(((n >> 8) & 255) / 255)} ${zahl((n & 255) / 255)}`;
+/** CSS-Farbe „rgb(…)“/„rgba(…)“ → [r, g, b, a] (0–1), oder null bei durchsichtig */
+function farbe(css: string): [number, number, number, number] | null {
+  const m = /rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?/.exec(css);
+  if (!m) return null;
+  const a = m[4] === undefined ? 1 : Number(m[4]);
+  return a <= 0 ? null : [Number(m[1]) / 255, Number(m[2]) / 255, Number(m[3]) / 255, a];
+}
+/** Farbe mit Deckkraft auf Weiß gemischt (das Blatt ist weiß) */
+const aufWeiss = ([r, g, b, a]: [number, number, number, number], deck = 1) => [r, g, b].map((x) => zahl(1 - (1 - x) * a * deck)).join(" ");
+const hex = (h: string) => {
+  const n = parseInt(h.slice(1), 16);
+  return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255].map(zahl).join(" ");
 };
 /** Zeichen in WinAnsi (Windows-1252); was fehlt, wird zu „?“ */
 const WIN: Record<string, number> = { "€": 0x80, "‚": 0x82, "„": 0x84, "…": 0x85, "‘": 0x91, "’": 0x92, "“": 0x93, "”": 0x94, "•": 0x95, "–": 0x96, "—": 0x97 };
@@ -132,142 +162,152 @@ const ansi = (t: string) =>
       return ch === "(" || ch === ")" || ch === "\\" ? `\\${ch}` : ch;
     })
     .join("");
-/** „rgb(91, 165, 91)“ oder „#5ba55b“ → „#5ba55b“ */
-function farbeVon(css: string, sonst: string): string {
-  const m = /rgb\((\d+),\s*(\d+),\s*(\d+)/.exec(css);
-  if (m) return `#${[m[1], m[2], m[3]].map((n) => Number(n).toString(16).padStart(2, "0")).join("")}`;
-  return /^#[0-9a-f]{6}$/i.test(css) ? css : sonst;
-}
 
-/** Liest die Zeilen des Blatts mit Farben, Fettdruck und Größe aus und schreibt daraus die PDF-Datei. */
-export function urkundePdf(innen: Element): Uint8Array<ArrayBuffer> {
+/** Zeichnet das Blatt als PDF nach: Hintergründe, Rahmen, Leiterbahnen und jedes Wort an seiner Stelle. */
+export function urkundePdf(blatt: Element): Uint8Array<ArrayBuffer> {
   const B = 210 * MM;
   const H = 297 * MM;
-  const links = 19 * MM;
-  const breite = B - 38 * MM;
+  const ur = blatt.getBoundingClientRect();
+  const f = B / ur.width; // Bildschirm-Pixel (auch verkleinert) → Punkt
+  const X = (px: number) => (px - ur.left) * f;
+  const Y = (px: number) => H - (px - ur.top) * f;
   const ops: string[] = [];
-  // Lochrand: gestrichelte Linien und Kreise
-  ops.push(`${rgb("#c4ccd6")} RG 0.6 w [2 2] 0 d ${zahl(13 * MM)} 0 m ${zahl(13 * MM)} ${zahl(H)} l S ${zahl(B - 13 * MM)} 0 m ${zahl(B - 13 * MM)} ${zahl(H)} l S [] 0 d`);
-  const kreis = (cx: number, cy: number, r: number) => {
+  /** Rechteck mit runden Ecken als Pfad (x, y oben links in pt, w, h, r) */
+  const pfad = (x: number, y: number, w: number, h: number, r: number) => {
+    r = Math.min(r, w / 2, h / 2);
+    if (r <= 0.1) return `${zahl(x)} ${zahl(y - h)} ${zahl(w)} ${zahl(h)} re`;
     const k = 0.5523 * r;
-    const p = (x: number, y: number) => `${zahl(x)} ${zahl(y)}`;
-    ops.push(
-      `${p(cx + r, cy)} m ${p(cx + r, cy + k)} ${p(cx + k, cy + r)} ${p(cx, cy + r)} c ${p(cx - k, cy + r)} ${p(cx - r, cy + k)} ${p(cx - r, cy)} c ` +
-        `${p(cx - r, cy - k)} ${p(cx - k, cy - r)} ${p(cx, cy - r)} c ${p(cx + k, cy - r)} ${p(cx + r, cy - k)} ${p(cx + r, cy)} c S`,
+    const p = (a: number, b: number) => `${zahl(a)} ${zahl(b)}`;
+    return (
+      `${p(x + r, y)} m ${p(x + w - r, y)} l ${p(x + w - r + k, y)} ${p(x + w, y - r + k)} ${p(x + w, y - r)} c ` +
+      `${p(x + w, y - h + r)} l ${p(x + w, y - h + r - k)} ${p(x + w - r + k, y - h)} ${p(x + w - r, y - h)} c ` +
+      `${p(x + r, y - h)} l ${p(x + r - k, y - h)} ${p(x, y - h + r - k)} ${p(x, y - h + r)} c ` +
+      `${p(x, y - r)} l ${p(x, y - r + k)} ${p(x + r - k, y)} ${p(x + r, y)} c h`
     );
   };
-  for (let y = 6.35; y < 297; y += 12.7) {
-    kreis(6.5 * MM, H - y * MM, 2 * MM);
-    kreis(B - 6.5 * MM, H - y * MM, 2 * MM);
+  const kreis = (cx: number, cy: number, r: number) => {
+    const k = 0.5523 * r;
+    const p = (a: number, b: number) => `${zahl(a)} ${zahl(b)}`;
+    return `${p(cx + r, cy)} m ${p(cx + r, cy + k)} ${p(cx + k, cy + r)} ${p(cx, cy + r)} c ${p(cx - k, cy + r)} ${p(cx - r, cy + k)} ${p(cx - r, cy)} c ${p(cx - r, cy - k)} ${p(cx - k, cy - r)} ${p(cx, cy - r)} c ${p(cx + k, cy - r)} ${p(cx + r, cy - k)} ${p(cx + r, cy)} c h`;
+  };
+
+  // Flächen und Rahmen aller Elemente (in Dokument-Reihenfolge, also von hinten nach vorn)
+  for (const el of [blatt, ...blatt.querySelectorAll("*")]) {
+    if (el instanceof SVGElement) continue;
+    const st = getComputedStyle(el);
+    const r = el.getBoundingClientRect();
+    if (!r.width || !r.height) continue;
+    const x = X(r.left);
+    const y = Y(r.top);
+    const w = r.width * f;
+    const h = r.height * f;
+    const rad = parseFloat(st.borderTopLeftRadius) * f || 0;
+    const grund = farbe(st.backgroundColor);
+    if (grund && el !== blatt) ops.push(`${aufWeiss(grund)} rg ${pfad(x, y, w, h, rad)} f`);
+    const k = el.classList;
+    // Kästchen „geschafft“ (schraffiert) und „bearbeitet“ (Punkt) aus ihren Verläufen nachbauen
+    if (k.contains("f") && k.contains("k")) {
+      ops.push(`q ${pfad(x, y, w, h, rad)} W n ${hex(FARBE.geschafft)} RG ${zahl(1.4 * f)} w`);
+      for (let d = -h; d < w; d += 5 * f) ops.push(`${zahl(x + d)} ${zahl(y - h)} m ${zahl(x + d + h)} ${zahl(y)} l S`);
+      ops.push("Q");
+    }
+    if (k.contains("f") && k.contains("b")) ops.push(`0.4 0.4 0.4 rg ${kreis(x + w / 2, y - h / 2, 3 * f)} f`);
+    if (k.contains("chip")) {
+      const i = 7 * f;
+      ops.push(`${hex(FARBE.petrol)} rg ${pfad(x + i, y - i, w - 2 * i, h - 2 * i, 2 * f)} f`);
+    }
+    // Rahmen: ringsum gleich → ein (runder) Rahmen, sonst einzelne Seiten als Linien
+    const seiten = (["Top", "Right", "Bottom", "Left"] as const).map((s) => ({
+      breite: st.getPropertyValue(`border-${s.toLowerCase()}-style`) === "none" ? 0 : parseFloat(st.getPropertyValue(`border-${s.toLowerCase()}-width`)) * f,
+      art: st.getPropertyValue(`border-${s.toLowerCase()}-style`),
+      farbe: farbe(st.getPropertyValue(`border-${s.toLowerCase()}-color`)),
+    }));
+    const deck = Number(st.opacity) || 1;
+    if (seiten.every((s) => s.breite > 0 && s.farbe) && seiten.every((s) => s.breite === seiten[0].breite)) {
+      const b = seiten[0].breite;
+      ops.push(`${aufWeiss(seiten[0].farbe!, deck)} RG ${zahl(b)} w ${pfad(x + b / 2, y - b / 2, w - b, h - b, Math.max(0, rad - b / 2))} S`);
+    } else {
+      const linie = (s: (typeof seiten)[number], x1: number, y1: number, x2: number, y2: number) => {
+        if (!s.breite || !s.farbe) return;
+        ops.push(`${aufWeiss(s.farbe, deck)} RG ${zahl(s.breite)} w ${s.art === "dotted" ? `[${zahl(s.breite)} ${zahl(2 * s.breite)}] 0 d 1 J` : ""} ${zahl(x1)} ${zahl(y1)} m ${zahl(x2)} ${zahl(y2)} l S [] 0 d 0 J`);
+      };
+      linie(seiten[0], x, y - seiten[0].breite / 2, x + w, y - seiten[0].breite / 2);
+      linie(seiten[2], x, y - h + seiten[2].breite / 2, x + w, y - h + seiten[2].breite / 2);
+    }
+    // Überschrift: Linie nach dem Text (h2::after)
+    if (el.tagName === "H2") {
+      const nach = getComputedStyle(el, "::after");
+      const c = farbe(st.color);
+      const t = document.createRange();
+      t.selectNodeContents(el);
+      const ende = X(t.getBoundingClientRect().right) + 12 * f;
+      if (c) ops.push(`${aufWeiss(c, Number(nach.opacity) || 0.35)} RG ${zahl(1.5 * f)} w ${zahl(ende)} ${zahl(y - h / 2)} m ${zahl(x + w)} ${zahl(y - h / 2)} l S`);
+    }
   }
 
-  // Blöcke der Seite (je ein <pre>) in Zeilen aus Stücken
-  const bloecke = [...innen.children].map((pre) => {
-    const k = pre.classList;
-    const basis = k.contains("banner") ? 13 : k.contains("klein") ? 7.4 : /11pt/.test(pre.getAttribute("style") ?? "") ? 11 : 8.6;
-    const stuecke: Stueck[] = [];
-    const lauf = (n: Node, farbe: string, fett: boolean, groesse: number, abstand: number) => {
-      if (n.nodeType === Node.TEXT_NODE) {
-        stuecke.push({ text: n.textContent ?? "", farbe, fett, groesse, abstand });
-        return;
-      }
-      if (!(n instanceof HTMLElement)) return;
-      const c = n.classList;
-      let f = n.style.color ? farbeVon(n.style.color, farbe) : farbe;
-      if (c.contains("zg")) f = FARBE.gold;
-      if (c.contains("zs")) f = FARBE.silber;
-      if (c.contains("zp")) f = FARBE.geschafft;
-      if (c.contains("kopf") || c.contains("gross")) f = FARBE.kopf;
-      if (c.contains("zier")) f = FARBE.zier;
-      const g = c.contains("gross") ? 15 : c.contains("klein") ? 7.4 : groesse;
-      const fe = fett || ["fett", "gross", "zg", "zs", "zp", "banner"].some((x) => c.contains(x));
-      for (const kind of n.childNodes) lauf(kind, f, fe, g, c.contains("gross") ? 0.3 * g : abstand);
-    };
-    lauf(pre, FARBE.text, false, basis, 0);
-    const zeilen: Stueck[][] = [[]];
-    for (const s of stuecke) {
-      s.text.split("\n").forEach((teil, i) => {
-        if (i) zeilen.push([]);
-        if (teil) zeilen[zeilen.length - 1].push({ ...s, text: teil });
-      });
+  // Leiterbahnen in den Ecken (SVG mit viewBox, auf die Fläche gestreckt)
+  for (const svg of blatt.querySelectorAll<SVGSVGElement>("svg.lb")) {
+    const r = svg.getBoundingClientRect();
+    const vb = svg.viewBox.baseVal;
+    const sx = (r.width * f) / vb.width;
+    const sy = (r.height * f) / vb.height;
+    const px = (a: number) => X(r.left) + a * sx;
+    const py = (b: number) => Y(r.top) - b * sy;
+    const linie = farbe(getComputedStyle(svg.querySelector("polyline") ?? svg).stroke) ?? [15 / 255, 92 / 255, 92 / 255, 1];
+    for (const pl of svg.querySelectorAll("polyline")) {
+      const pts = (pl.getAttribute("points") ?? "").trim().split(/\s+/).map((p) => p.split(",").map(Number));
+      ops.push(`${aufWeiss(linie, 0.55)} RG ${zahl(1.6 * sx)} w ${pts.map(([a, b], i) => `${zahl(px(a))} ${zahl(py(b))} ${i ? "l" : "m"}`).join(" ")} S`);
     }
-    // Zeilenumbruch wie pre-wrap
-    const umbrochen: Stueck[][] = [];
-    for (const z of zeilen) {
-      const max = Math.floor(breite / (0.6 * (z[0]?.groesse ?? basis)));
-      let rest = z;
-      while (rest.reduce((n, s) => n + s.text.length, 0) > max) {
-        const vorne: Stueck[] = [];
-        const hinten: Stueck[] = [];
-        let platz = max;
-        for (const s of rest) {
-          if (platz <= 0) hinten.push(s);
-          else if (s.text.length <= platz) {
-            vorne.push(s);
-            platz -= s.text.length;
-          } else {
-            const leer = s.text.lastIndexOf(" ", platz);
-            const schnitt = leer > 0 ? leer : platz;
-            vorne.push({ ...s, text: s.text.slice(0, schnitt) });
-            hinten.push({ ...s, text: s.text.slice(schnitt).replace(/^ /, "") });
-            platz = 0;
-          }
-        }
-        umbrochen.push(vorne);
-        rest = hinten;
-      }
-      umbrochen.push(rest);
+    for (const c of svg.querySelectorAll("circle")) {
+      const cx = px(Number(c.getAttribute("cx")));
+      const cy = py(Number(c.getAttribute("cy")));
+      ops.push(`1 1 1 rg ${aufWeiss(linie, 0.7)} RG ${zahl(1.6 * sx)} w ${kreis(cx, cy, 4 * sx)} B`);
     }
-    return { zeilen: umbrochen, mitte: k.contains("zentr") || k.contains("banner"), unten: k.contains("unten"), lh: k.contains("banner") ? 1 : 1.38, basis };
-  });
+  }
 
-  type Block = (typeof bloecke)[number];
-  const groesste = (z: Stueck[], b: Block) => Math.max(b.basis, ...z.map((s) => s.groesse));
-  const hoehe = (z: Stueck[], b: Block) => groesste(z, b) * b.lh;
-  const schreibe = (b: Block, start: number) => {
-    let y = start;
-    for (const z of b.zeilen) {
-      const h = hoehe(z, b);
-      const g = groesste(z, b);
-      const breiteZ = z.reduce((n, s) => n + s.text.length * (0.6 * s.groesse + s.abstand), 0);
-      let x = b.mitte ? links + (breite - breiteZ) / 2 : links;
-      const grund = H - (y + (h - g) / 2 + g * 0.78);
-      for (const s of z) {
-        const w = 0.6 * s.groesse + s.abstand;
-        let text = "";
-        let tx = x;
-        const raus = () => {
-          if (text) ops.push(`BT /${s.fett ? "F2" : "F1"} ${zahl(s.groesse)} Tf ${zahl(s.abstand)} Tc ${rgb(s.farbe)} rg ${zahl(tx)} ${zahl(grund)} Td (${ansi(text)}) Tj ET`);
-          text = "";
-        };
-        for (const c of s.text) {
-          if (c === "█") {
-            raus();
-            ops.push(`${rgb(s.farbe)} rg ${zahl(x)} ${zahl(H - y - h)} ${zahl(w + 0.05)} ${zahl(h + 0.05)} re f`);
-          } else {
-            if (!text) tx = x;
-            text += c;
-          }
-          x += w;
-        }
-        raus();
-      }
-      y += h;
+  // Text: jedes Wort an der Stelle, an der der Browser es zeigt
+  const lauf = document.createTreeWalker(blatt, NodeFilter.SHOW_TEXT);
+  const bereich = document.createRange();
+  // Die PDF-Schriften laufen anders als die Bildschirm-Schriften: zu breite Wörter werden auf ihre Breite gestaucht (Tz)
+  const mass = document.createElement("canvas").getContext("2d")!;
+  const k = ur.width / (blatt as HTMLElement).offsetWidth; // Verkleinerung des Fensters
+  for (let n = lauf.nextNode(); n; n = lauf.nextNode()) {
+    const text = n.textContent ?? "";
+    if (!text.trim() || !(n.parentElement instanceof HTMLElement)) continue;
+    const st = getComputedStyle(n.parentElement);
+    const familie = st.fontFamily.toLowerCase();
+    const fett = Number(st.fontWeight) >= 600 || (familie.includes("space grotesk") && Number(st.fontWeight) >= 500);
+    const mono = familie.includes("mono");
+    const schrift = mono ? (fett ? "F4" : "F3") : fett ? "F2" : "F1";
+    const groesse = parseFloat(st.fontSize) * f;
+    const abstand = (parseFloat(st.letterSpacing) || 0) * f;
+    const c = farbe(st.color) ?? [0, 0, 0, 1];
+    const gross = st.textTransform === "uppercase";
+    for (const m of text.matchAll(/\S+/g)) {
+      bereich.setStart(n, m.index);
+      bereich.setEnd(n, m.index + m[0].length);
+      const r = bereich.getBoundingClientRect();
+      if (!r.width) continue;
+      const wort = gross ? m[0].toLocaleUpperCase("de") : m[0];
+      const grund = Y(r.top + r.height / 2) - groesse * 0.35;
+      mass.font = `${fett ? "bold " : ""}${parseFloat(st.fontSize) * k}px ${mono ? '"Courier New", Courier' : "Arial, Helvetica"}`;
+      const natur = mass.measureText(wort).width + (parseFloat(st.letterSpacing) || 0) * k * wort.length;
+      const tz = natur > r.width ? Math.max(50, (r.width / natur) * 100) : 100;
+      ops.push(`BT /${schrift} ${zahl(groesse)} Tf ${zahl(abstand)} Tc ${zahl(tz)} Tz ${aufWeiss(c)} rg ${zahl(X(r.left))} ${zahl(grund)} Td (${ansi(wort)}) Tj ET`);
     }
-    return y;
-  };
-  let y = 17 * MM;
-  for (const b of bloecke.filter((b) => !b.unten)) y = schreibe(b, y) + 3.2 * MM;
-  for (const b of bloecke.filter((b) => b.unten)) schreibe(b, H - 17 * MM - b.zeilen.reduce((n, z) => n + hoehe(z, b), 0));
+  }
 
-  // Datei: Katalog, Seiten, Seite, zwei Schriften, Inhalt
+  // Datei: Katalog, Seiten, Seite, vier Schriften, Inhalt
   const inhalt = ops.join("\n");
+  const schrift = (name: string) => `<< /Type /Font /Subtype /Type1 /BaseFont /${name} /Encoding /WinAnsiEncoding >>`;
   const objekte = [
     "<< /Type /Catalog /Pages 2 0 R >>",
     "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
-    `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${zahl(B)} ${zahl(H)}] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 6 0 R >>`,
-    "<< /Type /Font /Subtype /Type1 /BaseFont /Courier /Encoding /WinAnsiEncoding >>",
-    "<< /Type /Font /Subtype /Type1 /BaseFont /Courier-Bold /Encoding /WinAnsiEncoding >>",
+    `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${zahl(B)} ${zahl(H)}] /Resources << /Font << /F1 4 0 R /F2 5 0 R /F3 6 0 R /F4 7 0 R >> >> /Contents 8 0 R >>`,
+    schrift("Helvetica"),
+    schrift("Helvetica-Bold"),
+    schrift("Courier"),
+    schrift("Courier-Bold"),
     `<< /Length ${inhalt.length} >>\nstream\n${inhalt}\nendstream`,
     `<< /Title (${ansi("Urkunde Niki Neo")}) /Producer (Niki Neo) >>`,
   ];
@@ -279,7 +319,7 @@ export function urkundePdf(innen: Element): Uint8Array<ArrayBuffer> {
   });
   const xref = datei.length;
   datei += `xref\n0 ${objekte.length + 1}\n0000000000 65535 f \n${stellen.map((s) => `${String(s).padStart(10, "0")} 00000 n \n`).join("")}`;
-  datei += `trailer\n<< /Size ${objekte.length + 1} /Root 1 0 R /Info 7 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
+  datei += `trailer\n<< /Size ${objekte.length + 1} /Root 1 0 R /Info 9 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
   const bytes = new Uint8Array(datei.length);
   for (let i = 0; i < datei.length; i++) bytes[i] = datei.charCodeAt(i) & 255;
   return bytes;
