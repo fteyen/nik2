@@ -2170,3 +2170,6 @@ html:not(.kontrast) :is(header, .bau-oben-rechts) button:is(:hover, :active) .sy
   html.ruhig:not(.kontrast) :is(.einstellungen-liste .zeile, #oeffnen-menue button, #sichern-menue button, .mit-symbol):hover:not(:disabled) {
     filter: none !important; box-shadow: inset 0 0 0 2px var(--ring-l2) !important; }
 }
+/* DOS: beim Darüberfahren und Drücken keine Größen- oder Lageänderung, nur die DOS-Farbe (Fabian 25.10.) */
+html.kontrast :is(button, .umschalter label, .werkzeuge label, header label, #immer-label, .levelkarte, .mit-symbol):is(:hover, :active),
+html.kontrast :is(button, header label):is(:hover, :active) :is(.sym-svg, .sym) { transform: none !important; }
