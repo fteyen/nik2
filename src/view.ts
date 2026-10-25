@@ -116,7 +116,7 @@ function defs(): string {
   return `${retro() ? DOS_DEFS : ""}${koerperVerlauf()}
 <filter id="funkenGlut" filterUnits="userSpaceOnUse" x="0" y="0" width="${BREITE}" height="${BREITE}"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
 <radialGradient id="gMuenze" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="${f.muenze[0]}"/><stop offset="1" stop-color="${f.muenze[1]}"/></radialGradient>
-${[[0, 0, 1, 0], [0, 0, 0, 1], [1, 0, 0, 0], [0, 1, 0, 0]].map(([x1, y1, x2, y2], r) => `<linearGradient id="mauerLicht${r}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"><stop offset="0" stop-color="#fff1a8" stop-opacity=".8"/><stop offset=".35" stop-color="#ffe680" stop-opacity=".3"/><stop offset="1" stop-color="#ffe680" stop-opacity="0"/></linearGradient>`).join("")}
+${[[0, 0, 1, 0], [0, 0, 0, 1], [1, 0, 0, 0], [0, 1, 0, 0]].map(([x1, y1, x2, y2], r) => `<linearGradient id="mauerLicht${r}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"><stop offset="0" stop-color="#fff1a8" stop-opacity=".55"/><stop offset=".2" stop-color="#ffe680" stop-opacity="0"/></linearGradient>`).join("")}
 <radialGradient id="gMuenzeGold" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="${GOLD[f.dunkel ? 1 : 0].hi}"/><stop offset="1" stop-color="${GOLD[f.dunkel ? 1 : 0].lo}"/></radialGradient>
 <radialGradient id="gNadel" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="${f === DOS ? "#ff5555" : "#ff6b6b"}"/><stop offset="1" stop-color="${f === DOS ? "#ff5555" : "#c41e1e"}"/></radialGradient>
 <radialGradient id="gNadelGruen" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#7be08b"/><stop offset="1" stop-color="#1f8f3a"/></radialGradient>
