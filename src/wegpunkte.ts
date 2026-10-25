@@ -23,7 +23,9 @@ export function kachel(x: number, y: number, farbe: string, klasse: string): str
   return `<rect class="${klasse}" x="${x + 1.5}" y="${y + 1.5}" width="37" height="37" rx="4" fill="${farbe}" fill-opacity=".15" stroke="${farbe}" stroke-width="1" stroke-opacity=".4"/>`;
 }
 export function setzeLedFarbe(dos: boolean): void {
-  ledRot = dos ? ["#ffaaff", "#ff55ff", "#aa00aa"] : ["#ffb3b3", "#e23b3b", "#9b1515"];
+  // Fabian 25.10.: Wegpunkte im DOS-Stil in denselben Farben wie im Dunkelmodus (nicht mehr magenta)
+  void dos;
+  ledRot = ["#ffb3b3", "#e23b3b", "#9b1515"];
 }
 const zahnradPfad = (z: number, ro: number, ri: number): string => {
   let s = "";
