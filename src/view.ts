@@ -376,11 +376,21 @@ function startpfeil(x: number, y: number, richtung: number): string {
     fill="none" stroke="${farben.startpfeil}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity=".45"/>`;
 }
 
+/** Deckkraft des Zielfelds: [Fläche [rot, grün], Rand] (vorläufig, Fabian stimmt sie mit den Wegpunkten ab) */
+const ZIEL_DECKKRAFT = { dunkel: [[0.18, 0.16], 0.35], hell: [[0.12, 0.14], 0.45] } as const;
+
 function zielFlaeche(x: number, y: number, erreicht = false, ankommen = false, falsch = false): string {
   if (retro()) return erreicht ? `<rect x="${X(x)}" y="${X(y)}" width="40" height="40" fill="#003d1a"/>` + dosFahne(X(x), X(y)) : dosFahne(X(x), X(y));
-  const fill = erreicht ? farben.zielErreicht : farben.ziel;
   const klasse = erreicht && ankommen ? "ziel-erreicht" : falsch ? "ziel-falsch" : "";
-  return `<rect x="${X(x) + 3}" y="${X(y) + 3}" width="34" height="34" rx="4" fill="${fill}"${klasse ? ` class="${klasse}"` : ""}/>`;
+  const k = klasse ? ` class="${klasse}"` : "";
+  // Hell und Dunkel (Stil S2 wie die Wegpunkte, Fabian 25.10.): zarte Fläche mit dünnem Rand im eigenen Feld, ohne Hof
+  if (farben !== DOS) {
+    const farbe = erreicht ? "#2fbf55" : "#e23b3b";
+    const [flaeche, rand] = ZIEL_DECKKRAFT[farben.dunkel ? "dunkel" : "hell"];
+    return `<rect x="${X(x) + 1.5}" y="${X(y) + 1.5}" width="37" height="37" rx="4" fill="${farbe}" fill-opacity="${erreicht ? flaeche[1] : flaeche[0]}" stroke="${farbe}" stroke-width="1" stroke-opacity="${rand}"${k}/>`;
+  }
+  const fill = erreicht ? farben.zielErreicht : farben.ziel;
+  return `<rect x="${X(x) + 3}" y="${X(y) + 3}" width="34" height="34" rx="4" fill="${fill}"${k}/>`;
 }
 
 /** Stecknadel; steht etwas auf dem Ziel (Niki, Zahnrad), steckt sie in voller Größe schräg oben rechts (Z1), sonst in der Mitte. */
@@ -388,7 +398,7 @@ function nadel(x: number, y: number, seitlich: boolean, erreicht = false, ankomm
   if (retro()) return "";
   const lage = seitlich ? `translate(${X(x) + 32} ${X(y) - 9}) rotate(20 0 21)` : `translate(${X(x) + 20} ${X(y) + 13})`;
   // Die innere Gruppe wackelt (um die Nadelspitze), die äußere bestimmt Lage und Größe.
-  const gluehen = farben.leuchten ? `<circle class="ziel-gluehen" cy="3" r="17" fill="#ff5a5a" opacity=".5" filter="url(#leuchten)"/>` : "";
+  const gluehen = farben.leuchten && farben === DOS ? `<circle class="ziel-gluehen" cy="3" r="17" fill="#ff5a5a" opacity=".5" filter="url(#leuchten)"/>` : "";
   return `<g transform="${lage}">${gluehen}
     ${seitlich ? "" : '<ellipse cx="1" cy="21" rx="6" ry="2" fill="#000" opacity=".15"/>'}
     <g class="nadel-wackeln${ankommen ? " nadel-ankommen" : falsch ? " nadel-falsch" : ""}">
