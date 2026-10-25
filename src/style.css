@@ -2159,11 +2159,6 @@ html:not(.kontrast) :is(header, .bau-oben-rechts) button:is(:hover, :active) .sy
 /* DOS: beim Darüberfahren und Drücken keine Größen- oder Lageänderung, nur die DOS-Farbe (Fabian 25.10.) */
 html.kontrast :is(button, .umschalter label, .werkzeuge label, header label, #immer-label, .levelkarte, .mit-symbol, .lz-spiel):is(:hover, :active),
 html.kontrast :is(button, header label, .lz-spiel):is(:hover, :active) :is(.sym-svg, .sym, .lz-band) { transform: none !important; filter: none !important; animation: none !important; }
-/* Lesezeichen: beim Darüberfahren kein Rand, das Leuchten bleibt (Fabian 25.10.) */
-@media (hover: hover) {
-  html:not(.kontrast) header .lesezeichen :is(button, .lz-spiel):hover:not(:disabled) { box-shadow: inset 0 0 14px rgba(255, 255, 255, 0.35) !important; }
-  html.ruhig:not(.kontrast) header .lesezeichen :is(button, .lz-spiel):hover:not(:disabled) { box-shadow: none !important; }
-}
 /* Tempo T1 (Fabian 25.10.): runde Knöpfe − und + links und rechts vom Regler, nur Hell und Dunkel */
 html:not(.kontrast) .tempo-regler { gap: 6px; }
 html:not(.kontrast) .tempo-knopf { display: grid; place-items: center; width: 28px !important; height: 28px !important; min-width: 0 !important; min-height: 0 !important; padding: 0 !important; flex: none; border: 1px solid #c9d2df; border-radius: 50%;
@@ -2368,3 +2363,16 @@ html:not(.dos) body :is(#__e3, .steuer-lasche, .direkt-knopf, #oeffnen-menue but
   html:not(.dos) .blocklyFlyout .blocklyDraggable:hover:not(:has(.blocklyDraggable:hover)) > :is(.blocklyPath, .blocklyPathDark, .blocklyPathLight) { stroke: #1d2433 !important; stroke-width: 3px !important; }
   html[data-thema="dunkel"]:not(.dos) .blocklyFlyout .blocklyDraggable:hover:not(:has(.blocklyDraggable:hover)) > :is(.blocklyPath, .blocklyPathDark, .blocklyPathLight) { stroke: #ffffff !important; }
 }
+/* L1 „Farbe als Vorschau“ (Fabian 25.10.): Lesezeichen in der Kopfleiste bewegen sich nicht und leuchten nicht; beim Darüberfahren
+   über ein ausgeschaltetes Band zeigt seine Fläche halb durchsichtig die Farbe, die es beim Antippen bekommt (nur Hell und Dunkel).
+   Kein Anheben der Ebene: die Spalte Spielfeld überdeckt das Band weiter. Eingeschaltete Bänder und Silber/Gold ändern sich nicht. */
+header .lesezeichen :is(button, .lz-spiel):is(:hover, :active, :focus-visible):not(.__l1):not(.__l2) { transform: none !important; box-shadow: none !important; background: none !important; }
+header .lesezeichen :is(button, .lz-spiel):is(:hover, :active, :focus-visible):not(.__l1):not(.__l2) .lz-band { filter: none !important; }
+header .lesezeichen { --l1-g: #3e8e41; --l1-l: #e0a800; }
+:root[data-thema="dunkel"] header .lesezeichen { --l1-g: #4caf50; --l1-l: #f2c230; }
+@media (hover: hover) {
+  html:not(.dos) header .lesezeichen button[data-art="g"][aria-pressed="false"]:hover .lz-band > path:first-of-type { fill: var(--l1-g); fill-opacity: 0.55; }
+  html:not(.dos) header .lesezeichen button[data-art="l"][aria-pressed="false"]:hover .lz-band > path:first-of-type { fill: var(--l1-l); fill-opacity: 0.55; }
+}
+html:not(.dos) header .lesezeichen button[data-art="g"][aria-pressed="false"]:focus-visible .lz-band > path:first-of-type { fill: var(--l1-g); fill-opacity: 0.55; }
+html:not(.dos) header .lesezeichen button[data-art="l"][aria-pressed="false"]:focus-visible .lz-band > path:first-of-type { fill: var(--l1-l); fill-opacity: 0.55; }
