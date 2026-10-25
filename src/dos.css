@@ -174,3 +174,8 @@ html.dos .blocklyToolboxCategory.blocklyToolboxSelected, html.dos .blocklyTreeRo
   html.dos body :is(#__dos, button, .umschalter label, .werkzeuge label, header label, #immer-label, .levelkarte, .mit-symbol, .einstellungen-liste .zeile, .baustein-schild.filter, .f-lz):hover:not(:has(input:checked)):not([aria-pressed="true"]):not(.__d1):not(.__d2):not(.__d3) {
     box-shadow: none !important; filter: none !important; }
 }
+@media (hover: hover) {
+  html.dos body :is(#einstellungen, #konto-knopf, #kurz-umwandeln):hover:not(.__d1):not(.__d2):not(.__d3):not(.__d4) {
+    --kf: #5555ff !important; background: #5555ff !important; border-color: #5555ff !important; color: #fff !important; box-shadow: none !important; outline: none !important; filter: none !important; }
+  html.dos body :is(#einstellungen, #konto-knopf):hover .kopf-sym { color: #fff !important; }
+}
