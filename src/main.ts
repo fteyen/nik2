@@ -2668,8 +2668,8 @@ $("ausfuehren").addEventListener("click", ausfuehren);
 // Tempo-Regler zeigt seine Stufe an
 const tempoFeld = $<HTMLInputElement>("tempo");
 const tempoWert = $<HTMLOutputElement>("tempo-wert");
-/** Retro-DOS: Textbalken „[===       ] +“ vor der Zahl (per CSS nur im Kontrast sichtbar) */
-const tempoBalken = () => (tempoWert.dataset.balken = `[${"=".repeat(Number(tempoFeld.value))}${" ".repeat(10 - Number(tempoFeld.value))}] +  `);
+/** Retro-DOS: Textbalken „[===       ]“ vor der Zahl (per CSS nur im Kontrast sichtbar) */
+const tempoBalken = () => (tempoWert.dataset.balken = `[${"=".repeat(Number(tempoFeld.value))}${" ".repeat(10 - Number(tempoFeld.value))}] `);
 tempoBalken();
 starteDosText();
 tempoFeld.addEventListener("input", () => {

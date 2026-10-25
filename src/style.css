@@ -2126,3 +2126,13 @@ html:not(.kontrast) .vorrat-box .pfeil { min-width: 30px; min-height: 30px; padd
 [data-thema="dunkel"]:not(.kontrast) .vorrat-box .pfeil { background: transparent; color: var(--text); border-color: #56658a; }
 html:not(.kontrast) #vorrat-anzeige { background: none; border: 0; color: inherit; min-width: 22px; padding: 0 2px; font-weight: 800; font-size: 17px; }
 @media (pointer: coarse) { html:not(.kontrast) .vorrat-box .pfeil { min-width: 44px; min-height: 44px; } }
+/* DOS am PC: „-“ und „+“ am Tempo sind echte Knöpfe über dem unsichtbaren Regler (Fabian 25.10.) */
+@media not (pointer: coarse) {
+  html.kontrast .tempo-regler::before { content: none !important; }
+  html.kontrast .tempo-knopf { display: inline-block; position: relative; z-index: 1; min-width: 0 !important; min-height: 0 !important; padding: 0 4px !important; border: 0 !important; border-radius: 0;
+    background: transparent !important; color: var(--dos-gelb) !important; font: 20px/1 "VT323", ui-monospace, monospace !important; box-shadow: none !important; cursor: pointer; }
+  html.kontrast .tempo-knopf:hover, html.kontrast .tempo-knopf:focus-visible { background: var(--dos-gelb) !important; color: #000 !important; outline: none; }
+  html.kontrast .einstellungen-liste .zeile.tempo:hover .tempo-knopf:not(:hover) { color: #000 !important; }
+  html.kontrast .tempo-regler #tempo-weniger { order: 0; } html.kontrast .tempo-regler #tempo-mehr { order: 11; }
+  html.kontrast #tempo-weniger { font-size: 0 !important; } html.kontrast #tempo-weniger::before { content: "-"; font-size: 20px; }
+}
