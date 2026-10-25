@@ -118,3 +118,5 @@ html.dos #bau .bau-verlassen { --kf: #aa0000; box-shadow: none; }
 html.dos #welt :is(.blitz, .funken, .wp .glanz) { display: none !important; }
 html.dos #welt .feld-hover { filter: none !important; }
 html.dos #bau #welt { box-shadow: none; border-radius: 0; }
+html.dos #bau .stoppuhr { --kf: #ffff55 !important; box-shadow: none; }
+html.dos #bau .stoppuhr.laeuft { --kf: #aa0000 !important; }
