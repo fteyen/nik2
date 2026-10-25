@@ -2358,3 +2358,13 @@ html:not(.dos) body :is(#__e3, .steuer-lasche, .direkt-knopf, #oeffnen-menue but
     --kf: #eaf2ff !important; background: #eaf2ff !important; color: #0f2f6e !important; }
   html[data-thema="dunkel"]:not(.dos) body header :is(#__e3, #einstellungen, #konto-knopf):hover:not(.__e1) :is(.kopf-sym, span, svg) { color: #0f2f6e !important; }
 }
+/* Blöcke beim Darüberfahren wie im DOS-Stil (R1) mit dünnem Rand, flach: Hell dunkel, Dunkel weiß (Fabian 25.10.);
+   der ausgewählte Block behält seinen gelben Rand */
+@media (hover: hover) {
+  html:not(.dos) .blocklyDraggable:hover:not(:has(.blocklyDraggable:hover)):not(.blocklySelected) > :is(.blocklyPath, .blocklyPathDark, .blocklyPathLight) { stroke: #1d2433 !important; stroke-width: 3px !important; }
+  html[data-thema="dunkel"]:not(.dos) .blocklyDraggable:hover:not(:has(.blocklyDraggable:hover)):not(.blocklySelected) > :is(.blocklyPath, .blocklyPathDark, .blocklyPathLight) { stroke: #ffffff !important; }
+}
+@media (hover: hover) {
+  html:not(.dos) .blocklyFlyout .blocklyDraggable:hover:not(:has(.blocklyDraggable:hover)) > :is(.blocklyPath, .blocklyPathDark, .blocklyPathLight) { stroke: #1d2433 !important; stroke-width: 3px !important; }
+  html[data-thema="dunkel"]:not(.dos) .blocklyFlyout .blocklyDraggable:hover:not(:has(.blocklyDraggable:hover)) > :is(.blocklyPath, .blocklyPathDark, .blocklyPathLight) { stroke: #ffffff !important; }
+}
