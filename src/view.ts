@@ -121,7 +121,7 @@ ${[[0, 0, 1, 0], [0, 0, 0, 1], [1, 0, 0, 0], [0, 1, 0, 0]].map(([x1, y1, x2, y2]
 <radialGradient id="gNadel" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="${f === DOS ? "#ff5555" : "#ff6b6b"}"/><stop offset="1" stop-color="${f === DOS ? "#ff5555" : "#c41e1e"}"/></radialGradient>
 <radialGradient id="gNadelGruen" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#7be08b"/><stop offset="1" stop-color="#1f8f3a"/></radialGradient>
 <radialGradient id="gLicht" cx="0" cy=".5" r="1" fx="0" fy=".5"><stop offset="0" stop-color="#fff3b0" stop-opacity=".55"/><stop offset=".6" stop-color="#ffe680" stop-opacity=".18"/><stop offset="1" stop-color="#ffe680" stop-opacity="0"/></radialGradient>
-<filter id="lichtNah" x="-30%" y="-30%" width="160%" height="160%"><feColorMatrix type="saturate" values="1.15"/><feComponentTransfer><feFuncR type="linear" slope="1.55"/><feFuncG type="linear" slope="1.55"/><feFuncB type="linear" slope="1.55"/></feComponentTransfer><feDropShadow dx="0" dy="0" stdDeviation="2" flood-color="#ffe68c" flood-opacity="0.75"/></filter><filter id="lichtFern" x="-30%" y="-30%" width="160%" height="160%"><feColorMatrix type="saturate" values="1.15"/><feComponentTransfer><feFuncR type="linear" slope="1.25"/><feFuncG type="linear" slope="1.25"/><feFuncB type="linear" slope="1.25"/></feComponentTransfer><feDropShadow dx="0" dy="0" stdDeviation="2" flood-color="#ffe68c" flood-opacity="0.35"/></filter>
+${[[0, 0, 1, 0], [0, 0, 0, 1], [1, 0, 0, 0], [0, 1, 0, 0]].map(([x1, y1, x2, y2], r) => `<linearGradient id="zahnradLicht${r}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"><stop offset="0" stop-color="#fff1a8" stop-opacity=".7"/><stop offset=".22" stop-color="#fff1a8" stop-opacity=".45"/><stop offset=".42" stop-color="#ffe680" stop-opacity="0"/></linearGradient>`).join("")}
 <filter id="leuchten" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
 <filter id="schatten" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="${f.schatten}" flood-opacity="${f.dunkel ? ".45" : ".18"}"/></filter>`;
 }
@@ -996,9 +996,21 @@ export class WeltAnsicht {
       const zahnrad = this.felder.querySelector(`[data-teil="scheibe-${feld[0]}-${feld[1]}"]`);
       if (zahnrad) {
         // Nur das vordere Zahnrad liegt im Licht, im zweiten Feld nur leicht; dahinter bekommt kaum noch etwas ab.
-        // SVG-Filter statt CSS-Filter: Safari (iPad) wendet CSS-Filter auf SVG-Teile nicht an.
-        zahnrad.classList.add("lit");
-        zahnrad.setAttribute("filter", i === 0 ? "url(#lichtNah)" : "url(#lichtFern)");
+        // G1 (Fabian 25.10.): wie bei den Mauern nur eine schmale Lichtkante auf der Niki zugewandten Seite, auf die
+        // Zahnradform beschnitten (Maske aus einem weißen Klon des Zahnrads; reines SVG, wirkt auch in Safari)
+        const g = zahnrad as SVGGElement;
+        const box = g.getBBox();
+        const id = `zahnradMaske${feld[0]}-${feld[1]}`;
+        const klon = g.cloneNode(true) as SVGGElement;
+        klon.querySelectorAll("text, ellipse, .glanz, [filter]").forEach((e) => e.remove());
+        klon.querySelectorAll("*").forEach((e) => {
+          if (e.getAttribute("fill") !== "none") e.setAttribute("fill", "#fff");
+          if (e.hasAttribute("stroke")) e.setAttribute("stroke", "#fff");
+        });
+        g.append(
+          svgTeil(`<mask id="${id}" maskUnits="userSpaceOnUse" x="${box.x - 2}" y="${box.y - 2}" width="${box.width + 4}" height="${box.height + 4}">${klon.innerHTML}</mask>
+            <rect x="${box.x}" y="${box.y}" width="${box.width}" height="${box.height}" fill="url(#zahnradLicht${w.niki.richtung})" mask="url(#${id})" opacity="${i === 0 ? 1 : 0.6}" class="mauer-licht"/>`),
+        );
         break;
       }
       if (w.felder[feld[0]][feld[1]].mauer) {
