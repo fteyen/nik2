@@ -2136,3 +2136,37 @@ html:not(.kontrast) #vorrat-anzeige { background: none; border: 0; color: inheri
   html.kontrast .tempo-regler #tempo-weniger { order: 0; } html.kontrast .tempo-regler #tempo-mehr { order: 11; }
   html.kontrast #tempo-weniger { font-size: 0 !important; } html.kontrast #tempo-weniger::before { content: "-"; font-size: 20px; }
 }
+/* Hover L2 „Leuchten von innen“ (Fabian 25.10.): nichts bewegt sich, der Knopf leuchtet innen; nur Hell und Dunkel */
+html:not(.kontrast) { --ring-l2: #2f6fd6; }
+html[data-thema="dunkel"]:not(.kontrast) { --ring-l2: #8fb6ff; }
+html:not(.kontrast) :is(button, .umschalter label, .werkzeuge label, header label, #immer-label, .levelkarte) {
+  transition: box-shadow 0.12s, filter 0.12s, background-color 0.12s; }
+html.ruhig:not(.kontrast) :is(button, .umschalter label, .werkzeuge label, header label, #immer-label, .levelkarte) { transition: none; }
+html:not(.kontrast) :is(button, .umschalter label, .werkzeuge label, header label, #immer-label, .levelkarte, .mit-symbol):is(:hover, :active) {
+  transform: none !important; animation: none !important; }
+html:not(.kontrast) :is(header, .bau-oben-rechts) button:is(:hover, :active) .sym-svg { animation: none !important; transform: none !important; }
+@media (hover: hover) {
+  /* farbige Knöpfe: heller, innen ein heller Rand; die Grundfarbe bleibt */
+  html:not(.kontrast) button:hover:not(:disabled) { filter: brightness(1.15) saturate(1.05);
+    box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.75), inset 0 0 14px rgba(255, 255, 255, 0.35) !important; }
+  html:not(.kontrast) header :is(#neu, #oeffnen, #sichern, #ausfuehren, #schritt, #stopp, #anfang, #bleiben):hover:not([aria-expanded="true"]) { background: var(--kf) !important; }
+  /* weiße und graue Knöpfe: innen ein blauer Rand */
+  html:not(.kontrast) :is(header #einstellungen, header #konto-knopf, .bau-verlassen, .vorrat-box .pfeil, .kurz-lasche, .kurz-gross, .steuer-lasche, .tempo-knopf, .darstellung button:not([aria-checked="true"]), .levelkarte):hover:not(:disabled),
+  html:not(.kontrast) :is(.umschalter label, .werkzeuge label, #immer-label):hover:not(:has(input:checked)) {
+    filter: none !important; box-shadow: inset 0 0 0 2px var(--ring-l2), inset 0 0 12px color-mix(in srgb, var(--ring-l2) 30%, transparent) !important; }
+  html:not(.kontrast) header :is(#einstellungen, #konto-knopf):hover:not([aria-expanded="true"]) { background: var(--kf) !important; }
+  /* Menüzeilen: Hintergrund wie bisher, dazu der blaue Rand innen */
+  html:not(.kontrast) :is(.einstellungen-liste .zeile, #oeffnen-menue button, #sichern-menue button, .mit-symbol):hover:not(:disabled) {
+    filter: none !important; transform: none !important; box-shadow: inset 0 0 0 2px var(--ring-l2) !important; }
+  html:not(.kontrast) .mit-symbol:not(:disabled):hover { background: #eaf2fb !important; font-weight: inherit; }
+  html[data-thema="dunkel"]:not(.kontrast) .mit-symbol:not(:disabled):hover { background: #3a4764 !important; }
+  html:not(.kontrast) .mit-symbol:not(:disabled):hover .m-sym { box-shadow: none; }
+}
+/* Bewegung reduzieren: nur der innere Rand, kein Leuchten, kein Übergang (Fabian 25.10.) */
+@media (hover: hover) {
+  html.ruhig:not(.kontrast) button:hover:not(:disabled) { filter: none !important; box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.75) !important; }
+  html.ruhig:not(.kontrast) :is(header #einstellungen, header #konto-knopf, .bau-verlassen, .vorrat-box .pfeil, .kurz-lasche, .kurz-gross, .steuer-lasche, .tempo-knopf, .darstellung button:not([aria-checked="true"]), .levelkarte):hover:not(:disabled),
+  html.ruhig:not(.kontrast) :is(.umschalter label, .werkzeuge label, #immer-label):hover:not(:has(input:checked)),
+  html.ruhig:not(.kontrast) :is(.einstellungen-liste .zeile, #oeffnen-menue button, #sichern-menue button, .mit-symbol):hover:not(:disabled) {
+    filter: none !important; box-shadow: inset 0 0 0 2px var(--ring-l2) !important; }
+}
