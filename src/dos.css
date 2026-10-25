@@ -197,3 +197,14 @@ html.dos .blocklyToolboxCategory.blocklyToolboxSelected, html.dos .blocklyTreeRo
     --direkt: #5555ff; background: #5555ff !important; border-color: #5555ff !important; color: #fff !important; -webkit-text-fill-color: #fff; }
   html.dos body :is(#__dos, .direkt-knopf, .vorrat-box .pfeil, .stoppuhr, .steuer-lasche, .kurz-lasche, .kurz-gross):hover:not(:disabled) :is(span, svg, .sym, .btn-text, .pf, .kurz-pfeil) { color: #fff !important; -webkit-text-fill-color: #fff; }
 }
+
+/* R1 „Weißer Rand“ (Fabian 25.10.): Blöcke beim Darüberfahren mit dünnem weißem Rand, flach; nur der ausgewählte Block auf der
+   Programmfläche ist gelb umrandet (Blockly markiert auch überfahrene Blöcke in der Blockauswahl als ausgewählt) */
+@media (hover: hover) {
+  html.dos .blocklyDraggable:hover:not(:has(.blocklyDraggable:hover)) > :is(.blocklyPath, .blocklyPathDark, .blocklyPathLight) { stroke: #ffffff !important; stroke-width: 3px !important; }
+}
+html.dos .blocklyFlyout .blocklySelected > .blocklyPath { stroke: var(--dos-rand, #aaaaaa) !important; }
+@media (hover: hover) {
+  html.dos .blocklyFlyout .blocklyDraggable.blocklySelected:hover:not(:has(.blocklyDraggable:hover)) > .blocklyPath { stroke: #ffffff !important; stroke-width: 3px !important; }
+}
+html.dos svg.blocklySvg .blocklySelected > .blocklyPath, html.dos svg.blocklySvg .blocklySelected:hover > .blocklyPath { stroke: #ffff55 !important; stroke-width: 3px !important; }
