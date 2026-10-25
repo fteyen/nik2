@@ -1,6 +1,6 @@
-// Urkunde zum Ausdrucken (Variante U3a mit Überschrift H4c): eine A4-Seite im Stil von Endlospapier, weiß,
-// Text schwarz, Überschriften grün und blau wie die Bausteine. Personenbezogen nur Vorname und Datum.
-// Sie wird nur im Browser erzeugt und in einem neuen Fenster gezeigt; gespeichert wird nichts.
+// Urkunde zum Ausdrucken, Variante I1 „Platine“ (Fabian 25.10.2026): weißes A4-Blatt mit petrolfarbenem Rahmen und feinen
+// Leiterbahnen in den Ecken, Rang-Kasten, Statistik und je Ordner ein Kästchen pro Level. Personenbezogen nur Vorname und Datum.
+// Sie wird nur im Browser erzeugt und in einem Fenster in der App gezeigt; gespeichert wird nichts.
 import * as konto from "./konto";
 import { rang } from "./lesezeichen";
 import { ladeAlleInfos, ladeGruppen, type Baustein } from "./levelwahl";
@@ -8,14 +8,15 @@ import { freigabe } from "./freigaben";
 
 /** Farben an einer Stelle, damit sie sich leicht tauschen lassen */
 export const FARBE = {
-  text: "#1b1b1b",
-  kopf: "#3d7d3d",
-  zier: "#5b80a5",
-  gold: "#3d7d3d",
-  silber: "#5b80a5",
-  geschafft: "#c27b0e",
-  /** Verlauf des Banners „URKUNDE“ von oben nach unten (H4c) */
-  banner: ["#5ba55b", "#5ba278", "#5b9a90", "#5b8da0", "#5b80a5"],
+  text: "#1b2230",
+  petrol: "#0f5c5c",
+  leise: "#5a6578",
+  gold: "#e0a400",
+  goldRand: "#8f6508",
+  silber: "#b9c0cc",
+  silberRand: "#5f6876",
+  geschafft: "#1f8a1f",
+  offen: "#c3c9d3",
 };
 
 const STUFEN = ["Schrauber", "Programmierer", "Robotik-Profi"];
@@ -36,20 +37,6 @@ export function urkundeFrei(): { frei: boolean; hinweis: string } {
   return { frei: false, hinweis: `Die Urkunde gibt es ab dem Rang ${STUFEN[ab - 1]}.${r.weiter && r.stufe === ab - 1 ? ` ${r.weiter[2]} (jetzt ${r.weiter[0]}).` : ""}` };
 }
 
-const FONT: Record<string, string[]> = {
-  U: ["#   #", "#   #", "#   #", "#   #", " ### "],
-  R: ["#### ", "#   #", "#### ", "#  # ", "#   #"],
-  K: ["#   #", "#  # ", "###  ", "#  # ", "#   #"],
-  N: ["#   #", "##  #", "# # #", "#  ##", "#   #"],
-  D: ["#### ", "#   #", "#   #", "#   #", "#### "],
-  E: ["#####", "#    ", "#### ", "#    ", "#####"],
-};
-const banner = (w: string) =>
-  [0, 1, 2, 3, 4].map((r) => `<span style="color:${FARBE.banner[r]}">${[...w].map((c) => FONT[c][r].replace(/#/g, "█")).join("  ")}</span>`).join("\n");
-
-const pad = (s: string | number, n: number) => String(s).padEnd(n);
-const lpad = (s: string | number, n: number) => String(s).padStart(n);
-const balken = (a: number, b: number, l = 20) => `[${"#".repeat(b ? Math.round((a / b) * l) : 0).padEnd(l, "-")}]`;
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
 const zahl = (n: number) => n.toLocaleString("de-DE");
 
@@ -77,96 +64,67 @@ async function sammle(): Promise<{ ordner: Ordner[]; bausteine: Set<Baustein> }>
   return { ordner, bausteine };
 }
 
-/** Erzeugt das Blatt der Urkunde (HTML, Aussehen in URKUNDE_CSS). */
+/** Ordner auf der Urkunde (ohne Beispiele und eigene Level) */
+const ORDNER = ["AB2", "AB3", "AB4", "AB5", "Labyrinth", "Knobeln"];
+const KLASSE = ["", "b", "k", "s", "g"]; // je Zustand: offen, bearbeitet, geschafft, Silber, Gold
+
+/** Feine Leiterbahnen in den vier Ecken; unten kürzer, damit sie nicht über Datum und Unterschrift laufen */
+function leiterbahnen(W: number, H: number): string {
+  let p = "";
+  const bahn = (pts: number[][]) => {
+    p += `<polyline points="${pts.map((q) => q.join(",")).join(" ")}" fill="none" stroke="${FARBE.petrol}" stroke-width="1.6" opacity=".55"/>`;
+    const [ex, ey] = pts[pts.length - 1];
+    p += `<circle cx="${ex}" cy="${ey}" r="4" fill="#fff" stroke="${FARBE.petrol}" stroke-width="1.6" opacity=".7"/>`;
+  };
+  const oben = [[[0, 40], [60, 40], [80, 60], [80, 110]], [[0, 70], [30, 70], [50, 90], [50, 150]], [[40, 0], [40, 25], [110, 25], [130, 45]], [[95, 0], [95, 10], [170, 10]]];
+  const unten = [[[40, 0], [40, 25], [110, 25], [130, 45]], [[95, 0], [95, 10], [170, 10]]];
+  for (const [sx, sy] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) {
+    const ox = sx > 0 ? 0 : W;
+    const oy = sy > 0 ? 0 : H;
+    for (const l of sy < 0 ? unten : oben) bahn(l.map(([x, y]) => [ox + sx * x, oy + sy * y]));
+  }
+  return `<svg class="lb" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${p}</svg>`;
+}
+
+/** Erzeugt das Blatt der Urkunde (HTML, Aussehen in URKUNDE_CSS in urkundeFenster.ts). */
 export async function urkundeBlatt(vorname: string, build: string): Promise<string> {
-  const { ordner, bausteine } = await sammle();
+  const { ordner } = await sammle();
   const s = konto.statistik();
   const { gold, silber } = konto.baender();
   const r = rang(gold, silber);
-  const goldMax = await fetch(`${import.meta.env.BASE_URL}levels/gold.json?v=${__BUILDZEIT__}`)
-    .then((a) => (a.ok ? a.json() : {}))
-    .then((d: { grenzen?: Record<string, number> }) => Object.keys(d.grenzen ?? {}).length)
-    .catch(() => 0);
   const datum = new Date().toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" });
-  const min = Math.round(s.sekunden / 60);
-  const zeit = min >= 60 ? `${Math.floor(min / 60)} h ${min % 60} min` : `${min} min`;
-  const km = (s.meter / 1000).toLocaleString("de-DE", { maximumFractionDigits: 1 });
+  const liste = ORDNER.map((n) => ordner.find((o) => o.name === n)).filter((o): o is Ordner => !!o);
+  const geschafft = liste.reduce((n, o) => n + o.z.filter((x) => x >= 2).length, 0);
 
-  const zaehl = (o: Ordner) => ({ n: o.z.length, ge: o.z.filter((x) => x >= 2).length, si: o.z.filter((x) => x === 3).length, go: o.z.filter((x) => x === 4).length });
-  const summe = ordner.map(zaehl).reduce((a, b) => ({ n: a.n + b.n, ge: a.ge + b.ge, si: a.si + b.si, go: a.go + b.go }), { n: 0, ge: 0, si: 0, go: 0 });
+  const stat = [
+    ["Geschaffte Level", zahl(geschafft)],
+    ["Gesetzte Blöcke", zahl(s.bloecke)],
+    ["Gold", zahl(gold)],
+    ["Eingesammelte Zahnräder", zahl(s.zahnraeder)],
+    ["Silber", zahl(silber)],
+    ["Gefahrene Strecke", `${zahl(s.meter)} m`],
+  ]
+    .map(([l, w]) => `<div><span class="l">${l}</span><span class="w">${w}</span></div>`)
+    .join("");
+  const ord = liste
+    .map((o) => {
+      const ge = o.z.filter((x) => x >= 2).length;
+      const prozent = o.z.length ? Math.round((ge / o.z.length) * 100) : 0;
+      return `<div class="n">${esc(o.name)}</div><div class="felder">${o.z.map((z) => `<i class="f ${KLASSE[z]}"></i>`).join("")}</div><div class="z">${ge}/${o.z.length} <b>${prozent} %</b></div>`;
+    })
+    .join("");
+  const legende = [["g", "Gold"], ["s", "Silber"], ["k", "geschafft"], ["b", "bearbeitet"], ["", "offen"]]
+    .map(([k, t]) => `<span><i class="f ${k}"></i>${t}</span>`)
+    .join("");
+  const rangText = r.art ? r.name.toUpperCase() : "NOCH KEIN RANG";
+  const rangUnten = r.weiter ? `nächster: ${esc(r.weiter[2])}` : "höchster Rang";
 
-  const tabelle =
-    `${pad("ORDNER", 11)} ${lpad("LEVEL", 5)} ${lpad("GESCHAFFT", 10)} ${lpad("SILBER", 7)} ${lpad("GOLD", 5)}\n` +
-    ordner
-      .map((o) => {
-        const z = zaehl(o);
-        return `${pad(esc(o.name), 11)} ${lpad(z.n, 5)} ${lpad(z.ge, 10)} ${lpad(z.si, 7)} ${lpad(z.go, 5)}  ${balken(z.ge, z.n)}`;
-      })
-      .join("\n") +
-    `\n${"-".repeat(68)}\n${pad("GESAMT", 11)} ${lpad(summe.n, 5)} ${lpad(summe.ge, 10)} ${lpad(summe.si, 7)} ${lpad(summe.go, 5)}  ${balken(summe.ge, summe.n)}`;
-  const statistik = `${tabelle}
-
-Zahnräder gesammelt ${lpad(zahl(s.zahnraeder), 6)}     Strecke gefahren ${lpad(`${km} km`, 8)}
-Blöcke gesetzt      ${lpad(zahl(s.bloecke), 6)}     Lernzeit         ${lpad(zeit, 8)}`;
-
-  // nur begonnene Level: geschaffte farbig und fett, nur bearbeitete schwarz mit ~
-  const ZEICHEN = ["", "~", "+", "S", "G"];
-  const KLASSE = ["", "", "zp", "zs", "zg"];
-  const gitter = (o: Ordner, breit = 11) => {
-    const e: string[] = [];
-    o.z.forEach((z, i) => {
-      if (!z) return;
-      const t = lpad(i + 1, 2) + ZEICHEN[z];
-      e.push(z >= 2 ? `<span class="${KLASSE[z]}">${t}</span>` : t);
-    });
-    if (!e.length) return "–";
-    return e.map((t, k) => t + ((k + 1) % breit === 0 && k < e.length - 1 ? `\n${" ".repeat(12)}` : " ")).join("");
-  };
-  const level = ordner.map((o) => `${pad(esc(o.name), 11)} ${gitter(o)}`).join("\n");
-
-  const NAMEN: Record<Baustein, string> = {
-    Zählschleife: "Zählschleife (wiederhole)",
-    Wiederholschleife: "Wiederholschleife (solange)",
-    Abfragen: "Abfragen",
-    Verzweigungen: "Verzweigungen",
-    "Eigene Anweisungen": "eigene Anweisungen",
-  };
-  const bau = (Object.keys(NAMEN) as Baustein[]).filter((b) => bausteine.has(b)).map((b) => NAMEN[b]);
-  const bauText = bau.length ? bau.join(" · ") : "Anweisungen";
-
-  const nr = r.stufe;
-  const kaestchen = STUFEN.map((n, i) => `[${i < nr ? "x" : " "}] ${n}`).join("   ");
-  const stufe = nr ? `Rang:  &gt;&gt;&gt; <span class="fett">${r.name.toUpperCase()}</span> &lt;&lt;&lt;   (Stufe ${nr} von 3)` : "Rang:  noch keiner";
-  const zier = ".-".repeat(38) + ".";
-
-  const blatt = `<div class="blatt"><div class="innen">
-<pre class="klein zier">${zier}</pre>
-<pre class="banner">${banner("URKUNDE")}</pre>
-<pre class="klein zier">${zier}</pre>
-<pre class="zentr" style="font-size:11pt">
-für
-
-<span class="gross">${esc(vorname.toLocaleUpperCase("de"))}</span>
-
-hat den Roboter Niki erfolgreich programmiert.
-${stufe}
-
-${kaestchen}
-
-Gold    ${balken(summe.go, goldMax || summe.go || 1, 30)}  ${summe.go}${goldMax ? ` von ${goldMax}` : ""}
-Ziel    ${balken(summe.ge, summe.n, 30)}  ${summe.ge} von ${summe.n}
-</pre>
-<pre class="fett kopf">=== STATISTIK ======================================================</pre>
-<pre>${statistik}</pre>
-<pre class="fett kopf">=== BEARBEITETE LEVEL ==============================================</pre>
-<pre>${level}</pre>
-<pre class="klein">Zeichen:  <span class="zg">G</span> Gold   <span class="zs">S</span> Silber   <span class="zp">+</span> geschafft   ~ bearbeitet, noch nicht geschafft   (nicht begonnene Level sind nicht aufgeführt)
-Geschafft = Ziel erreicht. Silber gibt es fürs Erreichen des Ziels (in AB3 nur mit Schleife).
-Gold = Ziel erreicht mit höchstens der vorgegebenen Zahl an Blöcken und mindestens einer Schleife (in AB5 dazu eine eigene Anweisung).
-Bausteine in den geschafften Leveln: ${bauText}.</pre>
-<pre class="unten">Lehrkraft: ______________________________     Datum: ______________
-<span class="klein">Niki Neo ${esc(build)} · ${datum} · erstellt ohne Speichern weiterer Daten</span></pre>
+  return `<div class="blatt i1"><div class="innen">${leiterbahnen(726, 1055)}
+<div class="kopf"><div class="klein">Niki Neo · Informatik</div><div class="titel">Urkunde</div>
+<div>für</div><div class="name">${esc(vorname)}</div><div>für das erfolgreiche Programmieren des Roboters Niki</div>
+<div class="rang"><i class="chip"></i><b>${rangText}</b><span>Rang<br>${rangUnten}</span></div></div>
+<section><h2>Statistik</h2><div class="stat">${stat}</div></section>
+<section><h2>Level nach Ordnern</h2><div class="ord">${ord}</div><div class="legende">${legende}</div></section>
+<div class="fuss"><div class="v">${datum}</div><div class="v">Niki Neo ${esc(build)}</div><div>Datum</div><div>Unterschrift</div></div>
 </div></div>`;
-
-  return blatt;
 }
