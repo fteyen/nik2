@@ -2288,3 +2288,8 @@ html:not(.dos) .blocklyToolboxSelected .blocklyToolboxCategoryLabel { color: #ff
   html:not(.kontrast):not(.dos) :is(#__fs, .umschalter.fenster label):hover:not(:has(input:checked)):not(.__b2) { background: #cfe0f8 !important; box-shadow: inset 0 0 0 1px #2f6fb3 !important; filter: none !important; }
   html[data-thema="dunkel"]:not(.kontrast):not(.dos) :is(#__fs, .umschalter.fenster label):hover:not(:has(input:checked)):not(.__b2) { background: #3a4764 !important; box-shadow: inset 0 0 0 1px #8fb6ff !important; }
 }
+/* Kopfleiste (Fabian 25.10.): alle Knöpfe gleich hoch, am Rechner 42 px wie Einstellungen und Benutzer, am iPad 44 px */
+header :is(#neu, #oeffnen, #sichern, #ausfuehren, #schritt, #stopp, #anfang, #bleiben, #einstellungen, #konto-knopf) { height: 42px !important; min-height: 42px !important; max-height: 42px; box-sizing: border-box; }
+@media (pointer: coarse) {
+  header :is(#neu, #oeffnen, #sichern, #ausfuehren, #schritt, #stopp, #anfang, #bleiben, #einstellungen, #konto-knopf) { height: 44px !important; min-height: 44px !important; max-height: 44px; }
+}
