@@ -367,11 +367,12 @@ body.max-spielfeld #weltbereich > .spielfeldleiste, body.max-spielfeld .werkzeug
 [data-thema="dunkel"] { --tipp-flaeche: #e6eaf2; --tipp-name: #11182a; --tipp-satz: #4a5674; }
 .werkzeug-name.leer { opacity: 0.55; font-style: italic; }
 /* Direkte Steuerung: Leiste unter dem Spielfeld (Rechner) und Steuerkreuz auf dem Spielfeld (iPad) */
-:root { --direkt: #f2a33a; --direkt-kante: #c27715; --direkt-text: #4a2a05; }
-[data-thema="dunkel"] { --direkt: #e8952e; --direkt-kante: #a8620f; --direkt-text: #2e1903; }
+/* Steuerknöpfe S3 „Neutral“ (Fabian 25.10.): Schrift und Symbole in --direkt-text */
+:root { --direkt: #e9edf4; --direkt-kante: #b8c2d3; --direkt-text: #1d2433; }
+[data-thema="dunkel"] { --direkt: #3a4762; --direkt-kante: #252e44; --direkt-text: #e8ecf4; }
 .welt-huelle { position: relative; }
 .direkt[hidden] { display: none !important; }
-.direkt-knopf { background: var(--direkt); border: none; border-radius: 8px; color: #fff; box-shadow: 0 2px 0 var(--direkt-kante);
+.direkt-knopf { background: var(--direkt); border: none; border-radius: 8px; color: var(--direkt-text); box-shadow: 0 2px 0 var(--direkt-kante);
   display: inline-flex; flex-direction: column; align-items: center; justify-content: center; padding: 0; margin-bottom: 2px; }
 .direkt-knopf:hover, .direkt-knopf:active { background: var(--direkt); filter: brightness(1.08); }
 .direkt-knopf:active, .direkt-knopf.gedrueckt { transform: translateY(2px); box-shadow: none; }

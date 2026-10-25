@@ -81,10 +81,9 @@ html.dos #konsole .etikett-schleife { background: #55ff55; }
 html.dos #konsole .etikett-abfrage { background: #55ffff; }
 html.dos #konsole .etikett-eigene { background: #ff55ff; }
 html.dos #konsole .etikett-anweisung { background: #ffff55; }
-html.dos #bau { --direkt: #ffff55; --direkt-kante: #aa5500; --direkt-text: #000000; }
-html.dos #bau .direkt-knopf { color: #000; }
-html.dos #bau .direkt-knopf :is(svg, .sym) { color: #000; }
-html.dos #bau .direkt-knopf .rad-nabe { fill: #ffff55; }
+/* Steuerknöpfe S3 „Neutral“ (ersetzt die gelben aus V1) */
+:root.dos[data-thema="dunkel"] { --direkt: #00004a; --direkt-kante: #5555ff; --direkt-text: #ffffff; }
+html.dos .direkt-knopf { border-radius: 0; color: var(--direkt-text); }
 
 /* Laschen L2 (Fabian 25.10.): geschlossen blau mit grauem Rand wie die Datei-Knöpfe, offen türkis mit schwarzer Schrift;
    Punkt ohne Leuchten. Maße unverändert. (Selektoren mit body:… schlagen die Regeln aus dosFarben.css.) */
