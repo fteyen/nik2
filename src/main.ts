@@ -835,22 +835,9 @@ menueSymbol($("sichern-online"), "wolke");
 menueSymbol($("sichern-anweisungen-online"), "wolke");
 const einstellZeile = (sel: string) => document.querySelector(`#einstellungen-menue ${sel}`);
 menueSymbol(einstellZeile(".tempo"), "hase", einstellZeile(".tempo > span"));
-// Am Tempo-Regler: links langsam (Kröte), rechts schnell (Hase)
+// Am Tempo-Regler steht die Zahl ganz hinten
 {
   const regler = document.querySelector(".tempo-regler");
-  const tier = (name: string, wo: "prepend" | "append") => {
-    const t = document.createElement("span");
-    t.className = `tempo-tier tier-${name}`;
-    t.setAttribute("aria-hidden", "true");
-    const [hell, dunkel] = AKZENT[name];
-    t.style.setProperty("--akzent", hell);
-    t.style.setProperty("--akzent-d", dunkel);
-    t.innerHTML = symbol(name, 15);
-    regler?.[wo](t);
-  };
-  tier("kroete", "prepend");
-  tier("hase", "append");
-  // der Hase gehört vor die Zahl
   const wert = regler?.querySelector("output");
   if (wert) regler?.append(wert);
 }
