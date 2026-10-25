@@ -2269,3 +2269,8 @@ html:not(.dos) body:not(.mit-lesezeichen):not(.max-spielfeld) #weltbereich { box
 html:not(.dos) #konsole { outline: 1px solid var(--rahmen-fein); outline-offset: -1px; }
 html:not(.dos) .blocklyToolboxSelected { background-color: var(--kategorie-wahl) !important; }
 html:not(.dos) .blocklyToolboxSelected .blocklyToolboxCategoryLabel { color: #fff !important; }
+/* B2 „Deutlich heller“ (Fabian 25.10.): farbige Kopfleisten-Knöpfe werden beim Darüberfahren nur heller, ohne Innenrand und Schein */
+@media (hover: hover) {
+  html:not(.kontrast):not(.dos) header :is(#neu, #oeffnen, #sichern, #ausfuehren, #schritt, #stopp, #anfang, #bleiben):hover:not(:disabled):not(.__b2):not(.__b2b) {
+    box-shadow: none !important; filter: brightness(1.3) saturate(1.1) !important; }
+}
