@@ -33,6 +33,22 @@ const HEX = /#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3}\b/g;
 
 const quelle = readFileSync(new URL("../src/style.css", import.meta.url), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
 
+/** Teilt eine Selektorliste an den Kommas der obersten Ebene (nicht in :is(…) oder :not(…)). */
+function teileOben(liste) {
+  const teile = [];
+  let tiefe = 0;
+  let start = 0;
+  for (let i = 0; i < liste.length; i++) {
+    if (liste[i] === "(") tiefe++;
+    else if (liste[i] === ")") tiefe--;
+    else if (liste[i] === "," && tiefe === 0) {
+      teile.push(liste.slice(start, i));
+      start = i + 1;
+    }
+  }
+  return [...teile, liste.slice(start)];
+}
+
 /** Zerlegt CSS in Regeln; @media-Blöcke werden rekursiv verarbeitet. */
 function verarbeite(css) {
   let aus = "";
@@ -57,8 +73,7 @@ function verarbeite(css) {
       continue;
     }
     if (kopf.startsWith("@")) continue; // @keyframes u. a.
-    const selektoren = kopf
-      .split(",")
+    const selektoren = teileOben(kopf)
       .map((t) => t.trim())
       .filter((t) => t.includes('[data-thema="dunkel"]') && !t.includes("html.kontrast"))
       .map((t) => t.replaceAll('[data-thema="dunkel"]', '[data-thema="dunkel"].dos'));
