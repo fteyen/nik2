@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "levels": "node scripts/levelindex.mjs",
-    "build:neu": "tsc --noEmit && node scripts/buildnummer.mjs && vite build"
+    "build:neu": "tsc --noEmit && node scripts/buildnummer.mjs && vite build",
+    "upload": "node scripts/upload.mjs"
   },
   "dependencies": {
     "@blockly/continuous-toolbox": "^13.4.0",
