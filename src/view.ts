@@ -3,7 +3,7 @@
 import { Funkenschweif } from "./funken";
 import { GROESSE, nachbar, type Welt } from "./world";
 import { DOS_DEFS, dosFahne, dosFigur, dosMauer, dosWegpunkt, dosZahl, dosZahnrad } from "./dosPixel";
-import { led, schein, scheinMauer, scheinUnterNiki, scheinZahnrad, setzeLedFarbe, type WegpunktZustand } from "./wegpunkte";
+import { kachel, led, schein, scheinMauer, scheinUnterNiki, scheinZahnrad, setzeLedFarbe, type WegpunktZustand } from "./wegpunkte";
 
 const ZELLE = 40;
 const RAND = 20;
@@ -376,19 +376,12 @@ function startpfeil(x: number, y: number, richtung: number): string {
     fill="none" stroke="${farben.startpfeil}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity=".45"/>`;
 }
 
-/** Deckkraft des Zielfelds: [Fläche [rot, grün], Rand] (vorläufig, Fabian stimmt sie mit den Wegpunkten ab) */
-const ZIEL_DECKKRAFT = { dunkel: [[0.18, 0.16], 0.35], hell: [[0.12, 0.14], 0.45] } as const;
-
 function zielFlaeche(x: number, y: number, erreicht = false, ankommen = false, falsch = false): string {
   if (retro()) return erreicht ? `<rect x="${X(x)}" y="${X(y)}" width="40" height="40" fill="#003d1a"/>` + dosFahne(X(x), X(y)) : dosFahne(X(x), X(y));
   const klasse = erreicht && ankommen ? "ziel-erreicht" : falsch ? "ziel-falsch" : "";
   const k = klasse ? ` class="${klasse}"` : "";
-  // Hell und Dunkel (Stil S2 wie die Wegpunkte, Fabian 25.10.): zarte Fläche mit dünnem Rand im eigenen Feld, ohne Hof
-  if (farben !== DOS) {
-    const farbe = erreicht ? "#2fbf55" : "#e23b3b";
-    const [flaeche, rand] = ZIEL_DECKKRAFT[farben.dunkel ? "dunkel" : "hell"];
-    return `<rect x="${X(x) + 1.5}" y="${X(y) + 1.5}" width="37" height="37" rx="4" fill="${farbe}" fill-opacity="${erreicht ? flaeche[1] : flaeche[0]}" stroke="${farbe}" stroke-width="1" stroke-opacity="${rand}"${k}/>`;
-  }
+  // Hell und Dunkel (Stil S2, Fabian 25.10.): dieselbe Kachel wie beim Wegpunkt, rot offen, grün erreicht, ohne Hof
+  if (farben !== DOS) return kachel(X(x), X(y), erreicht ? "#2fbf55" : "#e23b3b", klasse);
   const fill = erreicht ? farben.zielErreicht : farben.ziel;
   return `<rect x="${X(x) + 3}" y="${X(y) + 3}" width="34" height="34" rx="4" fill="${fill}"${k}/>`;
 }
