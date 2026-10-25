@@ -6,6 +6,7 @@
 [data-thema="dunkel"].dos .kurzschrift:not(.zu) .kurz-lasche { background: #00004a; border-color: #3a3a9a; }
 [data-thema="dunkel"].dos .werkzeuge label { background: #00004a; border-color: #aaaaaa; }
 [data-thema="dunkel"].dos { --tipp-flaeche: #ffffff; --tipp-name: #000033; --tipp-satz: #3a3a9a; }
+[data-thema="dunkel"].dos { --direkt-kante: #00004a; }
 [data-thema="dunkel"].dos .kreuz { border-color: #3a3a9a; }
 [data-thema="dunkel"].dos .konto-knopf { background: #0000aa; border-color: #3a3a9a; }
 [data-thema="dunkel"].dos .avatar:not(.angemeldet) { background: #00004a; color: #aaaaaa; }
