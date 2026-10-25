@@ -2053,10 +2053,25 @@ function zeigeLesezeichen(neu = false): void {
     s.dataset.art = lz.p;
     s.title = `vom Spiel vergeben: ${lz.p === "gold" ? "Gold" : "Silber"}`;
     s.innerHTML = bandKopf(lz.p, true, 58, 34, dunkel);
+    // G4 (Fabian 25.10.): über ein neues Silber- oder Gold-Band läuft einmal ein Glanz, nur innerhalb der Bandform
+    const html = document.documentElement.classList;
+    if (neu && !html.contains("ruhig") && !html.contains("dos")) glanzUeberBand(s.querySelector("svg"));
     teile.push(s);
   }
   lzBehaelter.replaceChildren(...teile);
   lzBehaelter.title = beschreibung(lz);
+}
+/** Ein schräger heller Streifen (30 % der Breite, 20°) läuft einmal von oben links nach unten rechts über das Band. */
+function glanzUeberBand(band: SVGSVGElement | null): void {
+  const form = band?.querySelector("path");
+  if (!band || !form) return;
+  const id = `lzGlanz${Date.now()}`;
+  band.insertAdjacentHTML(
+    "beforeend",
+    `<defs><clipPath id="${id}c"><path d="${form.getAttribute("d")}"/></clipPath><linearGradient id="${id}v" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".7"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
+    <g clip-path="url(#${id}c)"><g transform="translate(-25 -30)"><rect x="-5" y="-40" width="10" height="140" fill="url(#${id}v)" transform="rotate(20)"/>
+    <animateTransform attributeName="transform" type="translate" from="-25 -30" to="60 40" begin="0.6s" dur="0.8s" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines=".42 0 .58 1"/></g></g>`,
+  );
 }
 /** Hinweis beim Öffnen: wofür es Gold und Silber gibt */
 function meldeGoldHinweis(): void {
