@@ -134,3 +134,9 @@ html.dos ::-webkit-scrollbar-button:single-button:horizontal:decrement { backgro
 html.dos ::-webkit-scrollbar-button:single-button:horizontal:increment { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Cpath d='M6.5 4L1.5 .5V7.5z' fill='%23aaaaaa'/%3E%3C/svg%3E"); }
 html.dos .blocklyScrollbarHandle { fill: #aaaaaa; }
 html.dos .blocklyScrollbarBackground { fill: #00004a; }
+
+/* Grundregel (Fabian 25.10.): im DOS-Stil überhaupt keine Animationen, Übergänge und Leuchteffekte (Bänder, Ziel-Nicken,
+   Wegpunkt-Blinken, Funken, Glow). Feste Zustände bleiben; Bewegungen in JS sind über html.ruhig aus (setzeThema),
+   das Neueinpassen nach dem Aufklappen der Steuerung hat einen Zeitgeber und braucht kein transitionend. */
+html.dos *, html.dos *::before, html.dos *::after { animation: none !important; transition: none !important; text-shadow: none !important; filter: none !important; }
+html.dos .steuer-lasche.konsole-lasche.hinweis::after { box-shadow: none !important; background: rgba(255, 255, 85, 0.25); outline: 2px solid #ffff55; outline-offset: -2px; }
