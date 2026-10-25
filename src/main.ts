@@ -454,11 +454,14 @@ function passeSpielfeldHoeheAn(): void {
 window.addEventListener("resize", () => window.setTimeout(passeSpielfeldHoeheAn, 30));
 // Erst wenn die Schriften geladen sind (VT323 in der kontrastreichen Darstellung), stimmen die Breiten der Werkzeugleiste;
 // sonst bricht sie beim ersten Laden um und das Spielfeld bleibt zu schmal. Darum dann noch einmal von der vollen Größe aus.
-document.fonts?.ready.then(() => {
+// Das gilt auch, wenn die Schrift erst beim ersten Umschalten auf „Kontrast“ nachgeladen wird (iPad, Fabian 25.10.).
+function messeSpielfeldNeu(): void {
   if (!spielfeldBasis) return;
   document.documentElement.style.setProperty("--spielfeld", `${spielfeldBasis}px`);
   window.setTimeout(passeSpielfeldHoeheAn, 30);
-});
+}
+document.fonts?.ready.then(messeSpielfeldNeu);
+document.fonts?.addEventListener?.("loadingdone", messeSpielfeldNeu);
 /** Größe des Spielfelds im Modus „max“: so groß, wie Breite und Höhe es zulassen. */
 function maxGroesse(): number {
   // Platz zwischen Dock oben, Steuerung links (ca. 110 px) und Ausgabe rechts (ca. 200 px)
@@ -522,6 +525,8 @@ function setzeThema(thema: Thema): void {
   merke("niki.thema", thema);
   aktualisiereFavicon();
   if (typeof zeichneWerkzeugSymbole === "function" && document.querySelector(".werkzeuge")) window.setTimeout(zeichneWerkzeugSymbole, 0);
+  // andere Schrift und Knopfbreiten: das Spielfeld von der vollen Größe aus neu einpassen
+  if (typeof messeSpielfeldNeu === "function") window.setTimeout(() => document.fonts?.ready.then(messeSpielfeldNeu) ?? messeSpielfeldNeu(), 0);
 }
 
 /** Favicon und Logo zeigen die gewählte Figur im aktuellen Modus. */
