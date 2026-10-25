@@ -96,3 +96,18 @@ html.dos body :is(.konsole-lasche[aria-expanded="true"], .steuer-unterteil:not(.
 html.dos body :is(.steuer-lasche, .kurz-lasche, .kurz-gross) :is(span, svg, .pf, .kurz-pfeil) { color: inherit !important; -webkit-text-fill-color: inherit; }
 html.dos body .lasche-punkt { background: #000033 !important; opacity: 1 !important; box-shadow: none !important; animation: none !important; }
 html.dos body [aria-expanded="true"] > .lasche-punkt { background: #55ff55 !important; box-shadow: 0 0 0 1.5px #000 !important; }
+
+/* Geschafft und Spiel gegen die Zeit (Fabian 25.10.): Aufbau und Größen wie im Dunkelmodus, DOS-Farben */
+html.dos #welt .geschafft { fill: #ffff55 !important; stroke: #000033 !important; }
+html.dos .zeit-countdown { color: #ffff55 !important; text-shadow: none !important; background: transparent !important; border-radius: 0 !important; }
+html.dos .zeit-uhr { background: #00004a !important; color: #ffff55 !important; border-radius: 0 !important; box-shadow: inset 0 0 0 1px #3a3a9a !important; }
+html.dos .stoppuhr { --kf: #ffff55 !important; background: #ffff55 !important; border-color: #aa5500 !important; color: #000 !important; }
+html.dos .stoppuhr :is(.sym, .btn-text, svg, .kopf-sym) { color: #000 !important; }
+html.dos .stoppuhr.laeuft { --kf: #aa0000 !important; background: #aa0000 !important; border-color: #ff5555 !important; color: #fff !important; }
+html.dos .stoppuhr.laeuft :is(.sym, .btn-text, svg, .kopf-sym) { color: #fff !important; }
+html.dos .zeit-fenster { background: #00004a !important; border-radius: 0 !important; box-shadow: 8px 8px 0 #000 !important; outline: 4px double #aaaaaa; outline-offset: -4px; animation: none !important; }
+html.dos .zeit-fenster.zf-neu { border-color: #ffff55 !important; outline-color: #ffff55; }
+html.dos .zf-kopf { color: #55ff55 !important; }
+html.dos .zf-zeit { background: #000033 !important; color: #fff !important; border-radius: 0 !important; }
+html.dos .zf-band { background: #ffff55 !important; color: #000 !important; border-radius: 0 !important; }
+html.dos .zf-ok { background: #00aa00 !important; border-color: #55ff55 !important; color: #000 !important; border-radius: 0 !important; }

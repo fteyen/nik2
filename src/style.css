@@ -1950,18 +1950,6 @@ html.kontrast .einstellungen-liste .zeile:hover > span:last-child:not(:first-chi
 html.kontrast #kurz-spiegel mark { background: var(--dos-gelb) !important; color: #000 !important; border-radius: 0 !important; box-shadow: none !important; font-weight: 400 !important; }
 html.kontrast #kurz-spiegel mark.warnung { background: var(--dos-rot) !important; color: #000 !important; }
 /* ---------- Retro-DOS: Spiel gegen die Zeit ---------- */
-html.kontrast .stoppuhr { background: #000 !important; color: var(--dos-gelb) !important; border: 2px solid var(--dos-gelb) !important; border-radius: 0 !important; box-shadow: none !important; filter: none !important; font: 400 20px "VT323", ui-monospace, monospace !important; transform: none !important; }
-html.kontrast .stoppuhr .sym { display: none !important; }
-html.kontrast .stoppuhr .btn-text { display: inline !important; color: inherit !important; }
-html.kontrast .stoppuhr .btn-text::before { content: "[T] "; white-space: pre; }
-html.kontrast .stoppuhr:hover, html.kontrast .stoppuhr:focus-visible { background: var(--dos-gelb) !important; color: #000 !important; }
-html.kontrast .stoppuhr.laeuft { color: var(--dos-rot) !important; border-color: var(--dos-rot) !important; }
-html.kontrast .stoppuhr.laeuft:hover { background: var(--dos-rot) !important; color: #000 !important; }
-html.kontrast .zeit-countdown { background: rgba(0, 0, 0, 0.55) !important; border-radius: 0 !important; text-shadow: none !important; font: 400 clamp(64px, 18vw, 140px) "VT323", ui-monospace, monospace !important; color: var(--dos-gelb) !important; }
-html.kontrast .zeit-countdown span { background: #000; border: 4px double var(--dos-gelb); padding: 0 0.4em; line-height: 1.1; animation: none !important; }
-html.kontrast .zeit-uhr { background: #000 !important; color: var(--dos-cyan) !important; border: 3px double var(--dos-cyan) !important; border-radius: 0 !important; font: 400 28px "VT323", ui-monospace, monospace !important; padding: 0 10px !important; }
-html.kontrast #bau .stoppuhr .btn-text, html.kontrast #bau #stoppuhr .btn-text { display: inline !important; }
-html.kontrast #bau .stoppuhr { padding: 2px 10px !important; min-height: 0 !important; }
 /* Großes Spielfeld (K3): Ausgabe frei über dem Raum rechts vom Spielfeld; die Spalte behält ihre Breite, damit das Spielfeld nicht wandert */
 #bau.k3 { grid-template-columns: auto 1fr 240px; }
 #bau.k3 .bau-ausgabe { position: fixed; box-sizing: border-box; margin: 0; z-index: 31; align-self: auto; }
@@ -1989,21 +1977,7 @@ html.ruhig .zeit-fenster { animation: none; }
 [data-thema="dunkel"] .zf-kopf { color: #6fd486; }
 [data-thema="dunkel"] .zf-zeit { background: #1b2333; }
 /* Retro-DOS: wie die Menüs M2 */
-html.kontrast .zeit-fenster { background: #0000aa !important; color: #fff; border: 4px double #fff !important; border-radius: 0; box-shadow: 8px 8px 0 #555; padding-top: 22px; font-family: "VT323", ui-monospace, monospace; animation: none; }
-html.kontrast .zf-kopf { position: absolute; top: -15px; left: 50%; transform: translateX(-50%); padding: 0 8px; background: #0000aa; color: var(--dos-gelb); font: 400 24px/1 "VT323", ui-monospace, monospace; text-transform: uppercase; letter-spacing: 0.06em; }
-html.kontrast .zf-kopf > span { display: none; }
-html.kontrast .zf-kopf::before { content: "GESCHAFFT"; }
-html.kontrast .zf-zeit { background: #000; color: var(--dos-gruen); border-radius: 0; font: 400 clamp(40px, 7vw, 60px) "VT323", ui-monospace, monospace !important; }
-html.kontrast .zf-band { border-radius: 0; background: var(--dos-gelb); color: #000; font: 400 22px "VT323", ui-monospace, monospace !important; text-transform: uppercase; }
-html.kontrast:not(.ruhig) .zf-band { animation: zfBlinken 1s steps(1) infinite !important; }
 @keyframes zfBlinken { 50% { visibility: hidden; } }
-html.kontrast .zf-zeile, html.kontrast .zf-zeile span { font-size: 22px !important; }
-html.kontrast .zf-zeile .zf-punkte { border-bottom: 2px dotted #aaaaaa; transform: translateY(-5px); }
-html.kontrast .zf-zeile b { color: var(--dos-gelb); font: 400 22px "VT323", ui-monospace, monospace !important; }
-html.kontrast .zf-unten { justify-content: center; }
-html.kontrast .zf-ok { background: #00aaaa !important; color: #000 !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; font: 400 22px "VT323", ui-monospace, monospace !important; padding: 2px 16px !important; }
-html.kontrast .zf-ok::before { content: "[ "; } html.kontrast .zf-ok::after { content: " ]"; }
-html.kontrast .zf-ok:hover, html.kontrast .zf-ok:focus-visible { background: var(--dos-gelb) !important; }
 
 /* ---------- Kurzschrift: Farben wie die Blöcke (Idee 6) ---------- */
 #kurz-spiegel .k-anweisung, #kurz-spiegel .k-abfrage, #kurz-spiegel .k-schleife, #kurz-spiegel .k-verzweigung, #kurz-spiegel .k-eigene, #kurz-spiegel .k-logik { font-weight: 700; }
