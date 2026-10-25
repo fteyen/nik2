@@ -233,3 +233,15 @@ html.dos .urkunde-ebene .u-leiste button.zweit { background: #00004a !important;
    den die Grundregel abschaltet (Fabian 25.10.) */
 html.dos svg.blocklySvg .blocklyHighlighted > :is(.blocklyPath, .blocklyPathDark, .blocklyPathLight) { fill: var(--dos-rand, #aaaaaa) !important; stroke: #ffffff !important; stroke-width: 2px !important; }
 html.dos svg.blocklySvg .blocklyHighlighted > .blocklyText, html.dos svg.blocklySvg .blocklyHighlighted > :not(.blocklyDraggable):not(.blocklyEditableText) .blocklyText { fill: #fff !important; }
+/* E3 im DOS-Stil (Fabian 25.10.): alle Knöpfe eckig, ohne Schatten und Filter; neutrale Knöpfe beim Darüberfahren flach #5555ff mit weißer Schrift,
+   farbige wie bisher in der hellen DOS-Farbe */
+html.dos body :is(#__dos, header button, .umschalter label, .werkzeuge label, .vorrat-box .pfeil, .steuer-lasche, .kurz-lasche, .direkt-knopf, #kurz-umwandeln, #oeffnen-menue button, #sichern-menue button):not(.__d1):not(.__d2):not(.__d3):not(.__d4) {
+  border-radius: 0 !important; box-shadow: none !important; filter: none !important; }
+@media (hover: hover) {
+  html.dos body :is(#__dos, .umschalter label, .werkzeuge label, .vorrat-box .pfeil, .steuer-lasche, .kurz-lasche, .direkt-knopf, #oeffnen-menue button, #sichern-menue button):hover:not(:has(input:checked)):not(:disabled):not(.__d1):not(.__d2):not(.__d3):not(.__d4):not(.__d5) {
+    --direkt: #5555ff; background: #5555ff !important; border-color: #5555ff !important; color: #fff !important; -webkit-text-fill-color: #fff; }
+  html.dos body :is(#__dos, .umschalter label, .werkzeuge label, .vorrat-box .pfeil, .steuer-lasche, .kurz-lasche, .direkt-knopf, #oeffnen-menue button, #sichern-menue button):hover:not(:has(input:checked)):not(:disabled) :is(span, svg, .sym, .pf, .kurz-pfeil, .btn-text) { color: #fff !important; -webkit-text-fill-color: #fff; }
+}
+/* Urkunde im DOS-Stil: Blatt mit hartem Schatten wie die Fenster */
+html.dos .urkunde-ebene .blatt { box-shadow: 8px 8px 0 #000 !important; }
+@media print { html.dos .urkunde-ebene .blatt { box-shadow: none !important; } }
