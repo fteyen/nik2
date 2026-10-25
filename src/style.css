@@ -2233,3 +2233,8 @@ html:not(.kontrast) .werkzeuge .sperre:has(input:checked) .btn-text { color: var
 #bau .bau-anfang.rueckgaengig { --kf: #d97706; }
 #bau .bau-verlassen { --kf: #c0392b; width: 48px; height: 48px; min-height: 48px; padding: 0; border-radius: 8px; border: 2px solid var(--kf) !important; background: var(--kf) !important; color: #fff !important;
   font-size: 18px; box-shadow: 0 3px 8px rgba(30, 110, 50, 0.3); }
+/* Großes Spielfeld: „Gegen die Zeit“ wie die Knöpfe der Menüleiste (A1), Farben bleiben (gelb, im Rennen rot) */
+#bau .stoppuhr { --kf: #e0a800; height: 48px; min-height: 48px; padding: 10px 18px; border-radius: 8px; border: 2px solid var(--kf) !important; background: var(--kf) !important;
+  font-size: 16px; font-weight: 700; line-height: 1; gap: 8px; box-shadow: 0 3px 8px rgba(30, 110, 50, 0.3); box-sizing: border-box; }
+#bau .stoppuhr.laeuft { --kf: #c0392b; color: #fff; }
+#bau .stoppuhr .btn-text { white-space: normal; text-align: left; line-height: 1.05; }
