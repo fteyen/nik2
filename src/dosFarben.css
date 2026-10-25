@@ -108,3 +108,4 @@ html[data-thema="dunkel"].dos:not(.kontrast) #levelwahl :is(.baustein-schild.fil
 html[data-thema="dunkel"].dos:not(.kontrast) .werkzeuge label:not(.sperre) { background: #00004a; }
 html[data-thema="dunkel"].dos:not(.kontrast) .werkzeuge label:has(input[name="werkzeug"]:checked) { background: #00004a; }
 html[data-thema="dunkel"].dos:not(.kontrast) .werkzeuge .sperre, html[data-thema="dunkel"].dos:not(.kontrast) .werkzeuge .sperre:has(input:checked) { background: #00004a; }
+[data-thema="dunkel"].dos { --kategorie-wahl: #5555ff; }

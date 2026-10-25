@@ -12,6 +12,7 @@
   --knopf-rand: #5555ff;
   --knopf-aktiv: #0000aa;
   --ring-l2: #ffff55;
+  --rahmen-fein: #5555ff;
 }
 html.dos body { background: var(--hintergrund); color: var(--text); }
 html.dos :focus-visible { outline-color: #ffff55 !important; }

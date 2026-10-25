@@ -552,7 +552,7 @@ header .lesezeichen button:active { transform: translateY(-4px); }
 .lz-neu { animation: lzNeu 0.7s cubic-bezier(0.3, 1.5, 0.5, 1) !important; }
 @keyframes lzNeu { 0% { transform: translateY(40px); } 100% { transform: none; } }
 .ruhig .lz-neu { animation: none !important; }
-body.mit-lesezeichen:not(.max-spielfeld) #weltbereich { border-left: 1px solid #8b1a1a; }
+body.mit-lesezeichen:not(.max-spielfeld) #weltbereich { border-left: 1px solid var(--rahmen-fein, #9aa3b2); }
 .kopf-platz { flex: 1 1 0; min-width: 0; }
 body.max-spielfeld .lesezeichen { display: none; }
 /* Obere Spielfeldzeile: wird es eng, fällt erst „Vorrat“, dann „Gold ≤ … Blöcke“ als Text weg */
@@ -2259,3 +2259,13 @@ html:not(.kontrast) .werkzeuge .sperre:has(input:checked) .btn-text { color: var
 #welt .ziel-erreicht { animation: none; }
 #welt .ziel-falsch { animation: ziel-rand 0.3s ease-out; }
 @keyframes ziel-rand { 0%, 80% { stroke-opacity: 1; } 100% { stroke-opacity: 0.4; } }
+/* H2 „Feine Rahmen“ (Fabian 25.10.): dünne graue Trennlinien an Blockleiste, Programmfläche, Spielfeld und Konsole (nach innen,
+   damit sich keine Größen verschieben); gewählte Kategorie in App-Blau. Der DOS-Stil hat eigene Linien (C1). */
+:root { --rahmen-fein: #9aa3b2; --kategorie-wahl: #2f6fb3; }
+[data-thema="dunkel"] { --rahmen-fein: #6b7a9e; --kategorie-wahl: #5a95ff; }
+html:not(.dos) .blocklyToolboxDiv { box-shadow: inset -1px 0 0 var(--rahmen-fein); }
+html:not(.dos) .blocklyFlyoutBackground { stroke: var(--rahmen-fein); stroke-width: 1px; }
+html:not(.dos) body:not(.mit-lesezeichen):not(.max-spielfeld) #weltbereich { box-shadow: inset 1px 0 0 var(--rahmen-fein); }
+html:not(.dos) #konsole { outline: 1px solid var(--rahmen-fein); outline-offset: -1px; }
+html:not(.dos) .blocklyToolboxSelected { background-color: var(--kategorie-wahl) !important; }
+html:not(.dos) .blocklyToolboxSelected .blocklyToolboxCategoryLabel { color: #fff !important; }
