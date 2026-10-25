@@ -179,3 +179,11 @@ html.dos .blocklyToolboxCategory.blocklyToolboxSelected, html.dos .blocklyTreeRo
     --kf: #5555ff !important; background: #5555ff !important; border-color: #5555ff !important; color: #fff !important; box-shadow: none !important; outline: none !important; filter: none !important; }
   html.dos body :is(#einstellungen, #konto-knopf):hover .kopf-sym { color: #fff !important; }
 }
+/* DOS: farbige Kopfleisten-Knöpfe beim Darüberfahren in der hellen DOS-Farbe, flach ohne Filter (Fabian 25.10.) */
+@media (hover: hover) {
+  html.dos header :is(#neu, #oeffnen, #sichern):hover:not([aria-expanded="true"]):not(.__d1):not(.__d2):not(.__d3) { --kf: #5555ff !important; background: #5555ff !important; border-color: #5555ff !important; }
+  html.dos header :is(#ausfuehren, #schritt):hover:not(.__d1):not(.__d2):not(.__d3) { --kf: #55ff55 !important; background: #55ff55 !important; border-color: #55ff55 !important; }
+  html.dos header #stopp:hover:not(.__d1):not(.__d2):not(.__d3) { --kf: #ff5555 !important; background: #ff5555 !important; border-color: #ff5555 !important; }
+  html.dos header :is(#anfang, #bleiben):hover:not(.nachfragen):not(.__d1):not(.__d2):not(.__d3) { --kf: #ffff55 !important; background: #ffff55 !important; border-color: #ffff55 !important; color: #000 !important; }
+  html.dos header :is(#anfang, #bleiben):hover:not(.nachfragen) :is(.kopf-sym, .sym, .btn-text) { color: #000 !important; }
+}
