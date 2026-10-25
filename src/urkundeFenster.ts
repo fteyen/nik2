@@ -13,12 +13,12 @@ import { FARBE, urkundeBlatt } from "./urkunde";
 const URKUNDE_CSS = `
 .urkunde-ebene { position: fixed; inset: 0; z-index: 1000; background: rgba(20, 28, 40, 0.55); display: flex; flex-direction: column; align-items: center; overflow: auto; }
 .urkunde-ebene .u-leiste { position: sticky; top: 0; z-index: 1; display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; padding: 12px 16px; font: 700 15px system-ui, sans-serif; }
-.urkunde-ebene .u-leiste button { font: inherit; padding: 10px 18px; min-height: 44px; border-radius: 10px; border: 1px solid #1f5fae; background: #1f5fae; color: #fff; cursor: pointer; }
+.urkunde-ebene .u-leiste button { font: inherit; padding: 10px 18px; min-height: 44px; border-radius: 8px; border: 1px solid #1f5fae; background: #1f5fae; color: #fff; cursor: pointer; }
 .urkunde-ebene .u-leiste button.zweit { background: #fff; color: #1f5fae; }
 .urkunde-ebene .u-buehne { padding: 0 16px 24px; }
 .urkunde-ebene .u-skal { transform-origin: top left; }
 .urkunde-ebene .blatt { width: 210mm; height: 297mm; box-sizing: border-box; position: relative; overflow: hidden; background: #fff; color: ${FARBE.text}; text-align: left;
-  font: 14px/1.5 "IBM Plex Sans", system-ui, sans-serif; font-variant-numeric: tabular-nums; display: flex; flex-direction: column; padding: 34px; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3); }
+  font: 14px/1.5 "IBM Plex Sans", system-ui, sans-serif; font-variant-numeric: tabular-nums; display: flex; flex-direction: column; padding: 34px; box-shadow: 0 12px 32px var(--menue-schatten, rgba(20, 40, 80, 0.3)), 0 2px 6px var(--menue-schatten, rgba(20, 40, 80, 0.3)); }
 .urkunde-ebene .innen { flex: 1; min-height: 0; border: 2px solid ${FARBE.petrol}; border-radius: 14px; padding: 46px 50px 32px; display: flex; flex-direction: column; gap: 30px; position: relative; }
 .urkunde-ebene svg.lb { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .urkunde-ebene .kopf { text-align: center; }
