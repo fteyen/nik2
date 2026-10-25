@@ -10,7 +10,8 @@
     "test": "vitest run",
     "levels": "node scripts/levelindex.mjs",
     "build:neu": "tsc --noEmit && node scripts/buildnummer.mjs && vite build",
-    "upload": "node scripts/upload.mjs"
+    "upload": "node scripts/upload.mjs",
+    "dosfarben": "node scripts/dosfarben.mjs"
   },
   "dependencies": {
     "@blockly/continuous-toolbox": "^13.4.0",

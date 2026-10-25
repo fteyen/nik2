@@ -475,8 +475,10 @@ const gemerkt = lies("niki.spielfeld");
 zeigeSpielfeld(gemerkt === "klein" || gemerkt === "aus" || gemerkt === "max" ? gemerkt : "normal");
 for (const feld of spielfeldWahl) feld.addEventListener("change", () => zeigeSpielfeld(feld.value as Spielfeld));
 
-// Darstellung: hell, dunkel oder Kontrast (Retro-DOS „Schwarze Eingabe“); die Wahl bleibt im Browser gespeichert.
-// Kontrast benutzt innen den dunklen Modus (data-thema="dunkel") und zusätzlich html.kontrast.
+// Darstellung: hell, dunkel oder Kontrast; die Wahl bleibt im Browser gespeichert.
+// Kontrast (seit 25.10.2026) ist der dunkle Modus (data-thema="dunkel") mit der DOS-Farbpalette (html.dos): gleiche Größen
+// und Abstände, keine Animationen, kein Leuchten. Die frühere Text-Konsolen-Optik (html.kontrast) ist abgeschaltet,
+// Sicherung im Git-Tag dos-2026-10-25.
 type Thema = "hell" | "dunkel" | "kontrast";
 const themaWahl = $<HTMLDivElement>("thema");
 const blocklyDunkel = Blockly.Theme.defineTheme("nikiDunkel", {
@@ -510,14 +512,33 @@ const blocklyKontrast = Blockly.Theme.defineTheme("nikiKontrast", {
   },
   fontStyle: { family: "VT323, ui-monospace, monospace", size: 15 },
 });
+const blocklyDos = Blockly.Theme.defineTheme("nikiDos", {
+  name: "nikiDos",
+  base: Blockly.Themes.Classic,
+  componentStyles: {
+    workspaceBackgroundColour: "#000033",
+    toolboxBackgroundColour: "#00004a",
+    toolboxForegroundColour: "#ffffff",
+    flyoutBackgroundColour: "#00004a",
+    flyoutForegroundColour: "#ffffff",
+    flyoutOpacity: 1,
+    scrollbarColour: "#aaaaaa",
+    insertionMarkerColour: "#ffff55",
+    cursorColour: "#ffff55",
+  },
+});
+void blocklyKontrast; // frühere Text-Konsolen-Optik, abgeschaltet
 function setzeThema(thema: Thema): void {
   const dunkel = thema !== "hell";
   const kontrast = thema === "kontrast";
   document.documentElement.dataset.thema = dunkel ? "dunkel" : "hell";
-  document.documentElement.classList.toggle("kontrast", kontrast);
+  document.documentElement.classList.remove("kontrast");
+  document.documentElement.classList.toggle("dos", kontrast);
+  // DOS: ohne Bewegung (wie „Bewegung reduzieren“)
+  document.documentElement.classList.toggle("ruhig", kontrast || (document.getElementById("ruhig") as HTMLInputElement | null)?.checked === true);
   for (const k of themaWahl.querySelectorAll<HTMLButtonElement>("button")) k.setAttribute("aria-checked", String(k.dataset.thema === thema));
   ansicht.setzeThema(dunkel, kontrast);
-  workspace.setTheme(kontrast ? blocklyKontrast : dunkel ? blocklyDunkel : Blockly.Themes.Classic);
+  workspace.setTheme(kontrast ? blocklyDos : dunkel ? blocklyDunkel : Blockly.Themes.Classic);
   (workspace.getToolbox() as unknown as { refreshSelection?: () => void } | null)?.refreshSelection?.(); // Trenner neu (Schriftgröße)
   faerbeBloeckeKontrast();
   dosArbeitsflaeche();
@@ -550,8 +571,14 @@ themaWahl.addEventListener("keydown", (e) => {
   neu.focus();
   e.preventDefault();
 });
-/** Kontrast: Bausteine schwarz, Rand und Schrift in der DOS-Farbe ihrer Gruppe (als CSS-Variable je Block). */
-const DOS_FARBE: Record<string, string> = { "#f0ad4e": "#ffff55", "#5b80a5": "#55ffff", "#5ba55b": "#55ff55", "#995ba5": "#ff55ff", "#5ba574": "#55ff55" };
+/** Kontrast (DOS-Palette): Bausteine in der DOS-Farbe ihrer Gruppe mit dunklerem Rand (CSS-Variablen je Block, siehe style.css). */
+const DOS_FARBE: Record<string, [string, string]> = {
+  "#f0ad4e": ["#ffff55", "#aa5500"],
+  "#5b80a5": ["#55ffff", "#00aaaa"],
+  "#5ba55b": ["#55ff55", "#00aa00"],
+  "#5ba574": ["#55ff55", "#00aa00"],
+  "#995ba5": ["#ff55ff", "#aa00aa"],
+};
 let faerbePlan = 0;
 /** Retro-DOS: Zoom-Knöpfe und Papierkorb der Arbeitsfläche als Textkästen (per CSS nur im Kontrast sichtbar, Funktion bleibt). */
 function dosArbeitsflaeche(): void {
@@ -572,14 +599,20 @@ function faerbeBloeckeKontrast(): void {
   if (faerbePlan) return;
   faerbePlan = requestAnimationFrame(() => {
     faerbePlan = 0;
-    const an = document.documentElement.classList.contains("kontrast");
+    const an = document.documentElement.classList.contains("dos");
     const flaechen = [workspace, (workspace.getToolbox()?.getFlyout() as Blockly.IFlyout | null)?.getWorkspace()];
     for (const ws of flaechen) {
       for (const b of ws?.getAllBlocks(false) ?? []) {
         const root = (b as Blockly.BlockSvg).getSvgRoot?.();
         if (!root) continue;
-        if (an) root.style.setProperty("--dos", DOS_FARBE[b.getColour().toLowerCase()] ?? "#ffffff");
-        else root.style.removeProperty("--dos");
+        const [fuell, rand] = DOS_FARBE[b.getColour().toLowerCase()] ?? ["#ffffff", "#aaaaaa"];
+        if (an) {
+          root.style.setProperty("--dos", fuell);
+          root.style.setProperty("--dos-rand", rand);
+        } else {
+          root.style.removeProperty("--dos");
+          root.style.removeProperty("--dos-rand");
+        }
       }
     }
   });
@@ -869,7 +902,7 @@ menueSymbol($("impressum-knopf"), "buch", $("impressum-knopf").querySelector("sp
   const ruhig = $<HTMLInputElement>("ruhig");
   const gemerkt = lies("niki.ruhig");
   ruhig.checked = gemerkt ? gemerkt === "an" : matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const setze = () => document.documentElement.classList.toggle("ruhig", ruhig.checked);
+  const setze = () => document.documentElement.classList.toggle("ruhig", ruhig.checked || document.documentElement.classList.contains("dos"));
   setze();
   ruhig.addEventListener("change", () => {
     merke("niki.ruhig", ruhig.checked ? "an" : "aus");

@@ -3,7 +3,7 @@
 import { Funkenschweif } from "./funken";
 import { GROESSE, nachbar, type Welt } from "./world";
 import { DOS_DEFS, dosFahne, dosFigur, dosMauer, dosWegpunkt, dosZahl, dosZahnrad } from "./dosPixel";
-import { led, schein, scheinMauer, scheinUnterNiki, scheinZahnrad, type WegpunktZustand } from "./wegpunkte";
+import { led, schein, scheinMauer, scheinUnterNiki, scheinZahnrad, setzeLedFarbe, type WegpunktZustand } from "./wegpunkte";
 
 const ZELLE = 40;
 const RAND = 20;
@@ -27,6 +27,8 @@ function svgTeil(markup: string): SVGElement {
 /** Farben je Modus; Boden, Raster und Rahmen kommen aus CSS-Variablen (style.css). */
 const HELL = {
   dunkel: false,
+  /** Lichteffekte (Glanz, Glühen, Scheinwerfer); im DOS-Stil aus */
+  leuchten: false,
   koerper: ["#3a7bf0", "#1a52c4"],
   muenze: ["#5b97ff", "#1d58c9"],
   muenzRand: "#173f86",
@@ -43,6 +45,7 @@ const HELL = {
 };
 const DUNKEL: typeof HELL = {
   dunkel: true,
+  leuchten: true,
   koerper: ["#5a95ff", "#2a63e0"],
   muenze: ["#8fbcff", "#2f6ff0"],
   muenzRand: "#a9ccff",
@@ -74,6 +77,24 @@ const KONTRAST: typeof HELL = {
   startpfeil: "#aaaaaa",
   schatten: "#000000",
 };
+/** Kontrast seit 25.10.2026: Formen wie dunkel, Farben aus der DOS-Palette, ohne Leuchten */
+const DOS: typeof HELL = {
+  ...DUNKEL,
+  leuchten: false,
+  koerper: ["#5555ff", "#5555ff"],
+  muenze: ["#55ffff", "#55ffff"],
+  muenzRand: "#ffffff",
+  nabe: "#00aaaa",
+  hinterrad: "#00aaaa",
+  fuge: "#ff5555",
+  ziegel: ["#aa0000"],
+  mauerRand: "#ff5555",
+  ziel: "#550000",
+  zielErreicht: "#005500",
+  markiert: "#00aa00",
+  startpfeil: "#aaaaaa",
+  schatten: "#000000",
+};
 let farben = HELL;
 /** Darstellung „Kontrast“ (Retro-DOS): Spielfeld als einfache Pixelgrafik in den DOS-Farben */
 const retro = () => farben === KONTRAST;
@@ -97,7 +118,7 @@ function defs(): string {
 <radialGradient id="gMuenze" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="${f.muenze[0]}"/><stop offset="1" stop-color="${f.muenze[1]}"/></radialGradient>
 ${[[0, 0, 1, 0], [0, 0, 0, 1], [1, 0, 0, 0], [0, 1, 0, 0]].map(([x1, y1, x2, y2], r) => `<linearGradient id="mauerLicht${r}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"><stop offset="0" stop-color="#fff1a8" stop-opacity=".8"/><stop offset=".35" stop-color="#ffe680" stop-opacity=".3"/><stop offset="1" stop-color="#ffe680" stop-opacity="0"/></linearGradient>`).join("")}
 <radialGradient id="gMuenzeGold" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="${GOLD[f.dunkel ? 1 : 0].hi}"/><stop offset="1" stop-color="${GOLD[f.dunkel ? 1 : 0].lo}"/></radialGradient>
-<radialGradient id="gNadel" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ff6b6b"/><stop offset="1" stop-color="#c41e1e"/></radialGradient>
+<radialGradient id="gNadel" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="${f === DOS ? "#ff5555" : "#ff6b6b"}"/><stop offset="1" stop-color="${f === DOS ? "#ff5555" : "#c41e1e"}"/></radialGradient>
 <radialGradient id="gNadelGruen" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#7be08b"/><stop offset="1" stop-color="#1f8f3a"/></radialGradient>
 <radialGradient id="gLicht" cx="0" cy=".5" r="1" fx="0" fy=".5"><stop offset="0" stop-color="#fff3b0" stop-opacity=".55"/><stop offset=".6" stop-color="#ffe680" stop-opacity=".18"/><stop offset="1" stop-color="#ffe680" stop-opacity="0"/></radialGradient>
 <filter id="lichtNah" x="-30%" y="-30%" width="160%" height="160%"><feColorMatrix type="saturate" values="1.15"/><feComponentTransfer><feFuncR type="linear" slope="1.55"/><feFuncG type="linear" slope="1.55"/><feFuncB type="linear" slope="1.55"/></feComponentTransfer><feDropShadow dx="0" dy="0" stdDeviation="2" flood-color="#ffe68c" flood-opacity="0.75"/></filter><filter id="lichtFern" x="-30%" y="-30%" width="160%" height="160%"><feColorMatrix type="saturate" values="1.15"/><feComponentTransfer><feFuncR type="linear" slope="1.25"/><feFuncG type="linear" slope="1.25"/><feFuncB type="linear" slope="1.25"/></feComponentTransfer><feDropShadow dx="0" dy="0" stdDeviation="2" flood-color="#ffe68c" flood-opacity="0.35"/></filter>
@@ -271,7 +292,7 @@ function muenze(x: number, y: number, n: number, ohneZahl = false, gold = false)
   }
   const dauer = (6 + Math.random() * 6).toFixed(1);
   const versatz = (-Math.random() * 12).toFixed(1);
-  const glanz = farben.dunkel ? `<circle cx="${cx}" cy="${cy}" r="15" fill="#5aa0ff" opacity=".45" filter="url(#leuchten)"/>` : "";
+  const glanz = farben.leuchten ? `<circle cx="${cx}" cy="${cy}" r="15" fill="#5aa0ff" opacity=".45" filter="url(#leuchten)"/>` : "";
   return `${glanz}<ellipse cx="${cx}" cy="${cy + 3}" rx="12" ry="10" fill="#0f2f6e" opacity=".12"/>
     <g transform="translate(${cx} ${cy}) scale(${k}) translate(${1.5 * hinten} ${1.5 * hinten})">
       ${stapel}
@@ -367,7 +388,7 @@ function nadel(x: number, y: number, seitlich: boolean, erreicht = false, ankomm
   if (retro()) return "";
   const lage = seitlich ? `translate(${X(x) + 32} ${X(y) - 9}) rotate(20 0 21)` : `translate(${X(x) + 20} ${X(y) + 13})`;
   // Die innere Gruppe wackelt (um die Nadelspitze), die äußere bestimmt Lage und Größe.
-  const gluehen = farben.dunkel ? `<circle class="ziel-gluehen" cy="3" r="17" fill="#ff5a5a" opacity=".5" filter="url(#leuchten)"/>` : "";
+  const gluehen = farben.leuchten ? `<circle class="ziel-gluehen" cy="3" r="17" fill="#ff5a5a" opacity=".5" filter="url(#leuchten)"/>` : "";
   return `<g transform="${lage}">${gluehen}
     ${seitlich ? "" : '<ellipse cx="1" cy="21" rx="6" ry="2" fill="#000" opacity=".15"/>'}
     <g class="nadel-wackeln${ankommen ? " nadel-ankommen" : falsch ? " nadel-falsch" : ""}">
@@ -700,7 +721,7 @@ export class WeltAnsicht {
     }
     this.nadeln.innerHTML = n;
     // Retro-DOS: kein Scheinwerferlicht, also auch kein Lichtschein auf Mauern und Zahnrädern
-    if (farben.dunkel && !retro()) {
+    if (farben.leuchten && !retro()) {
       this.strahleAn(w);
       this.werfeSchatten(w);
     }
@@ -905,7 +926,8 @@ export class WeltAnsicht {
 
   /** Hell, dunkel oder Kontrast; zeichnet die Welt sofort neu. */
   setzeThema(dunkel: boolean, kontrast = false): void {
-    farben = kontrast ? KONTRAST : dunkel ? DUNKEL : HELL;
+    farben = kontrast ? DOS : dunkel ? DUNKEL : HELL;
+    setzeLedFarbe(kontrast);
     this.figur.innerHTML = figurMarkup();
     this.funken.setzeFigur(FIGUREN[figurNr].name, FIGUREN[figurNr].c0, dunkel);
     this.defsEl.innerHTML = defs();
