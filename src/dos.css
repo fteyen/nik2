@@ -150,3 +150,12 @@ html.dos #konsole li.dos-silber { border-left-color: #aaaaaa !important; }
 html.dos #konsole li.dos-geschafft { border-left-color: #55ff55 !important; color: #55ff55 !important; }
 html.dos #konsole li.dos-gold .dos-marke { color: #ffff55; }
 html.dos #konsole li.dos-silber .dos-marke { color: #aaaaaa; }
+
+/* Rang-Fenster N1 im DOS-Stil: wie die M2-Menüs, nur ASCII, ohne Bewegung */
+html.dos .rang-fenster { background: #0000aa !important; color: #fff; outline: none !important; border: 4px double #fff !important; border-radius: 0 !important; box-shadow: 8px 8px 0 #555 !important; overflow: visible; padding-top: 26px; }
+html.dos .rang-fenster .rf-kopf { position: absolute; top: -14px; left: 50%; transform: translateX(-50%); padding: 0 8px; background: #0000aa; color: #ffff55; font: 24px/24px "VT323", ui-monospace, monospace; white-space: nowrap; }
+html.dos .rang-fenster .rf-dos-rang { font: 26px/1.2 "VT323", ui-monospace, monospace; margin-bottom: 8px; white-space: nowrap; }
+html.dos .rang-fenster .rf-frei { color: #fff; }
+html.dos .rang-fenster .rf-weiter { color: #aaaaaa; opacity: 1; }
+html.dos .rang-fenster .rf-ok { background: #00aaaa !important; color: #000 !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; font: 22px "VT323", ui-monospace, monospace; }
+html.dos :is(#rang-fenster, .rang-fenster) { border-color: #fff !important; background: #0000aa !important; }

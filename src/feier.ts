@@ -1,6 +1,6 @@
 // Rang-Feier (Fabian 25.10.): wie bei neuem Silber und Gold ploppt der Ring herein, dann läuft einmal ein Glanz über ihn;
-// dazu Rang-Ton und ein kleiner Hinweis mit dem neuen Rang. Eigene Ebene ohne Zeiger, die Seite bleibt bedienbar.
-import { metallZahnrad, type Rang } from "./lesezeichen";
+// dazu der Rang-Ton und danach das Rang-Fenster (N1) mit Freischaltung und nächstem Ziel.
+import { kranz, type Rang } from "./lesezeichen";
 import { tonKranz } from "./toene";
 
 /** Ein schräger weißer Streifen läuft einmal von links nach rechts über den Ring (Maske in Ringform). */
@@ -17,27 +17,49 @@ function glanzUeberRing(svg: SVGSVGElement, verzoegerung: number): void {
 
 export function feiereKranz(huelle: HTMLElement, r: Rang): void {
   if (!r.art) return;
-  const art = r.art;
-  const dunkel = document.documentElement.dataset.thema === "dunkel";
-  const ebene = document.createElement("div");
-  ebene.className = "feier-ebene";
-  document.body.append(ebene);
-  // Bewegung reduzieren und DOS-Stil: kein Hereinploppen und kein Glanz, nur Ton und Hinweis
-  const dos = document.documentElement.classList.contains("dos"); // DOS: gar keine Animation
-  const ruhig = dos || document.documentElement.classList.contains("ruhig");
-  tonKranz(art);
+  // Bewegung reduzieren und DOS-Stil: kein Hereinploppen und kein Glanz, nur Ton und Rang-Fenster
+  const ruhig = document.documentElement.classList.contains("dos") || document.documentElement.classList.contains("ruhig");
+  tonKranz(r.art);
   const ring = huelle.querySelector<SVGSVGElement>(".kranz-svg");
   if (!ruhig && ring) {
     ring.animate([{ transform: "scale(.3) rotate(-90deg)" }, { transform: "scale(1.35)", offset: 0.6 }, { transform: "none" }], { duration: 550, easing: "cubic-bezier(.3,1.6,.5,1)" });
     glanzUeberRing(ring, 0.6);
   }
-  const toast = document.createElement("div");
-  toast.className = "feier-toast";
-  toast.innerHTML = `${metallZahnrad(art, 20, dunkel)} <span>Rang: ${r.name}!</span>`;
-  ebene.append(toast);
-  if (!dos) toast.animate(ruhig ? [{ opacity: 0 }, { opacity: 1 }] : [{ transform: "translateY(-10px)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 250, fill: "forwards" });
-  window.setTimeout(() => {
-    if (dos) return ebene.remove();
-    toast.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, fill: "forwards" }).onfinish = () => ebene.remove();
-  }, 2200);
+  // N1: nach dem Glanz das Rang-Fenster (ersetzt den kleinen Hinweis)
+  const avatar = huelle.querySelector(".avatar")?.cloneNode(true) as HTMLElement | undefined;
+  window.setTimeout(() => zeigeRangFenster(r, avatar), ruhig ? 0 : 1700);
+}
+
+/** Was mit dem Rang frei wird */
+const FREI: Record<number, string> = {
+  1: "Neu frei: deine Urkunde (Benutzer → Meine Statistik)",
+  2: "Neu frei: der Ordner Knobeln",
+  3: "Du hast den höchsten Rang erreicht.",
+};
+
+/** N1 „Rang-Fenster“ (Fabian 25.10.): kleines Fenster in der Mitte mit Ring, neuem Rang, Freischaltung und nächstem Ziel. */
+function zeigeRangFenster(r: Rang, avatar?: HTMLElement): void {
+  const dos = document.documentElement.classList.contains("dos");
+  const fenster = document.createElement("dialog");
+  fenster.className = "rang-fenster";
+  fenster.setAttribute("aria-label", "Neuer Rang");
+  const farbe = r.art === "diamant" ? "#55ffff" : r.art === "gold" ? "#ffff55" : "#aaaaaa";
+  const bild = dos
+    ? `<div class="rf-dos-rang" style="color:${farbe}">(O)&nbsp;&nbsp;${r.name.toUpperCase()}&nbsp;&nbsp;(O)</div>`
+    : `<div class="rf-ring kranz mit-kranz">${kranz(r)}</div><div class="rf-titel">Neuer Rang: ${r.name}</div>`;
+  const frei = (FREI[r.stufe] ?? "").replace("→", dos ? "->" : "→"); // DOS: nur ASCII-Zeichen
+  fenster.innerHTML = `${dos ? '<div class="rf-kopf">NEUER RANG</div>' : ""}${bild}<p class="rf-frei">${frei}</p>${r.weiter ? `<p class="rf-weiter">Nächster Rang: ${r.weiter[2]}</p>` : ""}<button type="button" class="rf-ok">${dos ? "[ Weiter ]" : "Weiter"}</button>`;
+  if (avatar && !dos) fenster.querySelector(".rf-ring")?.append(avatar);
+  document.body.append(fenster);
+  const zu = () => {
+    fenster.close();
+    fenster.remove();
+  };
+  fenster.querySelector(".rf-ok")!.addEventListener("click", zu);
+  fenster.addEventListener("cancel", (e) => {
+    e.preventDefault();
+    zu();
+  });
+  fenster.showModal();
+  (fenster.querySelector(".rf-ok") as HTMLButtonElement).focus();
 }
