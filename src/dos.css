@@ -120,3 +120,17 @@ html.dos #welt .feld-hover { filter: none !important; }
 html.dos #bau #welt { box-shadow: none; border-radius: 0; }
 html.dos #bau .stoppuhr { --kf: #ffff55 !important; box-shadow: none; }
 html.dos #bau .stoppuhr.laeuft { --kf: #aa0000 !important; }
+
+/* Scrollleisten B1 „Grau“ (Fabian 25.10.): Größe und Form wie im Dunkelmodus, Farben aus der DOS-Palette */
+html.dos { scrollbar-color: #aaaaaa #00004a; }
+html.dos ::-webkit-scrollbar { width: 15px; height: 15px; }
+html.dos ::-webkit-scrollbar-track, html.dos ::-webkit-scrollbar-corner { background: #00004a; }
+html.dos ::-webkit-scrollbar-thumb { background: #aaaaaa; border: 4px solid transparent; border-radius: 8px; background-clip: padding-box; min-height: 30px; }
+html.dos ::-webkit-scrollbar-thumb:hover { background: #fff; background-clip: padding-box; }
+html.dos ::-webkit-scrollbar-button:single-button { display: block; width: 15px; height: 15px; background: #00004a center/7px 7px no-repeat; }
+html.dos ::-webkit-scrollbar-button:single-button:vertical:decrement { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Cpath d='M4 1.5L7.5 6.5H.5z' fill='%23aaaaaa'/%3E%3C/svg%3E"); }
+html.dos ::-webkit-scrollbar-button:single-button:vertical:increment { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Cpath d='M4 6.5L7.5 1.5H.5z' fill='%23aaaaaa'/%3E%3C/svg%3E"); }
+html.dos ::-webkit-scrollbar-button:single-button:horizontal:decrement { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Cpath d='M1.5 4L6.5 .5V7.5z' fill='%23aaaaaa'/%3E%3C/svg%3E"); }
+html.dos ::-webkit-scrollbar-button:single-button:horizontal:increment { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Cpath d='M6.5 4L1.5 .5V7.5z' fill='%23aaaaaa'/%3E%3C/svg%3E"); }
+html.dos .blocklyScrollbarHandle { fill: #aaaaaa; }
+html.dos .blocklyScrollbarBackground { fill: #00004a; }
