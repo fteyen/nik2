@@ -2008,8 +2008,8 @@ function vergibBand(): { kopf: string; zeile?: string; dosZeile?: string; neu: b
   konto.setzeLesezeichen(level, { p: gold ? "gold" : "silber" });
   const neu = vorher !== konto.lesezeichen(level).p;
   const bl = (n: number) => `${n} ${n === 1 ? "Block" : "Blöcke"}`;
-  if (gold) return { kopf: "Geschafft! Gold-Lesezeichen", zeile: `${bl(anzahl)}${schleife ? " mit [[Schleife]]" : ""}${mitAnweisung ? " und [[eigener Anweisung]]" : ""}`, neu };
-  if (grenze === undefined) return { kopf: "Geschafft! Silber-Lesezeichen", neu }; // einfache Level: kein Gold, keine Gold-Hinweise
+  if (gold) return { kopf: "Geschafft! Gold", zeile: `${bl(anzahl)}${schleife ? " mit [[Schleife]]" : ""}${mitAnweisung ? " und [[eigener Anweisung]]" : ""}`, neu };
+  if (grenze === undefined) return { kopf: "Geschafft! Silber", neu }; // einfache Level: kein Gold, keine Gold-Hinweise
   // woran es für Gold noch fehlt
   const fehlt: string[] = [];
   if (anzahl > grenze) fehlt.push(`höchstens ${bl(grenze)} (du hast ${anzahl})`);
@@ -2021,7 +2021,7 @@ function vergibBand(): { kopf: string; zeile?: string; dosZeile?: string; neu: b
   if (mitAnweisung && !anweisung) fehlt.push("eine [[eigene Anweisung]]");
   // DOS (D2): kurz, was für Gold fehlt, z. B. „Für Gold: 2 Blöcke weniger.“ oder „Für Gold: mit Schleife.“
   const kurz = [anzahl > grenze ? `${bl(anzahl - grenze)} weniger` : "", mitSchleife && !schleife ? "mit Schleife" : "", mitAnweisung && !anweisung ? "mit eigener Anweisung" : ""].filter(Boolean);
-  return { kopf: "Geschafft! Silber-Lesezeichen", zeile: fehlt.length ? `Für Gold: ${fehlt.join(" und ")}` : undefined, dosZeile: kurz.length ? `Für Gold: ${kurz.join(" und ")}.` : undefined, neu };
+  return { kopf: "Geschafft! Silber", zeile: fehlt.length ? `Für Gold: ${fehlt.join(" und ")}` : undefined, dosZeile: kurz.length ? `Für Gold: ${kurz.join(" und ")}.` : undefined, neu };
 }
 const lzBehaelter = $("lesezeichen");
 /** Zeichnet die Lesezeichen an der Kopfleiste; neu: das Band vom Spiel fällt herein. */
@@ -2082,7 +2082,7 @@ function meldeGoldHinweis(): void {
   const g = goldGrenze(level);
   const teile = [brauchtSchleife(level) ? "mindestens eine [[Schleife]]" : "", brauchtAnweisung(level) ? "eine [[eigene Anweisung]]" : ""].filter(Boolean);
   const extra = teile.length === 2 ? `, ${teile[0]} und ${teile[1]}` : teile.length ? ` und ${teile[0]}` : "";
-  melde(g !== undefined ? `Gold-Lesezeichen: höchstens ${g} ${g === 1 ? "Block" : "Blöcke"}${extra}. ${silberMitSchleife.has(level.split("/")[0]) ? "Silber gibt es fürs Erreichen des Ziels mit einer [[Schleife]]." : "Silber gibt es fürs Erreichen des Ziels."}` : "Lesezeichen: Silber gibt es fürs Erreichen des Ziels.", "info");
+  melde(g !== undefined ? `Gold: höchstens ${g} ${g === 1 ? "Block" : "Blöcke"}${extra}. ${silberMitSchleife.has(level.split("/")[0]) ? "Silber gibt es fürs Erreichen des Ziels mit einer [[Schleife]]." : "Silber gibt es fürs Erreichen des Ziels."}` : "Silber gibt es fürs Erreichen des Ziels.", "info");
 }
 new MutationObserver(() => zeigeLesezeichen()).observe(document.documentElement, { attributes: true, attributeFilter: ["data-thema"] });
 function benutzteBausteine(): Set<Baustein> {

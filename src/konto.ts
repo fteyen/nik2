@@ -382,8 +382,8 @@ export function spassFakt(s: Statistik): string | null {
   else if (min > 0) fakten.push(`Du hast schon ${min} ${min === 1 ? "Minute" : "Minuten"} mit Niki programmiert.`);
   if (s.level.length > 0) fakten.push(`Du hast schon ${s.level.length} ${s.level.length === 1 ? "Level" : "Level"} geschafft.`);
   const { gold, silber } = baender(s);
-  if (gold > 0) fakten.push(`Du hast schon ${gold} ${gold === 1 ? "goldenes Lesezeichen" : "goldene Lesezeichen"}.`);
-  else if (silber > 0) fakten.push(`Du hast schon ${silber} ${silber === 1 ? "silbernes Lesezeichen" : "silberne Lesezeichen"}. Mit weniger Blöcken und einer Schleife gibt es Gold.`);
+  if (gold > 0) fakten.push(`Du hast schon ${gold === 1 ? "einmal" : `${gold}-mal`} Gold.`);
+  else if (silber > 0) fakten.push(`Du hast schon ${silber === 1 ? "einmal" : `${silber}-mal`} Silber. Mit weniger Blöcken und einer Schleife gibt es Gold.`);
   return fakten.length ? fakten[Math.floor(Math.random() * fakten.length)] : null;
 }
 
