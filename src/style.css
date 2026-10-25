@@ -2274,3 +2274,12 @@ html:not(.dos) .blocklyToolboxSelected .blocklyToolboxCategoryLabel { color: #ff
   html:not(.kontrast):not(.dos) header :is(#neu, #oeffnen, #sichern, #ausfuehren, #schritt, #stopp, #anfang, #bleiben):hover:not(:disabled):not(.__b2):not(.__b2b) {
     box-shadow: none !important; filter: brightness(1.3) saturate(1.1) !important; }
 }
+/* B2 ergänzt (Fabian 25.10.): Einstellungen, Benutzer und „In Blöcke“ ohne Rand oder Ring beim Darüberfahren */
+@media (hover: hover) {
+  html:not(.kontrast):not(.dos) header :is(#einstellungen, #konto-knopf):hover:not([aria-expanded="true"]):not(.__b2):not(.__b2b) {
+    background: #cfe0f8 !important; border-color: #2f6fb3 !important; box-shadow: none !important; outline: none !important; filter: none !important; }
+  html[data-thema="dunkel"]:not(.kontrast):not(.dos) header :is(#einstellungen, #konto-knopf):hover:not([aria-expanded="true"]):not(.__b2):not(.__b2b) {
+    background: var(--kf) !important; border-color: var(--kf) !important; filter: brightness(1.12) !important; }
+  html:not(.kontrast):not(.dos) :is(#kurz-umwandeln, #__b2):hover:not(:disabled):not(.__b2):not(.__b2b) {
+    background: var(--knopf) !important; box-shadow: none !important; outline: none !important; filter: brightness(1.3) saturate(1.1) !important; }
+}
