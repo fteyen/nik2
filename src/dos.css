@@ -138,5 +138,7 @@ html.dos .blocklyScrollbarBackground { fill: #00004a; }
 /* Grundregel (Fabian 25.10.): im DOS-Stil überhaupt keine Animationen, Übergänge und Leuchteffekte (Bänder, Ziel-Nicken,
    Wegpunkt-Blinken, Funken, Glow). Feste Zustände bleiben; Bewegungen in JS sind über html.ruhig aus (setzeThema),
    das Neueinpassen nach dem Aufklappen der Steuerung hat einen Zeitgeber und braucht kein transitionend. */
-html.dos *, html.dos *::before, html.dos *::after { animation: none !important; transition: none !important; text-shadow: none !important; filter: none !important; }
+html.dos *, html.dos *::before, html.dos *::after { animation: none !important; text-shadow: none !important; filter: none !important; }
+/* Übergänge aus, außer Nikis Fahren selbst (sonst springt er von Feld zu Feld) */
+html.dos *:not(.niki), html.dos *::before, html.dos *::after { transition: none !important; }
 html.dos .steuer-lasche.konsole-lasche.hinweis::after { box-shadow: none !important; background: rgba(255, 255, 85, 0.25); outline: 2px solid #ffff55; outline-offset: -2px; }
