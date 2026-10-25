@@ -486,20 +486,31 @@ const PEGEL: Record<string, number> = {
   "kranz:silber": 1.838,
   "kranz:gold": 1.733,
   "kranz:diamant": 1.882,
-  "dos:klick": 0.263,
-  "dos:hallo": 0.254,
+  "dos:klick": 0.163,
+  "dos:hallo": 0.144,
   "dos:ketten": 0.247,
-  "dos:zahnradAuf": 0.121,
-  "dos:zahnradAb": 0.121,
+  "dos:zahnradAuf": 0.068,
+  "dos:zahnradAb": 0.07,
   "dos:mauer": 0.23,
   "dos:ungueltig": 0.272,
-  "dos:wegpunkt": 0.239,
-  "dos:ziel": 0.242,
-  "dos:kranz": 0.242,
+  "dos:wegpunkt": 0.139,
+  "dos:ziel": 0.138,
+  "dos:kranz": 0.134,
   "dos:wegpunkteAus": 0.248,
+  // R1 „Weicher Piepser“ (25.10.2026, nach Gehör gleich laut wie die übrigen Töne); DOS dabei leiser gemacht (nur leiser, nie lauter)
+  "r1:klick": 0.52,
+  "r1:hallo": 0.4,
+  "r1:zahnradAuf": 0.175,
+  "r1:zahnradAb": 0.201,
+  "r1:mauer": 0.9,
+  "r1:ungueltig": 0.881,
+  "r1:wegpunkt": 0.379,
+  "r1:wegpunkteAus": 0.718,
+  "r1:ziel": 0.321,
+  "r1:kranz": 0.286,
 };
 /** Töne, die halb so laut klingen sollen (Zahnräder, leise Rückmeldungen) */
-const HALB = new Set(["setzen:scheibe", "entfernen:scheibe", "aufnehmen", "knistern", "dos:zahnradAuf", "dos:zahnradAb"]);
+const HALB = new Set(["setzen:scheibe", "entfernen:scheibe", "aufnehmen", "knistern", "dos:zahnradAuf", "dos:zahnradAb", "r1:zahnradAuf", "r1:zahnradAb"]);
 /** Töne, die nur ein Viertel so laut klingen (−12 dB): das Fahrgeräusch im Spiel gegen die Zeit (Fabian 24.10.: „leise“) */
 const VIERTEL = new Set(["ketten"]);
 export const TON_NAMEN = [
@@ -507,11 +518,15 @@ export const TON_NAMEN = [
   "hallo", "aufnehmen", "ziel", "anstossen", "ungueltig", "ketten", "klick", "wegpunkt", "wegpunkteAlle", "wegpunkteAus", "knistern",
   "kranz:silber", "kranz:gold", "kranz:diamant",
   "dos:klick", "dos:hallo", "dos:ketten", "dos:zahnradAuf", "dos:zahnradAb", "dos:mauer", "dos:ungueltig", "dos:wegpunkt", "dos:ziel", "dos:kranz", "dos:wegpunkteAus",
+  "r1:klick", "r1:hallo", "r1:zahnradAuf", "r1:zahnradAb", "r1:mauer", "r1:ungueltig", "r1:wegpunkt", "r1:ziel", "r1:kranz", "r1:wegpunkteAus",
 ] as const;
 
 const kontrast = () => document.documentElement.classList.contains("kontrast");
+/** Töne in Hell und Dunkel: „r1“ = weicher Piepser mit derselben Tonfolge wie DOS (Fabian 25.10.), „klassisch“ = die früheren Klänge */
+const HELL_STIL: "r1" | "klassisch" = "r1";
 
-/** Spielt einen Ton mit seinem Pegelfaktor; in der Darstellung „Kontrast“ den DOS-Piepser (falls es einen gibt). */
+/** Spielt einen Ton mit seinem Pegelfaktor; in der Darstellung „Kontrast“ den DOS-Piepser (falls es einen gibt),
+ *  in Hell und Dunkel dieselbe Tonfolge als weichen Piepser (R1). Das Fahrgeräusch bleibt bei den Trippelschritten. */
 function klang(name: string, hell: () => void, dos?: [string, [number, number, number?][]] | null): void {
   const vorher = LAUTSTAERKE;
   try {
@@ -519,6 +534,10 @@ function klang(name: string, hell: () => void, dos?: [string, [number, number, n
       if (!dos) return; // im DOS-Modus still (z. B. Knistern)
       LAUTSTAERKE = PEGEL[dos[0]] ?? 0.35;
       piep(dos[1]);
+    } else if (HELL_STIL === "r1" && dos !== undefined && name !== "ketten") {
+      if (!dos) return; // wie DOS still (Knistern)
+      LAUTSTAERKE = PEGEL[`r1:${dos[0].slice(4)}`] ?? 0.35;
+      piep(dos[1], true);
     } else {
       LAUTSTAERKE = PEGEL[name] ?? 1;
       hell();
@@ -528,8 +547,9 @@ function klang(name: string, hell: () => void, dos?: [string, [number, number, n
   }
 }
 
-/** DOS-Systempiepser: Rechtecktöne [Frequenz Hz, Dauer ms, Pause danach ms], je 2 ms Ein- und 3 ms Ausblenden */
-function piep(folge: [number, number, number?][]): void {
+/** DOS-Systempiepser: Rechtecktöne [Frequenz Hz, Dauer ms, Pause danach ms], je 2 ms Ein- und 3 ms Ausblenden.
+ *  weich (R1): Dreieckston, über 500 Hz eine Oktave tiefer, mindestens 30 ms, 6 ms ein, 20 ms aus; Pausen wie DOS. */
+function piep(folge: [number, number, number?][], weich = false): void {
   const ctx = audio();
   if (!ctx || !ausgang) return;
   let t = ctx.currentTime + 0.005;
@@ -537,15 +557,25 @@ function piep(folge: [number, number, number?][]): void {
     const d = ms / 1000;
     const osc = ctx.createOscillator();
     const g = ctx.createGain();
-    osc.type = "square";
-    osc.frequency.setValueAtTime(hz, t);
+    osc.type = weich ? "triangle" : "square";
+    osc.frequency.setValueAtTime(weich && hz > 500 ? hz / 2 : hz, t);
     g.gain.setValueAtTime(0, t);
-    g.gain.linearRampToValueAtTime(LAUTSTAERKE, t + 0.002);
-    g.gain.setValueAtTime(LAUTSTAERKE, t + Math.max(0.002, d - 0.003));
-    g.gain.linearRampToValueAtTime(0, t + d);
+    let ende: number;
+    if (weich) {
+      const dd = Math.max(d, 0.03);
+      g.gain.linearRampToValueAtTime(LAUTSTAERKE, t + 0.006);
+      g.gain.setValueAtTime(LAUTSTAERKE, t + dd - 0.015);
+      g.gain.linearRampToValueAtTime(0, t + dd + 0.02);
+      ende = t + dd + 0.04;
+    } else {
+      g.gain.linearRampToValueAtTime(LAUTSTAERKE, t + 0.002);
+      g.gain.setValueAtTime(LAUTSTAERKE, t + Math.max(0.002, d - 0.003));
+      g.gain.linearRampToValueAtTime(0, t + d);
+      ende = t + d + 0.01;
+    }
     osc.connect(g).connect(ausgang);
     osc.start(t);
-    osc.stop(t + d + 0.01);
+    osc.stop(ende);
     t += d + pause / 1000;
   }
 }
@@ -643,7 +673,7 @@ function spieleZumMessen(name: string): void {
   if (art === "setzen") return tonSetzen(wert as "mauer");
   if (art === "entfernen") return tonEntfernen(wert as "mauer");
   if (art === "kranz") return tonKranz(wert as "gold");
-  if (art === "dos") {
+  if (art === "dos" || art === "r1") {
     const zu: Record<string, () => void> = {
       klick: tonKlick, hallo: tonHallo, ketten: () => tonKetten(0.2, false), zahnradAuf: () => tonAufnehmen(), zahnradAb: () => tonSetzen("scheibe"),
       mauer: tonAnstossen, ungueltig: tonUngueltig, wegpunkt: tonWegpunkt, ziel: tonZiel, kranz: () => tonKranz("gold"), wegpunkteAus: () => tonWegpunkteAus(false),
