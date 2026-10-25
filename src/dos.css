@@ -208,3 +208,9 @@ html.dos .blocklyFlyout .blocklySelected > .blocklyPath { stroke: var(--dos-rand
   html.dos .blocklyFlyout .blocklyDraggable.blocklySelected:hover:not(:has(.blocklyDraggable:hover)) > .blocklyPath { stroke: #ffffff !important; stroke-width: 3px !important; }
 }
 html.dos svg.blocklySvg .blocklySelected > .blocklyPath, html.dos svg.blocklySvg .blocklySelected:hover > .blocklyPath { stroke: #ffff55 !important; stroke-width: 3px !important; }
+/* Großes Spielfeld: „Zum Anfang“ und „Verlassen“ beim Darüberfahren wie die Kopfleiste (helle DOS-Farbe, flach) */
+@media (hover: hover) {
+  html.dos body #bau #bau-anfang:hover:not(.nachfragen):not(.__d1):not(.__d2):not(.__d3):not(.__d4) { --kf: #ffff55 !important; background: #ffff55 !important; border-color: #ffff55 !important; color: #000 !important; -webkit-text-fill-color: #000; }
+  html.dos body #bau #bau-anfang:hover:not(.nachfragen) :is(.kopf-sym, .sym, .btn-text, svg) { color: #000 !important; -webkit-text-fill-color: #000; }
+  html.dos body #bau #bau-verlassen:hover:not(.__d1):not(.__d2):not(.__d3):not(.__d4) { --kf: #ff5555 !important; background: #ff5555 !important; border-color: #ff5555 !important; color: #fff !important; }
+}
