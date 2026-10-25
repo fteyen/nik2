@@ -229,3 +229,7 @@ html.dos .urkunde-ebene .u-leiste button.zweit { background: #00004a !important;
   html.dos body #levelwahl :is(#__dos, .baustein-schild.filter, .f-lz):hover:not([aria-pressed="true"]):not(.__d1):not(.__d2):not(.__d3):not(.__d4) { background: #0000aa !important; border-color: #5555ff !important; }
   html.dos body #levelwahl :is(#__dos, .baustein-schild.filter, .f-lz)[aria-pressed="true"]:hover:not(.__d1):not(.__d2):not(.__d3):not(.__d4) { border-color: #5555ff !important; }
 }
+/* DOS: der gerade ausgeführte Block wird invertiert (dunkle DOS-Farbe, weiße Schrift) statt mit dem Prägefilter von Blockly,
+   den die Grundregel abschaltet (Fabian 25.10.) */
+html.dos svg.blocklySvg .blocklyHighlighted > :is(.blocklyPath, .blocklyPathDark, .blocklyPathLight) { fill: var(--dos-rand, #aaaaaa) !important; stroke: #ffffff !important; stroke-width: 2px !important; }
+html.dos svg.blocklySvg .blocklyHighlighted > .blocklyText, html.dos svg.blocklySvg .blocklyHighlighted > :not(.blocklyDraggable):not(.blocklyEditableText) .blocklyText { fill: #fff !important; }
