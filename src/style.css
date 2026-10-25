@@ -2236,3 +2236,8 @@ html[data-thema="dunkel"]:not(.kontrast) .werkzeuge .sperre, html[data-thema="du
 html:not(.kontrast) .werkzeuge .sperre:has(input:checked) { border-color: #d9534f; box-shadow: 0 0 0 2px #d9534f; }
 html[data-thema="dunkel"]:not(.kontrast) .werkzeuge .sperre:has(input:checked) { border-color: #ff6b6b; box-shadow: 0 0 0 2px #ff6b6b; }
 html:not(.kontrast) .werkzeuge .sperre:has(input:checked) .btn-text { color: var(--text); }
+/* iPad-Kopfleiste B2 (Fabian 25.10.): alle Knöpfe gleich breit (72 px), Inhalt mittig, Höhe 44 px; auch im DOS-Stil (nur die Breite) */
+@media (pointer: coarse) {
+  header :is(#neu, #oeffnen, #sichern, #ausfuehren, #schritt, #stopp, #anfang, #bleiben, #einstellungen, #konto-knopf) {
+    width: 72px !important; min-width: 72px !important; max-width: 72px !important; padding-inline: 0 !important; justify-content: center; box-sizing: border-box; }
+}
