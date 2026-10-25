@@ -19,7 +19,7 @@ import { KurzschriftFehler, vonKurzschrift, zuKurzschriftMitStellen } from "./ku
 import { anweisungsName, MAX_WIEDERHOLUNGEN } from "./namen";
 import { ladeLevelText, zeigeLevelwahl, ladeLevelInfo, vorgegebenePfade, ladeKnobelPfade, type Baustein, type LevelInfo } from "./levelwahl";
 import { registriereToolbox, setzeImmerAnzeigen, toolboxPlugins } from "./toolbox";
-import { figurBild, FIGUREN, WeltAnsicht, faviconSvg } from "./view";
+import { figurBild, FIGUREN, WeltAnsicht, faviconSvg, werkzeugBild } from "./view";
 import { type Feld, GROESSE, kopiereWelt, leereWelt, linksVon, MAX_VORRAT, type NikiZustand, rechtsVon, SCHRITT, type Welt } from "./world";
 import { leseWeltDatei, schreibeWeltDatei, erkenneDatei } from "./worldFile";
 import { freigabe, ladeFreigaben } from "./freigaben";
@@ -691,7 +691,7 @@ figurDialog.addEventListener("click", (e) => e.target === figurDialog && figurDi
 // Ein zweiter Klick auf das aktive Werkzeug (oder Escape) wählt es ab; ohne Werkzeug bewirkt ein Klick aufs Feld nichts.
 const werkzeugFelder = [...document.querySelectorAll<HTMLInputElement>('input[name="werkzeug"]')];
 let aktivesWerkzeug: HTMLInputElement | null = null;
-/** Werkzeug-Kacheln als Pixelbilder in den Spielfeldfarben (wechseln mit Modus und Figur). */
+/** Werkzeug-Kacheln: in Hell und Dunkel das herangezoomte Feldbild (F2, Löschen bleibt Pixelbild), im DOS-Stil das D2-Pixelbild (wechseln mit Modus und Figur). */
 function zeichneWerkzeugSymbole(): void {
   const dunkel = document.documentElement.dataset.thema === "dunkel";
   const figur = Number(lies("niki-figur") ?? 0) || 0;
@@ -699,7 +699,9 @@ function zeichneWerkzeugSymbole(): void {
     const label = feld.closest("label")!;
     const sym = label.querySelector<HTMLElement>(".sym");
     // Retro-DOS (S1): das D2-Pixelbild, das auf dem Feld landet
-    if (sym) sym.innerHTML = document.documentElement.classList.contains("kontrast") ? dosWerkzeug(feld.value, figur) : pixelSymbol(WERKZEUG_SYMBOL[feld.value] ?? "", dunkel, figur);
+    if (sym) sym.innerHTML = document.documentElement.classList.contains("kontrast")
+      ? dosWerkzeug(feld.value, figur)
+      : werkzeugBild(feld.value) || pixelSymbol(WERKZEUG_SYMBOL[feld.value] ?? "", dunkel, figur);
     label.style.setProperty("--wf", werkzeugFarbe(feld.value, dunkel, figur));
   }
   zeigeWerkzeugFarbe();

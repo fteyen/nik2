@@ -2217,3 +2217,11 @@ html:not(.kontrast) #levelwahl .f-lz.f-lz-silber[aria-pressed="true"] { backgrou
 }
 /* DOS: Bausteine wie die Lesezeichen, weiße Schrift, nicht fett und nicht abgeblendet */
 html.kontrast #levelwahl .levelfilter .baustein-schild.filter { opacity: 1 !important; font-weight: 400 !important; }
+/* Werkzeug-Knöpfe F2 (Fabian 25.10.): Feldbild herangezoomt auf Feldgrund; gewählt = blauer Ring statt blauer Füllung (DOS bleibt S1) */
+html:not(.kontrast) .werkzeuge label:not(.sperre) { background: #fff; padding: 0 4px; }
+html[data-thema="dunkel"]:not(.kontrast) .werkzeuge label:not(.sperre) { background: #32405c; }
+html:not(.kontrast) .werkzeuge .werkzeug-bild { display: block; width: 30px; height: 30px; }
+.werkzeug-bild :is(.off, .gr, .blitz, .glanz) { display: none; }
+html:not(.kontrast) .werkzeuge label:has(input[name="werkzeug"]:checked) { background: #fff; border-color: var(--ring-l2); box-shadow: 0 0 0 2px var(--ring-l2); }
+html[data-thema="dunkel"]:not(.kontrast) .werkzeuge label:has(input[name="werkzeug"]:checked) { background: #32405c; }
+html:not(.kontrast) .werkzeuge label:has(input[name="werkzeug"]:checked) .btn-text { color: var(--text); }
