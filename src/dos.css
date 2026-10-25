@@ -190,3 +190,10 @@ html.dos .blocklyToolboxCategory.blocklyToolboxSelected, html.dos .blocklyTreeRo
 @media (hover: hover) {
   html.dos body :is(#__dos, .umschalter.fenster label):hover:not(:has(input:checked)):not(.__d1):not(.__d2):not(.__d3):not(.__d4) { background: #5555ff !important; --fs-symbol: #fff; color: #fff; }
 }
+/* DOS: alle Knöpfe am Spielfeld reagieren beim Darüberfahren flach, ohne Filter und Schein (Fabian 25.10.) */
+@media (hover: hover) {
+  html.dos body :is(#__dos, .werkzeuge label):hover:not(:has(input:checked)):not(.__d1):not(.__d2):not(.__d3):not(.__d4) { background: #0000aa !important; border-color: #5555ff !important; }
+  html.dos body :is(#__dos, .vorrat-box .pfeil, .direkt-knopf, .stoppuhr, .bau-anfang, .bau-verlassen, .steuer-lasche, .kurz-lasche, .kurz-gross, .tempo-knopf):hover:not(:disabled):not(.__d1):not(.__d2):not(.__d3):not(.__d4) {
+    --direkt: #5555ff; background: #5555ff !important; border-color: #5555ff !important; color: #fff !important; -webkit-text-fill-color: #fff; }
+  html.dos body :is(#__dos, .direkt-knopf, .vorrat-box .pfeil, .stoppuhr, .steuer-lasche, .kurz-lasche, .kurz-gross):hover:not(:disabled) :is(span, svg, .sym, .btn-text, .pf, .kurz-pfeil) { color: #fff !important; -webkit-text-fill-color: #fff; }
+}
