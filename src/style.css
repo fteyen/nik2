@@ -2173,3 +2173,8 @@ html:not(.kontrast) :is(header, .bau-oben-rechts) button:is(:hover, :active) .sy
 /* DOS: beim Darüberfahren und Drücken keine Größen- oder Lageänderung, nur die DOS-Farbe (Fabian 25.10.) */
 html.kontrast :is(button, .umschalter label, .werkzeuge label, header label, #immer-label, .levelkarte, .mit-symbol, .lz-spiel):is(:hover, :active),
 html.kontrast :is(button, header label, .lz-spiel):is(:hover, :active) :is(.sym-svg, .sym, .lz-band) { transform: none !important; filter: none !important; animation: none !important; }
+/* Lesezeichen: beim Darüberfahren kein Rand, das Leuchten bleibt (Fabian 25.10.) */
+@media (hover: hover) {
+  html:not(.kontrast) header .lesezeichen :is(button, .lz-spiel):hover:not(:disabled) { box-shadow: inset 0 0 14px rgba(255, 255, 255, 0.35) !important; }
+  html.ruhig:not(.kontrast) header .lesezeichen :is(button, .lz-spiel):hover:not(:disabled) { box-shadow: none !important; }
+}
