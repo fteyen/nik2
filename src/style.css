@@ -2187,3 +2187,33 @@ html:not(.kontrast) .tempo-knopf:disabled { opacity: 0.4; cursor: default; filte
 html:not(.kontrast) .tempo-knopf:active { background: #fff; }
 html[data-thema="dunkel"]:not(.kontrast) .tempo-knopf:active { background: #2c3750; }
 @media (pointer: coarse) { html:not(.kontrast) .tempo-knopf { width: 44px !important; height: 44px !important; font-size: 24px; } }
+/* Level-Filter F1 „wie die Lesezeichen“ (Fabian 25.10.): beide Zeilen gleiche runde Knöpfe; Bausteine mit Farbpunkt */
+html:not(.kontrast) #levelwahl .f-lz { --fc: #3e8e41; }
+html:not(.kontrast) #levelwahl :is(.baustein-schild.filter, .f-lz) { display: inline-flex; align-items: center; gap: 6px; height: 32px; min-height: 0; padding: 0 12px;
+  border: 2px solid #c3cad6; border-radius: 999px; background: transparent; color: var(--text); font-size: 13.5px; font-weight: 400; line-height: 1; opacity: 1; box-shadow: none; box-sizing: border-box; cursor: pointer; }
+html[data-thema="dunkel"]:not(.kontrast) #levelwahl :is(.baustein-schild.filter, .f-lz) { border-color: #4a5674; }
+html:not(.kontrast) #levelwahl .baustein-schild.filter.anweisungen { --fc: #f0ad4e; }
+html:not(.kontrast) #levelwahl .baustein-schild.filter:is(.abfragen, .verzweigungen) { --fc: #5b80a5; }
+html:not(.kontrast) #levelwahl .baustein-schild.filter.schleifen { --fc: #5ba55b; }
+html:not(.kontrast) #levelwahl .baustein-schild.filter.eigene { --fc: #995ba5; }
+html:not(.kontrast) #levelwahl .baustein-schild.filter::before { content: ""; flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--fc); }
+html:not(.kontrast) #levelwahl .f-lz-l { --fc: #f2b705; }
+html:not(.kontrast) #levelwahl .f-lz-gold { --fc: #c58a0e; }
+html:not(.kontrast) #levelwahl .f-lz-silber { --fc: #7b8594; }
+/* eingeschaltet: in der eigenen Farbe, weiße fette Schrift, Haken statt Punkt oder Bändchen */
+html:not(.kontrast) #levelwahl :is(.baustein-schild.filter, .f-lz)[aria-pressed="true"] { background: var(--fc); border-color: var(--fc); color: #fff; font-weight: 700; box-shadow: none; }
+html:not(.kontrast) #levelwahl :is(.baustein-schild.filter, .f-lz)[aria-pressed="true"]::before { content: "✓"; width: auto; height: auto; border-radius: 0; background: none; font-weight: 800; }
+html:not(.kontrast) #levelwahl .baustein-schild.filter.anweisungen[aria-pressed="true"] { color: #4a2a05; }
+html:not(.kontrast) #levelwahl .f-lz.f-lz-l[aria-pressed="true"] { color: #3d2e00; }
+html:not(.kontrast) #levelwahl .f-lz.f-lz-gold[aria-pressed="true"] { background: linear-gradient(135deg, #e7b52c, #b9800c); }
+html:not(.kontrast) #levelwahl .f-lz.f-lz-silber[aria-pressed="true"] { background: linear-gradient(135deg, #a3acb9, #6e7887); }
+@media (pointer: coarse) { html:not(.kontrast) #levelwahl :is(.baustein-schild.filter, .f-lz) { height: auto; min-height: 44px; } }
+@media (hover: hover) {
+  html:not(.kontrast) #levelwahl :is(.baustein-schild.filter, .f-lz):not([aria-pressed="true"]):hover { background: transparent; filter: none !important;
+    box-shadow: inset 0 0 0 2px var(--ring-l2), inset 0 0 12px color-mix(in srgb, var(--ring-l2) 30%, transparent) !important; }
+  html:not(.kontrast) #levelwahl :is(.baustein-schild.filter, .f-lz)[aria-pressed="true"]:hover { background-color: var(--fc); filter: brightness(1.12) !important; box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.75) !important; }
+  html.ruhig:not(.kontrast) #levelwahl :is(.baustein-schild.filter, .f-lz):not([aria-pressed="true"]):hover { box-shadow: inset 0 0 0 2px var(--ring-l2) !important; }
+  html.ruhig:not(.kontrast) #levelwahl :is(.baustein-schild.filter, .f-lz)[aria-pressed="true"]:hover { filter: none !important; }
+}
+/* DOS: Bausteine wie die Lesezeichen, weiße Schrift, nicht fett und nicht abgeblendet */
+html.kontrast #levelwahl .levelfilter .baustein-schild.filter { opacity: 1 !important; font-weight: 400 !important; }
