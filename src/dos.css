@@ -223,3 +223,9 @@ html.dos svg.blocklySvg .blocklySelected > .blocklyPath, html.dos svg.blocklySvg
 html.dos .urkunde-ebene .u-leiste button { background: #0000aa !important; border-color: #5555ff !important; color: #fff !important; border-radius: 0 !important; }
 html.dos .urkunde-ebene .u-leiste button.zweit { background: #00004a !important; }
 @media (hover: hover) { html.dos body .urkunde-ebene .u-leiste :is(#__dos, button):hover { background: #5555ff !important; } }
+/* DOS: Level- und Figurkarten sowie Filter in „Level auswählen“ beim Darüberfahren mit hellblauem Rand, flach (Fabian 25.10.) */
+@media (hover: hover) {
+  html.dos body :is(#levelwahl, #figurwahl) :is(#__dos, .levelkarte, .figurkarte):hover:not(:disabled):not(.__d1):not(.__d2):not(.__d3):not(.__d4) { background: #0000aa !important; border-color: #5555ff !important; }
+  html.dos body #levelwahl :is(#__dos, .baustein-schild.filter, .f-lz):hover:not([aria-pressed="true"]):not(.__d1):not(.__d2):not(.__d3):not(.__d4) { background: #0000aa !important; border-color: #5555ff !important; }
+  html.dos body #levelwahl :is(#__dos, .baustein-schild.filter, .f-lz)[aria-pressed="true"]:hover:not(.__d1):not(.__d2):not(.__d3):not(.__d4) { border-color: #5555ff !important; }
+}
