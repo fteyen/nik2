@@ -1071,8 +1071,10 @@ header .sym { display: inline-grid; place-items: center; }
   60% { transform: translate(2px, 1px); }
   80% { transform: translate(-1px, 0); }
 }
-/* Nikis Fahrspur: gerade Punktlinie, Breite/Abstand/Deckkraft wachsen mit jeder Fahrt (Werte in view.ts) */
-#welt .spur path { fill: none; stroke: #3b3f9e; stroke-linecap: round; }
+/* Nikis Fahrspur F1 (Fabian 25.10.): eine durchgezogene Linie, die sich nicht verändert; Deckkraft am ganzen Element,
+   damit Kreuzungen und Ecken nicht dunkler werden */
+#welt .spur { opacity: 0.55; }
+#welt .spur path { fill: none; stroke: #3b3f9e; stroke-width: 2.5; stroke-linecap: round; }
 #welt.dunkel .spur path { stroke: #c9cfff; }
 /* Feld unter der Maus */
 #welt .feld-hover { fill: rgba(31, 95, 214, 0.14); stroke: rgba(31, 95, 214, 0.75); stroke-width: 2.5; opacity: 0; pointer-events: none; transition: opacity 0.15s, x 0.08s, y 0.08s; }
