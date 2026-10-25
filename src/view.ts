@@ -100,6 +100,7 @@ ${[[0, 0, 1, 0], [0, 0, 0, 1], [1, 0, 0, 0], [0, 1, 0, 0]].map(([x1, y1, x2, y2]
 <radialGradient id="gNadel" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ff6b6b"/><stop offset="1" stop-color="#c41e1e"/></radialGradient>
 <radialGradient id="gNadelGruen" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#7be08b"/><stop offset="1" stop-color="#1f8f3a"/></radialGradient>
 <radialGradient id="gLicht" cx="0" cy=".5" r="1" fx="0" fy=".5"><stop offset="0" stop-color="#fff3b0" stop-opacity=".55"/><stop offset=".6" stop-color="#ffe680" stop-opacity=".18"/><stop offset="1" stop-color="#ffe680" stop-opacity="0"/></radialGradient>
+<filter id="lichtNah" x="-30%" y="-30%" width="160%" height="160%"><feColorMatrix type="saturate" values="1.15"/><feComponentTransfer><feFuncR type="linear" slope="1.55"/><feFuncG type="linear" slope="1.55"/><feFuncB type="linear" slope="1.55"/></feComponentTransfer><feDropShadow dx="0" dy="0" stdDeviation="2" flood-color="#ffe68c" flood-opacity="0.75"/></filter><filter id="lichtFern" x="-30%" y="-30%" width="160%" height="160%"><feColorMatrix type="saturate" values="1.15"/><feComponentTransfer><feFuncR type="linear" slope="1.25"/><feFuncG type="linear" slope="1.25"/><feFuncB type="linear" slope="1.25"/></feComponentTransfer><feDropShadow dx="0" dy="0" stdDeviation="2" flood-color="#ffe68c" flood-opacity="0.35"/></filter>
 <filter id="leuchten" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
 <filter id="schatten" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="${f.schatten}" flood-opacity="${f.dunkel ? ".45" : ".18"}"/></filter>`;
 }
@@ -963,8 +964,10 @@ export class WeltAnsicht {
       if (!feld) break;
       const zahnrad = this.felder.querySelector(`[data-teil="scheibe-${feld[0]}-${feld[1]}"]`);
       if (zahnrad) {
-        // Nur das vordere Zahnrad liegt im Licht; dahinter bekommt kaum noch etwas ab.
+        // Nur das vordere Zahnrad liegt im Licht, im zweiten Feld nur leicht; dahinter bekommt kaum noch etwas ab.
+        // SVG-Filter statt CSS-Filter: Safari (iPad) wendet CSS-Filter auf SVG-Teile nicht an.
         zahnrad.classList.add("lit");
+        zahnrad.setAttribute("filter", i === 0 ? "url(#lichtNah)" : "url(#lichtFern)");
         break;
       }
       if (w.felder[feld[0]][feld[1]].mauer) {

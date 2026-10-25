@@ -1147,7 +1147,7 @@ header .sym { display: inline-grid; place-items: center; }
   45% { filter: brightness(2.8) saturate(1.4); transform: scale(1.4); }
 }
 #welt .mauer-licht { mix-blend-mode: screen; pointer-events: none; }
-#welt .teil.lit { filter: brightness(1.55) saturate(1.15) drop-shadow(0 0 4px rgba(255, 230, 140, 0.75)); }
+/* Zahnrad im Scheinwerferlicht: SVG-Filter lichtNah/lichtFern (view.ts strahleAn), damit es auch in Safari wirkt */
 #welt .ziel-gluehen { transform-box: fill-box; transform-origin: center; animation: gluehen 2.2s ease-in-out infinite; }
 @keyframes gluehen { 0%, 100% { opacity: 0.45; transform: scale(0.9); } 50% { opacity: 0.9; transform: scale(1.12); } }
 #welt .geschafft { font: 800 56px sans-serif; text-anchor: middle; fill: #8b1a1a; stroke: #fff; stroke-width: 8; paint-order: stroke;
