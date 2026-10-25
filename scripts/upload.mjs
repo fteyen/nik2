@@ -36,17 +36,36 @@ const q = (s) => `"${String(s).replace(/\\/g, "\\\\").replace(/"/g, '\\"')}"`;
 const ziel = `sftp://${konf.host}:${konf.port ?? 22}${(konf.remotePath ?? "/").replace(/\/?$/, "/")}`;
 const liste = dateien(quelle);
 
-const zeilen = [`user = ${q(`${konf.username}:${konf.password}`)}`, "ftp-create-dirs", "silent", "show-error", "fail"];
-for (const datei of liste) {
-  const pfad = relative(quelle, datei).split("\\").map(encodeURIComponent).join("/");
-  zeilen.push(`upload-file = ${q(datei)}`, `url = ${q(ziel + pfad)}`);
-}
+// je Datei eine Zeile „Exitcode<TAB>Pfad“ auf stdout, daraus wird gezählt
+const zeilen = [`user = ${q(`${konf.username}:${konf.password}`)}`, "ftp-create-dirs", "silent", "show-error",
+  String.raw`write-out = "%{exitcode}\t%{url_effective}\n"`];
+const pfade = liste.map((datei) => relative(quelle, datei).split("\\").join("/"));
+liste.forEach((datei, i) => {
+  zeilen.push(`upload-file = ${q(datei)}`, `url = ${q(ziel + pfade[i].split("/").map(encodeURIComponent).join("/"))}`);
+});
 
 console.log(`Upload: ${liste.length} Dateien aus ${relative(wurzel, quelle)}/ nach ${konf.remotePath} …`);
-const p = spawn(curl, ["-K", "-"], { stdio: ["pipe", "inherit", "inherit"] });
+const p = spawn(curl, ["-K", "-"], { stdio: ["pipe", "pipe", "pipe"] });
+let aus = "";
+let fehlerText = "";
+p.stdout.on("data", (d) => { aus += d; });
+p.stderr.on("data", (d) => { fehlerText += d; });
 p.stdin.end(zeilen.join("\n") + "\n");
 p.on("close", (code) => {
-  if (code === 0) console.log("Upload fertig.");
-  else console.error(`Upload fehlgeschlagen (curl ${code}).`);
-  process.exit(code ?? 1);
+  const ergebnisse = aus.split("\n").filter(Boolean).map((z) => z.split("\t"));
+  const ok = ergebnisse.filter(([c]) => c === "0").length;
+  const fehlend = liste.length - ok;
+  console.log(`${ok} von ${liste.length} Dateien hochgeladen.`);
+  if (fehlend === 0 && code === 0) {
+    console.log("✓ Alles hat geklappt.");
+    process.exit(0);
+  }
+  const fehlgeschlagen = ergebnisse.filter(([c]) => c !== "0").map(([, url]) => {
+    const i = liste.findIndex((_, k) => url?.endsWith(pfade[k].split("/").map(encodeURIComponent).join("/")));
+    return i >= 0 ? pfade[i] : url;
+  });
+  if (fehlgeschlagen.length) console.error("Nicht hochgeladen:\n  " + fehlgeschlagen.join("\n  "));
+  if (fehlerText.trim()) console.error(fehlerText.trim());
+  console.error(`✗ Upload unvollständig: ${fehlend} Datei(en) fehlen (curl ${code}).`);
+  process.exit(code || 1);
 });
