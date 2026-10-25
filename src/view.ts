@@ -885,15 +885,12 @@ export class WeltAnsicht {
     let s = "";
     for (const [schluessel, n] of this.spurZaehler) {
       const [[ax, ay], [bx, by]] = schluessel.split("|").map((t) => t.split(",").map((z) => X(Number(z)) + ZELLE / 2));
-      const stufe = Math.min(n, 3) - 1; // höchstens 3 Stufen, egal wie oft Niki den Weg fährt
-      const breite = 3 + 2.4 * stufe;
-      const abstand = 7 + 2 * stufe;
-      const deckkraft = Math.min(1, 0.45 + 0.2 * stufe);
+      void n; // F1: die Spur sieht immer gleich aus, egal wie oft Niki den Weg fährt (Zähler nur fürs Sichern)
       if (retro()) {
         for (let k = 0; k < 4; k++) s += `<rect x="${ax + ((bx - ax) * k) / 4 - 2}" y="${ay + ((by - ay) * k) / 4 - 2}" width="4" height="4" class="dos-spur"/>`;
         continue;
       }
-      s += `<path d="M${ax} ${ay} L${bx} ${by}" style="stroke-width:${breite};stroke-dasharray:0.1 ${abstand};opacity:${deckkraft}"/>`;
+      s += `<path d="M${ax} ${ay} L${bx} ${by}"/>`;
     }
     this.spur.innerHTML = s;
   }
