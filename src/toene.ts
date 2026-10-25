@@ -491,7 +491,7 @@ const PEGEL: Record<string, number> = {
   "dos:ketten": 0.247,
   "dos:zahnradAuf": 0.068,
   "dos:zahnradAb": 0.07,
-  "dos:mauer": 0.115, // gegen die Mauer 6 dB leiser (Fabian 25.10.)
+  "dos:mauer": 0.163, // gegen die Mauer 3 dB leiser (Fabian 25.10.)
   "dos:ungueltig": 0.272,
   "dos:wegpunkt": 0.139,
   "dos:ziel": 0.138,
@@ -502,7 +502,7 @@ const PEGEL: Record<string, number> = {
   "r1:hallo": 0.4,
   "r1:zahnradAuf": 0.175,
   "r1:zahnradAb": 0.201,
-  "r1:mauer": 0.45, // gegen die Mauer 6 dB leiser (Fabian 25.10.)
+  "r1:mauer": 0.637, // gegen die Mauer 3 dB leiser (Fabian 25.10.)
   "r1:ungueltig": 0.881,
   "r1:wegpunkt": 0.379,
   "r1:wegpunkteAus": 0.718,
