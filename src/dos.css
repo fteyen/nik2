@@ -187,3 +187,6 @@ html.dos .blocklyToolboxCategory.blocklyToolboxSelected, html.dos .blocklyTreeRo
   html.dos header :is(#anfang, #bleiben):hover:not(.nachfragen):not(.__d1):not(.__d2):not(.__d3) { --kf: #ffff55 !important; background: #ffff55 !important; border-color: #ffff55 !important; color: #000 !important; }
   html.dos header :is(#anfang, #bleiben):hover:not(.nachfragen) :is(.kopf-sym, .sym, .btn-text) { color: #000 !important; }
 }
+@media (hover: hover) {
+  html.dos body :is(#__dos, .umschalter.fenster label):hover:not(:has(input:checked)):not(.__d1):not(.__d2):not(.__d3):not(.__d4) { background: #5555ff !important; --fs-symbol: #fff; color: #fff; }
+}

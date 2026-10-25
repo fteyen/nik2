@@ -2283,3 +2283,8 @@ html:not(.dos) .blocklyToolboxSelected .blocklyToolboxCategoryLabel { color: #ff
   html:not(.kontrast):not(.dos) :is(#kurz-umwandeln, #__b2):hover:not(:disabled):not(.__b2):not(.__b2b) {
     background: var(--knopf) !important; box-shadow: none !important; outline: none !important; filter: brightness(1.3) saturate(1.1) !important; }
 }
+/* Spielfeldgröße: beim Darüberfahren deutlich sichtbar wie Einstellungen und Benutzer (Fabian 25.10.) */
+@media (hover: hover) {
+  html:not(.kontrast):not(.dos) :is(#__fs, .umschalter.fenster label):hover:not(:has(input:checked)):not(.__b2) { background: #cfe0f8 !important; box-shadow: inset 0 0 0 1px #2f6fb3 !important; filter: none !important; }
+  html[data-thema="dunkel"]:not(.kontrast):not(.dos) :is(#__fs, .umschalter.fenster label):hover:not(:has(input:checked)):not(.__b2) { background: #3a4764 !important; box-shadow: inset 0 0 0 1px #8fb6ff !important; }
+}
