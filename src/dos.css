@@ -6,7 +6,7 @@
   --hintergrund: #000033;
   --text: #ffffff;
   --feld: #000000;
-  --gitter: #22226a;
+  --gitter: #aaaaaa; /* K2 (Fabian 25.10.): dünne hellgraue Gitterlinien */
   --rand: #00aaaa;
   --knopf: #0000aa;
   --knopf-rand: #5555ff;
