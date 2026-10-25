@@ -114,3 +114,7 @@ html.dos .zf-ok { background: #00aa00 !important; border-color: #55ff55 !importa
 html.dos #bau .bau-anfang { --kf: #aa5500; box-shadow: none; }
 html.dos #bau .bau-anfang.nachfragen { --kf: #aa0000; }
 html.dos #bau .bau-verlassen { --kf: #aa0000; box-shadow: none; }
+/* Keine Leuchteffekte auf dem Spielfeld (Fabian 25.10.): Aufblitzen der Wegpunkte und Funkenschweif aus */
+html.dos #welt :is(.blitz, .funken, .wp .glanz) { display: none !important; }
+html.dos #welt .feld-hover { filter: none !important; }
+html.dos #bau #welt { box-shadow: none; border-radius: 0; }
