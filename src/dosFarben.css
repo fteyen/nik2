@@ -109,3 +109,6 @@ html[data-thema="dunkel"].dos:not(.kontrast) .werkzeuge label:not(.sperre) { bac
 html[data-thema="dunkel"].dos:not(.kontrast) .werkzeuge label:has(input[name="werkzeug"]:checked) { background: #00004a; }
 html[data-thema="dunkel"].dos:not(.kontrast) .werkzeuge .sperre, html[data-thema="dunkel"].dos:not(.kontrast) .werkzeuge .sperre:has(input:checked) { background: #00004a; }
 [data-thema="dunkel"].dos { --kategorie-wahl: #5555ff; }
+@media (hover: hover) {
+html[data-thema="dunkel"].dos:not(.kontrast):not(.dos) :is(#__fs, .umschalter.fenster label):hover:not(:has(input:checked)):not(.__b2) { background: #0000aa !important; box-shadow: inset 0 0 0 1px #ffff55 !important; }
+}
