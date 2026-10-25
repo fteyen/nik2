@@ -113,5 +113,5 @@ html[data-thema="dunkel"].dos:not(.kontrast) .werkzeuge .sperre, html[data-thema
 html[data-thema="dunkel"].dos:not(.kontrast):not(.dos) :is(#__fs, .umschalter.fenster label):hover:not(:has(input:checked)):not(.__b2) { background: #0000aa !important; box-shadow: inset 0 0 0 1px #ffff55 !important; }
 }
 @media (hover: hover) {
-html[data-thema="dunkel"].dos:not(.kontrast):not(.dos) :is(dialog, .zeit-fenster, .rang-fenster) :is(.schliessen, .konto-zweit, .reiter button:not([aria-selected="true"]), #__fe):hover:not(:disabled) { background: #3a3a9a !important; box-shadow: inset 0 0 0 1px #ffff55 !important; }
+html[data-thema="dunkel"].dos:not(.kontrast):not(.dos) :is(dialog, .zeit-fenster, .rang-fenster) :is(.schliessen, .konto-zweit, .meine-level-name, .meine-level-weg, .reiter button:not([aria-selected="true"]), #__fe):hover:not(:disabled) { background: #3a3a9a !important; box-shadow: inset 0 0 0 1px #ffff55 !important; }
 }
