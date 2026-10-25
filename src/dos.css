@@ -85,3 +85,14 @@ html.dos #bau { --direkt: #ffff55; --direkt-kante: #aa5500; --direkt-text: #0000
 html.dos #bau .direkt-knopf { color: #000; }
 html.dos #bau .direkt-knopf :is(svg, .sym) { color: #000; }
 html.dos #bau .direkt-knopf .rad-nabe { fill: #ffff55; }
+
+/* Laschen L2 (Fabian 25.10.): geschlossen blau mit grauem Rand wie die Datei-Knöpfe, offen türkis mit schwarzer Schrift;
+   Punkt ohne Leuchten. Maße unverändert. (Selektoren mit body:… schlagen die Regeln aus dosFarben.css.) */
+html.dos body :is(.steuer-lasche, .kurz-lasche, .kurz-gross) {
+  background: #0000aa !important; border-color: #aaaaaa !important; border-radius: 0 !important; box-shadow: none !important;
+  color: #fff !important; -webkit-text-fill-color: #fff; }
+html.dos body :is(.konsole-lasche[aria-expanded="true"], .steuer-unterteil:not(.zu) #steuer-lasche, .steuer-unterteil.an #steuer-lasche, .kurzschrift:not(.zu) .kurz-lasche, .kurz-gross[aria-pressed="true"]) {
+  background: #00aaaa !important; border-color: #55ffff !important; color: #000 !important; -webkit-text-fill-color: #000; }
+html.dos body :is(.steuer-lasche, .kurz-lasche, .kurz-gross) :is(span, svg, .pf, .kurz-pfeil) { color: inherit !important; -webkit-text-fill-color: inherit; }
+html.dos body .lasche-punkt { background: #000033 !important; opacity: 1 !important; box-shadow: none !important; animation: none !important; }
+html.dos body [aria-expanded="true"] > .lasche-punkt { background: #55ff55 !important; box-shadow: 0 0 0 1.5px #000 !important; }
