@@ -264,7 +264,7 @@ function betreteBau(): void {
   const bau = document.createElement("div");
   bau.id = "bau";
   bau.innerHTML = `<div class="bau-dock" id="bau-dock" role="toolbar" aria-label="Werkzeuge"></div>
-    <div class="bau-oben-rechts" id="bau-rechts"><button id="bau-anfang" class="bau-anfang" type="button" title="Zum Anfang – Welt zurücksetzen" aria-label="Zum Anfang"><span class="sym" data-sym="anfang">${kopfSymbol("anfang", 20)}</span></button><button id="bau-verlassen" class="bau-verlassen" type="button" title="Verlassen – Zurück zu Blöcken und Spielfeld" aria-label="Großes Spielfeld verlassen">✕</button></div>
+    <div class="bau-oben-rechts" id="bau-rechts"><button id="bau-anfang" class="bau-anfang" type="button" title="Zum Anfang – Welt zurücksetzen" aria-label="Zum Anfang"><span class="sym" data-sym="anfang">${kopfSymbol("anfang", 20)}</span><span class="btn-text">Zum Anfang</span></button><button id="bau-verlassen" class="bau-verlassen" type="button" title="Verlassen – Zurück zu Blöcken und Spielfeld" aria-label="Großes Spielfeld verlassen">✕</button></div>
     <div class="bau-steuer" id="bau-steuer"></div>
     <div class="bau-feld" id="bau-feld"></div>
     <section class="bau-ausgabe" id="bau-ausgabe" aria-label="Ausgabe"><h2>Ausgabe</h2></section>`;

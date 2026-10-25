@@ -2224,3 +2224,11 @@ html:not(.kontrast) .werkzeuge .sperre:has(input:checked) .btn-text { color: var
   header :is(#neu, #anfang).nachfragen .btn-text { display: inline !important; font: 700 14px/1 system-ui, sans-serif; color: #fff; text-align: center; white-space: nowrap; }
   html.kontrast header :is(#neu, #anfang).nachfragen .btn-text { font: 20px/1 "VT323", ui-monospace, monospace !important; color: inherit; }
 }
+/* Großes Spielfeld A1 (Fabian 25.10.): „Zum Anfang“ und „Verlassen“ wie die Knöpfe der Menüleiste, Verlassen im Rot von Stopp */
+#bau .bau-anfang { --kf: #b45309; display: inline-flex; align-items: center; gap: 8px; width: auto; height: 48px; min-height: 48px; padding: 10px 18px; border-radius: 8px; border: 2px solid var(--kf) !important;
+  background: var(--kf) !important; color: #fff !important; font-size: 16px; font-weight: 700; line-height: 1; box-shadow: 0 3px 8px rgba(30, 110, 50, 0.3); }
+#bau .bau-anfang .btn-text { color: #fff; white-space: nowrap; }
+#bau .bau-anfang.nachfragen { --kf: #c0392b; }
+#bau .bau-anfang.rueckgaengig { --kf: #d97706; }
+#bau .bau-verlassen { --kf: #c0392b; width: 48px; height: 48px; min-height: 48px; padding: 0; border-radius: 8px; border: 2px solid var(--kf) !important; background: var(--kf) !important; color: #fff !important;
+  font-size: 18px; box-shadow: 0 3px 8px rgba(30, 110, 50, 0.3); }

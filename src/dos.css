@@ -111,3 +111,7 @@ html.dos .zf-kopf { color: #55ff55 !important; }
 html.dos .zf-zeit { background: #000033 !important; color: #fff !important; border-radius: 0 !important; }
 html.dos .zf-band { background: #ffff55 !important; color: #000 !important; border-radius: 0 !important; }
 html.dos .zf-ok { background: #00aa00 !important; border-color: #55ff55 !important; color: #000 !important; border-radius: 0 !important; }
+/* Großes Spielfeld A1 im DOS-Stil */
+html.dos #bau .bau-anfang { --kf: #aa5500; box-shadow: none; }
+html.dos #bau .bau-anfang.nachfragen { --kf: #aa0000; }
+html.dos #bau .bau-verlassen { --kf: #aa0000; box-shadow: none; }
