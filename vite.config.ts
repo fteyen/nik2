@@ -13,8 +13,32 @@ try {
 // NIKI_API=http://localhost:8000 setzen, dann leitet der Entwicklungsserver ./api/ dorthin weiter.
 const api = process.env.NIKI_API;
 
+// sitemap.xml: die App ist eine einzige Seite; lastmod ist der Tag des Builds, damit Suchmaschinen neue Fassungen erkennen
+const sitemap = {
+  name: "sitemap",
+  apply: "build" as const,
+  generateBundle(this: { emitFile: (f: { type: "asset"; fileName: string; source: string }) => void }) {
+    const tag = new Date().toISOString().slice(0, 10);
+    this.emitFile({
+      type: "asset",
+      fileName: "sitemap.xml",
+      source: `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>https://nikineo.de/</loc>
+    <lastmod>${tag}</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+  </url>
+</urlset>
+`,
+    });
+  },
+};
+
 export default defineConfig({
   base: "./",
+  plugins: [sitemap],
   // __BUILDZEIT__: hängt an Level-Dateien, damit der Browser nach jedem Build frische Fassungen lädt
   define: { __BUILDNUMMER__: JSON.stringify(buildnummer), __BUILDZEIT__: JSON.stringify(String(Date.now())) },
   server: api ? { proxy: { "/api": { target: api, changeOrigin: true } } } : undefined,
