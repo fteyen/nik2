@@ -2442,3 +2442,5 @@ html body #levelwahl .levelfilter { padding-top: 14px; }
 .blocklyToolbox .blocklyToolboxCategoryLabel[data-kurz]::after { font-size: 14px !important; }
 /* N5: DOS-Zeichnung für Mitte, Zoom und Papierkorb nur im DOS-Stil */
 .dos-symbol { display: none; }
+/* Konsolenzeilen in allen Darstellungen eckig wie im DOS-Stil, der Farbbalken links ist gerade (Fabian 02.11.) */
+#konsole li { border-radius: 0 !important; }
