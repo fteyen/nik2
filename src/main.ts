@@ -4,7 +4,7 @@ import "@fontsource/vt323/latin-400.css"; // Pixelschrift nur für die Darstellu
 import * as Blockly from "blockly";
 import * as konto from "./konto";
 import { richteKontoEin } from "./kontoUi";
-import { AKZENT, CHEVRON, KOPF_ZEICHEN, kopfSymbol, symbol } from "./symbole";
+import { CHEVRON, KOPF_ZEICHEN, kopfSymbol, symbol } from "./symbole";
 import { pixelSymbol, werkzeugFarbe, WERKZEUG_SYMBOL } from "./pixel";
 import { langerDruck, schwung, zeigeBlase, zeigeDruckMenue } from "./druck";
 import { bandKopf, beschreibung, rang } from "./lesezeichen";
@@ -656,7 +656,7 @@ const figurDialog = $<HTMLDialogElement>("figurwahl");
 function setzeFigur(nr: number): void {
   ansicht.setzeFigur(nr);
   merke("niki-figur", String(nr));
-  $("figur-name").textContent = `${(FIGUREN[nr] ?? FIGUREN[0]).name} ›`;
+  $("figur-name").textContent = `${(FIGUREN[nr] ?? FIGUREN[0]).name}`;
   aktualisiereFavicon();
   document.dispatchEvent(new Event("niki-figur")); // Avatar im Benutzer-Knopf neu einfärben
   const name = benenneFigurWerkzeug(nr);
@@ -708,11 +708,6 @@ $("info").addEventListener("click", () => {
   infoDialog.showModal();
 });
 infoDialog.querySelector(".schliessen")!.addEventListener("click", () => infoDialog.close());
-$("impressum-knopf").addEventListener("click", () => {
-  zeigeEinstellungen(false);
-  infoDialog.showModal();
-  $("impressum").scrollIntoView({ block: "start" });
-});
 $("info-mail-zeigen").addEventListener("click", () => {
   const teile = ["ed.sb-rhe", "neyet.f"].map((t) => [...t].reverse().join(""));
   const adresse = `${teile[1]}${String.fromCharCode(64)}${teile[0]}`;
@@ -726,7 +721,7 @@ figurDialog.addEventListener("click", (e) => e.target === figurDialog && figurDi
   const gespeichert = Number(lies("niki-figur") ?? 0);
   const nr = FIGUREN[gespeichert] ? gespeichert : 0;
   ansicht.setzeFigur(nr);
-  $("figur-name").textContent = `${FIGUREN[nr].name} ›`;
+  $("figur-name").textContent = `${FIGUREN[nr].name}`;
   benenneFigurWerkzeug(nr);
   window.setTimeout(zeichneWerkzeugSymbole, 0);
 }
@@ -857,53 +852,22 @@ for (const knopf of document.querySelectorAll<HTMLButtonElement>("header button"
     }
   }
 }
-// Menüeinträge: Symbol auf einem Farbfeld in der Akzentfarbe
-function menueSymbol(el: Element | null, name: string, vorne?: Element | null): void {
-  if (!el) return;
-  const [hell, dunkel] = AKZENT[name] ?? ["#3a7bf0", "#6c9cf5"];
-  (el as HTMLElement).style.setProperty("--akzent", hell);
-  (el as HTMLElement).style.setProperty("--akzent-d", dunkel);
-  el.classList.add("mit-symbol");
-  const feld = document.createElement("span");
-  feld.className = "m-sym";
-  feld.setAttribute("aria-hidden", "true");
-  feld.innerHTML = symbol(name, 19);
-  (vorne ?? el).prepend(feld);
-}
-menueSymbol($("oeffnen-level"), "globusLevel");
-menueSymbol($("oeffnen-rechner"), "rechner");
-menueSymbol($("oeffnen-anweisungen"), "dateiHoch");
-menueSymbol($("oeffnen-meine"), "stern");
-menueSymbol($("oeffnen-meine-anweisungen"), "konsole");
-menueSymbol($("sichern-datei"), "download");
-menueSymbol($("sichern-anweisungen"), "dateiRunter");
-menueSymbol($("sichern-online"), "wolke");
-menueSymbol($("sichern-anweisungen-online"), "wolke");
 // O1: Abschnitte „Auf diesem Rechner“ (Laptop) und „Online“ (Wolke) in Öffnen und Sichern
 for (const kopf of document.querySelectorAll(".menue-abschnitt")) kopf.insertAdjacentHTML("afterbegin", `<span class="ma-sym" aria-hidden="true">${symbol(kopf.classList.contains("online") ? "wolke" : "rechner", 16)}</span>`);
 const einstellZeile = (sel: string) => document.querySelector(`#einstellungen-menue ${sel}`);
-menueSymbol(einstellZeile(".tempo"), "hase", einstellZeile(".tempo > span"));
 // Am Tempo-Regler steht die Zahl ganz hinten
 {
   const regler = document.querySelector(".tempo-regler");
   const wert = regler?.querySelector("output");
   if (wert) regler?.append(wert);
 }
-menueSymbol($("toene").closest(".zeile"), "ton", $("toene").closest(".zeile")?.querySelector("span"));
-menueSymbol($("steuerung-zeigen").closest(".zeile"), "gamepad", $("steuerung-zeigen").closest(".zeile")?.querySelector("span"));
-menueSymbol($("kurz-zeigen").closest(".zeile"), "terminal", $("kurz-zeigen").closest(".zeile")?.querySelector("span"));
-menueSymbol($("ruhig").closest(".zeile"), "wellen", $("ruhig").closest(".zeile")?.querySelector(".zeile-text"));
 // Schalter: eigene Spur und eigener Knopf (Safari zeichnet ::after an Eingabefeldern nicht)
 for (const feld of document.querySelectorAll<HTMLInputElement>("input.schalter")) {
   if (feld.nextElementSibling?.classList.contains("schalter-spur")) continue;
   feld.insertAdjacentHTML("afterend", '<span class="schalter-spur" aria-hidden="true"><span class="schalter-knopf"></span></span>');
 }
-menueSymbol($("thema").closest(".zeile"), "mond", $("thema").closest(".zeile")?.querySelector("span"));
 workspace.addChangeListener(() => faerbeBloeckeKontrast());
 (workspace.getToolbox()?.getFlyout() as Blockly.IFlyout | null)?.getWorkspace()?.addChangeListener(() => faerbeBloeckeKontrast());
-menueSymbol($("figur"), "figur", $("figur").querySelector("span"));
-menueSymbol($("info"), "blase", $("info").querySelector("span"));
-menueSymbol($("impressum-knopf"), "buch", $("impressum-knopf").querySelector("span"));
 
 // Bewegung reduzieren: Vorgabe aus der Systemeinstellung, die Wahl wird gemerkt
 {

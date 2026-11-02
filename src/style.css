@@ -2365,5 +2365,24 @@ html:not(.dos) header .lesezeichen button[data-art="l"][aria-pressed="false"]:fo
 :is(#oeffnen-menue, #sichern-menue) .ma-sym .sym-svg .sym-f { fill: none; }
 :is(#oeffnen-menue, #sichern-menue) .menue-hinweis { padding: 0 12px 4px 36px; font-size: 12.5px; color: var(--ma-online); cursor: default; }
 :is(#oeffnen-menue, #sichern-menue) .menue-hinweis[hidden] { display: none; }
-:is(#oeffnen-menue, #sichern-menue) .menue-linie { height: 1px; background: var(--ma-linie); margin: 5px 4px; flex: none; }
 #oeffnen-menue, #sichern-menue { width: max-content; max-width: calc(100vw - 16px); }
+/* M3 „Ruhiger Stil und aufgeräumt“ (Fabian 02.11.): Öffnen, Sichern, Einstellungen und Benutzer gleich, nach dem Vorbild der Einstellungen.
+   Flache Zeilen ohne Rahmen und ohne Symbole, 38 px hoch, Breite 300 px; Hover wie E3, Rand und Schatten der Menüs wie M1 */
+@media (pointer: fine) {
+  :is(#oeffnen-menue, #sichern-menue, #einstellungen-menue, #konto-menue) { width: 300px; min-width: 300px; max-width: calc(100vw - 16px); box-sizing: border-box; }
+  html body :is(#oeffnen-menue, #sichern-menue) button:not(.__m1):not(.__m2), html body .einstellungen-liste .zeile:not(.__m1):not(.__m2) {
+    min-height: 38px; padding: 0 10px; border-radius: 8px; white-space: nowrap; }
+}
+html:not(.dos) body :is(#__e3, #oeffnen-menue button, #sichern-menue button):not(.__e1):not(.__e2):not(.__e3):not(.__m1) { box-shadow: none !important; }
+.menue-gruppe { font-size: 11.5px; padding: 8px 10px 2px; }
+:is(#oeffnen-menue, #sichern-menue) .menue-abschnitt { padding: 8px 10px 2px; }
+:is(#oeffnen-menue, #sichern-menue) .menue-hinweis { padding: 0 10px 4px 34px; }
+.einstellungen-liste .figur-zeile > span:first-child { color: inherit; }
+#konto-menue .baender-zeile b { margin-left: 0; }
+#konto-menue .rang-zeile { padding: 4px 10px; }
+@media (hover: hover) {
+  html:not(.dos) body .einstellungen-liste :is(button.zeile, label.zeile):hover:not(:disabled):not(.__m1):not(.__m2) { background: var(--e3-flaeche) !important; color: var(--e3-schrift); }
+}
+.einstellungen-liste #info > span:only-child, #konto-menue .figur-zeile > span:first-child:not(:only-child) + span:empty { margin-left: 0; }
+.einstellungen-liste .figur-zeile { justify-content: space-between; }
+.einstellungen-liste .figur-zeile > span:only-child { margin-right: auto; }

@@ -250,4 +250,6 @@ html.dos :is(#oeffnen-menue, #sichern-menue) .ma-sym { display: none; }
 html.dos :is(#oeffnen-menue, #sichern-menue) .menue-abschnitt { color: #55ffff; font-family: "VT323", ui-monospace, monospace; font-size: 16px; font-weight: 400; letter-spacing: 0.04em; }
 html.dos :is(#oeffnen-menue, #sichern-menue) .menue-abschnitt.online { color: #ffff55; }
 html.dos :is(#oeffnen-menue, #sichern-menue) .menue-hinweis { color: #aaaaaa; padding-left: 12px; }
-html.dos :is(#oeffnen-menue, #sichern-menue) .menue-linie { background: #5555ff; }
+html.dos :is(#oeffnen-menue, #sichern-menue, .einstellungen-liste) .menue-trenner { background: #5555ff !important; height: 1px; }
+/* M3 im DOS-Stil: gleiche Ordnung und Maße, keine Symbole (Gold- und Silber-Zahnräder entfallen ohnehin) */
+html.dos #konto-menue .menue-gruppe { color: #55ffff; }
