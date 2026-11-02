@@ -257,3 +257,9 @@ html.dos #konto-menue .menue-gruppe { color: #55ffff; }
 html.dos #oeffnen-level .m-sym { display: none; }
 html.dos body #oeffnen-menue #oeffnen-level.level-hervor:not(.__l1):not(.__l2):not(.__l3):not(.__l4):not(.__l5) { background: #0000aa !important; box-shadow: inset 0 0 0 1px #55ffff !important; border-radius: 0 !important; }
 @media (hover: hover) { html.dos body #oeffnen-menue #oeffnen-level.level-hervor:hover:not(.__l1):not(.__l2):not(.__l3):not(.__l4):not(.__l5) { background: #5555ff !important; } }
+/* D1 (Fabian 02.11.): gesperrte Knobel-Level ganz verdeckt, darüber ein Pixel-Schloss; klein statt 🔒 im Reiter und in den Hinweisen */
+html.dos .schloss-bunt, html.dos .karte-schloss { display: none !important; }
+html.dos .schloss-dos { display: inline; }
+html.dos .levelkarte.verhuellt .levelbild { background: #000033; box-shadow: inset 0 0 0 1px #5555ff; }
+html.dos .levelkarte.verhuellt .levelbild > *:not(.karte-schloss-dos) { visibility: hidden; }
+html.dos .levelkarte.verhuellt .levelbild > svg.karte-schloss-dos { display: block; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 64px !important; height: auto !important; max-width: none; visibility: visible; opacity: 1 !important; pointer-events: none; }

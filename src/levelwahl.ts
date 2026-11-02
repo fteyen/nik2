@@ -31,8 +31,18 @@ export async function vorgegebenePfade(): Promise<Set<string>> {
 const KNOBEL_GOLD = 15;
 const knobelFehlt = () => Math.max(0, KNOBEL_GOLD - baender().gold);
 /** Retro-DOS (Darstellung „Kontrast“): ohne Schloss-Bildzeichen */
-const dos = () => document.documentElement.classList.contains("kontrast");
-const schloss = () => (dos() ? "" : "🔒 ");
+// D1 (Fabian 02.11.): im DOS-Stil ein Pixel-Schloss statt 🔒 (Bügel grau, Körper gelb, Schlüsselloch in der Flächenfarbe); beide Fassungen
+// stehen im Dokument, das CSS zeigt je nach Darstellung die passende
+const SCHLOSS_RASTER = ["...####...", "..#....#..", "..#....#..", "..#....#..", ".########.", ".########.", ".###..###.", ".###..###.", ".####.###.", ".########.", ".########."];
+function pixelSchloss(klasse: string, loch: string): string {
+  const rechtecke = SCHLOSS_RASTER.flatMap((zeile, y) =>
+    [...zeile].map((z, x) => (z === "#" ? `<rect x="${x}" y="${y}" width="1" height="1" fill="${y < 4 ? "#aaaaaa" : "#ffff55"}"/>` : "")),
+  ).join("");
+  return `<svg class="${klasse}" viewBox="0 0 10 11" shape-rendering="crispEdges" aria-hidden="true"><rect x="1" y="4" width="8" height="7" fill="${loch}"/>${rechtecke}</svg>`;
+}
+/** 🔒 bzw. im DOS-Stil das kleine Pixel-Schloss, als HTML */
+const SCHLOSS_KLEIN = `<span class="schloss-bunt" aria-hidden="true">🔒 </span><span class="schloss-dos" aria-hidden="true">${pixelSchloss("pixel-schloss", "#00004a")}</span>`;
+const schloss = (): HTMLElement => Object.assign(document.createElement("span"), { className: "schloss", innerHTML: SCHLOSS_KLEIN });
 const SCHLOSS = `<svg class="karte-schloss" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V7.5a5 5 0 0 1 10 0V10" fill="none" stroke="#8f6508" stroke-width="2.6" stroke-linecap="round"/><path d="M7 10V7.5a5 5 0 0 1 10 0V10" fill="none" stroke="#f2c23a" stroke-width="1.4" stroke-linecap="round"/><rect x="4.5" y="10" width="15" height="11" rx="2.5" fill="#f2c23a" stroke="#8f6508" stroke-width="1.2"/><circle cx="12" cy="14.6" r="1.6" fill="#8f6508"/><path d="M12 15.5v2.6" stroke="#8f6508" stroke-width="1.6" stroke-linecap="round"/></svg>`;
 
 /** Pfade der Knobel-Level (für die Belohnung Funkenschweif) */
@@ -141,7 +151,7 @@ export async function zeigeLevelwahl(gewaehlt: (text: string, name: string, pfad
     if (vorher) {
       const leiste = document.createElement("div");
       leiste.className = "knobel-sperre";
-      leiste.append(schloss() + "Von deiner Lehrkraft noch nicht freigegeben.");
+      leiste.append(schloss(), "Von deiner Lehrkraft noch nicht freigegeben.");
       raster.append(leiste);
     }
     const freiSchluessel = `niki.knobeln.frei.${angemeldet()?.name ?? "geraet"}`;
@@ -151,7 +161,7 @@ export async function zeigeLevelwahl(gewaehlt: (text: string, name: string, pfad
         const leiste = document.createElement("div");
         leiste.className = "knobel-sperre";
         const text = document.createElement("span");
-        text.append(schloss() + "Ab Rang Programmierer (15 Gold) wählbar · noch ", Object.assign(document.createElement("b"), { textContent: `${fehlt} Gold` }));
+        text.append(schloss(), "Ab Rang Programmierer (15 Gold) wählbar · noch ", Object.assign(document.createElement("b"), { textContent: `${fehlt} Gold` }));
         const balken = document.createElement("span");
         balken.className = "knobel-balken";
         const fuell = document.createElement("span");
@@ -219,7 +229,7 @@ export async function zeigeLevelwahl(gewaehlt: (text: string, name: string, pfad
         karte.setAttribute("aria-disabled", "true");
         karte.title = `Noch verschlossen: ${grund}`;
         karte.setAttribute("aria-label", `${level.titel}: noch verschlossen, ${grund}`);
-        bild.insertAdjacentHTML("beforeend", SCHLOSS);
+        bild.insertAdjacentHTML("beforeend", SCHLOSS + pixelSchloss("karte-schloss-dos", "#000033"));
       } else if (aufploppen) {
         karte.classList.add("ploppt-auf");
         karte.style.animationDelay = `${raster.querySelectorAll(".levelkarte").length * 90}ms`;
@@ -256,7 +266,8 @@ export async function zeigeLevelwahl(gewaehlt: (text: string, name: string, pfad
       // F1 (Fabian 02.11.): Name mit Ordnersymbol (per CSS), darunter klein der Fortschritt geschafft/gesamt
       const kopf = document.createElement("span");
       kopf.className = "r-kopf";
-      kopf.textContent = (gefiltert ? `${g.name} (${n})` : g.name) + ((g.name === "Knobeln" && knobelFehlt()) || ordnerGesperrt(g.name) ? (dos() ? "" : " 🔒") : "");
+      kopf.textContent = gefiltert ? `${g.name} (${n})` : g.name;
+      if ((g.name === "Knobeln" && knobelFehlt()) || ordnerGesperrt(g.name)) kopf.append(" ", schloss());
       knopf.replaceChildren(kopf);
       if (g.levels.length) {
         const klein = document.createElement("small");
