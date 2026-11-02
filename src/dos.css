@@ -18,7 +18,7 @@ html.dos body { background: var(--hintergrund); color: var(--text); }
 html.dos :focus-visible { outline-color: #ffff55 !important; }
 
 /* Kopfleiste: Knöpfe wie im Dunkelmodus, mit DOS-Farben gefüllt */
-html.dos header :is(#neu, #oeffnen, #sichern) { --kf: #0000aa !important; }
+html.dos header :is(#neu, #oeffnen, #sichern) { --kf: #0000aa !important; border-color: #5555ff !important; }
 html.dos header :is(#ausfuehren, #schritt) { --kf: #00aa00 !important; color: #000 !important; }
 html.dos header :is(#ausfuehren, #schritt) :is(.kopf-sym, .sym, .btn-text) { color: #000 !important; }
 html.dos header #stopp { --kf: #aa0000 !important; }
@@ -69,7 +69,7 @@ html.dos .werkzeuge .sperre:has(input:checked) { border-color: #ff5555 !importan
 
 /* Großes Spielfeld V1 (Fabian 25.10.): DOS-Farben, Maße wie im Dunkelmodus */
 html.dos #bau { background: #000033 !important; }
-html.dos #bau :is(.bau-ausgabe, .bau-dock, .leiste) { background: #00004a !important; border-color: #3a3a9a !important; border-radius: 0 !important; box-shadow: none !important; }
+html.dos #bau :is(.bau-ausgabe, .bau-dock, .leiste) { background: #00004a !important; border-color: #5555ff !important; border-radius: 0 !important; box-shadow: none !important; }
 html.dos #bau .bau-ausgabe h2 { color: #aaaaaa; opacity: 1; }
 html.dos #bau #konsole li { background: #000033 !important; border-radius: 0 !important; border-left-color: #aaaaaa !important; color: #fff !important; }
 html.dos #bau #konsole li.begruessung { border-left-color: #ffff55 !important; color: #ffff55 !important; }
@@ -100,7 +100,7 @@ html.dos body [aria-expanded="true"] > .lasche-punkt { background: #55ff55 !impo
 /* Geschafft und Spiel gegen die Zeit (Fabian 25.10.): Aufbau und Größen wie im Dunkelmodus, DOS-Farben */
 html.dos #welt .geschafft { fill: #ffff55 !important; stroke: #000033 !important; }
 html.dos .zeit-countdown { color: #ffff55 !important; text-shadow: none !important; background: transparent !important; border-radius: 0 !important; }
-html.dos .zeit-uhr { background: #00004a !important; color: #ffff55 !important; border-radius: 0 !important; box-shadow: inset 0 0 0 1px #3a3a9a !important; }
+html.dos .zeit-uhr { background: #00004a !important; color: #ffff55 !important; border-radius: 0 !important; box-shadow: inset 0 0 0 1px #5555ff !important; }
 html.dos .stoppuhr { --kf: #ffff55 !important; background: #ffff55 !important; border-color: #aa5500 !important; color: #000 !important; }
 html.dos .stoppuhr :is(.sym, .btn-text, svg, .kopf-sym) { color: #000 !important; }
 html.dos .stoppuhr.laeuft { --kf: #aa0000 !important; background: #aa0000 !important; border-color: #ff5555 !important; color: #fff !important; }
@@ -163,10 +163,10 @@ html.dos :is(#rang-fenster, .rang-fenster) { border-color: #fff !important; back
 
 /* C1 „Klare Rahmen“ (Fabian 25.10.): blaue Trennlinien zwischen Blockleiste, Programm, Spielfeld und Konsole.
    Als innere Schatten bzw. Umriss nach innen, damit sich keine Größen verschieben */
-html.dos .blocklyToolboxDiv, html.dos .blocklyToolbox { box-shadow: inset -2px 0 0 #5555ff !important; }
-html.dos .blocklyFlyoutBackground { stroke: #5555ff; stroke-width: 2px; }
-html.dos #weltbereich { box-shadow: inset 2px 0 0 #5555ff; }
-html.dos #konsole { outline: 2px solid #5555ff; outline-offset: -2px; }
+html.dos .blocklyToolboxDiv, html.dos .blocklyToolbox { box-shadow: inset -1px 0 0 #5555ff !important; }
+html.dos .blocklyFlyoutBackground { stroke: #5555ff; stroke-width: 1px; }
+html.dos #weltbereich { box-shadow: inset 1px 0 0 #5555ff; }
+html.dos #konsole { outline: 1px solid #5555ff; outline-offset: -1px; }
 html.dos .blocklyToolboxCategory.blocklyToolboxSelected, html.dos .blocklyTreeRow.blocklyTreeSelected, html.dos .blocklyToolboxSelected { background-color: #0000aa !important; box-shadow: inset 0 0 0 2px #fff; }
 
 /* DOS: beim Darüberfahren kein Rand, kein Schein und kein Filter (Grundregel); gewählte und gedrückte Zustände behalten ihren Rahmen */
