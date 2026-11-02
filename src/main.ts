@@ -1465,6 +1465,7 @@ function einSchritt(): boolean {
       // Visier bei Feld-Abfragen: abgeschaltet (Fabian 23.10.); zum Einschalten: ip.beiAbfrage = zeigeVisier;
       void zeigeVisier;
       lauf = ip.lauf();
+      laufNummer++;
       schritte = 0;
       aufgesammelt = 0;
       sperreDirekt();
@@ -1653,18 +1654,43 @@ document.addEventListener("keydown", (e) => {
   if (folge.length > 1) window.setTimeout(() => direkt(folge[1]), 220);
 });
 
-// Wer bei laufendem Programm an die Blöcke will, bekommt einen kurzen Hinweis (höchstens alle 4 Sekunden)
-let gesperrtGemeldet = 0;
+// Wer bei laufendem Programm an die Blöcke will, bekommt einen Hinweis in der Konsole: je Programmlauf nur eine Zeile,
+// weitere Versuche zählen in derselben Zeile hoch, solange sie oben steht (Fabian 02.11.)
+const GESPERRT_TEXT = "Blöcke gesperrt, solange das Programm läuft. Mit „Stopp“ kannst du wieder ändern.";
+let laufNummer = 0;
+let gesperrtZeile: { li: HTMLLIElement; anzahl: number; lauf: number } | null = null;
 for (const ort of ["programm", "kurzschrift"]) {
   document.getElementById(ort)?.addEventListener(
     "pointerdown",
     () => {
-      if (!document.body.classList.contains("bloecke-gesperrt") || Date.now() - gesperrtGemeldet < 4000) return;
-      gesperrtGemeldet = Date.now();
-      melde("Solange das Programm läuft, sind die Blöcke gesperrt. Mit „Stopp“ kannst du wieder ändern.");
+      if (!document.body.classList.contains("bloecke-gesperrt")) return;
+      const z = gesperrtZeile;
+      if (z && z.lauf === laufNummer && konsole.firstElementChild === z.li) {
+        z.anzahl++;
+        z.li.textContent = `${z.anzahl} Versuche: ${GESPERRT_TEXT}`;
+        return;
+      }
+      gesperrtZeile = { li: melde(GESPERRT_TEXT), anzahl: 1, lauf: laufNummer };
     },
     true,
   );
+}
+// G1 (Fabian 02.11.): Hinweisleiste unten mittig auf der Programmfläche, solange die Blöcke gesperrt sind
+const sperrHinweis = document.createElement("div");
+sperrHinweis.className = "sperr-hinweis";
+sperrHinweis.setAttribute("aria-hidden", "true");
+sperrHinweis.innerHTML = '<span class="sh-text">🔒 Programm läuft · zum Ändern erst „Stopp“</span><span class="sh-dos">[GESPERRT] PROGRAMM LÄUFT · ERST STOPP</span>';
+$("programm").append(sperrHinweis);
+function setzeSperrHinweis(): void {
+  // mittig zwischen Blockauswahl und rechtem Rand der Programmfläche
+  const flaeche = $("programm").getBoundingClientRect();
+  const auswahl = document.querySelector(".blocklyFlyout")?.getBoundingClientRect();
+  const links = auswahl && auswahl.width ? auswahl.right - flaeche.left : 0;
+  sperrHinweis.style.maxWidth = `${Math.max(160, flaeche.width - links - 16)}px`; // schmale Fläche: zweizeilig
+  const halb = sperrHinweis.offsetWidth / 2;
+  // nicht über die Blockauswahl, und nicht über den rechten Rand hinaus
+  const mitte = Math.min(Math.max(links + (flaeche.width - links) / 2, links + halb + 8), flaeche.width - halb - 8);
+  sperrHinweis.style.left = `${mitte}px`;
 }
 function sperreDirekt(): void {
   const gesperrt = timer !== undefined || lauf !== null;
@@ -1674,6 +1700,7 @@ function sperreDirekt(): void {
   if (workspace.isReadOnly() !== gesperrt) workspace.setIsReadOnly(gesperrt);
   $<HTMLTextAreaElement>("kurz").readOnly = gesperrt;
   document.body.classList.toggle("bloecke-gesperrt", gesperrt);
+  if (gesperrt) setzeSperrHinweis();
 }
 
 const steuerungFeld = $<HTMLInputElement>("steuerung-zeigen");

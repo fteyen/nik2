@@ -2448,3 +2448,10 @@ html body #levelwahl .levelfilter { padding-top: 14px; }
   html:not(.dos) #konto-menue .konto-klick:hover { background: var(--e3-flaeche); color: var(--e3-schrift); }
 }
 #konto-menue .konto-klick:focus-visible { outline: 2px solid var(--knopf, #3a7bf0); outline-offset: -2px; }
+/* G1 (Fabian 02.11.): Hinweisleiste, solange die Blöcke gesperrt sind (Programm läuft oder Pause); ohne Animation, nicht anklickbar */
+#programm { position: relative; }
+.sperr-hinweis { display: none; position: absolute; bottom: 24px; left: 50%; transform: translateX(-50%); z-index: 70; pointer-events: none; text-align: center; width: max-content; box-sizing: border-box;
+  padding: 8px 14px; border-radius: 8px; font: 600 14px/1.2 system-ui, sans-serif; background: #eef2f6; color: #1f2a3a; box-shadow: inset 0 0 0 1px #868fa1; }
+[data-thema="dunkel"] .sperr-hinweis { background: #3a4764; color: #e6ecf5; box-shadow: inset 0 0 0 1px #7886a8; }
+body.bloecke-gesperrt .sperr-hinweis { display: block; }
+.sperr-hinweis .sh-dos { display: none; }

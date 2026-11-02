@@ -117,3 +117,4 @@ html[data-thema="dunkel"].dos:not(.kontrast):not(.dos) :is(dialog, .zeit-fenster
 }
 :root[data-thema="dunkel"].dos { --e3-rand: #5555ff; --e3-rand-hover: #ffff55; --e3-schrift: #ffffff; }
 [data-thema="dunkel"].dos #levelwahl { --f1-band: color-mix(in srgb, #4fd6d2 16%, #00004a); --f1-linie: #5555ff; --f1-fenster: #00004a; --f1-hover: color-mix(in srgb, #4fd6d2 26%, #00004a); }
+[data-thema="dunkel"].dos .sperr-hinweis { background: #0000aa; box-shadow: inset 0 0 0 1px #5555ff; }
