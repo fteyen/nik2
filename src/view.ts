@@ -596,8 +596,8 @@ export class WeltAnsicht {
       for (const g of this.svg.querySelectorAll(".wp.neu")) g.classList.remove("neu");
     }, 700);
   }
-  /** Kurzer Effekt an einer LED samt Schein (flack, zuck) oder Hervorhebung (hover). */
-  wegpunktEffekt(feld: string, klasse: "flack" | "zuck" | "hover", an = true, ms = 0): void {
+  /** Kurzer Effekt an einer LED samt Schein (zuck beim Antippen) oder Hervorhebung (hover). */
+  wegpunktEffekt(feld: string, klasse: "zuck" | "hover", an = true, ms = 0): void {
     const teile = this.svg.querySelectorAll(`.wp[data-feld="${feld}"]`);
     for (const g of teile) {
       if (klasse === "hover") {
@@ -621,9 +621,6 @@ export class WeltAnsicht {
       g.classList.add("fehlt-blink");
       window.setTimeout(() => g.classList.remove("fehlt-blink"), 1300);
     }
-  }
-  wegpunkteAn(): string[] {
-    return this.wpZustand.aus ? [] : [...this.svg.querySelectorAll<SVGGElement>(".wegpunkte .wp")].map((g) => g.dataset.feld ?? "");
   }
   private zeichneWegpunkte(w: Welt): void {
     const z = this.wpZustand;
