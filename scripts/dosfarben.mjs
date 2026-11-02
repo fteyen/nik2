@@ -13,6 +13,8 @@ const FARBEN = {
   // gewählte Zeilen und Reiter
   "#3a4764": "#0000aa", "#3a4560": "#0000aa", "#3d6fb8": "#0000aa", "#335f9f": "#0000aa",
   // Ränder
+  // einheitliche Linienfarbe (Fabian 02.11.): Dunkel #7886a8 → DOS #5555ff
+  "#7886a8": "#5555ff",
   "#3d4a66": "#3a3a9a", "#4a5674": "#3a3a9a", "#4a5675": "#3a3a9a", "#46526e": "#3a3a9a",
   "#56658a": "#aaaaaa", "#5a6b92": "#aaaaaa", "#6a7590": "#aaaaaa", "#2b5390": "#5555ff",
   // Text

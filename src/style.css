@@ -29,7 +29,7 @@ body {
   display: flex;
   flex-direction: column;
 }
-header { display: flex; flex-wrap: nowrap; gap: 6px 14px; align-items: center; padding: 6px 12px; border-bottom: 1px solid #ddd; position: relative; z-index: 100; }
+header { display: flex; flex-wrap: nowrap; gap: 6px 14px; align-items: center; padding: 6px 12px; border-bottom: 1px solid #868fa1; position: relative; z-index: 100; }
 header h1 { font-size: 1.3rem; font-weight: normal; margin: 0; }
 /* Schriftzug „Niki Neo“ mit dem Favicon davor */
 header h1.marke { display: inline-flex; align-items: center; gap: 7px; font-family: "Atkinson Hyperlegible", system-ui, sans-serif; font-weight: 700; font-size: 1.4rem; letter-spacing: -0.01em; white-space: nowrap; }
@@ -105,8 +105,8 @@ main { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) auto; min-h
 body.ohne-spielfeld #weltbereich > :not(.spielfeldleiste, #konsole) { display: none; }
 body.ohne-spielfeld #weltbereich { width: max-content; max-width: 272px; } /* 20 % schmaler als zuvor (340 px) */
 /* Bau-Ansicht („Spielfeld groß“): Dock oben, Steuerung links, Feld mittig, Ausgabe rechts */
-:root { --bau-grund: #eef1f5; --bau-flaeche: #fff; --bau-rand: #d3d9e3; --bau-wahl: #e3ecfb; --bau-akzent: #2f6fd6; }
-[data-thema="dunkel"] { --bau-grund: #1a2131; --bau-flaeche: #252e44; --bau-rand: #3a4560; --bau-wahl: #34405c; --bau-akzent: #8fb6ff; }
+:root { --bau-grund: #eef1f5; --bau-flaeche: #fff; --bau-rand: #868fa1; --bau-wahl: #e3ecfb; --bau-akzent: #2f6fd6; }
+[data-thema="dunkel"] { --bau-grund: #1a2131; --bau-flaeche: #252e44; --bau-rand: #7886a8; --bau-wahl: #34405c; --bau-akzent: #8fb6ff; }
 body.max-spielfeld > header, body.max-spielfeld > main { display: none !important; }
 #bau { position: fixed; inset: 0; z-index: 30; /* Steuerkreuz (z 35) liegt darüber */ background: var(--bau-stich-hell, var(--bau-grund)); transition: background-color 0.3s; display: grid; gap: 14px 18px;
   grid-template-columns: auto 1fr auto; grid-template-rows: auto 1fr; grid-template-areas: "dock dock rechts" "steuer feld ausgabe";
@@ -191,8 +191,8 @@ body.max-spielfeld #weltbereich > .spielfeldleiste, body.max-spielfeld .werkzeug
 .umschalter label:has(input:checked) { background: var(--knopf); color: #fff; }
 .umschalter label:has(input:focus-visible) { outline: 2px solid var(--knopf); outline-offset: 2px; }
 /* Größe des Spielfelds als Fenster-Symbole (ohne Text, Name im Hinweis) */
-:root { --fs-rand: #c9d0dc; --fs-flaeche: #fff; --fs-wahl: #2f6fd6; --fs-symbol: #2a3140; --fs-symbol-wahl: #fff; }
-[data-thema="dunkel"] { --fs-rand: #46526e; --fs-flaeche: #252e44; --fs-wahl: #5d8fe6; --fs-symbol: #e6eaf2; --fs-symbol-wahl: #0f1626; }
+:root { --fs-rand: #868fa1; --fs-flaeche: #fff; --fs-wahl: #2f6fd6; --fs-symbol: #2a3140; --fs-symbol-wahl: #fff; }
+[data-thema="dunkel"] { --fs-rand: #7886a8; --fs-flaeche: #252e44; --fs-wahl: #5d8fe6; --fs-symbol: #e6eaf2; --fs-symbol-wahl: #0f1626; }
 .umschalter.fenster label { width: 32px; height: 26px; padding: 0; display: grid; place-items: center; background: var(--fs-flaeche); border: 1px solid var(--fs-rand); color: var(--fs-symbol); }
 .umschalter.fenster label + label { border-left: 1px solid var(--fs-rand); margin-left: -1px; }
 .umschalter.fenster label:first-of-type { border-radius: 7px 0 0 7px; }
@@ -207,10 +207,10 @@ body.max-spielfeld #weltbereich > .spielfeldleiste, body.max-spielfeld .werkzeug
 .umschalter.fenster .fs-pfeil { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 @media (pointer: coarse) { .umschalter.fenster label { width: 44px; height: 40px; min-height: 0; } .umschalter.fenster svg { width: 26px; height: 26px; } }
 .spielfeldleiste { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; margin-bottom: 3px; }
-#immer-label { display: flex; align-items: center; gap: 4px; padding: 6px 6px 8px; font-size: 12px; line-height: 1.2; border-bottom: 1px solid #c4c4c4; margin-bottom: 4px; cursor: pointer; }
+#immer-label { display: flex; align-items: center; gap: 4px; padding: 6px 6px 8px; font-size: 12px; line-height: 1.2; border-bottom: 1px solid #868fa1; margin-bottom: 4px; cursor: pointer; }
 #programmbereich { display: flex; flex-direction: column; min-height: 300px; }
 #programm { flex: 1; min-height: 0; }
-.kurzschrift { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; padding: 8px; border-top: 1px solid #d6dce6; background: #f7f9fc; }
+.kurzschrift { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; padding: 8px; border-top: 1px solid #868fa1; background: #f7f9fc; }
 .kurzschrift label { font-weight: 600; }
 /* Ein- und ausklappbar über eine Lasche am unteren Rand des Programmbereichs (Standard: eingeklappt) */
 .kurzschrift { position: relative; }
@@ -222,23 +222,23 @@ body.max-spielfeld #weltbereich > .spielfeldleiste, body.max-spielfeld .werkzeug
 .kurzschrift.zu .kurz-gross { display: none; }
 @media (pointer: coarse) { .kurz-laschen { top: -25px; } }
 .kurz-lasche { position: absolute; left: var(--lasche-links, 8px); top: -28px; z-index: 40; width: 128px; height: 28px; padding: 0 9px; display: flex; align-items: center; gap: 6px; font-size: 13px !important;
-  border: 1px solid #d9dee6; border-bottom: 0; border-radius: 5px 5px 0 0; background: #f3f5f8; color: #2a3140; font: 700 11px "Atkinson Hyperlegible", system-ui, sans-serif; }
+  border: 1px solid #868fa1; border-bottom: 0; border-radius: 5px 5px 0 0; background: #f3f5f8; color: #2a3140; font: 700 11px "Atkinson Hyperlegible", system-ui, sans-serif; }
 .kurz-lasche:hover, .kurz-lasche:active { background: #e8edf4; }
 /* keine Knopf-Effekte (Schatten, Heben, Fokusring, Tipp-Hervorhebung) an der Lasche */
 .kurz-lasche, .kurz-lasche:hover, .kurz-lasche:active, .kurz-lasche:focus { transform: none !important; box-shadow: none !important; outline: none; -webkit-tap-highlight-color: transparent; -webkit-appearance: none; appearance: none; }
 .kurz-lasche:focus-visible { outline: 2px solid var(--knopf); outline-offset: 1px; }
-.kurzschrift:not(.zu) .kurz-lasche { background: #f7f9fc; border-color: #d6dce6; }
+.kurzschrift:not(.zu) .kurz-lasche { background: #f7f9fc; border-color: #868fa1; }
 .kurz-lasche svg { width: 18px; height: 15px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; opacity: 0.7; }
 .kurz-lasche .kurz-pfeil { margin-left: auto; font-size: 10px; }
-[data-thema="dunkel"] .kurz-lasche { background: #252e44; border-color: #3a4560; color: #e6eaf2; }
-[data-thema="dunkel"] .kurzschrift:not(.zu) .kurz-lasche { background: #2c3750; border-color: #3d4a66; }
+[data-thema="dunkel"] .kurz-lasche { background: #252e44; border-color: #7886a8; color: #e6eaf2; }
+[data-thema="dunkel"] .kurzschrift:not(.zu) .kurz-lasche { background: #2c3750; border-color: #7886a8; }
 @media (pointer: coarse) { .kurz-lasche { height: 25px; top: -25px; width: 150px; font-size: 15px !important; } }
 /* Das Eingabefeld liegt durchsichtig über einem Spiegel, der den gerade ausgeführten Befehl hervorhebt */
 .kurz-feld { position: relative; flex: 1; min-width: 200px; background: #fff; border-radius: 6px; }
 /* Eingabe und Spiegel haben exakt dieselben Maße; der Spiegel zeigt den Text (Markierung fett, bei Monospace
    gleich breit), die Eingabe darüber ist durchsichtig und zeigt nur den Cursor. */
 #kurz, #kurz-spiegel { box-sizing: border-box; height: var(--kurz-hoehe, 34px);
-  font: 15px ui-monospace, Consolas, monospace; font-size: var(--kurz-schrift, 15px); line-height: calc(var(--kurz-hoehe, 34px) - 2px); padding: 0 8px; border: 1px solid #b8c0cc; border-radius: 6px; letter-spacing: normal; margin: 0; }
+  font: 15px ui-monospace, Consolas, monospace; font-size: var(--kurz-schrift, 15px); line-height: calc(var(--kurz-hoehe, 34px) - 2px); padding: 0 8px; border: 1px solid #868fa1; border-radius: 6px; letter-spacing: normal; margin: 0; }
 #kurz { position: relative; width: 100%; background: transparent; color: transparent; caret-color: var(--text); }
 #kurz::placeholder { color: #8a93a3; }
 #kurz::selection { background: rgba(31, 95, 214, 0.25); color: transparent; }
@@ -266,7 +266,7 @@ body.max-spielfeld #weltbereich > .spielfeldleiste, body.max-spielfeld .werkzeug
 .werkzeuge.kompakt label { width: 40px; padding: 0; }
 .werkzeuge.kompakt .werkzeug-name { display: inline; }
 .werkzeuge.ohne-leer .werkzeug-name.leer { display: none !important; }
-[data-thema="dunkel"] .werkzeuge label { background: #2c3750; border-color: #56658a; }
+[data-thema="dunkel"] .werkzeuge label { background: #2c3750; border-color: #7886a8; }
 [data-thema="dunkel"] .werkzeuge label:has(input:checked) { background: var(--knopf); }
 .werkzeuge input[type="number"] { width: 4em; }
 #weltbereich { width: calc(var(--spielfeld, 524px) + 32px); max-width: 60vw; }
@@ -379,9 +379,9 @@ body.max-spielfeld #weltbereich > .spielfeldleiste, body.max-spielfeld .werkzeug
 .leiste .direkt-knopf { width: 58px; height: 52px; gap: 1px; }
 .leiste .direkt-knopf span { font-size: 11px; font-weight: 700; color: var(--direkt-text); line-height: 1.1; white-space: nowrap; }
 .kreuz { position: fixed; right: calc(24px + env(safe-area-inset-right, 0px)); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 35; display: grid; grid-template-columns: repeat(3, 48px); grid-template-rows: repeat(3, 48px);
-  gap: 4px; padding: 12px 8px 8px; background: rgba(255, 255, 255, 0.88); border: 1px solid #c9cfda; border-radius: 14px;
+  gap: 4px; padding: 12px 8px 8px; background: rgba(255, 255, 255, 0.88); border: 1px solid #868fa1; border-radius: 14px;
   box-shadow: 0 4px 14px rgba(20, 40, 80, 0.18); touch-action: none; }
-[data-thema="dunkel"] .kreuz { background: rgba(37, 46, 68, 0.9); border-color: #4a5674; }
+[data-thema="dunkel"] .kreuz { background: rgba(37, 46, 68, 0.9); border-color: #7886a8; }
 .kreuz .direkt-knopf { width: 48px; height: 48px; }
 .kreuz .d-vorwaerts { grid-area: 1 / 2; }
 .kreuz .d-drehelinks { grid-area: 2 / 1; }
@@ -389,7 +389,7 @@ body.max-spielfeld #weltbereich > .spielfeldleiste, body.max-spielfeld .werkzeug
 .kreuz .d-nimmauf, .kreuz .d-legeab { border-radius: 24px; width: 74px; }
 .kreuz .d-nimmauf { grid-area: 3 / 1 / 4 / 3; justify-self: start; }
 .kreuz .d-legeab { grid-area: 3 / 2 / 4 / 4; justify-self: end; }
-.kreuz .griff { position: absolute; top: -10px; right: -10px; width: 40px; height: 40px; border-radius: 50%; cursor: grab; touch-action: none; background-color: var(--hintergrund, #fff) !important; border: 1px solid #c9d1de; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+.kreuz .griff { position: absolute; top: -10px; right: -10px; width: 40px; height: 40px; border-radius: 50%; cursor: grab; touch-action: none; background-color: var(--hintergrund, #fff) !important; border: 1px solid #868fa1; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
   background: linear-gradient(#8a93a6, #8a93a6) center 13px / 14px 2px no-repeat, linear-gradient(#8a93a6, #8a93a6) center 18px / 14px 2px no-repeat, linear-gradient(#8a93a6, #8a93a6) center 23px / 14px 2px no-repeat; }
 .kreuz .griff:active { cursor: grabbing; }
 /* Levelwahl: Filter und empfohlene Bausteine in den Farben der Blockly-Kategorien */
@@ -415,9 +415,9 @@ body.max-spielfeld #weltbereich > .spielfeldleiste, body.max-spielfeld .werkzeug
   .baustein-schild.filter { min-height: 44px; }
 }
 /* Benutzer-Knopf mit Avatar */
-.konto-knopf { background: #eef2f6; color: var(--text); border-color: #c9cfda; padding-left: 6px !important; }
+.konto-knopf { background: #eef2f6; color: var(--text); border-color: #868fa1; padding-left: 6px !important; }
 .konto-knopf:hover, .konto-knopf:active { background: #e1e8f1; }
-[data-thema="dunkel"] .konto-knopf { background: #3a4764; border-color: #4a5674; }
+[data-thema="dunkel"] .konto-knopf { background: #3a4764; border-color: #7886a8; }
 .avatar { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; flex: none;
   background: #dfe5ee; color: #6b7487; border: 2px solid var(--avatar-linie, #9aa3b5); }
 .avatar svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
@@ -438,11 +438,11 @@ header.kompakt .konto-knopf { min-width: 46px; }
 .konto-inhalt p { margin: 0; }
 .konto-form { display: flex; flex-direction: column; gap: 10px; }
 .konto-form label { display: flex; flex-direction: column; gap: 4px; font-weight: 600; }
-.konto-eingabe { font: inherit; font-size: 18px; padding: 10px 12px; border: 1px solid #b9c3d3; border-radius: 10px; min-height: 48px; }
-[data-thema="dunkel"] .konto-eingabe { background: #232c40; color: var(--text); border-color: #4a5674; }
+.konto-eingabe { font: inherit; font-size: 18px; padding: 10px 12px; border: 1px solid #868fa1; border-radius: 10px; min-height: 48px; }
+[data-thema="dunkel"] .konto-eingabe { background: #232c40; color: var(--text); border-color: #7886a8; }
 .konto-haupt, .konto-zweit { min-height: 48px; font-size: 16px; border-radius: 10px; }
-.konto-zweit { background: #eef2f6; color: var(--text); border-color: #c9cfda; }
-[data-thema="dunkel"] .konto-zweit { background: #3a4764; border-color: #4a5674; }
+.konto-zweit { background: #eef2f6; color: var(--text); border-color: #868fa1; }
+[data-thema="dunkel"] .konto-zweit { background: #3a4764; border-color: #7886a8; }
 .konto-haupt.gefahr { background: #c0392b; border-color: #962d22; }
 .konto-link { background: transparent; border: 0; color: var(--knopf); padding: 4px 0; text-align: left; text-decoration: underline; }
 [data-thema="dunkel"] .konto-link { color: #8fb6ff; }
@@ -452,17 +452,17 @@ header.kompakt .konto-knopf { min-width: 46px; }
 .konto-gross { font: 700 34px ui-monospace, monospace; letter-spacing: 0.08em; text-align: center; padding: 14px; border-radius: 12px; background: #fff6dc; color: #4a2a05; user-select: all; }
 .konto-knoepfe { display: flex; flex-direction: column; gap: 8px; }
 .konto-fakt { padding: 10px 12px; border-radius: 10px; background: #fff6e5; color: #7a4b00; font-weight: 600; }
-.statistik-reihe { display: flex; justify-content: space-between; gap: 12px; padding: 8px 2px; border-bottom: 1px solid #e3e7ee; }
-.konto-inhalt hr { border: 0; border-top: 1px solid #e3e7ee; width: 100%; margin: 4px 0; }
+.statistik-reihe { display: flex; justify-content: space-between; gap: 12px; padding: 8px 2px; border-bottom: 1px solid #868fa1; }
+.konto-inhalt hr { border: 0; border-top: 1px solid #868fa1; width: 100%; margin: 4px 0; }
 .meine-level { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 .meine-level li { display: flex; gap: 6px; }
-.meine-level-name { flex: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; background: #eef2f6; color: var(--text); border-color: #c9cfda; min-height: 48px; }
+.meine-level-name { flex: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; background: #eef2f6; color: var(--text); border-color: #868fa1; min-height: 48px; }
 .meine-level-name small { opacity: 0.7; font-size: 12px; }
 .meine-level-weg { min-width: 48px; background: #fdecea; border-color: #f2c4bf; color: #c0392b; }
 .meine-level-weg.nachfragen { background: #c0392b; color: #fff; }
 .statistik-zurueck { margin-top: 6px; }
 .statistik-zurueck.nachfragen { background: #d9534f; border-color: #b52b27; color: #fff; animation: rueckgaengig-puls 0.8s ease-in-out infinite; }
-[data-thema="dunkel"] .meine-level-name { background: #3a4764; border-color: #4a5674; }
+[data-thema="dunkel"] .meine-level-name { background: #3a4764; border-color: #7886a8; }
 /* Beim Wischen in den Blöcken (Touch) erscheint ein Bewegungs-Symbol unter dem Finger */
 .bewegen-hinweis { position: fixed; z-index: 30; width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%; pointer-events: none;
   display: grid; place-items: center; background: rgba(31, 95, 214, 0.85); color: #fff; box-shadow: 0 4px 14px rgba(20, 40, 80, 0.3);
@@ -470,14 +470,14 @@ header.kompakt .konto-knopf { min-width: 46px; }
 .bewegen-hinweis.sichtbar { opacity: 1; transform: none; }
 .bewegen-hinweis svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 /* Auswahl der Anzahl (Touch): Zahlen zum Antippen und ein Feld mit Zahlentastatur */
-.zahlwahl { position: fixed; z-index: 60; padding: 8px; border-radius: 12px; background: #fff; border: 1px solid #d6dce6; box-shadow: 0 10px 30px rgba(20, 40, 80, 0.25);
+.zahlwahl { position: fixed; z-index: 60; padding: 8px; border-radius: 12px; background: #fff; border: 1px solid #868fa1; box-shadow: 0 10px 30px rgba(20, 40, 80, 0.25);
   display: grid; grid-template-columns: repeat(4, 48px); gap: 6px; }
 .zahlwahl button { min-height: 44px; font-size: 18px; font-weight: 700; border-radius: 8px; background: #5ba55b; border-color: #3b7d3b; }
 .zahlwahl .zahl-eingabe { grid-column: 1 / -1; display: flex; gap: 6px; }
-.zahlwahl input { flex: 1; min-width: 0; min-height: 44px; font-size: 18px; text-align: center; border: 1px solid #b9c3d3; border-radius: 8px; }
+.zahlwahl input { flex: 1; min-width: 0; min-height: 44px; font-size: 18px; text-align: center; border: 1px solid #868fa1; border-radius: 8px; }
 .zahlwahl .zahl-ok { background: var(--knopf); border-color: var(--knopf-rand); min-width: 56px; }
-[data-thema="dunkel"] .zahlwahl { background: #2c3750; border-color: #3d4a66; }
-[data-thema="dunkel"] .zahlwahl input { background: #232c40; color: var(--text); border-color: #4a5674; }
+[data-thema="dunkel"] .zahlwahl { background: #2c3750; border-color: #7886a8; }
+[data-thema="dunkel"] .zahlwahl input { background: #232c40; color: var(--text); border-color: #7886a8; }
 /* Kategorie in der linken Spalte leuchtet auf, wenn beim Scrollen die nächste erreicht wird */
 .blocklyToolboxCategory.erreicht .blocklyToolboxCategoryIcon, .blocklyToolboxCategory.erreicht .categoryBubble { animation: kategorie-erreicht 0.55s ease-out; }
 .blocklyToolboxCategory.erreicht { animation: kategorie-zeile 0.55s ease-out; }
@@ -525,8 +525,8 @@ input, textarea, [contenteditable], #konsole, #konsole *, dialog p, dialog li, .
 .druck-blase { position: fixed; z-index: 410; max-width: min(280px, calc(100vw - 16px)); padding: 7px 11px; border-radius: 10px; background: #1f2a44; color: #fff; font-size: 14px; line-height: 1.35;
   white-space: pre-line; pointer-events: none; opacity: 0; transform: translateY(-4px); transition: opacity 0.15s, transform 0.15s; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25); }
 .druck-blase.sichtbar { opacity: 1; transform: none; }
-.druck-menue { position: fixed; z-index: 405; display: flex; flex-direction: column; padding: 6px; border-radius: 12px; background: var(--hintergrund, #fff); border: 1px solid #d6dce6; box-shadow: 0 10px 28px rgba(20, 40, 80, 0.28); }
-[data-thema="dunkel"] .druck-menue { background: #252e44; border-color: #3d4a66; }
+.druck-menue { position: fixed; z-index: 405; display: flex; flex-direction: column; padding: 6px; border-radius: 12px; background: var(--hintergrund, #fff); border: 1px solid #868fa1; box-shadow: 0 10px 28px rgba(20, 40, 80, 0.28); }
+[data-thema="dunkel"] .druck-menue { background: #252e44; border-color: #7886a8; }
 .druck-menue button { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 4px 14px 4px 8px; border: 0; background: transparent; color: var(--text); font: inherit; text-align: left; border-radius: 8px; }
 .druck-menue button:active { background: rgba(58, 123, 240, 0.14); }
 .dm-sym { display: grid; place-items: center; width: 28px; height: 28px; }
@@ -548,7 +548,7 @@ header .lesezeichen button:active { transform: translateY(-4px); }
 .lz-neu { animation: lzNeu 0.7s cubic-bezier(0.3, 1.5, 0.5, 1) !important; }
 @keyframes lzNeu { 0% { transform: translateY(40px); } 100% { transform: none; } }
 .ruhig .lz-neu { animation: none !important; }
-body.mit-lesezeichen:not(.max-spielfeld) #weltbereich { border-left: 1px solid var(--rahmen-fein, #9aa3b2); }
+body.mit-lesezeichen:not(.max-spielfeld) #weltbereich { border-left: 1px solid var(--rahmen-fein, #868fa1); }
 .kopf-platz { flex: 1 1 0; min-width: 0; }
 body.max-spielfeld .lesezeichen { display: none; }
 /* Obere Spielfeldzeile: wird es eng, fällt erst „Vorrat“, dann „Gold ≤ … Blöcke“ als Text weg */
@@ -567,7 +567,7 @@ body.max-spielfeld .lesezeichen { display: none; }
 .levelkarte.lz-gold { border-color: #d39a12 !important; box-shadow: 0 0 0 1px #d39a12 inset; }
 .reiter small { font-weight: 400; opacity: 0.85; margin-left: 3px; }
 .levelfilter.lz-filter { margin-top: -4px; }
-.f-lz { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 999px; border: 2px solid #c3cad6; background: var(--hintergrund, #fff); color: var(--text); font: inherit; font-size: 13px; cursor: pointer; }
+.f-lz { display: inline-flex; align-items: center; gap: 5px; padding: 4px 11px; border-radius: 999px; border: 1px solid #868fa1; background: var(--hintergrund, #fff); color: var(--text); font: inherit; font-size: 13px; cursor: pointer; }
 .f-lz .lz-band { filter: none; }
 /* gewählter Filter wie die Bausteine: ausgefüllt, mit Haken */
 .f-lz[aria-pressed="true"] { --lzf: #3e8e41; background: var(--lzf); border-color: var(--lzf); color: #fff; box-shadow: 0 2px 6px rgba(20, 40, 80, 0.3); font-weight: 700; }
@@ -640,8 +640,8 @@ body:not(.max-spielfeld):not(.ohne-spielfeld) #weltbereich { position: relative;
 body:not(.max-spielfeld):not(.ohne-spielfeld) #weltbereich > .konsole-platz { display: block; flex: 1 1 0; min-height: 64px; }
 /* Unterteil ganz unten: unten die Laschenleiste (28 px), darüber klappt die Steuerleiste auf */
 body:not(.max-spielfeld):not(.ohne-spielfeld) .steuer-unterteil { margin-top: 0; z-index: 6; padding-bottom: 28px; display: block; }
-body:not(.max-spielfeld):not(.ohne-spielfeld) .steuer-unterteil > .steuer-innen { position: absolute; left: 0; right: 0; bottom: 28px; padding: 6px 0 !important; background: #f7f9fc; border-top: 1px solid #d6dce6; }
-[data-thema="dunkel"] body:not(.max-spielfeld):not(.ohne-spielfeld) .steuer-unterteil > .steuer-innen { background: #2c3750; border-top-color: #3d4a66; }
+body:not(.max-spielfeld):not(.ohne-spielfeld) .steuer-unterteil > .steuer-innen { position: absolute; left: 0; right: 0; bottom: 28px; padding: 6px 0 !important; background: #f7f9fc; border-top: 1px solid #868fa1; }
+[data-thema="dunkel"] body:not(.max-spielfeld):not(.ohne-spielfeld) .steuer-unterteil > .steuer-innen { background: #2c3750; border-top-color: #7886a8; }
 body:not(.max-spielfeld):not(.ohne-spielfeld) .steuer-unterteil.zu > .steuer-innen { display: none; }
 body:not(.max-spielfeld):not(.ohne-spielfeld) .steuer-unterteil:not(.zu) { background: transparent; border-top-color: transparent; }
 /* kleinere Knöpfe, damit die Leiste in den Platz unter dem Spielfeld passt */
@@ -652,12 +652,12 @@ body:not(.max-spielfeld):not(.ohne-spielfeld) .steuer-innen .leiste .direkt-knop
 body.klein-spielfeld .steuer-lasche { width: 64px; padding: 0 7px; }
 body.klein-spielfeld .steuer-lasche > span:not(.lasche-punkt):not(.pf) { display: none; }
 body.klein-spielfeld .steuer-lasche.konsole-lasche { right: 78px; }
-body:not(.max-spielfeld):not(.ohne-spielfeld) .steuer-lasche { top: auto; bottom: 0; border-radius: 0 0 5px 5px; border: 1px solid #d6dce6; border-top: 0; }
-[data-thema="dunkel"] body:not(.max-spielfeld):not(.ohne-spielfeld) .steuer-lasche { border-color: #3a4560; }
+body:not(.max-spielfeld):not(.ohne-spielfeld) .steuer-lasche { top: auto; bottom: 0; border-radius: 0 0 5px 5px; border: 1px solid #868fa1; border-top: 0; }
+[data-thema="dunkel"] body:not(.max-spielfeld):not(.ohne-spielfeld) .steuer-lasche { border-color: #7886a8; }
 body:not(.max-spielfeld):not(.ohne-spielfeld) #weltbereich > #konsole { position: absolute; left: 0; right: 0; bottom: var(--konsole-unten, 28px); top: var(--konsole-oben, 60%); z-index: 4; margin: 0; min-height: 0;
-  padding: 6px 14px 6px; background: color-mix(in srgb, #f7f9fc 94%, transparent); transition: top 0.35s cubic-bezier(0.3, 1.2, 0.5, 1); border: 1px solid #d6dce6; border-bottom: 0; border-radius: 6px 6px 0 0;
+  padding: 6px 14px 6px; background: color-mix(in srgb, #f7f9fc 94%, transparent); transition: top 0.35s cubic-bezier(0.3, 1.2, 0.5, 1); border: 1px solid #868fa1; border-bottom: 0; border-radius: 6px 6px 0 0;
   box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.18); overflow-y: auto; transition: transform 0.35s cubic-bezier(0.3, 1.2, 0.5, 1), opacity 0.35s; }
-[data-thema="dunkel"] body:not(.max-spielfeld):not(.ohne-spielfeld) #weltbereich > #konsole { background: color-mix(in srgb, #2c3750 94%, transparent); border-color: #3d4a66; }
+[data-thema="dunkel"] body:not(.max-spielfeld):not(.ohne-spielfeld) #weltbereich > #konsole { background: color-mix(in srgb, #2c3750 94%, transparent); border-color: #7886a8; }
 body.konsole-zu:not(.max-spielfeld):not(.ohne-spielfeld) #weltbereich > #konsole { top: var(--konsole-zu-oben, 70%); box-shadow: none; border-radius: 0; border-left: 0; border-right: 0; }
 .ruhig body #weltbereich > #konsole, html.ruhig #weltbereich > #konsole { transition: opacity 0.2s; }
 
@@ -665,7 +665,7 @@ body.konsole-zu:not(.max-spielfeld):not(.ohne-spielfeld) #weltbereich > #konsole
 body.ohne-spielfeld .konsole-lasche { display: none; }
 .konsole-lasche[aria-expanded="true"] { background: #f7f9fc; }
 .konsole-lasche[aria-expanded="true"] .pf { transform: rotate(180deg); }
-[data-thema="dunkel"] .konsole-lasche[aria-expanded="true"] { background: #2c3750; border-color: #3d4a66; }
+[data-thema="dunkel"] .konsole-lasche[aria-expanded="true"] { background: #2c3750; border-color: #7886a8; }
 /* Aktiviert-Punkt an allen Laschen: grau, aktiv grün leuchtend und sanft pulsierend */
 .lasche-punkt { flex: none; width: 9px; height: 9px; border-radius: 50%; background: #9aa3b0; opacity: 0.45; margin-left: auto; transition: background 0.2s, opacity 0.2s, box-shadow 0.2s; }
 .steuer-lasche .lasche-punkt + .pf, .kurz-lasche .lasche-punkt + .kurz-pfeil { margin-left: 0; }
@@ -681,22 +681,22 @@ html.ruhig .steuer-lasche.konsole-lasche.hinweis::after { animation: none; opaci
 /* iPad: die Lasche bleibt sichtbar, das Kreuz schwebt; „an“ färbt die Lasche wie offen */
 .steuer-unterteil.an .steuer-lasche { background: #f7f9fc; }
 .steuer-unterteil.an .steuer-lasche .pf { transform: rotate(180deg); }
-[data-thema="dunkel"] .steuer-unterteil.an .steuer-lasche { background: #2c3750; border-color: #3d4a66; }
+[data-thema="dunkel"] .steuer-unterteil.an .steuer-lasche { background: #2c3750; border-color: #7886a8; }
 #konsole { margin-bottom: 0; }
-.steuer-unterteil { position: relative; margin: 0 -16px 0; display: grid; grid-template-rows: 1fr; transition: grid-template-rows 0.25s ease; background: #f7f9fc; border-top: 1px solid #d6dce6; margin-top: 30px; }
+.steuer-unterteil { position: relative; margin: 0 -16px 0; display: grid; grid-template-rows: 1fr; transition: grid-template-rows 0.25s ease; background: #f7f9fc; border-top: 1px solid #868fa1; margin-top: 30px; }
 .steuer-unterteil.zu { grid-template-rows: 0fr; background: transparent; border-top-color: transparent; }
 .steuer-unterteil > .steuer-innen { overflow: hidden; min-height: 0; display: flex; justify-content: center; }
 .steuer-unterteil:not(.zu) > .steuer-innen { padding: 8px 0 10px; }
-[data-thema="dunkel"] .steuer-unterteil:not(.zu) { background: #2c3750; border-top-color: #3d4a66; }
+[data-thema="dunkel"] .steuer-unterteil:not(.zu) { background: #2c3750; border-top-color: #7886a8; }
 .steuer-lasche { position: absolute; right: 8px; top: -28px; z-index: 5; width: 128px; height: 28px; padding: 0 9px; display: flex; align-items: center; gap: 6px; font-size: 13px !important; font-weight: 700;
-  border: 1px solid #d6dce6; border-bottom: 0; border-radius: 5px 5px 0 0; background: #eef2f6; color: var(--text); cursor: pointer; }
+  border: 1px solid #868fa1; border-bottom: 0; border-radius: 5px 5px 0 0; background: #eef2f6; color: var(--text); cursor: pointer; }
 .steuer-lasche, .steuer-lasche:hover, .steuer-lasche:active, .steuer-lasche:focus { transform: none !important; box-shadow: none !important; animation: none !important; outline: none; -webkit-tap-highlight-color: transparent; }
 .steuer-unterteil:not(.zu) .steuer-lasche { background: #f7f9fc; }
 .steuer-lasche svg { width: 18px; height: 15px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; opacity: 0.75; }
 .steuer-lasche .pf { margin-left: auto; font-size: 10px; transition: transform 0.2s; }
 .steuer-unterteil:not(.zu) .steuer-lasche .pf { transform: rotate(180deg); }
-[data-thema="dunkel"] .steuer-lasche { background: #252e44; border-color: #3a4560; color: #e6eaf2; }
-[data-thema="dunkel"] .steuer-unterteil:not(.zu) .steuer-lasche { background: #2c3750; border-color: #3d4a66; }
+[data-thema="dunkel"] .steuer-lasche { background: #252e44; border-color: #7886a8; color: #e6eaf2; }
+[data-thema="dunkel"] .steuer-unterteil:not(.zu) .steuer-lasche { background: #2c3750; border-color: #7886a8; }
 @media (pointer: coarse) {
   .steuer-lasche { height: 25px; top: -25px; width: 150px; font-size: 15px !important; }
   .steuer-unterteil { margin-top: 38px; }
@@ -721,8 +721,8 @@ body.max-spielfeld .steuer-unterteil { display: none; }
 /* Einstellungen O1: Gruppen, Trennlinien, ein einheitlicher Schalter */
 .menue-gruppe { font-size: 10.5px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; color: var(--text-zweit, #5f6b7d); padding: 8px 8px 2px; }
 [data-thema="dunkel"] .menue-gruppe { color: #a7b1c4; }
-.menue-trenner { height: 1px; background: #e3e8ef; margin: 4px 6px; }
-[data-thema="dunkel"] .menue-trenner { background: #33405a; }
+.menue-trenner { height: 1px; background: #868fa1; margin: 4px 6px; }
+[data-thema="dunkel"] .menue-trenner { background: #7886a8; }
 .mit-unter { display: inline-flex; flex-direction: column; line-height: 1.2; }
 .mit-unter small { font-size: 11.5px; color: #5f6b7d; font-weight: 400; }
 [data-thema="dunkel"] .mit-unter small { color: #a7b1c4; }
@@ -816,8 +816,8 @@ header #konto-knopf .kranz.mit-kranz .avatar { width: 25px; height: 25px; }
 .tasten { border-collapse: collapse; margin: 4px 0 8px; font-size: 14px; }
 .tasten td { padding: 4px 12px 4px 0; vertical-align: top; }
 .tasten td:first-child { white-space: nowrap; }
-kbd { display: inline-block; min-width: 1.6em; padding: 1px 6px; border: 1px solid #c3cad6; border-bottom-width: 2px; border-radius: 5px; background: #f6f8fb; font: 600 12px/1.4 inherit; text-align: center; color: #2a3346; }
-[data-thema="dunkel"] kbd { background: #2c3750; border-color: #4a5674; color: #e6ebf5; }
+kbd { display: inline-block; min-width: 1.6em; padding: 1px 6px; border: 1px solid #868fa1; border-bottom-width: 2px; border-radius: 5px; background: #f6f8fb; font: 600 12px/1.4 inherit; text-align: center; color: #2a3346; }
+[data-thema="dunkel"] kbd { background: #2c3750; border-color: #7886a8; color: #e6ebf5; }
 /* Symbole „Linie mit Farbfläche“ */
 .sym-svg { display: block; overflow: visible; }
 .sym-svg .sym-l { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; }
@@ -867,20 +867,20 @@ header .sym { display: inline-grid; place-items: center; }
 .tempo-regler input[type="range"] { width: 110px; }
 /* Einstellungen-Menü */
 .einstellungen-liste { position: absolute; top: calc(100% + 4px); right: 0; z-index: 200; display: flex; flex-direction: column; gap: 2px; padding: 6px;
-  background: #fff; color: var(--text); border: 1px solid #d6dce6; border-radius: 10px; box-shadow: 0 8px 24px rgba(20, 40, 80, 0.15); min-width: 230px; }
+  background: #fff; color: var(--text); border: 1px solid #868fa1; border-radius: 10px; box-shadow: 0 8px 24px rgba(20, 40, 80, 0.15); min-width: 230px; }
 .einstellungen-liste[hidden] { display: none; }
 .einstellungen-liste .zeile { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; padding: 4px 10px; border-radius: 8px; }
 .einstellungen-liste .zeile:hover { background: #eaf2fb; }
 .einstellungen-liste .figur-zeile { background: transparent; color: var(--text); border: 0; font: inherit; text-align: left; }
 .einstellungen-liste .figur-zeile:hover { transform: none; box-shadow: none; }
 #figur-name { color: #5a6578; }
-[data-thema="dunkel"] .einstellungen-liste { background: #2c3750; border-color: #3d4a66; }
+[data-thema="dunkel"] .einstellungen-liste { background: #2c3750; border-color: #7886a8; }
 [data-thema="dunkel"] .einstellungen-liste .zeile:hover { background: #3a4764; }
 [data-thema="dunkel"] #figur-name { color: #b4bfd4; }
 /* Öffnen-Menü */
 .menue { position: relative; }
 #oeffnen-menue, #sichern-menue { position: absolute; top: calc(100% + 4px); left: 0; z-index: 200; display: flex; flex-direction: column; gap: 2px; padding: 6px;
-  background: #fff; border: 1px solid #d6dce6; border-radius: 10px; box-shadow: 0 8px 24px rgba(20, 40, 80, 0.15); min-width: 200px; }
+  background: #fff; border: 1px solid #868fa1; border-radius: 10px; box-shadow: 0 8px 24px rgba(20, 40, 80, 0.15); min-width: 200px; }
 #oeffnen-menue[hidden], #sichern-menue[hidden] { display: none; }
 #oeffnen-menue button, #sichern-menue button { background: transparent; color: var(--text); border: 0; text-align: left; padding: 8px 12px; }
 #oeffnen-menue button:hover, #oeffnen-menue button:focus-visible, #sichern-menue button:hover, #sichern-menue button:focus-visible { background: #eaf2fb; }
@@ -905,19 +905,19 @@ header .sym { display: inline-grid; place-items: center; }
 .info-klein { font-size: 13px; opacity: 0.75; }
 .info-mail-knopf { padding: 3px 10px; font-size: 14px; }
 .figurraster { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; padding: 16px; overflow-y: auto; }
-.figurkarte { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px; min-height: 48px; background: #fff; color: var(--text); border: 2px solid #d6dce6; border-radius: 14px; font-weight: 700; }
+.figurkarte { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 11px; min-height: 48px; background: #fff; color: var(--text); border: 1px solid #868fa1; border-radius: 14px; font-weight: 700; }
 .figurkarte[aria-pressed="true"] { border-color: var(--knopf); box-shadow: 0 0 0 3px rgba(51, 122, 183, 0.25); }
 .figurkarte svg { width: 100%; height: auto; }
 .figurbild .scheinwerfer { display: none !important; }
 [data-thema="dunkel"] #figurwahl { background: #2c3750; color: var(--text); }
-[data-thema="dunkel"] .figurkarte { background: #232c40; color: var(--text); border-color: #3d4a66; }
+[data-thema="dunkel"] .figurkarte { background: #232c40; color: var(--text); border-color: #7886a8; }
 /* Level-Auswahl */
 #levelwahl { width: min(960px, calc(100vw - 32px)); max-height: calc(100vh - 48px); padding: 0; border: 0; border-radius: 16px;
   box-shadow: 0 20px 60px rgba(20, 40, 80, 0.3); overflow: hidden; }
 #levelwahl[open] { display: flex; flex-direction: column; animation: dialog-auf 200ms ease-out; }
 #levelwahl::backdrop { background: rgba(20, 30, 45, 0.45); }
 @keyframes dialog-auf { from { opacity: 0; transform: translateY(12px) scale(0.98); } }
-.levelkopf { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 14px 16px; border-bottom: 1px solid #e3e7ee; }
+.levelkopf { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 14px 16px; border-bottom: 1px solid #868fa1; }
 .levelkopf h2 { margin: 0; font-size: 1.15rem; }
 .reiter { display: flex; flex-wrap: wrap; gap: 6px; flex: 1; }
 .reiter button { background: #eef2f6; color: var(--text); border: 0; }
@@ -928,7 +928,7 @@ header .sym { display: inline-grid; place-items: center; }
 .levelkopf .schliessen:focus { outline: none; box-shadow: none; }
 .levelkopf .schliessen:focus-visible { outline: 2px solid var(--knopf, #3a7bf0); outline-offset: -3px; }
 .levelraster { display: grid; grid-auto-rows: max-content; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; padding: 16px; overflow-y: auto; }
-.levelkarte { display: flex; flex-direction: column; gap: 6px; padding: 8px; background: #fff; color: var(--text); border: 1px solid #d6dce6; border-radius: 12px; text-align: center; }
+.levelkarte { display: flex; flex-direction: column; gap: 6px; padding: 8px; background: #fff; color: var(--text); border: 1px solid #868fa1; border-radius: 12px; text-align: center; }
 .levelkarte:hover, .levelkarte:focus-visible { background: #f3f7fc; border-color: var(--knopf); }
 .levelbild { aspect-ratio: 1; display: grid; place-items: center; color: #99a; }
 .levelbild svg { width: 100%; height: 100%; }
@@ -1171,28 +1171,28 @@ header .sym { display: inline-grid; place-items: center; }
   --knopf-rand: #2b5390;
   --knopf-aktiv: #335f9f;
 }
-[data-thema="dunkel"] header { border-bottom-color: #3d4a66; }
+[data-thema="dunkel"] header { border-bottom-color: #7886a8; }
 [data-thema="dunkel"] #welt .rahmen-innen { stroke: #c4504f; }
-[data-thema="dunkel"] .kurzschrift { background: #2c3750; border-top-color: #3d4a66; }
+[data-thema="dunkel"] .kurzschrift { background: #2c3750; border-top-color: #7886a8; }
 [data-thema="dunkel"] .kurz-feld { background: #232c40; }
-[data-thema="dunkel"] #kurz { color: var(--text); border-color: #56658a; }
+[data-thema="dunkel"] #kurz { color: var(--text); border-color: #7886a8; }
 [data-thema="dunkel"] #kurz-spiegel mark { background: #6b5a1e; box-shadow: 0 0 0 2px #6b5a1e; }
 [data-thema="dunkel"] #kurz-spiegel mark.warnung { background: #7a2b2b; box-shadow: 0 0 0 2px #ff8a80; }
 [data-thema="dunkel"] .umschalter label { background: #2c3750; color: #b4bfd4; }
 [data-thema="dunkel"] .umschalter label:has(input:checked) { background: var(--knopf); color: #fff; }
-[data-thema="dunkel"] #immer-label { border-bottom-color: #3d4a66; color: var(--text); }
+[data-thema="dunkel"] #immer-label { border-bottom-color: #7886a8; color: var(--text); }
 [data-thema="dunkel"] .blocklyToolboxCategoryLabel { color: #eef2fa; }
-[data-thema="dunkel"] #konsole li { background: #2c3750; border-left-color: #56658a; color: #d6deec; }
+[data-thema="dunkel"] #konsole li { background: #2c3750; border-left-color: #7886a8; color: #d6deec; }
 [data-thema="dunkel"] #konsole li.erfolg { background: #233d33; border-left-color: #4caf6a; color: #9be3b0; }
 [data-thema="dunkel"] #konsole li.fehler { background: #43262e; border-left-color: #ff8a80; color: #ffb3ab; }
 [data-thema="dunkel"] #konsole li.statistik { background: #24344f; border-left-color: #7fb0ff; color: #bcd6ff; }
 [data-thema="dunkel"] #konsole li.begruessung { background: #3f3524; border-left-color: #f0ad4e; color: #ffd38a; }
-[data-thema="dunkel"] #oeffnen-menue, [data-thema="dunkel"] #sichern-menue, [data-thema="dunkel"] #levelwahl { background: #2c3750; color: var(--text); border-color: #3d4a66; }
+[data-thema="dunkel"] #oeffnen-menue, [data-thema="dunkel"] #sichern-menue, [data-thema="dunkel"] #levelwahl { background: #2c3750; color: var(--text); border-color: #7886a8; }
 [data-thema="dunkel"] #oeffnen-menue button:hover, [data-thema="dunkel"] #sichern-menue button:hover { background: #3a4764; }
-[data-thema="dunkel"] .levelkopf { border-bottom-color: #3d4a66; }
+[data-thema="dunkel"] .levelkopf { border-bottom-color: #7886a8; }
 [data-thema="dunkel"] .reiter button { background: #3a4764; color: var(--text); }
 [data-thema="dunkel"] .reiter button[aria-selected="true"] { background: var(--knopf); }
-[data-thema="dunkel"] .levelkarte { background: #232c40; color: var(--text); border-color: #3d4a66; }
+[data-thema="dunkel"] .levelkarte { background: #232c40; color: var(--text); border-color: #7886a8; }
 [data-thema="dunkel"] .levelkarte:hover { background: #2f3b56; }
 [data-thema="dunkel"] .levelkopf .schliessen { color: var(--text); }
 /* Hell/Dunkel-Schalter: der Knopf gleitet zur anderen Seite, dabei dreht sich die Sonne zum Mond */
@@ -1203,7 +1203,7 @@ header .sym { display: inline-grid; place-items: center; }
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3); display: grid; place-items: center; transition: transform 0.45s cubic-bezier(.5, 1.6, .5, 1), background 0.45s; }
 .thema-schalter .sonne, .thema-schalter .mond { grid-area: 1 / 1; font-size: 16px; line-height: 1; color: #b36b00; transition: opacity 0.3s, transform 0.45s; }
 .thema-schalter .mond { opacity: 0; transform: rotate(-90deg) scale(0.5); color: #e8eefc; }
-[data-thema="dunkel"] .thema-schalter { background: #1b2234; border-color: #3d4a66; }
+[data-thema="dunkel"] .thema-schalter { background: #1b2234; border-color: #7886a8; }
 [data-thema="dunkel"] .thema-schalter .schieber { transform: translateX(26px) rotate(360deg); background: #5a6b92; }
 [data-thema="dunkel"] .thema-schalter .sonne { opacity: 0; transform: rotate(90deg) scale(0.5); }
 [data-thema="dunkel"] .thema-schalter .mond { opacity: 1; transform: none; }
@@ -1362,7 +1362,7 @@ html.ruhig[data-thema="dunkel"] #programm .blocklyFlyoutBackground { fill: #2a31
 .darstellung button:hover { filter: none; transform: none; }
 .darstellung button:focus-visible { outline: 2px solid #337ab7; outline-offset: 2px; }
 .sym-kontrast { display: inline-block; width: 1em; height: 1em; border-radius: 50%; border: 2px solid currentColor; background: linear-gradient(90deg, currentColor 50%, transparent 50%); vertical-align: -0.12em; }
-[data-thema="dunkel"] .darstellung button { background: #2c3750; color: #cfe0ff; border-color: #56658a; }
+[data-thema="dunkel"] .darstellung button { background: #2c3750; color: #cfe0ff; border-color: #7886a8; }
 [data-thema="dunkel"] .darstellung button[aria-checked="true"] { background: #5a95ff; border-color: #5a95ff; color: #0b1530; }
 
 /* ---------- Kontrast: Retro-DOS „Schwarze Eingabe“ (R2) ---------- */
@@ -2032,12 +2032,12 @@ html.kontrast #konsole li.tipp * { color: #aaaaaa !important; }
 #kurz-spiegel { overflow-wrap: normal; }
 /* Knopf „Groß“ rechts neben der Lasche (L2) */
 .kurz-gross { height: 28px; min-height: 0; padding: 0 10px; display: flex; align-items: center; gap: 4px;
-  border: 1px solid #d9dee6; border-bottom: 0; border-radius: 5px 5px 0 0; background: #f3f5f8; color: #2a3140; font: 700 11px "Atkinson Hyperlegible", system-ui, sans-serif; white-space: nowrap; }
+  border: 1px solid #868fa1; border-bottom: 0; border-radius: 5px 5px 0 0; background: #f3f5f8; color: #2a3140; font: 700 11px "Atkinson Hyperlegible", system-ui, sans-serif; white-space: nowrap; }
 .kurz-gross, .kurz-gross:hover, .kurz-gross:active { transform: none !important; box-shadow: none !important; }
 .kurz-gross:hover { background: #e8edf4; }
 .kurz-gross .kg-sym { font-size: 13px; }
 .kurz-gross[aria-pressed="true"] { background: #2f6fd6; border-color: #2f6fd6; color: #fff; }
-[data-thema="dunkel"] .kurz-gross { background: #252e44; border-color: #3a4560; color: #e6eaf2; }
+[data-thema="dunkel"] .kurz-gross { background: #252e44; border-color: #7886a8; color: #e6eaf2; }
 [data-thema="dunkel"] .kurz-gross[aria-pressed="true"] { background: #8fb6ff; border-color: #8fb6ff; color: #fff; }
 @media (pointer: coarse) { .kurz-gross { height: 25px; min-width: 44px; font-size: 15px !important; } }
 html.kontrast .kurz-gross { background: #00aaaa !important; color: #000 !important; border: 0 !important; border-radius: 0 !important; font: 400 20px "VT323", ui-monospace, monospace !important; }
@@ -2089,7 +2089,7 @@ html:not(.kontrast) .kontrast-nur { display: none; }
 /* Vorrat schlicht: „− 0 +“ mit dünn gerahmten Knöpfen, Zahl fett ohne Kreis (DOS: eigene Regeln oben) */
 html:not(.kontrast) .vorrat-box .pfeil { min-width: 30px; min-height: 30px; padding: 0 6px; border: 1px solid var(--knopf-rand); border-radius: 6px; background: #fff; color: var(--knopf);
   font: 600 18px/1 system-ui, sans-serif; box-shadow: none; }
-[data-thema="dunkel"]:not(.kontrast) .vorrat-box .pfeil { background: transparent; color: var(--text); border-color: #56658a; }
+[data-thema="dunkel"]:not(.kontrast) .vorrat-box .pfeil { background: transparent; color: var(--text); border-color: #7886a8; }
 html:not(.kontrast) #vorrat-anzeige { background: none; border: 0; color: inherit; min-width: 22px; padding: 0 2px; font-weight: 800; font-size: 17px; }
 @media (pointer: coarse) { html:not(.kontrast) .vorrat-box .pfeil { min-width: 44px; min-height: 44px; } }
 /* DOS am PC: „-“ und „+“ am Tempo sind echte Knöpfe über dem unsichtbaren Regler (Fabian 25.10.) */
@@ -2141,18 +2141,18 @@ html.kontrast :is(button, .umschalter label, .werkzeuge label, header label, #im
 html.kontrast :is(button, header label, .lz-spiel):is(:hover, :active) :is(.sym-svg, .sym, .lz-band) { transform: none !important; filter: none !important; animation: none !important; }
 /* Tempo T1 (Fabian 25.10.): runde Knöpfe − und + links und rechts vom Regler, nur Hell und Dunkel */
 html:not(.kontrast) .tempo-regler { gap: 6px; }
-html:not(.kontrast) .tempo-knopf { display: grid; place-items: center; width: 28px !important; height: 28px !important; min-width: 0 !important; min-height: 0 !important; padding: 0 !important; flex: none; border: 1px solid #c9d2df; border-radius: 50%;
+html:not(.kontrast) .tempo-knopf { display: grid; place-items: center; width: 28px !important; height: 28px !important; min-width: 0 !important; min-height: 0 !important; padding: 0 !important; flex: none; border: 1px solid #868fa1; border-radius: 50%;
   background: #fff; color: var(--text); font: 700 17px/1 system-ui, sans-serif; box-shadow: none; cursor: pointer; }
-html[data-thema="dunkel"]:not(.kontrast) .tempo-knopf { background: #2c3750; border-color: #4a5674; }
+html[data-thema="dunkel"]:not(.kontrast) .tempo-knopf { background: #2c3750; border-color: #7886a8; }
 html:not(.kontrast) .tempo-knopf:disabled { opacity: 0.4; cursor: default; filter: none; }
 html:not(.kontrast) .tempo-knopf:active { background: #fff; }
 html[data-thema="dunkel"]:not(.kontrast) .tempo-knopf:active { background: #2c3750; }
 @media (pointer: coarse) { html:not(.kontrast) .tempo-knopf { width: 44px !important; height: 44px !important; font-size: 24px; } }
 /* Level-Filter F1 „wie die Lesezeichen“ (Fabian 25.10.): beide Zeilen gleiche runde Knöpfe; Bausteine mit Farbpunkt */
 html:not(.kontrast) #levelwahl .f-lz { --fc: #3e8e41; }
-html:not(.kontrast) #levelwahl :is(.baustein-schild.filter, .f-lz) { display: inline-flex; align-items: center; gap: 6px; height: 32px; min-height: 0; padding: 0 12px;
-  border: 2px solid #c3cad6; border-radius: 999px; background: transparent; color: var(--text); font-size: 13.5px; font-weight: 400; line-height: 1; opacity: 1; box-shadow: none; box-sizing: border-box; cursor: pointer; }
-html[data-thema="dunkel"]:not(.kontrast) #levelwahl :is(.baustein-schild.filter, .f-lz) { border-color: #4a5674; }
+html:not(.kontrast) #levelwahl :is(.baustein-schild.filter, .f-lz) { display: inline-flex; align-items: center; gap: 6px; height: 32px; min-height: 0; padding: 0 13px;
+  border: 1px solid #868fa1; border-radius: 999px; background: transparent; color: var(--text); font-size: 13.5px; font-weight: 400; line-height: 1; opacity: 1; box-shadow: none; box-sizing: border-box; cursor: pointer; }
+html[data-thema="dunkel"]:not(.kontrast) #levelwahl :is(.baustein-schild.filter, .f-lz) { border-color: #7886a8; }
 html:not(.kontrast) #levelwahl .baustein-schild.filter.anweisungen { --fc: #f0ad4e; }
 html:not(.kontrast) #levelwahl .baustein-schild.filter:is(.abfragen, .verzweigungen) { --fc: #5b80a5; }
 html:not(.kontrast) #levelwahl .baustein-schild.filter.schleifen { --fc: #5ba55b; }
@@ -2236,8 +2236,8 @@ html:not(.kontrast) .werkzeuge .sperre:has(input:checked) .btn-text { color: var
 @keyframes ziel-rand { 0%, 80% { stroke-opacity: 1; } 100% { stroke-opacity: 0.4; } }
 /* H2 „Feine Rahmen“ (Fabian 25.10.): dünne graue Trennlinien an Blockleiste, Programmfläche, Spielfeld und Konsole (nach innen,
    damit sich keine Größen verschieben); gewählte Kategorie in App-Blau. Der DOS-Stil hat eigene Linien (C1). */
-:root { --rahmen-fein: #9aa3b2; --kategorie-wahl: #2f6fb3; }
-[data-thema="dunkel"] { --rahmen-fein: #6b7a9e; --kategorie-wahl: #5a95ff; }
+:root { --rahmen-fein: #868fa1; --kategorie-wahl: #2f6fb3; }
+[data-thema="dunkel"] { --rahmen-fein: #7886a8; --kategorie-wahl: #5a95ff; }
 html:not(.dos) .blocklyToolboxDiv { box-shadow: inset -1px 0 0 var(--rahmen-fein); }
 html:not(.dos) .blocklyFlyoutBackground { stroke: var(--rahmen-fein); stroke-width: 1px; }
 html:not(.dos) body:not(.mit-lesezeichen):not(.max-spielfeld) #weltbereich { box-shadow: inset 1px 0 0 var(--rahmen-fein); }
@@ -2297,8 +2297,8 @@ html:not(.dos) :is(.zeit-fenster, .rang-fenster, dialog) { border: 1px solid var
 /* E3 „Fläche und feiner Rand“ (Fabian 25.10.): alle Knöpfe einheitlich. Größen und Abstände bleiben in allen Darstellungen gleich:
    der Rand nutzt den vorhandenen Rahmen bzw. bei Knöpfen ohne Rahmen einen inneren Schatten. Ecken 8 px, Laschen nur auf der freien Seite.
    Knöpfe haben in Ruhe keinen Schatten; nirgends ein Ring mit Schein, nirgends Bewegung. Menüs und Fenster behalten ihren Schatten (M1). */
-:root { --e3-rand: #a4bae7; --e3-rand-hover: #2f6fb3; --e3-flaeche: #cfe0f8; --e3-schrift: #1d2433; }
-:root[data-thema="dunkel"] { --e3-rand: #6b7a9e; --e3-rand-hover: #8fb6ff; --e3-flaeche: #4a5a80; --e3-schrift: #eef2fa; }
+:root { --e3-rand: #868fa1; --e3-rand-hover: #2f6fb3; --e3-flaeche: #cfe0f8; --e3-schrift: #1d2433; }
+:root[data-thema="dunkel"] { --e3-rand: #7886a8; --e3-rand-hover: #8fb6ff; --e3-flaeche: #4a5a80; --e3-schrift: #eef2fa; }
 html body :is(#__e3, header #einstellungen, header #konto-knopf, .werkzeuge label, .direkt-knopf, #oeffnen-menue button, #sichern-menue button,
   header #neu, header #oeffnen, header #sichern, header #ausfuehren, header #schritt, header #stopp, header #anfang, header #bleiben):not(.__e1):not(.__e2):not(.__e3) { border-radius: 8px !important; }
 html body :is(#__e3, .vorrat-box .pfeil, #kurz-umwandeln):not(.__e1):not(.__e2):not(.__e3) { border-radius: 8px !important; }
@@ -2397,27 +2397,41 @@ html body #oeffnen-menue #oeffnen-level.level-hervor:not(.__l1):not(.__l2):not(.
 #oeffnen-level .lh-text small { font-size: 12px; font-weight: 400; opacity: 0.75; }
 /* M3: Menüzeilen ohne Symbol stehen links (Knöpfe sind sonst mittig ausgerichtet) */
 :is(#oeffnen-menue, #sichern-menue) button { justify-content: flex-start; }
-/* F1 „Karteireiter“ (Fabian 02.11.): Kopf der Levelauswahl mit Reiterband über die volle Breite; der aktive Reiter geht nahtlos in den Inhalt über */
-#levelwahl { --f1-band: #eef2f6; --f1-linie: #d5dce6; --f1-fenster: #fff; --f1-text: #5b6b80; --f1-aktiv: #1f2a3a; --f1-akzent: #2f6fb3; --f1-hover: #e2e8f0; }
-[data-thema="dunkel"] #levelwahl { --f1-band: #222b40; --f1-linie: #3d4a66; --f1-fenster: #2c3750; --f1-text: #9fb0c8; --f1-aktiv: #e6ecf5; --f1-akzent: #5b9be0; --f1-hover: #2a3550; }
-html:not(.dos) #levelwahl .levelkopf { display: block; padding: 14px 16px 0; border-bottom: 0; background: var(--f1-band); }
-html:not(.dos) #levelwahl .levelkopf h2 { margin: 0 0 10px; }
-html:not(.dos) #levelwahl .reiter { display: flex; flex-wrap: nowrap; gap: 0; margin: 0 -16px; padding: 0 16px; border-bottom: 1px solid var(--f1-linie); overflow-x: auto; scrollbar-width: none; }
-html:not(.dos) #levelwahl .reiter::-webkit-scrollbar { display: none; }
-html:not(.dos) body #levelwahl .reiter button:not(.__f1):not(.__f2):not(.__f3) {
-  flex: 1 0 auto; display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 0; padding: 10px 16px 11px; margin: 0 0 -1px;
-  border: 0; border-radius: 10px 10px 0 0; background: transparent; color: var(--f1-text); font: 700 15px/1.2 system-ui, sans-serif; box-shadow: none; filter: none; white-space: nowrap; }
-html:not(.dos) #levelwahl .reiter .r-kopf { display: inline-flex; align-items: center; gap: 8px; }
-html:not(.dos) #levelwahl .reiter .r-kopf::before { content: ""; width: 16px; height: 12px; flex: none; background: currentColor; opacity: 0.45;
+/* F1 „Karteireiter“ (Fabian 02.11., zweite Fassung): Kopf der Levelauswahl mit Reiterband über die volle Breite in Türkis;
+   Trennlinien zwischen den Reitern, der offene Reiter geht nahtlos in den Inhalt über. Gilt in Hell, Dunkel und DOS. */
+#levelwahl { --f1-band: color-mix(in srgb, #2cc4c0 10%, #fff); --f1-linie: #868fa1; --f1-akzent: #1fa8a4; --f1-text: #4f6b70;
+  --f1-fenster: #fff; --f1-aktiv: #1f2a3a; --f1-hover: color-mix(in srgb, #2cc4c0 20%, #fff); }
+[data-thema="dunkel"] #levelwahl { --f1-band: color-mix(in srgb, #4fd6d2 16%, #2c3750); --f1-linie: #7886a8; --f1-akzent: #4fd6d2; --f1-text: #a9c4cc;
+  --f1-fenster: #2c3750; --f1-aktiv: #e6ecf5; --f1-hover: color-mix(in srgb, #4fd6d2 26%, #2c3750); }
+html.dos #levelwahl { --f1-band: #000033; --f1-linie: #5555ff; --f1-akzent: #55ffff; --f1-text: #aaaaaa; --f1-fenster: #00004a; --f1-aktiv: #fff; --f1-hover: #0000aa; }
+html body #levelwahl .levelkopf:not(.__f1):not(.__f2) { display: flex; flex-direction: column; align-items: stretch; gap: 12px; padding: 14px 16px 0; border-bottom: 0; background: transparent; }
+html body #levelwahl .levelkopf h2 { margin: 0; }
+html.dos body #levelwahl .levelkopf:not(.__f1):not(.__f2) { padding-top: 22px; } /* Platz für den Titel im Rahmen */
+html body #levelwahl .reiter:not(.__f1) { display: flex; flex-wrap: nowrap; gap: 0; margin: 0 -16px; padding: 0 16px; background: var(--f1-band); border-bottom: 1px solid var(--f1-linie); overflow-x: auto; scrollbar-width: none; }
+html.dos body #levelwahl .reiter:not(.__f1) { margin: 0 -8px; padding: 0 8px; }
+#levelwahl .reiter::-webkit-scrollbar { display: none; }
+html body #levelwahl .reiter button:not(.__f1):not(.__f2):not(.__f3) {
+  flex: 1 0 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 56px; padding: 10px 16px 11px; margin: 0 4px -1px 0;
+  border: 0 !important; border-radius: 0 !important; background: transparent !important; color: var(--f1-text) !important; font: 700 15px/1.2 system-ui, sans-serif;
+  box-shadow: inset -1px 0 0 var(--f1-linie) !important; filter: none !important; white-space: nowrap; }
+html.dos body #levelwahl .reiter button:not(.__f1):not(.__f2):not(.__f3) { transition: none; }
+/* keine Trennlinie am letzten Reiter und am Reiter direkt vor dem offenen */
+html body #levelwahl .reiter button:is(:last-child, :has(+ [aria-selected="true"])):not(.__f1):not(.__f2):not(.__f3):not(.__f4) { box-shadow: none !important; }
+#levelwahl .reiter .r-kopf { display: inline-flex; align-items: center; gap: 8px; }
+#levelwahl .reiter .r-kopf::before { content: ""; width: 16px; height: 12px; flex: none; background: currentColor; opacity: 0.45;
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 12'%3E%3Cpath d='M0 1.5A1.5 1.5 0 0 1 1.5 0h4l1.5 1.5h7.5A1.5 1.5 0 0 1 16 3v7.5A1.5 1.5 0 0 1 14.5 12h-13A1.5 1.5 0 0 1 0 10.5z'/%3E%3C/svg%3E") center / contain no-repeat;
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 12'%3E%3Cpath d='M0 1.5A1.5 1.5 0 0 1 1.5 0h4l1.5 1.5h7.5A1.5 1.5 0 0 1 16 3v7.5A1.5 1.5 0 0 1 14.5 12h-13A1.5 1.5 0 0 1 0 10.5z'/%3E%3C/svg%3E") center / contain no-repeat; }
-html:not(.dos) #levelwahl .reiter small { margin: 0; font-size: 12.5px; font-weight: 400; opacity: 0.85; }
-html:not(.dos) body #levelwahl .reiter button[aria-selected="true"]:not(.__f1):not(.__f2):not(.__f3):not(.__f4) {
+/* DOS: grauer Pixel-Ordner (eckig, ohne Rundungen) */
+html.dos #levelwahl .reiter .r-kopf::before { opacity: 1; background: #aaaaaa;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 12' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h6v2h10v10H0z'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 12' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h6v2h10v10H0z'/%3E%3C/svg%3E") center / contain no-repeat; }
+#levelwahl .reiter small { margin: 0; font-size: 12.5px; font-weight: 400; opacity: 0.85; color: inherit !important; }
+html body #levelwahl .reiter button[aria-selected="true"]:not(.__f1):not(.__f2):not(.__f3):not(.__f4):not(.__f5) {
   background: var(--f1-fenster) !important; color: var(--f1-aktiv) !important;
   box-shadow: inset 1px 0 0 var(--f1-linie), inset -1px 0 0 var(--f1-linie), inset 0 3px 0 var(--f1-akzent) !important; }
-html:not(.dos) #levelwahl .reiter button[aria-selected="true"] .r-kopf::before { background: var(--f1-akzent); opacity: 1; }
+#levelwahl .reiter button[aria-selected="true"] .r-kopf::before { background: var(--f1-akzent) !important; opacity: 1; }
 @media (hover: hover) {
-  html:not(.dos) body #levelwahl .reiter button:not([aria-selected="true"]):hover:not(.__f1):not(.__f2):not(.__f3):not(.__f4):not(.__f5) { background: var(--f1-hover) !important; color: var(--f1-aktiv) !important; box-shadow: none !important; filter: none !important; }
+  html body #levelwahl .reiter button:not([aria-selected="true"]):hover:not(.__f1):not(.__f2):not(.__f3):not(.__f4):not(.__f5) { background: var(--f1-hover) !important; color: var(--f1-aktiv) !important; filter: none !important; }
 }
-html:not(.dos) #levelwahl .levelfilter { padding-top: 14px; }
-@media (pointer: coarse) { html:not(.dos) body #levelwahl .reiter button:not(.__f1):not(.__f2):not(.__f3) { min-height: 48px; } }
+html body #levelwahl .levelfilter { padding-top: 14px; }
+@media (pointer: coarse) { html body #levelwahl .reiter button:not(.__f1):not(.__f2):not(.__f3) { min-height: 56px; } }
