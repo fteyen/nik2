@@ -2,6 +2,12 @@
 
 Buildnummer: yy.name, die Namen gehen alphabetisch von alex bis zoi und beginnen jedes Jahr neu. Sie steht in der App unter Einstellungen → Info.
 
+## 26.nina
+- Ruhigere Konsole: beim Öffnen eine Karte mit Ziel und Gold-Grenze, am Ende eine Ergebnis-Karte mit Blöcken, Schritten und Zahnrädern; Zwischenmeldungen entfallen.
+- Ruhige Menüs: Öffnen und Sichern mit den Abschnitten „Auf diesem Rechner“ und „Online“, alle Menüs mit flachen Zeilen; Benutzer zeigt Anmeldung und Fortschritt.
+- Einheitliche Knöpfe mit feinem Rand, ruhiger Niki im Stillstand, ruhige Wegpunkte; Urkunde mit G, S und Haken für den Schwarz-Weiß-Druck.
+- Neue Seiten „Für Lehrkräfte“, „Die Level“ und „Impressum und Datenschutz“, dazu Sitemap und Vorschaubild.
+
 ## 26.max
 - Neuer Kontrast-Stil: Aufbau und Größen wie der Dunkelmodus in den DOS-Farben, ganz ohne Animationen und Leuchteffekte.
 - Werkzeug-Knöpfe zeigen die Bilder vom Spielfeld; Wegpunkte und Ziel als ruhige Kachel im eigenen Feld.
