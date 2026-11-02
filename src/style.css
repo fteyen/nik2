@@ -2435,3 +2435,6 @@ html body #levelwahl .reiter button[aria-selected="true"]:not(.__f1):not(.__f2):
 }
 html body #levelwahl .levelfilter { padding-top: 14px; }
 @media (pointer: coarse) { html body #levelwahl .reiter button:not(.__f1):not(.__f2):not(.__f3) { min-height: 56px; } }
+/* D1 Pixel-Schloss: in Hell und Dunkel das bunte Schloss bzw. 🔒, das Pixel-Schloss nur im DOS-Stil */
+.schloss-dos, .karte-schloss-dos { display: none; }
+.schloss .pixel-schloss { width: 14px; height: auto; vertical-align: -1px; }
