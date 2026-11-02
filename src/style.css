@@ -2389,7 +2389,9 @@ html body #oeffnen-menue #oeffnen-level.level-hervor:not(.__l1):not(.__l2):not(.
 [data-thema="dunkel"] body #oeffnen-menue #oeffnen-level.level-hervor:not(.__l1):not(.__l2):not(.__l3) { background: color-mix(in srgb, var(--lh) 16%, transparent) !important; }
 @media (hover: hover) {
   html body #oeffnen-menue #oeffnen-level.level-hervor:hover:not(.__l1):not(.__l2):not(.__l3):not(.__l4) { background: color-mix(in srgb, var(--lh) 18%, transparent) !important; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--lh) 60%, transparent) !important; filter: none !important; }
-  [data-thema="dunkel"] body #oeffnen-menue #oeffnen-level.level-hervor:hover:not(.__l1):not(.__l2):not(.__l3):not(.__l4) { background: color-mix(in srgb, var(--lh) 26%, transparent) !important; }
+  /* Dunkel (Fabian 02.11.): deutlicher, kräftigere Fläche, voller Rand und Symbol in der Akzentfarbe */
+  [data-thema="dunkel"] body #oeffnen-menue #oeffnen-level.level-hervor:hover:not(.__l1):not(.__l2):not(.__l3):not(.__l4) { background: color-mix(in srgb, var(--lh) 34%, transparent) !important; box-shadow: inset 0 0 0 2px var(--lh) !important; color: #fff; }
+  [data-thema="dunkel"] #oeffnen-level.level-hervor:hover .m-sym { background: var(--lh); color: #10303a; --sym-fuell: #10303a; }
 }
 #oeffnen-level .lh-text { display: flex; flex-direction: column; line-height: 1.25; }
 #oeffnen-level .lh-text small { font-size: 12px; font-weight: 400; opacity: 0.75; }
