@@ -852,6 +852,8 @@ for (const knopf of document.querySelectorAll<HTMLButtonElement>("header button"
     }
   }
 }
+// L2 (Fabian 02.11.): die erste Zeile im Öffnen-Menü ist hervorgehoben und als einzige mit Symbol (Globus)
+$("oeffnen-level").insertAdjacentHTML("afterbegin", `<span class="m-sym" aria-hidden="true">${symbol("globusLevel", 19)}</span>`);
 // O1: Abschnitte „Auf diesem Rechner“ (Laptop) und „Online“ (Wolke) in Öffnen und Sichern
 for (const kopf of document.querySelectorAll(".menue-abschnitt")) kopf.insertAdjacentHTML("afterbegin", `<span class="ma-sym" aria-hidden="true">${symbol(kopf.classList.contains("online") ? "wolke" : "rechner", 16)}</span>`);
 const einstellZeile = (sel: string) => document.querySelector(`#einstellungen-menue ${sel}`);
