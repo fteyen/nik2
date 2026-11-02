@@ -282,11 +282,7 @@ body.max-spielfeld #weltbereich > .spielfeldleiste, body.max-spielfeld .werkzeug
 #welt .niki-koerper { transition: opacity 150ms ease-out; }
 #welt .niki.auf-zahnrad .niki-koerper { opacity: 0.45; }
 #welt .zahl-obenauf { pointer-events: none; }
-/* Steht die Figur auf Zahnrädern, blendet sie langsam aus und wieder ein (Scheinwerfer ausgenommen). */
-#welt .niki.blinkt .niki-blinken { animation: zahnrad-blinken 3.6s ease-in-out infinite; }
-/* Wechsel zwischen voll sichtbar und halb durchsichtig: Figur und Zahnrad sind immer beide zu erkennen. */
-@keyframes zahnrad-blinken { 0%, 38% { opacity: 1; } 50%, 88% { opacity: 0.45; } 100% { opacity: 1; } }
-#welt .niki-atmen { animation: atmen 1.6s ease-in-out infinite; }
+/* R3 „Ruhig“ (Fabian 02.11.): wach nur Blinzeln, kein Atmen; auf Zahnrädern bleibt der Körper ruhig halb durchsichtig (oben) */
 @keyframes atmen { 50% { transform: scale(1.035); } }
 #welt .niki-lachen { opacity: 0; }
 #welt .niki-schlaf { opacity: 0; }
@@ -314,7 +310,7 @@ body.max-spielfeld #weltbereich > .spielfeldleiste, body.max-spielfeld .werkzeug
 /* Schlafen: Augen zu, ruhiges Atmen, aufsteigende „z“ */
 #welt .niki-figur.schlaeft .niki-schlaf { opacity: 1; }
 #welt .niki-figur.schlaeft .niki-augen { opacity: 0; animation: none; }
-#welt .niki-figur.schlaeft .niki-atmen { animation-duration: 3.2s; }
+#welt .niki-figur.schlaeft .niki-atmen { animation: atmen 3.2s ease-in-out infinite; }
 #welt .zzz { fill: #5a6578; font: 700 13px sans-serif; opacity: 0; animation: zzz 2.4s ease-out infinite; }
 @keyframes zzz {
   0% { opacity: 0; transform: translate(0, 0) scale(0.6); }
@@ -774,7 +770,7 @@ input.schalter:focus-visible + .schalter-spur { outline: 2px solid #337ab7; outl
 .ruhig #welt .wegpunkte.alle .wp .glanz.lgl { opacity: 0.6; }
 .ruhig .lz-neu, .ruhig .lz-band { animation: none !important; transition: none !important; }
 .ruhig #welt.beben { animation: none; }
-.ruhig #welt .niki-figur.flackert .scheinwerfer, .ruhig #welt .niki-figur.schlaeft .scheinwerfer { animation: none; }
+.ruhig #welt .niki-figur.schlaeft .scheinwerfer { animation: none; }
 .ruhig #welt .nadel-wackeln, .ruhig #welt .ziel-erreicht { animation: none !important; }
 .ruhig .bau-anfang.nachfragen { animation: none; }
 /* Kopfleiste H1: volle Farbknöpfe (Hintergrund = Rand), weiße Schrift und Symbole, hell und dunkel gleich */
@@ -1136,8 +1132,6 @@ header .sym { display: inline-grid; place-items: center; }
 /* ---------- Scheinwerfer, Abschlussbild ---------- */
 #welt .scheinwerfer { display: none; mix-blend-mode: screen; pointer-events: none; opacity: var(--licht, 0.92); transition: opacity 1.2s ease-in-out; }
 /* wie ein alter Halogenscheinwerfer: selten kurzes Flackern (Klasse von view.ts gesetzt) */
-#welt .niki-figur.flackert .scheinwerfer { animation: halogen 0.7s steps(1, end); }
-@keyframes halogen { 0% { opacity: 0.9; } 12% { opacity: 0.35; } 22% { opacity: 0.95; } 34% { opacity: 0.5; } 46% { opacity: 1; } 70% { opacity: 0.7; } 100% { opacity: var(--licht, 0.92); } }
 /* schläft Niki: gedimmt und ruhig pulsierend */
 #welt .niki-figur.schlaeft .scheinwerfer { animation: licht-schlaf 4.5s ease-in-out infinite; }
 @keyframes licht-schlaf { 0%, 100% { opacity: 0.18; } 50% { opacity: 0.38; } }
