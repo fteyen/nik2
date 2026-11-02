@@ -253,18 +253,23 @@ export async function zeigeLevelwahl(gewaehlt: (text: string, name: string, pfad
       const gefiltert = aktiveFilter.size > 0 || lzFilter.size > 0;
       const alle = alleLesezeichen();
       const fertig = g.levels.filter((l) => istGeschafft(alle[l.pfad])).length;
-      knopf.textContent = (gefiltert ? `${g.name} (${n})` : g.name) + ((g.name === "Knobeln" && knobelFehlt()) || ordnerGesperrt(g.name) ? (dos() ? "" : " 🔒") : "");
-      // Fortschritt: geschafft/gesamt
+      // F1 (Fabian 02.11.): Name mit Ordnersymbol (per CSS), darunter klein der Fortschritt geschafft/gesamt
+      const kopf = document.createElement("span");
+      kopf.className = "r-kopf";
+      kopf.textContent = (gefiltert ? `${g.name} (${n})` : g.name) + ((g.name === "Knobeln" && knobelFehlt()) || ordnerGesperrt(g.name) ? (dos() ? "" : " 🔒") : "");
+      knopf.replaceChildren(kopf);
       if (g.levels.length) {
         const klein = document.createElement("small");
-        klein.textContent = `${fertig}/${g.levels.length}${fertig ? " ✓" : ""}`;
+        klein.textContent = `${fertig}/${g.levels.length}`;
         knopf.append(" ", klein);
       }
       knopf.classList.toggle("ohne-treffer", gefiltert && n === 0);
     }
   };
+  // Reihenfolge der Reiter wie im Index, nur „Beispiele“ immer zuletzt (Fabian 02.11.)
+  const reihenfolge = [...daten.gruppen.filter((g) => g.name !== "Beispiele"), ...daten.gruppen.filter((g) => g.name === "Beispiele")];
   reiter.replaceChildren(
-    ...daten.gruppen.map((g) => {
+    ...reihenfolge.map((g) => {
       const knopf = document.createElement("button");
       knopf.type = "button";
       knopf.setAttribute("role", "tab");
