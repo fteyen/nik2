@@ -3,7 +3,7 @@ import * as konto from "./konto";
 import { pruefeVorname } from "./namen";
 import { erkenneDatei } from "./worldFile";
 import { symbol } from "./symbole";
-import { kranz, metallZahnrad, miniBand, rang } from "./lesezeichen";
+import { kranz, miniBand, rang } from "./lesezeichen";
 import { feiereKranz } from "./feier";
 import { freigabe } from "./freigaben";
 import { urkundeFrei } from "./urkunde";
@@ -153,24 +153,25 @@ export function richteKontoEin(u: KontoUmgebung): void {
     });
     return k;
   }
+  // M3 (Fabian 02.11.): ANMELDUNG und FORTSCHRITT; „Meine Level“ und „Meine Anweisungen“ stehen nur im Öffnen-Menü
   function zeigeZeilen(): void {
     const k = konto.angemeldet();
-    const teile: Node[] = [];
+    const gruppe = (t: string) => el("div", { klasse: "menue-gruppe" }, t);
+    const teile: Node[] = [gruppe("Anmeldung")];
     if (konto.verfuegbar()) {
       if (k) {
-        teile.push(el("div", { klasse: "zeile konto-name" }, el("span", {}, `Hallo ${k.vorname}`), el("strong", {}, k.name)));
+        teile.push(el("div", { klasse: "zeile konto-name" }, el("span", {}, k.vorname), el("strong", {}, k.name)));
         teile.push(zeile("Abmelden", "", () => void abmelden()));
-        teile.push(zeile("Benutzer löschen", "›", zeigeLoeschen, "gefahr"));
+        teile.push(zeile("Benutzer löschen …", "", zeigeLoeschen, "gefahr"));
       } else {
-        teile.push(zeile("Anmelden", "›", zeigeAnmelden));
-        if (freigabe().anmeldung === "an") teile.push(zeile("Benutzer anlegen", "›", zeigeAnlegen));
+        teile.push(zeile("Anmelden …", "", zeigeAnmelden));
+        if (freigabe().anmeldung === "an") teile.push(zeile("Benutzer anlegen …", "", zeigeAnlegen));
       }
     }
     else teile.push(el("p", { klasse: "zeile konto-klein" }, "Anmelden geht nur auf der Website mit Server."));
-    teile.push(zeile("Meine Level", "›", () => void zeigeMeineLevel()));
-    teile.push(zeile("Meine Anweisungen", "›", () => void zeigeMeine("anweisungen")));
-    teile.push(zeile("Meine Statistik", "›", zeigeStatistik));
+    teile.push(el("div", { klasse: "menue-trenner" }), gruppe("Fortschritt"));
     teile.push(...rangZeilen());
+    teile.push(zeile("Statistik und Urkunde …", "", zeigeStatistik));
     zeilen.replaceChildren(...teile);
     zeigeAvatar();
   }
@@ -457,14 +458,11 @@ export function richteKontoEin(u: KontoUmgebung): void {
   /** Gold, Silber, Rang und Fortschritt zum nächsten Rang (im Benutzer-Menü unter „Meine Statistik“) */
   function rangZeilen(): HTMLElement[] {
     const { gold, silber } = konto.baender();
-    const dunkel = document.documentElement.dataset.thema === "dunkel";
     const r = rang(gold, silber);
-    const zahl = (art: "gold" | "silber", name: string, n: number) => {
-      const z = el("div", { klasse: "zeile rang-zeile" });
-      z.innerHTML = `${metallZahnrad(art, 20, dunkel)}<span>${name}</span><b>${n}</b>`;
-      return z;
-    };
-    if (freigabe().stufen === "aus") return [zahl("gold", "Gold", gold), zahl("silber", "Silber", silber)];
+    // M3: Gold und Silber in einer Zeile
+    const baender = el("div", { klasse: "zeile rang-zeile baender-zeile" });
+    baender.innerHTML = `<span>Gold <b>${gold}</b> · Silber <b>${silber}</b></span>`;
+    if (freigabe().stufen === "aus") return [baender];
     const rz = el("div", { klasse: "zeile rang-zeile rang-name" }, el("b", {}, r.stufe ? `Rang: ${r.name}` : r.name));
     if (r.weiter) {
       const [jetzt, ziel, hinweis] = r.weiter;
@@ -477,7 +475,7 @@ export function richteKontoEin(u: KontoUmgebung): void {
       leiste.append(fuell);
       rz.append(leiste, el("small", {}, hinweis));
     }
-    return [zahl("gold", "Gold", gold), zahl("silber", "Silber", silber), rz];
+    return [baender, rz];
   }
   function baenderReihe(): HTMLDivElement {
     return el("div", { klasse: "statistik-reihe" }, el("span", {}, "Silber und Gold"), el("strong", {}, baenderText()));
@@ -516,7 +514,6 @@ export function richteKontoEin(u: KontoUmgebung): void {
     level: { titel: "Meine Level", leer: "Noch keine eigenen Level. Speichere eines über das Menü „Sichern“." },
     anweisungen: { titel: "Meine Anweisungen", leer: "Noch keine gespeicherten Anweisungen. Speichere sie über das Menü „Sichern“." },
   } as const;
-  const zeigeMeineLevel = () => zeigeMeine("level");
   async function zeigeMeine(art: konto.Sammlung): Promise<void> {
     const k = konto.angemeldet();
     const liste = el("ul", { klasse: "meine-level" });
