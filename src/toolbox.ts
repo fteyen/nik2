@@ -93,7 +93,9 @@ class NikiFlyout extends ContinuousFlyout {
    *  davor ein Farbpunkt. Die Großbuchstaben werden nach ihrer Versalhöhe mittig ausgerichtet. */
   override show(inhalt: Blockly.utils.toolbox.FlyoutDefinition | string): void {
     super.show(inhalt);
-    const breite = this.getWidth();
+    // echte Breite der Fläche (getWidth ist im kleinen Fenster schmaler gerechnet)
+    const flaeche = (this as unknown as { svgBackground_?: SVGPathElement | null }).svgBackground_;
+    const breite = flaeche?.getBBox().width || this.getWidth();
     for (const eintrag of this.getContents()) {
       const label = eintrag.getElement();
       // Retro-DOS (Kontrast): Knöpfe ohne Bildzeichen davor (z. B. „📂 Datei laden“ → „Datei laden“)
@@ -130,28 +132,33 @@ class NikiFlyout extends ContinuousFlyout {
       text.style.setProperty("--trenner-dunkel", dunkel);
       const x = label.getPosition().x;
       const nutzbar = breite - 2 * x; // Breite innerhalb der Blockauswahl
-      // Retro-DOS (Kontrast): so groß wie die Schrift in den Bausteinen
-      const grund = document.documentElement.classList.contains("kontrast") ? 20 : 11;
-      let groesse = grund;
+      // N1 (Fabian 02.11.): in allen Darstellungen 17 px, ohne Verkleinern; Linien und Lage nach der echten Textbreite
+      const dos = document.documentElement.classList.contains("dos");
+      let groesse = 17;
       text.style.setProperty("font-size", `${groesse}px`, "important");
       let box = text.getBBox();
-      const platz = nutzbar - 60; // Punkt und kurze Linien müssen daneben passen
+      // passt ein langer Name (z. B. „Eigene Anweisungen“) in Hell und Dunkel nicht in die Blockauswahl, wird nur er so weit kleiner, dass er hineinpasst
+      const platz = nutzbar - 22; // Punkt mit Abstand muss davor passen
       if (box.width > platz) {
-        groesse = Math.max(8, (grund * platz) / box.width);
+        groesse = Math.max(8, (groesse * platz) / box.width);
         text.style.setProperty("font-size", `${groesse}px`, "important");
         box = text.getBBox();
       }
       const mitte = label.height / 2;
-      const gruppe = 16 + box.width; // Punkt (7) + Abstand (9) + Text
-      const x0 = (nutzbar - gruppe) / 2;
-      text.setAttribute("x", String(x0 + 16));
+      const punkt = dos ? 8 : 7;
+      const gruppe = punkt + 9 + box.width; // Punkt + Abstand (9) + Text
+      const x0 = Math.max(10, (nutzbar - gruppe) / 2);
+      text.setAttribute("x", String(x0 + punkt + 9));
       text.setAttribute("y", String(mitte + groesse * 0.36)); // Grundlinie = Mitte + halbe Versalhöhe
       const linie = (x1: number, x2: number) =>
         x2 > x1 + 2 &&
         Blockly.utils.dom.createSvgElement("line", { x1, y1: mitte, x2, y2: mitte, stroke: kategorie.colour, class: "nikiTrennlinie" }, root);
       linie(10, x0 - 7);
       linie(x0 + gruppe + 7, nutzbar - 10);
-      Blockly.utils.dom.createSvgElement("circle", { cx: x0 + 3.5, cy: mitte, r: 3.5, fill: kategorie.colour, class: "nikiPunkt" }, root);
+      // DOS: Quadrat 8 × 8 in der DOS-Farbe der Kategorie statt Punkt
+      const DOS_PUNKT: Record<string, string> = { "#f0ad4e": "#ffff55", "#5b80a5": "#55ffff", "#5ba55b": "#55ff55", "#5ba574": "#55ff55", "#995ba5": "#ff55ff" };
+      if (dos) Blockly.utils.dom.createSvgElement("rect", { x: x0, y: mitte - 4, width: 8, height: 8, fill: DOS_PUNKT[(kategorie.colour ?? "").toLowerCase()] ?? "#ffffff", class: "nikiPunkt", "shape-rendering": "crispEdges" }, root);
+      else Blockly.utils.dom.createSvgElement("circle", { cx: x0 + 3.5, cy: mitte, r: 3.5, fill: kategorie.colour, class: "nikiPunkt" }, root);
     }
   }
 }

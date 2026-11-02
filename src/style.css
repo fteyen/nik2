@@ -2438,3 +2438,7 @@ html body #levelwahl .levelfilter { padding-top: 14px; }
 /* D1 Pixel-Schloss: in Hell und Dunkel das bunte Schloss bzw. 🔒, das Pixel-Schloss nur im DOS-Stil */
 .schloss-dos, .karte-schloss-dos { display: none; }
 .schloss .pixel-schloss { width: 14px; height: auto; vertical-align: -1px; }
+/* N2 (Fabian 02.11.): Kürzel der Kategorien links in allen Darstellungen 14 px */
+.blocklyToolbox .blocklyToolboxCategoryLabel[data-kurz]::after { font-size: 14px !important; }
+/* N5: DOS-Zeichnung für Mitte, Zoom und Papierkorb nur im DOS-Stil */
+.dos-symbol { display: none; }
