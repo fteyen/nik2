@@ -2444,3 +2444,9 @@ html body #levelwahl .levelfilter { padding-top: 14px; }
 .dos-symbol { display: none; }
 /* Konsolenzeilen in allen Darstellungen eckig wie im DOS-Stil, der Farbbalken links ist gerade (Fabian 02.11.) */
 #konsole li { border-radius: 0 !important; }
+/* Benutzer-Menü: Gold, Silber und Rang sind anklickbar (zur Statistik), beim Darüberfahren wie die anderen Zeilen */
+#konto-menue .konto-klick { cursor: pointer; border-radius: 8px; }
+@media (hover: hover) {
+  html:not(.dos) #konto-menue .konto-klick:hover { background: var(--e3-flaeche); color: var(--e3-schrift); }
+}
+#konto-menue .konto-klick:focus-visible { outline: 2px solid var(--knopf, #3a7bf0); outline-offset: -2px; }

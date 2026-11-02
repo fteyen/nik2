@@ -276,3 +276,5 @@ html.dos #levelwahl :is(.baustein-schild, .f-lz, .levelkarte, .karte-bausteine >
 html.dos #levelwahl .baustein-schild.filter::before { border-radius: 0 !important; }
 /* N7: Konsolenzeilen eckig, damit der Farbbalken links gerade ist */
 html.dos #konsole li { border-radius: 0 !important; }
+@media (hover: hover) { html.dos #konto-menue .konto-klick:hover { background: #5555ff !important; color: #fff !important; } }
+html.dos #konto-menue .konto-klick { border-radius: 0; }

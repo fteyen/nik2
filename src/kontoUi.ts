@@ -170,7 +170,21 @@ export function richteKontoEin(u: KontoUmgebung): void {
     }
     else teile.push(el("p", { klasse: "zeile konto-klein" }, "Anmelden geht nur auf der Website mit Server."));
     teile.push(el("div", { klasse: "menue-trenner" }), gruppe("Fortschritt"));
-    teile.push(...rangZeilen());
+    // Gold, Silber und Rang führen wie „Statistik und Urkunde …“ zur Statistik (Fabian 02.11.)
+    for (const z of rangZeilen()) {
+      z.classList.add("konto-klick");
+      z.setAttribute("role", "button");
+      z.tabIndex = 0;
+      z.title = "Statistik und Urkunde öffnen";
+      const oeffne = (e: Event) => {
+        e.stopPropagation();
+        zeigeMenue(false);
+        zeigeStatistik();
+      };
+      z.addEventListener("click", oeffne);
+      z.addEventListener("keydown", (e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), oeffne(e)));
+      teile.push(z);
+    }
     teile.push(zeile("Statistik und Urkunde …", "", zeigeStatistik));
     zeilen.replaceChildren(...teile);
     zeigeAvatar();
