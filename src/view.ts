@@ -839,7 +839,7 @@ export class WeltAnsicht {
     this.vorschau.innerHTML = s ? `<g transform="translate(${mx} ${my}) scale(1.08) translate(${-mx} ${-my})">${s}</g>` : "";
   }
 
-  /** Maus berührt Niki: er kichert (lacht und wackelt) und zeigt den Tipp zum Drehen. */
+  /** Maus berührt Niki: er lacht (nur das Gesicht ändert sich) und zeigt den Tipp zum Drehen. */
   nikiBeruehrt(an: boolean, w: Welt, mitTipp: boolean, tipp = "Klick mich, dann drehe ich mich!"): void {
     this.blase.querySelector("text")!.textContent = tipp;
     this.figur.classList.toggle("gekitzelt", an);
