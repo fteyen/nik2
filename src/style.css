@@ -2327,12 +2327,6 @@ html:not(.dos) body :is(#__e3, .steuer-lasche, .direkt-knopf, #oeffnen-menue but
   /* gewählte Werkzeuge und Ansicht: kein Schein beim Darüberfahren */
   html:not(.dos) body :is(#__e3, .umschalter label, .werkzeuge label):has(input:checked):hover:not(.__e1):not(.__e2):not(.__e3):not(.__e4) { box-shadow: none !important; filter: none !important; transform: none !important; }
 }
-/* E3 Dunkel: Einstellungen und Benutzer sind in Ruhe hell, beim Darüberfahren noch heller (wie in der Vorlage), flach */
-@media (hover: hover) {
-  html[data-thema="dunkel"]:not(.dos) body header :is(#__e3, #einstellungen, #konto-knopf):hover:not(.__e1):not(.__e2):not(.__e3):not(.__e4):not(.__e5):not(.__e6):not(.__e7):not(.__e8):not(.__e9):not(.__e10) {
-    --kf: #eaf2ff !important; background: #eaf2ff !important; color: #0f2f6e !important; }
-  html[data-thema="dunkel"]:not(.dos) body header :is(#__e3, #einstellungen, #konto-knopf):hover:not(.__e1) :is(.kopf-sym, span, svg) { color: #0f2f6e !important; }
-}
 /* Blöcke beim Darüberfahren wie im DOS-Stil (R1) mit dünnem Rand, flach: Hell dunkel, Dunkel weiß (Fabian 25.10.);
    der ausgewählte Block behält seinen gelben Rand */
 @media (hover: hover) {
