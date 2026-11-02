@@ -133,7 +133,6 @@ class NikiFlyout extends ContinuousFlyout {
       const x = label.getPosition().x;
       const nutzbar = breite - 2 * x; // Breite innerhalb der Blockauswahl
       // N1 (Fabian 02.11.): in allen Darstellungen 17 px, ohne Verkleinern; Linien und Lage nach der echten Textbreite
-      const dos = document.documentElement.classList.contains("dos");
       let groesse = 17;
       text.style.setProperty("font-size", `${groesse}px`, "important");
       let box = text.getBBox();
@@ -145,7 +144,7 @@ class NikiFlyout extends ContinuousFlyout {
         box = text.getBBox();
       }
       const mitte = label.height / 2;
-      const punkt = dos ? 8 : 7;
+      const punkt = 7;
       const gruppe = punkt + 9 + box.width; // Punkt + Abstand (9) + Text
       const x0 = Math.max(10, (nutzbar - gruppe) / 2);
       text.setAttribute("x", String(x0 + punkt + 9));
@@ -155,10 +154,8 @@ class NikiFlyout extends ContinuousFlyout {
         Blockly.utils.dom.createSvgElement("line", { x1, y1: mitte, x2, y2: mitte, stroke: kategorie.colour, class: "nikiTrennlinie" }, root);
       linie(10, x0 - 7);
       linie(x0 + gruppe + 7, nutzbar - 10);
-      // DOS: Quadrat 8 × 8 in der DOS-Farbe der Kategorie statt Punkt
-      const DOS_PUNKT: Record<string, string> = { "#f0ad4e": "#ffff55", "#5b80a5": "#55ffff", "#5ba55b": "#55ff55", "#5ba574": "#55ff55", "#995ba5": "#ff55ff" };
-      if (dos) Blockly.utils.dom.createSvgElement("rect", { x: x0, y: mitte - 4, width: 8, height: 8, fill: DOS_PUNKT[(kategorie.colour ?? "").toLowerCase()] ?? "#ffffff", class: "nikiPunkt", "shape-rendering": "crispEdges" }, root);
-      else Blockly.utils.dom.createSvgElement("circle", { cx: x0 + 3.5, cy: mitte, r: 3.5, fill: kategorie.colour, class: "nikiPunkt" }, root);
+      // Punkt rund in allen Darstellungen (Fabian 02.11.)
+      Blockly.utils.dom.createSvgElement("circle", { cx: x0 + 3.5, cy: mitte, r: 3.5, fill: kategorie.colour, class: "nikiPunkt" }, root);
     }
   }
 }
