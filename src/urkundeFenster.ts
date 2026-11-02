@@ -41,14 +41,15 @@ const URKUNDE_CSS = `
 .urkunde-ebene .ord .z { text-align: right; white-space: nowrap; font: 13px "JetBrains Mono", monospace; }
 .urkunde-ebene .ord .z b { display: inline-block; min-width: 4.6ch; }
 .urkunde-ebene .felder { display: flex; flex-wrap: wrap; gap: 4px; }
-.urkunde-ebene .f { width: 19px; height: 19px; box-sizing: border-box; border: 2px solid ${FARBE.offen}; border-radius: 4px; display: inline-block; }
-.urkunde-ebene .f.g { background: ${FARBE.gold}; border-color: ${FARBE.goldRand}; }
-.urkunde-ebene .f.s { background: ${FARBE.silber}; border-color: ${FARBE.silberRand}; }
-.urkunde-ebene .f.k { border-color: ${FARBE.geschafft}; background: repeating-linear-gradient(45deg, #fff 0 3px, ${FARBE.geschafft} 3px 5px); }
+.urkunde-ebene .f { width: 19px; height: 19px; box-sizing: border-box; border: 2px solid ${FARBE.offen}; border-radius: 4px; display: inline-flex; align-items: center; justify-content: center;
+  font: normal 700 12px/1 "IBM Plex Sans", system-ui, sans-serif; }
+.urkunde-ebene .f.g { background: ${FARBE.gold}; border-color: ${FARBE.goldRand}; color: #3a2800; }
+.urkunde-ebene .f.s { background: ${FARBE.silber}; border-color: ${FARBE.silberRand}; color: #1b2230; }
+.urkunde-ebene .f.k { border-color: ${FARBE.geschafft}; background: #fff; color: ${FARBE.geschafft}; font-size: 13px; }
 .urkunde-ebene .f.b { border-color: #666; background: radial-gradient(circle, #666 0 3px, #fff 3.5px); }
 .urkunde-ebene .legende { display: flex; gap: 20px; flex-wrap: wrap; font-size: 12.5px; color: #4a5262; align-items: center; margin-top: 14px; }
 .urkunde-ebene .legende span { display: inline-flex; gap: 6px; align-items: center; }
-.urkunde-ebene .legende .f { width: 15px; height: 15px; }
+.urkunde-ebene .legende .f { width: 17px; height: 17px; font-size: 11px; }
 .urkunde-ebene .fuss { margin-top: auto; display: grid; grid-template-columns: 1fr 1fr; column-gap: 40px; font-size: 12px; }
 .urkunde-ebene .fuss div { border-top: 1.5px solid ${FARBE.text}; padding-top: 4px; color: ${FARBE.leise}; }
 .urkunde-ebene .fuss .v { font: 14px "JetBrains Mono", monospace; color: ${FARBE.text}; margin-bottom: 26px; border: 0; }
@@ -205,11 +206,10 @@ export function urkundePdf(blatt: Element): Uint8Array<ArrayBuffer> {
     const grund = farbe(st.backgroundColor);
     if (grund && el !== blatt) ops.push(`${aufWeiss(grund)} rg ${pfad(x, y, w, h, rad)} f`);
     const k = el.classList;
-    // Kästchen „geschafft“ (schraffiert) und „bearbeitet“ (Punkt) aus ihren Verläufen nachbauen
+    // Kästchen „geschafft“: Haken als Linie (✓ gibt es in WinAnsi nicht), „bearbeitet“: Punkt aus dem Verlauf
     if (k.contains("f") && k.contains("k")) {
-      ops.push(`q ${pfad(x, y, w, h, rad)} W n ${hex(FARBE.geschafft)} RG ${zahl(1.4 * f)} w`);
-      for (let d = -h; d < w; d += 5 * f) ops.push(`${zahl(x + d)} ${zahl(y - h)} m ${zahl(x + d + h)} ${zahl(y)} l S`);
-      ops.push("Q");
+      const p = (a: number, b: number) => `${zahl(x + a * w)} ${zahl(y - b * h)}`;
+      ops.push(`${hex(FARBE.geschafft)} RG ${zahl(1.6 * f)} w 1 J 1 j ${p(0.26, 0.52)} m ${p(0.43, 0.69)} l ${p(0.75, 0.33)} l S 0 J 0 j`);
     }
     if (k.contains("f") && k.contains("b")) ops.push(`0.4 0.4 0.4 rg ${kreis(x + w / 2, y - h / 2, 3 * f)} f`);
     if (k.contains("chip")) {
@@ -273,7 +273,7 @@ export function urkundePdf(blatt: Element): Uint8Array<ArrayBuffer> {
   const k = ur.width / (blatt as HTMLElement).offsetWidth; // Verkleinerung des Fensters
   for (let n = lauf.nextNode(); n; n = lauf.nextNode()) {
     const text = n.textContent ?? "";
-    if (!text.trim() || !(n.parentElement instanceof HTMLElement)) continue;
+    if (!text.trim() || text.trim() === "✓" || !(n.parentElement instanceof HTMLElement)) continue; // ✓ ist oben als Linie gezeichnet
     const st = getComputedStyle(n.parentElement);
     const familie = st.fontFamily.toLowerCase();
     const fett = Number(st.fontWeight) >= 600 || (familie.includes("space grotesk") && Number(st.fontWeight) >= 500);
