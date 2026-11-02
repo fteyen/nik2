@@ -1136,30 +1136,14 @@ const MAX_EINTRAEGE = 40;
 
 /** Schreibt ein Ereignis in die Konsole; der neueste Eintrag steht oben und poppt auf. */
 // Kurzlebige Meldungen verschwinden nach 6 s; Fehler, Erfolge, Statistik und Ziel bleiben stehen.
-const KURZLEBIG = [/^Programm gestartet/, /^Pause\./, /^Weiter\./, /^Angehalten/, /^Kurzschrift in Blöcke/, /^Neue Welt angelegt/, /geöffnet\.$/, /rückgängig gemacht/, /^Letzte Änderung/, /^Spielfeld (gesperrt|entsperrt)/, /ist jetzt deine Figur/, /^Angemeldet als/, /^Tasten:/, /^Zum Anfang\./, /^Zeitspiel abgebrochen/, /^Zurücksetzen abgebrochen/];
-let letzteZahnradZeile: { li: HTMLLIElement; art: "auf" | "ab"; anzahl: number } | null = null;
+const KURZLEBIG = [/ist jetzt deine Figur/, /^Angemeldet als/, /^Tasten:/, /^Zum Anfang\./];
 function melde(text: string, art: Art = "info"): HTMLLIElement {
-  // Mehrere Zahnräder hintereinander: eine Zeile, die mitzählt
-  const zahnrad = /^Zahnrad (aufgesammelt|abgelegt) \(Vorrat: (\d+)\)\.$/.exec(text);
-  if (zahnrad) {
-    const richtung = zahnrad[1] === "aufgesammelt" ? "auf" : "ab";
-    if (letzteZahnradZeile && letzteZahnradZeile.art === richtung && konsole.firstElementChild === letzteZahnradZeile.li) {
-      const z = letzteZahnradZeile;
-      z.anzahl++;
-      z.li.textContent = `${z.anzahl} Zahnräder ${zahnrad[1]} (Vorrat: ${zahnrad[2]}).`;
-      z.li.classList.remove("hochgezaehlt");
-      void z.li.offsetWidth;
-      z.li.classList.add("hochgezaehlt");
-      return z.li;
-    }
-  }
   const eintrag = document.createElement("li");
   eintrag.className = art;
   if (/\[\[|\*\*|\n/.test(text)) eintrag.append(...mitEtiketten(text));
   else eintrag.textContent = text;
   konsole.prepend(eintrag);
   while (konsole.children.length > MAX_EINTRAEGE) konsole.lastElementChild!.remove();
-  letzteZahnradZeile = zahnrad ? { li: eintrag, art: zahnrad[1] === "aufgesammelt" ? "auf" : "ab", anzahl: 1 } : null;
   if (art !== "fehler" && art !== "erfolg" && art !== "statistik" && KURZLEBIG.some((m) => m.test(text))) {
     window.setTimeout(() => {
       eintrag.classList.add("verblassen");
@@ -1421,7 +1405,6 @@ function starteRuecksetzCountdown(sekunden = 5, konsoleBehalten = false): void {
 // „Hier bleiben“ bricht das automatische Zurücksetzen ab; Niki und die Welt bleiben, wie sie sind.
 bleibenKnopf.addEventListener("click", () => {
   beendeRuecksetzCountdown();
-  melde("Zurücksetzen abgebrochen, der Zustand bleibt.");
 });
 
 /** dauer: Niki bewegt sich in so vielen ms an den Start (0 = sofort). */
@@ -1514,7 +1497,6 @@ function einSchritt(): boolean {
       lauf = ip.lauf();
       schritte = 0;
       aufgesammelt = 0;
-      melde("Programm gestartet.");
       sperreDirekt();
       merkeBearbeitet();
     }
@@ -1525,8 +1507,7 @@ function einSchritt(): boolean {
     pruefeWegpunkt();
     if (r.done) {
       stoppe();
-      meldeEnde();
-      meldeStatistik();
+      if (!meldeEnde()) meldeStatistik();
       return false;
     }
     workspace.highlightBlock(r.value);
@@ -1877,7 +1858,7 @@ function fliegeMuenze(x: number, y: number, richtung: "rein" | "raus"): void {
 
 /** Ereignisse nach einer Anweisung: Aufnehmen, Ablegen, Ziel betreten. */
 function meldeSchritt(typ: string | undefined): void {
-  const { x, y, vorrat } = welt.niki;
+  const { x, y } = welt.niki;
   if (typ === "vorwaerts") {
     schritte++;
     konto.zaehle("meter"); // 1 Feld = 1 m
@@ -1889,21 +1870,15 @@ function meldeSchritt(typ: string | undefined): void {
     ansicht.aufnehmen(x, y);
     fliegeMuenze(x, y, "rein");
     tonAufnehmen(aufgesammelt);
-    melde(`Zahnrad aufgesammelt (Vorrat: ${vorrat}).`, "erfolg");
-    if (restScheiben() === 0) melde("Alle Zahnräder eingesammelt!", "erfolg");
   } else if (typ === "legeab") {
     fliegeMuenze(x, y, "raus");
     tonSetzen("scheibe");
-    melde(`Zahnrad abgelegt (Vorrat: ${vorrat}).`);
   } else if (typ === "vorwaerts" && welt.felder[x][y].ziel && !geloestGemeldet) {
     // nach „Geschafft“ nicht noch einmal (erst wieder nach „Zum Anfang“)
     const offen = offeneAufgaben();
     if (zeitspiel?.anprall) melde("Ziel erreicht, aber Niki ist in diesem Rennen gegen eine Mauer gefahren. Starte das Spiel gegen die Zeit noch einmal.", "fehler");
     else if (angestossen) melde("Ziel erreicht, aber Niki ist vorher gegen eine Mauer gefahren. Mit „Zum Anfang“ noch einmal.", "fehler");
-    else if (!offen.length) {
-      if (zeitspiel?.phase !== "laeuft") melde("Ziel erreicht.", "erfolg"); // im Zeitspiel nur „Geschafft in …“ (K1)
-    }
-    else {
+    else if (offen.length) {
       melde(`Zu früh am Ziel: ${offen.join(", ")}.`, "fehler");
       ansicht.zeigeFehlendes();
     }
@@ -2075,14 +2050,24 @@ function glanzUeberBand(band: SVGSVGElement | null): void {
     <animateTransform attributeName="transform" type="translate" from="-25 -30" to="60 40" begin="0.6s" dur="0.8s" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines=".42 0 .58 1"/></g></g>`,
   );
 }
-/** Hinweis beim Öffnen: wofür es Gold und Silber gibt */
-function meldeGoldHinweis(): void {
+/** K2 Start-Karte: Zeilen unter dem Gruß, „Ziel: …“ und wofür es Gold und Silber gibt */
+function startZeilen(info: LevelInfo | null): string[] {
+  const zeilen: string[] = [];
+  if (info) zeilen.push(`Ziel: ${info.ziel}`);
   const level = lzLevel();
-  if (!level || !gibtBand()) return;
-  const g = goldGrenze(level);
-  const teile = [brauchtSchleife(level) ? "mindestens eine [[Schleife]]" : "", brauchtAnweisung(level) ? "eine [[eigene Anweisung]]" : ""].filter(Boolean);
-  const extra = teile.length === 2 ? `, ${teile[0]} und ${teile[1]}` : teile.length ? ` und ${teile[0]}` : "";
-  melde(g !== undefined ? `Gold: höchstens ${g} ${g === 1 ? "Block" : "Blöcke"}${extra}. ${silberMitSchleife.has(level.split("/")[0]) ? "Silber gibt es fürs Erreichen des Ziels mit einer [[Schleife]]." : "Silber gibt es fürs Erreichen des Ziels."}` : "Silber gibt es fürs Erreichen des Ziels.", "info");
+  const etiketten = (b: Baustein[]) => b.map((x) => `[[${x}]]`).join(" ");
+  if (level && gibtBand()) {
+    const g = goldGrenze(level);
+    const silberSchleife = silberMitSchleife.has(level.split("/")[0]);
+    if (g === undefined) zeilen.push(silberSchleife ? "Silber gibt es fürs Erreichen des Ziels mit einer [[Schleife]]." : "Silber gibt es fürs Erreichen des Ziels.");
+    else {
+      // „mit“ den empfohlenen Bausteinen; ohne Level-Infos die Bedingungen für Gold
+      const teile = [brauchtSchleife(level) ? "[[Schleife]]" : "", brauchtAnweisung(level) ? "[[eigener Anweisung]]" : ""].filter(Boolean);
+      const mit = info?.bausteine.length ? ` mit ${etiketten(info.bausteine)}` : teile.length ? ` mit ${teile.join(" und ")}` : "";
+      zeilen.push(`Gold: höchstens ${g} ${g === 1 ? "Block" : "Blöcke"}${mit}${silberSchleife ? ". Silber gibt es nur mit einer [[Schleife]]." : ""}`);
+    }
+  } else if (info) zeilen.push(info.bausteine.length ? `Empfohlene Bausteine: ${etiketten(info.bausteine)}` : "Dafür reichen die [[Anweisungen]].");
+  return zeilen;
 }
 new MutationObserver(() => zeigeLesezeichen()).observe(document.documentElement, { attributes: true, attributeFilter: ["data-thema"] });
 function benutzteBausteine(): Set<Baustein> {
@@ -2099,21 +2084,28 @@ function benutzteBausteine(): Set<Baustein> {
   return benutzt;
 }
 
-/** Freundliche Rückmeldung nach dem Lösen: Wurden die laut Arbeitsblatt vorgesehenen Bausteine benutzt? */
-/** Zeile zu den Bausteinen für die Erfolgsmeldung (laut Arbeitsblatt), oder null. */
-function bausteinZeile(): string | null {
-  if (!levelInfo) return null;
+/** K2 Ergebnis-Karte: kurz, ob die laut Arbeitsblatt vorgesehenen Bausteine benutzt wurden, z. B. „ideal mit [[Zählschleife]]“ (oder null) */
+function kurzBausteine(): string | null {
+  if (!levelInfo?.bausteine.length) return null;
   const benutzt = benutzteBausteine();
   const erwartet = levelInfo.bausteine;
   const hat = (b: Baustein) => benutzt.has(b) || (b === "Zählschleife" && benutzt.has("Wiederholschleife"));
   const fehlt = erwartet.filter((b) => !hat(b));
-  if (!erwartet.length) {
-    const extra = [...benutzt];
-    return extra.length ? `Hier reichen laut Arbeitsblatt die [[Anweisungen]], du hast sogar schon ${extra.map((b) => `[[${b}]]`).join(" ")} benutzt.` : null;
-  }
-  if (!fehlt.length) return `Ideal gelöst mit den vorgesehenen Bausteinen ${erwartet.map((b) => `[[${b}]]`).join(" ")}`;
+  if (!fehlt.length) return `ideal mit ${erwartet.map((b) => `[[${b}]]`).join(" ")}`;
   const kuerzer = fehlt.some((b) => b === "Zählschleife" || b === "Wiederholschleife" || b === "Eigene Anweisungen");
-  return `Laut Arbeitsblatt geht es auch mit ${fehlt.map((b) => `[[${b}]]`).join(" und ")}${kuerzer ? ", damit wird dein Programm kürzer" : ""}.`;
+  return `${kuerzer ? "kürzer" : "laut Arbeitsblatt"} mit ${fehlt.map((b) => `[[${b}]]`).join(" und ")}`;
+}
+/** K2 Ergebnis-Karte ohne Band: „11 Blöcke“ */
+function bloeckeText(): string {
+  const { anzahl } = zaehleBloecke();
+  return `${anzahl} ${anzahl === 1 ? "Block" : "Blöcke"}`;
+}
+/** K2 Ergebnis-Karte, dritte Zeile: „24 Schritte · 5 von 5 Zahnrädern“ (Zahnräder nur, wenn es welche gab) */
+function ergebnisZeile(): string {
+  const gesamt = entwurf.felder.flat().reduce((n, f) => n + f.scheiben, 0);
+  const teile = [`${schritte} ${schritte === 1 ? "Schritt" : "Schritte"}`];
+  if (gesamt) teile.push(`${Math.min(aufgesammelt, gesamt)} von ${gesamt} ${gesamt === 1 ? "Zahnrad" : "Zahnrädern"}`);
+  return teile.join(" · ");
 }
 
 // ---------- Spiel gegen die Zeit (nur in „max“) ----------
@@ -2131,7 +2123,6 @@ function formatZeit(ms: number): string {
 document.addEventListener("niki-bau-verlassen", () => {
   if (!zeitspiel) return;
   beendeZeitspiel();
-  melde("Spiel gegen die Zeit abgebrochen.");
 });
 function beendeZeitspiel(): void {
   if (!zeitspiel) return;
@@ -2146,7 +2137,6 @@ function starteZeitspiel(): void {
   schliesseZeitFenster();
   if (zeitspiel) {
     beendeZeitspiel();
-    melde("Zeitspiel abgebrochen.");
     return;
   }
   const gibtWas = entwurf.felder.flat().some((f) => f.scheiben > 0 || f.ziel);
@@ -2309,31 +2299,41 @@ function merkeAnprall(): void {
   window.clearTimeout(gewinnTimer);
   if (zeitspiel?.ende !== undefined) beendeZeitspiel(); // am Ziel angehalten, dann doch angestoßen: kein „Geschafft“
 }
-function meldeEnde(mitBausteinen = true): void {
+/** gibt true zurück, wenn die Ergebnis-Karte kam (dann keine eigene Statistik-Zeile) */
+function meldeEnde(mitBausteinen = true): boolean {
   if (aufgabeGeloest() && geloestGemeldet) {
     melde("Das Ziel hast du schon erreicht. Mit „Zum Anfang“ geht es noch einmal von vorn.");
-    return;
+    return false;
   }
   if (aufgabeGeloest()) {
     geloestGemeldet = true;
     konsoleOben();
     const imRennen = zeitspielGeschafft();
     if (!imRennen) ansicht.freuen(welt.niki.x, welt.niki.y);
-    if (imRennen && !mitBausteinen) return void tonErfolg("zeit"); // Spiel gegen die Zeit: nur die eine Zeile aus zeitspielGeschafft (K1)
+    if (imRennen && !mitBausteinen) {
+      tonErfolg("zeit");
+      return true;
+    } // Spiel gegen die Zeit: nur die eine Zeile aus zeitspielGeschafft (K1)
     // eine Meldung: fette Kopfzeile (mit Lesezeichen), darunter Gold-Hinweis und Bausteine
     const band = mitBausteinen ? vergibBand() : null;
     // E2: der Ton verrät, was es geworden ist (erst nach vergibBand)
     const stufe = band?.kopf.includes("Gold") ? "gold" : band?.kopf.includes("Silber") ? "silber" : "geschafft";
     tonErfolg(imRennen ? "zeit" : stufe);
+    // K2 (Fabian 02.11.): eine Ergebnis-Karte. Kopf, dann Blöcke (oder was für Gold fehlt) mit Bausteinen, dann Schritte und Zahnräder.
+    // Direkt gesteuert (ohne Programm) nur die Kopfzeile.
+    const fuerGold = band?.zeile?.startsWith("Für Gold");
+    const kurz = mitBausteinen && !fuerGold ? kurzBausteine() : null;
+    const zweite = (z?: string) => (mitBausteinen ? (fuerGold ? z : [z ?? bloeckeText(), kurz].filter(Boolean).join(", ")) : undefined);
+    const dritte = mitBausteinen ? ergebnisZeile() : undefined;
     if (document.documentElement.classList.contains("dos")) {
-      // D2 „Sternchen-Zeile“ (Fabian 25.10.): *** GOLD *** / *** SILBER *** vor der Kopfzeile, sonst nur „GESCHAFFT.“
+      // D2 „Sternchen-Zeile“ (Fabian 25.10.): *** GOLD *** / *** SILBER *** vor der Kopfzeile, sonst „GESCHAFFT.“
       const marke = band && stufe !== "geschafft" ? (stufe === "gold" ? "*** GOLD ***" : "*** SILBER ***") : "";
-      const zeilen = band && marke ? [`**${band.kopf}**`, stufe === "silber" ? band.dosZeile : band.zeile, mitBausteinen ? bausteinZeile() : null] : ["**GESCHAFFT.**"];
+      const zeilen = [`**${marke ? band!.kopf : "GESCHAFFT."}**`, zweite(stufe === "silber" ? band?.dosZeile : band?.zeile), dritte];
       const li = melde(zeilen.filter(Boolean).join("\n"), "erfolg");
       li.classList.add(`dos-${stufe}`);
       if (marke) li.querySelector("strong")?.prepend(Object.assign(document.createElement("span"), { className: "dos-marke", textContent: `${marke} ` }));
     } else {
-      const zeilen = [`**${band?.kopf ?? "Geschafft! Niki freut sich."}**`, band?.zeile, mitBausteinen ? bausteinZeile() : null].filter(Boolean);
+      const zeilen = [`**${band?.kopf ?? "Geschafft! Niki freut sich."}**`, zweite(band?.zeile), dritte].filter(Boolean);
       melde(zeilen.join("\n"), "erfolg");
     }
     if (mitBausteinen) konto.geschafft(aktuellesLevel || dateiname);
@@ -2341,7 +2341,7 @@ function meldeEnde(mitBausteinen = true): void {
       zeigeLesezeichen(band.neu && !!konto.lesezeichen(lzLevel()).p);
       document.dispatchEvent(new Event("niki-lesezeichen")); // Rang am Avatar und Zahlen im Menü
     }
-    return;
+    return true;
   }
   const gibtZiel = entwurf.felder.flat().some((f) => f.ziel);
   const hatteScheiben = entwurf.felder.flat().some((f) => f.scheiben > 0);
@@ -2364,7 +2364,7 @@ function meldeEnde(mitBausteinen = true): void {
   const wpOffen = fehlendeWegpunkte();
   if (wpOffen) offen.push(wpOffen === 1 ? "1 Wegpunkt fehlt" : `${wpOffen} Wegpunkte fehlen`);
   if (offen.length) melde(`Programm beendet, aber noch nicht gelöst: ${offen.join(", ")}.`, "fehler");
-  else melde("Programm beendet.");
+  return false;
 }
 
 /** Gelöst: Es gab etwas zu tun, alles ist aufgenommen und Niki steht auf einem Ziel (falls es eins gibt). */
@@ -2436,13 +2436,11 @@ function ausfuehren(): void {
     window.clearTimeout(timer);
     timer = undefined;
     laufzeit += performance.now() - laufSeit;
-    melde("Pause.");
     zeigeLaufzustand();
     return;
   }
   beendeRuecksetzCountdown();
-  if (lauf) melde("Weiter.");
-  else laufzeit = 0;
+  if (!lauf) laufzeit = 0;
   laufSeit = performance.now();
   const weiter = () => {
     if (lauf && laufzeit + performance.now() - laufSeit > MAX_LAUFZEIT) {
@@ -2470,7 +2468,6 @@ function setzeSperre(an: boolean): void {
 }
 sperreFeld.addEventListener("change", () => {
   setzeSperre(sperreFeld.checked);
-  melde(sperreFeld.checked ? "Spielfeld gesperrt." : "Spielfeld entsperrt, die Welt kann bearbeitet werden.");
 });
 
 // Rückgängig im Bau-Dock: Jede Änderung an der Welt legt den Stand davor ab (höchstens 40 Schritte).
@@ -2486,7 +2483,6 @@ function macheRueckgaengig(): void {
   entwurf = alt;
   zumAnfang();
   zeigeStoppuhr();
-  melde("Letzte Änderung rückgängig gemacht.");
 }
 function bearbeite(x: number, y: number): void {
   const vorher = kopiereWelt(entwurf);
@@ -2775,7 +2771,6 @@ $("stopp").addEventListener("click", () => {
   const liefEtwas = timer !== undefined || lauf !== null;
   stoppe();
   if (liefEtwas) wegpunkteAus(false);
-  melde("Angehalten.");
 });
 // Selbst „Zum Anfang“ drücken: beim ersten Klick nachfragen, beim zweiten zurücksetzen; danach bietet
 // wird der Knopf selbst 5 Sekunden lang zu „Rückgängig“ (wie bei „Neue Welt“) und holt den Zustand
@@ -2844,7 +2839,6 @@ function holeZurueck(): void {
   ansicht.zeichne(welt, 600); // Niki fährt sichtbar an die alte Stelle zurück
   ansicht.wiederhergestellt();
   zeigeVorrat();
-  melde("Zurücksetzen rückgängig gemacht.");
 }
 
 // „Neue Welt“: Niki startet unten links mit Blick nach Osten. Danach ist der Knopf 5 Sekunden lang
@@ -2908,7 +2902,6 @@ neuKnopf.addEventListener("click", () => {
     ladeProgramm(alt.programm);
     zumAnfang();
     zeigeLesezeichen();
-    melde("Alte Welt wiederhergestellt.");
     return;
   }
   // wie „Zum Anfang“: erst nachfragen (3 Sekunden), der zweite Klick legt die neue Welt an
@@ -2925,7 +2918,6 @@ neuKnopf.addEventListener("click", () => {
   neueWelt();
   unberuehrt = false;
   merkeZuletzt();
-  melde("Neue Welt angelegt.");
   begruesse("Willkommen in deiner neuen Welt. Bau mir etwas!");
   let rest = 5;
   neuKnopf.classList.add("rueckgaengig");
@@ -2996,7 +2988,6 @@ function uebernimmKurzschrift(): void {
     const xml = vonKurzschrift(kurzFeld.value, definitionen().map((b) => b.getFieldValue("NAME") as string));
     stoppe();
     ladeProgramm(xml, false); // die Kurzschrift enthält die eigenen Anweisungen schon
-    melde("Kurzschrift in Blöcke umgewandelt.");
   } catch (e) {
     if (!(e instanceof KurzschriftFehler)) throw e;
     kurzFehler.textContent = `${e.message} (Stelle ${e.position + 1})`;
@@ -3157,7 +3148,8 @@ function heute(): string {
 /** Niki begrüßt den Spieler: er winkt, ein kurzer Ton, und ein Gruß erscheint in der Konsole.
  *  Ruhigere Konsole (Fabian 24.10.2026): jeder Tipp nur einmal pro Gerät, höchstens einer am Tag, keine Tipps ab Rang
  *  Schrauber; der Gruß („Hallo! …“) nur beim ersten Öffnen am Tag, danach steht nur der Text. */
-function begruesse(text: string): void {
+/** Begrüßung in der Konsole; zeilen: weitere Zeilen unter der fetten Kopfzeile (K2-Start-Karte) */
+function begruesse(text: string, zeilen: string[] = []): void {
   ansicht.winken();
   tonHallo();
   const tag = heute();
@@ -3184,7 +3176,8 @@ function begruesse(text: string): void {
   }
   const gruss = lies("niki.gruss.tag") !== tag;
   if (gruss) merke("niki.gruss.tag", tag);
-  melde(gruss ? `${GRUESSE[Math.floor(Math.random() * GRUESSE.length)]} ${text}` : text, "begruessung");
+  const kopf = gruss ? `${GRUESSE[Math.floor(Math.random() * GRUESSE.length)]} ${text}` : text;
+  melde(zeilen.length ? [`**${kopf}**`, ...zeilen].join("\n") : kopf, "begruessung");
 }
 
 const TIPPS_ALLE = [
@@ -3215,15 +3208,7 @@ function oeffneWelt(text: string, name: string, pfad = ""): void {
   window.setTimeout(merkeZuletzt, 0);
   setzeSperre(/^AB\d/.test(pfad)); // AB-Level sind gesperrt, eigene Welten und Beispiele nicht
   levelInfo = null;
-  if (pfad) {
-    void ladeLevelInfo(pfad).then((info) => {
-      levelInfo = info;
-      if (info) {
-        melde(`Ziel: ${info.ziel} ${info.bausteine.length ? `Empfohlene Bausteine: ${info.bausteine.map((b) => `[[${b}]]`).join(" ")}` : "Dafür reichen die [[Anweisungen]]."}`, "info");
-        weiseAufKonsoleHin();
-      }
-    });
-  }
+  const infoGeladen = pfad ? ladeLevelInfo(pfad).then((info) => (levelInfo = info)) : Promise.resolve(null);
   try {
     const { programmXml, welt: geladen } = leseWeltDatei(text);
     // Geöffnet wird im Startzustand der Welt.
@@ -3250,13 +3235,17 @@ function oeffneWelt(text: string, name: string, pfad = ""): void {
     dateiname = name;
     ladeProgramm(programmXml);
     zumAnfang();
-    melde(`„${name}“ geöffnet.`);
     if (muenzenAufZiel > 0) melde(`Auf dem Ziel lag${muenzenAufZiel === 1 ? " 1 Zahnrad" : `en ${muenzenAufZiel} Zahnräder`}. Das Ziel ist nur Ziel, ${muenzenAufZiel === 1 ? "es wurde" : "sie wurden"} entfernt.`, "fehler");
     if (ziele > 1) melde(`Die Datei hatte ${ziele} Ziele. Es gibt nur ein Ziel, das erste (oben links) bleibt.`, "fehler");
     if (wegpunkteWeg) melde(`${wegpunkteWeg === 1 ? "Ein Wegpunkt lag" : `${wegpunkteWeg} Wegpunkte lagen`} auf dem Ziel oder einer Mauer und ${wegpunkteWeg === 1 ? "wurde" : "wurden"} entfernt.`, "fehler");
-    begruesse(`Willkommen im Level „${levelName(name)}“.`);
     window.setTimeout(() => zeigeLesezeichen(), 0);
-    void goldGeladen.then(() => window.setTimeout(meldeGoldHinweis, 0));
+    // K2 (Fabian 02.11.): eine Start-Karte mit Gruß, Ziel und Gold-Grenze (wartet auf Level-Infos und Gold-Grenzen)
+    const level = aktuellesLevel;
+    void Promise.all([infoGeladen, goldGeladen]).then(([info]) => {
+      if (aktuellesLevel !== level) return; // inzwischen ein anderes Level geöffnet
+      begruesse(`„${levelName(name)}“ geöffnet.`, startZeilen(info));
+      if (info) weiseAufKonsoleHin();
+    });
   } catch (e) {
     melde(`Datei kann nicht geöffnet werden: ${(e as Error).message}`, "fehler");
   }

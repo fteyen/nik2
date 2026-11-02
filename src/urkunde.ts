@@ -67,6 +67,8 @@ async function sammle(): Promise<{ ordner: Ordner[]; bausteine: Set<Baustein> }>
 /** Ordner auf der Urkunde (ohne Beispiele und eigene Level) */
 const ORDNER = ["AB2", "AB3", "AB4", "AB5", "Labyrinth", "Knobeln"];
 const KLASSE = ["", "b", "k", "s", "g"]; // je Zustand: offen, bearbeitet, geschafft, Silber, Gold
+// S1 (Fabian 02.11.): Zeichen in den Kästchen, damit der Schwarz-Weiß-Druck eindeutig ist (echte Textknoten, das PDF zeichnet nur Text nach)
+const ZEICHEN = ["", "", "✓", "S", "G"];
 
 /** Feine Leiterbahnen in den vier Ecken; unten kürzer, damit sie nicht über Datum und Unterschrift laufen */
 function leiterbahnen(W: number, H: number): string {
@@ -110,11 +112,11 @@ export async function urkundeBlatt(vorname: string, build: string): Promise<stri
     .map((o) => {
       const ge = o.z.filter((x) => x >= 2).length;
       const prozent = o.z.length ? Math.round((ge / o.z.length) * 100) : 0;
-      return `<div class="n">${esc(o.name)}</div><div class="felder">${o.z.map((z) => `<i class="f ${KLASSE[z]}"></i>`).join("")}</div><div class="z">${ge}/${o.z.length} <b>${prozent} %</b></div>`;
+      return `<div class="n">${esc(o.name)}</div><div class="felder">${o.z.map((z) => `<i class="f ${KLASSE[z]}">${ZEICHEN[z]}</i>`).join("")}</div><div class="z">${ge}/${o.z.length} <b>${prozent} %</b></div>`;
     })
     .join("");
-  const legende = [["g", "Gold"], ["s", "Silber"], ["k", "geschafft"], ["b", "bearbeitet"], ["", "offen"]]
-    .map(([k, t]) => `<span><i class="f ${k}"></i>${t}</span>`)
+  const legende = [["g", "Gold", "G"], ["s", "Silber", "S"], ["k", "geschafft", "✓"], ["b", "bearbeitet", ""], ["", "offen", ""]]
+    .map(([k, t, z]) => `<span><i class="f ${k}">${z}</i>${t}</span>`)
     .join("");
   const rangText = r.art ? r.name.toUpperCase() : "NOCH KEIN RANG";
   const rangUnten = r.weiter ? `nächster: ${esc(r.weiter[2])}` : "höchster Rang";

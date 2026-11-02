@@ -868,9 +868,6 @@ header .sym { display: inline-grid; place-items: center; }
   display: grid; place-items: center; pointer-events: none; opacity: 0; transition: opacity 0.1s; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25); }
 .zeiger-werkzeug.sichtbar { opacity: 1; }
 @media (hover: none) { .zeiger-werkzeug { display: none; } }
-/* Konsole: hochgezählte Zahnrad-Zeile leuchtet kurz auf */
-#konsole li.hochgezaehlt { animation: hochzaehlen 0.5s ease-out; }
-@keyframes hochzaehlen { 30% { filter: brightness(1.15); transform: scale(1.02); } }
 .bau-anfang .frage { font-size: 24px; font-weight: 800; line-height: 1; color: #fff; }
 .bau-anfang.nachfragen { background: #d9534f !important; border-color: #b52b27 !important; animation: puls 1.1s ease-in-out infinite; --ring: #ffb3ab; }
 .bau-anfang { width: 44px; height: 44px; border-radius: 50%; padding: 0; display: grid; place-items: center; background: var(--steuern); border-color: var(--steuern-rand); color: #fff; }
