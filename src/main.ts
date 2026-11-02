@@ -600,6 +600,19 @@ function dosArbeitsflaeche(): void {
   kasten(document.querySelector(".blocklyZoomIn"), "+", -24, 1, 56, 30);
   kasten(document.querySelector(".blocklyZoomOut"), "-", -24, 1, 56, 30);
   kasten(document.querySelector(".blocklyTrash"), "Papierkorb", -64, 18, 111, 36);
+  // N5 (Fabian 02.11.): im DOS-Stil Mitte, Zoom und Papierkorb als flache Zeichnung in Hellgrau #aaaaaa (kein Filter, nur per CSS sichtbar)
+  const symbol = (g: Element | null, inhalt: string) => {
+    if (!g || g.querySelector(".dos-symbol")) return;
+    const s = document.createElementNS(ns, "g");
+    s.setAttribute("class", "dos-symbol");
+    s.innerHTML = inhalt;
+    g.append(s);
+  };
+  const kasten32 = '<rect x="4" y="4" width="24" height="24" fill="#00004a" stroke="#aaaaaa" stroke-width="2"/>';
+  symbol(document.querySelector(".blocklyZoomReset"), `${kasten32}<rect x="14" y="14" width="4" height="4" fill="#aaaaaa"/><path d="M16 8v4M16 20v4M8 16h4M20 16h4" stroke="#aaaaaa" stroke-width="2"/>`);
+  symbol(document.querySelector(".blocklyZoomIn"), `${kasten32}<path d="M10 16h12M16 10v12" stroke="#aaaaaa" stroke-width="2.5"/>`);
+  symbol(document.querySelector(".blocklyZoomOut"), `${kasten32}<path d="M10 16h12" stroke="#aaaaaa" stroke-width="2.5"/>`);
+  symbol(document.querySelector(".blocklyTrash"), '<rect x="18" y="6" width="11" height="4" fill="none" stroke="#aaaaaa" stroke-width="2"/><rect x="6" y="11" width="35" height="4" fill="#aaaaaa"/><rect x="10" y="18" width="27" height="36" fill="#00004a" stroke="#aaaaaa" stroke-width="2"/><path d="M17 23v26M23.5 23v26M30 23v26" stroke="#aaaaaa" stroke-width="2"/>');
 }
 function faerbeBloeckeKontrast(): void {
   if (faerbePlan) return;

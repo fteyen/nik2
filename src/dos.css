@@ -263,3 +263,16 @@ html.dos .schloss-dos { display: inline; }
 html.dos .levelkarte.verhuellt .levelbild { background: #000033; box-shadow: inset 0 0 0 1px #5555ff; }
 html.dos .levelkarte.verhuellt .levelbild > *:not(.karte-schloss-dos) { visibility: hidden; }
 html.dos .levelkarte.verhuellt .levelbild > svg.karte-schloss-dos { display: block; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 64px !important; height: auto !important; max-width: none; visibility: visible; opacity: 1 !important; pointer-events: none; }
+/* N1 (Fabian 02.11.): Kategorie-Überschriften in der Blockauswahl in VT323, weiß, Abstand 1 px; Punkt als Quadrat (toolbox.ts) */
+html.dos .nikiKategorie .blocklyFlyoutLabelText { font-family: "VT323", ui-monospace, monospace !important; font-weight: 400 !important; letter-spacing: 1px !important; fill: #ffffff !important; }
+/* N2: Kategorien links mit eckigen Farbfeldern statt Kreisen, gleiche Größe */
+html.dos .categoryBubble { border-radius: 0 !important; }
+/* N5: Mitte, Zoom und Papierkorb in Hellgrau #aaaaaa als eigene Zeichnung statt Bild, ohne Filter */
+html.dos :is(.blocklyZoom, .blocklyTrash) image { display: none !important; }
+html.dos .dos-symbol { display: inline; }
+html.dos :is(.blocklyZoom, .blocklyTrash) { opacity: 1 !important; filter: none !important; }
+/* N6: im Level-Fenster eckig: Filterknöpfe, Kürzel-Etiketten auf den Karten, Levelkarten; Farbpunkte als Quadrate */
+html.dos #levelwahl :is(.baustein-schild, .f-lz, .levelkarte, .karte-bausteine > *) { border-radius: 0 !important; }
+html.dos #levelwahl .baustein-schild.filter::before { border-radius: 0 !important; }
+/* N7: Konsolenzeilen eckig, damit der Farbbalken links gerade ist */
+html.dos #konsole li { border-radius: 0 !important; }
