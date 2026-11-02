@@ -116,3 +116,4 @@ html[data-thema="dunkel"].dos:not(.kontrast):not(.dos) :is(#__fs, .umschalter.fe
 html[data-thema="dunkel"].dos:not(.kontrast):not(.dos) :is(dialog, .zeit-fenster, .rang-fenster) :is(.schliessen, .konto-zweit, .meine-level-name, .meine-level-weg, .reiter button:not([aria-selected="true"]), #__fe):hover:not(:disabled) { background: #3a3a9a !important; box-shadow: inset 0 0 0 1px #ffff55 !important; }
 }
 :root[data-thema="dunkel"].dos { --e3-rand-hover: #ffff55; --e3-schrift: #ffffff; }
+[data-thema="dunkel"].dos #levelwahl { --f1-linie: #3a3a9a; --f1-fenster: #00004a; }
