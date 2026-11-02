@@ -342,8 +342,9 @@ export async function zeigeLevelwahl(gewaehlt: (text: string, name: string, pfad
     }),
   );
   beschrifteReiter();
-  const vorhanden = daten.gruppen.some((g) => g.name === letzteGruppe);
-  zeigeGruppe(vorhanden ? letzteGruppe : (daten.gruppen.find((g) => g.levels.length)?.name ?? ""));
+  // Die Auswahl startet immer im Reiter AB2 (Fabian 02.11.), sonst im ersten Reiter mit Leveln
+  const start = daten.gruppen.find((g) => g.name === "AB2" && g.levels.length) ?? daten.gruppen.find((g) => g.levels.length);
+  zeigeGruppe(start?.name ?? "");
 }
 
 /** Ordner und Level der mitgelieferten Level (für die Urkunde) */
