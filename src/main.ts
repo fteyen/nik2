@@ -1459,17 +1459,6 @@ function wegpunkteAus(stoss: boolean): void {
   ansicht.setzeWegpunkte(wegpunkte);
 }
 const fehlendeWegpunkte = () => wegpunktFelder().filter((f) => !wegpunkte.gruen.has(f) || wegpunkte.aus).length;
-// Ab und zu flackert eine LED kurz oder zuckt hell auf
-window.setInterval(() => {
-  // selten, und gar nicht, während ein Programm läuft
-  if (document.visibilityState !== "visible" || Math.random() > 0.08 || ruhigeAnsicht() || timer !== undefined || lauf !== null || document.body.classList.contains("niki-faehrt")) return;
-  const an = ansicht.wegpunkteAn();
-  if (!an.length) return;
-  const f = an[Math.floor(Math.random() * an.length)];
-  if (Math.random() < 0.55) ansicht.wegpunktEffekt(f, "flack", true, 600);
-  else ansicht.wegpunktEffekt(f, "zuck", true, 450);
-}, 1100);
-
 /** Ein Level gilt als bearbeitet, sobald darin einmal ein Programm gestartet wurde (für die Urkunde). */
 function merkeBearbeitet(): void {
   const level = lzLevel();

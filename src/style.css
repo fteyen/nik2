@@ -601,14 +601,14 @@ body.max-spielfeld .lesezeichen { display: none; }
 [data-thema="dunkel"] .rang-leiste { background: #3a4764; }
 .rang-fuellung { height: 100%; }
 .rang-name small { opacity: 0.8; }
-/* Wegpunkte (Kontroll-LED W1): rot blinkt ruhig, grün blitzt ab und zu, alle grün leuchten zusammen auf, aus = dunkel */
+/* Wegpunkte (Kontroll-LED W1, ruhig nach W2 Fabian 02.11.): rot pulsiert schwach, grün leuchtet ruhig, alle grün leuchten einmal zusammen auf, aus = dunkel */
 #welt .wegpunkte, #welt .wegpunkt-schein { pointer-events: none; }
 #welt .wp .glanz, #welt .wp .blitz { opacity: 0; transform-box: fill-box; transform-origin: center; }
 #welt .wp .gr { opacity: 0; }
 #welt .wp.gruen .gr { opacity: 1; }
 #welt .wp.gruen .rt { opacity: 0; }
-#welt .wp.rot .blink { animation: wpBlink 1.6s ease-in-out infinite; animation-delay: var(--wp-takt, 0s); }
-@keyframes wpBlink { 0%, 100% { opacity: 1; } 50% { opacity: 0.6; } }
+#welt .wp.rot .blink { animation: wpBlinkRuhig 3.2s ease-in-out infinite; animation-delay: var(--wp-takt, 0s); }
+@keyframes wpBlinkRuhig { 0%, 100% { opacity: 1; } 50% { opacity: 0.88; } }
 #welt .wp .off { display: none; }
 #welt .wp.aus .off { display: inline; }
 #welt .wp.aus .rt, #welt .wp.aus .gr, #welt .wp.aus .blitz, #welt .wp.aus .glanz { display: none; }
@@ -617,21 +617,10 @@ body.max-spielfeld .lesezeichen { display: none; }
 #welt .wp .pop { transform-box: fill-box; transform-origin: center; }
 #welt .wp.gruen.neu .pop { animation: wpPop 0.45s cubic-bezier(0.3, 1.6, 0.5, 1); }
 @keyframes wpPop { 0% { transform: scale(0.4); } 100% { transform: none; } }
-#welt .wp.gruen .blitz { animation: wpBlitz 14s linear infinite; }
-/* Während das Programm läuft, leuchten grüne Wegpunkte ruhig */
-body.programm-laeuft #welt .wp .blitz, body.programm-laeuft #welt .wp.flack, body.programm-laeuft #welt .wp.zuck,
-body.niki-faehrt #welt .wp .blitz, body.niki-faehrt #welt .wp.flack, body.niki-faehrt #welt .wp.zuck { animation: none !important; opacity: 0; }
-/* Während Niki fährt: rote Wegpunkte pulsieren nur langsam und schwach */
-body.programm-laeuft #welt .wp.rot .blink, body.niki-faehrt #welt .wp.rot .blink { animation: wpBlinkRuhig 3.2s ease-in-out infinite; }
-@keyframes wpBlinkRuhig { 0%, 100% { opacity: 1; } 50% { opacity: 0.88; } }
-body.programm-laeuft #welt .wp.flack, body.programm-laeuft #welt .wp.zuck, body.niki-faehrt #welt .wp.flack, body.niki-faehrt #welt .wp.zuck { opacity: 1; }
-@keyframes wpBlitz { 0%, 96% { opacity: 0; } 97% { opacity: 0.55; } 98.5%, 100% { opacity: 0; } }
 #welt .wegpunkte.alle .wp .blitz { animation: wpAlleBlitz 2.4s ease-out forwards; }
 @keyframes wpAlleBlitz { 0% { opacity: 0; } 12% { opacity: 1; } 30% { opacity: 0.4; } 45% { opacity: 1; } 100% { opacity: 0; } }
 #welt .wegpunkte.alle .wp .glanz.lgl { animation: wpLgl 2.4s ease-out forwards; }
 @keyframes wpLgl { 0% { opacity: 0; } 12% { opacity: 1; } 30% { opacity: 0.5; } 45% { opacity: 1; } 100% { opacity: 0.6; } }
-#welt .wp.flack { animation: wpFlack 0.55s linear; }
-@keyframes wpFlack { 0%, 100% { opacity: 1; } 12% { opacity: 0.15; } 24% { opacity: 0.9; } 36% { opacity: 0.25; } 50% { opacity: 1; } }
 #welt .wp.zuck { animation: wpZuck 0.4s ease-out; }
 @keyframes wpZuck { 0%, 100% { filter: none; } 20% { filter: brightness(1.9); } }
 #welt .wp.hover:not(.aus) { filter: brightness(1.4) saturate(1.2); }
