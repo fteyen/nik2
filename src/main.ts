@@ -879,6 +879,8 @@ menueSymbol($("sichern-datei"), "download");
 menueSymbol($("sichern-anweisungen"), "dateiRunter");
 menueSymbol($("sichern-online"), "wolke");
 menueSymbol($("sichern-anweisungen-online"), "wolke");
+// O1: Abschnitte „Auf diesem Rechner“ (Laptop) und „Online“ (Wolke) in Öffnen und Sichern
+for (const kopf of document.querySelectorAll(".menue-abschnitt")) kopf.insertAdjacentHTML("afterbegin", `<span class="ma-sym" aria-hidden="true">${symbol(kopf.classList.contains("online") ? "wolke" : "rechner", 16)}</span>`);
 const einstellZeile = (sel: string) => document.querySelector(`#einstellungen-menue ${sel}`);
 menueSymbol(einstellZeile(".tempo"), "hase", einstellZeile(".tempo > span"));
 // Am Tempo-Regler steht die Zahl ganz hinten
