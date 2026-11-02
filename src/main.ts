@@ -2481,13 +2481,14 @@ function macheRueckgaengig(): void {
   zumAnfang();
   zeigeStoppuhr();
 }
-function bearbeite(x: number, y: number): void {
+/** ersatz: Werkzeug statt des gewählten (Rechtsklick löscht, R2) */
+function bearbeite(x: number, y: number, ersatz?: string): void {
   const vorher = kopiereWelt(entwurf);
-  bearbeiteFeld(x, y);
+  bearbeiteFeld(x, y, ersatz);
   merkeFuerRueckgaengig(vorher, entwurf);
   zeigeStoppuhr();
 }
-function bearbeiteFeld(x: number, y: number): void {
+function bearbeiteFeld(x: number, y: number, ersatz?: string): void {
   unberuehrt = false;
   merkeZuletzt();
   if (sperreFeld.checked) {
@@ -2495,7 +2496,7 @@ function bearbeiteFeld(x: number, y: number): void {
     melde(`Das Spielfeld ist gesperrt. Zum Bearbeiten das Schloss ${document.documentElement.classList.contains("kontrast") ? "[#]" : "🔒"} lösen.`, "fehler");
     return;
   }
-  const werkzeug = (document.querySelector('input[name="werkzeug"]:checked') as HTMLInputElement | null)?.value;
+  const werkzeug = ersatz ?? (document.querySelector('input[name="werkzeug"]:checked') as HTMLInputElement | null)?.value;
   if (!werkzeug) return; // kein Werkzeug gewählt
   const f = entwurf.felder[x][y];
   const s = entwurf.start;
@@ -2625,7 +2626,7 @@ svg.addEventListener("pointermove", (ev) => {
   if (ev.pointerType !== "mouse") return;
   const feld = ansicht.feldBei(ev.clientX, ev.clientY);
   ansicht.zeigeHover(feld);
-  const werkzeug = (document.querySelector('input[name="werkzeug"]:checked') as HTMLInputElement | null)?.value ?? "";
+  const werkzeug = mauerZug?.rechts ? "loeschen" : ((document.querySelector('input[name="werkzeug"]:checked') as HTMLInputElement | null)?.value ?? "");
   if (vorschauAus && `${feld}` !== vorschauAus) vorschauAus = "";
   ansicht.zeigeVorschau(timer === undefined && !lauf && !sperreFeld.checked && !vorschauAus ? feld : null, werkzeug, welt);
   setzeBeruehrt(!!feld && feld[0] === welt.niki.x && feld[1] === welt.niki.y && timer === undefined && !lauf);
@@ -2641,7 +2642,8 @@ svg.addEventListener("pointerleave", () => {
 // ob gesetzt oder entfernt wird; danach werden nur Felder geändert, die noch nicht so sind.
 // Mit „Löschen“ wird beim Ziehen alles auf dem Weg entfernt.
 // Auch „Feld markieren“ geht durch Ziehen; das erste Feld entscheidet, ob markiert oder entmarkiert wird.
-let mauerZug: { setzen: boolean; loeschen: boolean; markieren: boolean; wegpunkt?: boolean; besucht: Set<string> } | null = null;
+/** rechts: mit der rechten Maustaste gedrückt, dann wird wie mit „Löschen“ entfernt (R2) */
+let mauerZug: { setzen: boolean; loeschen: boolean; markieren: boolean; wegpunkt?: boolean; rechts?: boolean; besucht: Set<string> } | null = null;
 let klickVerbraucht = false;
 const zugWerkzeug = () => (document.querySelector('input[name="werkzeug"]:checked') as HTMLInputElement | null)?.value;
 function ziehMauer(feld: [number, number] | null): void {
@@ -2656,9 +2658,22 @@ function ziehMauer(feld: [number, number] | null): void {
       : mauerZug.wegpunkt
         ? !f.mauer && !f.ziel && f.wegpunkt !== mauerZug.setzen
         : f.mauer !== mauerZug.setzen;
-  if (aendern) bearbeite(...feld);
+  if (aendern) bearbeite(...feld, mauerZug.rechts ? "loeschen" : undefined);
 }
+// R2 (Fabian 02.11.): im Spielfeld nie das Kontextmenü des Browsers; die rechte Maustaste löscht wie „Löschen“, auch beim Ziehen,
+// nur nicht, solange ein Programm läuft oder pausiert oder das Spielfeld gesperrt ist. Das gewählte Werkzeug bleibt.
+svg.addEventListener("contextmenu", (ev) => ev.preventDefault());
 svg.addEventListener("pointerdown", (ev) => {
+  if (ev.button !== 2 || ev.pointerType !== "mouse") return;
+  const feld = ansicht.feldBei(ev.clientX, ev.clientY);
+  if (!feld || sperreFeld.checked || timer !== undefined || lauf) return;
+  mauerZug = { setzen: false, loeschen: true, markieren: false, rechts: true, besucht: new Set() };
+  svg.setPointerCapture(ev.pointerId);
+  ziehMauer(feld);
+  ansicht.zeigeVorschau(feld, "loeschen", welt);
+});
+svg.addEventListener("pointerdown", (ev) => {
+  if (ev.button === 2) return;
   klickVerbraucht = false;
   const feld = ansicht.feldBei(ev.clientX, ev.clientY);
   const werkzeug = zugWerkzeug();
