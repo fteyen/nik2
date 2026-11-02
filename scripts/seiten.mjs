@@ -40,6 +40,13 @@ h4 { font-size: 17px; margin: 18px 0 4px; }
 .karten { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; padding: 0; list-style: none; }
 .karten li { background: var(--karte); border: 1px solid var(--rand); border-radius: 8px; padding: 12px 14px; }
 .karten strong { display: block; }
+.tabelle { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; background: var(--karte); border: 1px solid var(--rand); font-size: 16px; }
+th, td { text-align: left; vertical-align: top; padding: 8px 12px; border-bottom: 1px solid var(--rand); }
+thead th { background: var(--flaeche); }
+tbody th { font-weight: 600; white-space: nowrap; }
+@media (max-width: 640px) { table { font-size: 14px; } th, td { padding: 6px 6px; } tbody th { white-space: normal; hyphens: auto; } }
+code { font: 15px ui-monospace, Consolas, monospace; background: var(--flaeche); padding: 1px 5px; border-radius: 4px; }
 .klein { font-size: 15px; color: var(--leise); }
 .bausteine { font-size: 14px; color: var(--leise); }
 .knopf { font: inherit; color: var(--blau); background: none; border: 1px solid var(--rand); border-radius: 8px; padding: 2px 10px; cursor: pointer; }
@@ -82,33 +89,63 @@ ${skript}
 }
 
 function lehrkraefte() {
+  const anzahl = JSON.parse(lies("public/levels/index.json")).gruppen.reduce((n, g) => n + g.levels.length, 0);
+  const vergleich = [
+    ["Geräte", "Rechner, auf dem iPad kaum bedienbar", "Rechner und iPad gleichwertig"],
+    ["Dateiformat", "Blockly-XML mit JSON-Welt", "identisch, Dateien austauschbar"],
+    ["Blockauswahl", "eine Kategorie zur Zeit, schließt nach jedem Block", "alle Kategorien untereinander, auf Wunsch immer sichtbar"],
+    ["Programm als Text", "–", "Kurzschrift wie auf den Arbeitsblättern"],
+    ["Level", "Dateien von der Lehrkraft", `${anzahl} Level eingebaut, mit Vorschau und Filter`],
+    ["Rückmeldung", "knappe Meldung", "Konsole mit Ziel, empfohlenen Bausteinen und Statistik"],
+    ["Welt-Editor", "Radioknöpfe, ein Feld pro Klick", "Werkzeuge mit Bildern, Ziehen, Vorschau, Sperre"],
+    ["Direkte Steuerung", "–", "Knöpfe, Steuerkreuz oder Tastatur"],
+    ["Motivation", "–", "Silber und Gold, Ränge mit Urkunde, Spiel gegen die Zeit"],
+    ["Neue Elemente", "Mauer, Markierung, Ziel", "zusätzlich Wegpunkte, im Originalformat gespeichert"],
+    ["Speichern", "Datei", "Datei, im Browser oder freiwillig online"],
+    ["Gestaltung", "ein Aussehen", "Hell, Dunkel und Kontrast im DOS-Stil, sechs Figuren"],
+  ]
+    .map(([b, o, n]) => `<tr><th scope="row">${esc(b)}</th><td>${esc(o)}</td><td>${esc(n)}</td></tr>`)
+    .join("\n");
   return seite({
     pfad: "lehrkraefte/",
     titel: "Für Lehrkräfte",
     beschreibung:
-      "Niki Neo im Informatikunterricht: Programmieren mit Blöcken wie bei Niki dem Roboter, Level zu Arbeitsblättern, eigene Level, Kurzschrift. Kostenlos im Browser, ohne Anmeldung und ohne Werbung.",
+      "Niki Neo im Informatikunterricht: Niki der Roboter als Web-App für Rechner und iPad, mit den Dateien des Originals austauschbar, mit Kurzschrift, eingebauten Leveln, Silber und Gold. Kostenlos, ohne Anmeldung, ohne Werbung.",
     inhalt: `<h1>Niki Neo im Unterricht</h1>
-<p class="einleitung">Niki Neo ist eine moderne Web-Fassung des Lernprogramms Niki der Roboter. Die Schülerinnen und Schüler steuern den Roboter Niki mit Blöcken durch eine Welt, sammeln Zahnräder und lernen dabei Anweisungen, Schleifen, Verzweigungen und eigene Anweisungen kennen.</p>
+<p class="einleitung">Das Lernprogramm „Niki der Roboter“ führt Schülerinnen und Schüler mit Blöcken an das Programmieren heran: Ein kleiner Roboter fährt durch eine Welt aus 15 × 15 Feldern, sammelt Zahnräder ein, umfährt Mauern und erreicht ein Ziel. Niki Neo ist eine Neuentwicklung dieses Programms als Web-App.</p>
 <p><a class="starten" href="/">Niki Neo starten</a></p>
+
+<h2>Ziel des Projekts</h2>
+<ul class="karten">
+<li><strong>Volle Kompatibilität</strong>Jede Welt-Datei des Originals lässt sich öffnen und im selben Format wieder sichern. Die Level der Arbeitsblätter bleiben unverändert.</li>
+<li><strong>Rechner und iPad gleichwertig</strong>Viele Klassen arbeiten mit Windows-Rechnern und iPads. Niki Neo stellt sich bei Bedienung mit dem Finger selbst um.</li>
+<li><strong>Mehr Rückmeldung und Motivation</strong>Lernende sehen, was ihr Programm tut, und bekommen einen Anreiz, kürzere und elegantere Lösungen zu finden.</li>
+</ul>
+
+<h2>Verbesserungen zum Original</h2>
+<p>Die Spielwelt bleibt vertraut: Rahmen, Ziegelmauern und Ziel entsprechen dem Original <a href="https://niki.net-schulbuch.de" rel="noopener">Niki der Roboter im Netz-Schulbuch</a>, die Blöcke tragen dieselben Namen und Farben. Neu sind vor allem die Wege dorthin.</p>
+<div class="tabelle"><table>
+<thead><tr><th scope="col">Bereich</th><th scope="col">Original</th><th scope="col">Niki Neo</th></tr></thead>
+<tbody>
+${vergleich}
+</tbody>
+</table></div>
 
 <h2>Was Niki Neo bietet</h2>
 <ul class="karten">
-<li><strong>Programmieren mit Blöcken</strong>Anweisungen, Abfragen, Zählschleife, Wiederholschleife, Verzweigungen und eigene Anweisungen. Farben, Anweisungen und Dateiformat folgen dem Original.</li>
-<li><strong>Fertige Level</strong>Level zu Arbeitsblättern und dem Arbeitsheft „Programmieren mit Niki“, dazu Labyrinthe und Knobel-Level. <a href="/level/">Alle Level ansehen</a></li>
-<li><strong>Kurzschrift</strong>Wer schneller ist, tippt das Programm als kurzen Text. Niki Neo wandelt ihn in Blöcke um.</li>
-<li><strong>Eigene Welten</strong>Mit dem Baukasten entstehen eigene Level mit Mauern, Zahnrädern und Wegpunkten. Sie lassen sich als Datei speichern.</li>
-<li><strong>Silber und Gold</strong>Wer mit wenigen Blöcken auskommt, bekommt Silber oder Gold. Aus den Bändern entstehen Ränge, ab einem Rang gibt es eine Urkunde zum Ausdrucken.</li>
-<li><strong>Spiel gegen die Zeit</strong>Auf dem großen Spielfeld steuert man Niki selbst mit der Tastatur und spielt gegen die Stoppuhr.</li>
+<li><strong>Kurzschrift</strong>Unter dem Programm steht es als Text in der Schreibweise der Arbeitsblätter, etwa <code>wh 4 [na gv]</code> für „wiederhole 4 mal: nimm auf, gehe vor“. Text lässt sich eintippen und in Blöcke umwandeln.</li>
+<li><strong>Eingebaute Level</strong>Die Welten der Arbeitsblätter, dazu Beispiele, Labyrinthe und Knobel-Level. Jedes Level hat ein Vorschaubild, ein Ziel und empfohlene Bausteine. <a href="/level/">Alle Level ansehen</a></li>
+<li><strong>Rückmeldung</strong>Eine Konsole meldet Erfolge grün und Fehler rot und zieht am Ende Bilanz aus Blöcken, Schritten und eingesammelten Zahnrädern.</li>
+<li><strong>Silber, Gold und Ränge</strong>Silber gibt es fürs Erreichen des Ziels, Gold für eine kurze Lösung mit mindestens einer Schleife. Aus den Bändern entstehen Ränge, dazu eine Urkunde zum Ausdrucken.</li>
+<li><strong>Spiel gegen die Zeit</strong>Auf dem großen Spielfeld steuert man Niki direkt. Die Stoppuhr läuft, bis alle Zahnräder eingesammelt sind und das Ziel erreicht ist.</li>
+<li><strong>Welt-Editor und Wegpunkte</strong>Werkzeuge mit Bildern für Niki, Mauern, Zahnräder, Ziel und Markierungen, dazu neue Wegpunkte, die grün werden, wenn Niki darüberfährt.</li>
 </ul>
 
 <h2>Ohne Anmeldung, ohne Werbung</h2>
-<p>Niki Neo läuft im Browser auf Rechnern und Tablets und muss nicht installiert werden. Eine Anmeldung ist nicht nötig. Wer möchte, legt mit einem Vornamen einen Benutzer an und speichert eigene Level und Anweisungen online. Es gibt keine Werbung, keine Tracking-Cookies und keine Analyse-Dienste. Der Server steht in Deutschland. Einzelheiten stehen unter <a href="/impressum/#datenschutz">Datenschutz</a>.</p>
+<p>Niki Neo läuft im Browser und muss nicht installiert werden. Ohne Anmeldung bleibt alles im Browser. Wer möchte, meldet sich nur mit dem Vornamen an und speichert eigene Level, eigene Anweisungen, Lesezeichen und Statistik online. Benutzer, die sich sechs Monate nicht anmelden, werden automatisch gelöscht. Es gibt keine Werbung, keine Tracking-Cookies und keine Analyse-Dienste, der Server steht in Deutschland. Einzelheiten stehen unter <a href="/impressum/#datenschutz">Datenschutz</a>.</p>
 
-<h2>Mit dem Original austauschbar</h2>
-<p>Die Welt-Dateien sind mit dem Original <a href="https://niki.net-schulbuch.de" rel="noopener">Niki der Roboter im Netz-Schulbuch</a> austauschbar. Vorhandene Welten lassen sich über „Öffnen“ vom Rechner laden, eigene Welten als Datei herunterladen und weitergeben.</p>
-
-<h2>Gut lesbar für alle</h2>
-<p>Es gibt drei Darstellungen: Hell, Dunkel und Kontrast im Stil alter DOS-Programme. Bewegungen lassen sich abschalten. Niki lässt sich auch mit der Tastatur steuern.</p>
+<h2>Gut zu bedienen</h2>
+<p>Es gibt drei Darstellungen: Hell, Dunkel und Kontrast im Stil alter DOS-Programme. Ein Schalter „Bewegung reduzieren“ beruhigt alle Effekte. Niki lässt sich auch über Knöpfe, ein Steuerkreuz oder die Tastatur steuern.</p>
 
 <h2>Frei verfügbar</h2>
 <p>Niki Neo ist ein privates, nicht kommerzielles Schulprojekt. Der Quelltext steht unter der GNU General Public License, Version 3, auf <a href="https://github.com/fteyen/nik2" rel="noopener">GitHub</a>. Die Arbeitsblätter und ihre Welten fallen nicht unter diese Lizenz, die Rechte liegen bei ihren Verfasserinnen und Verfassern.</p>`,
