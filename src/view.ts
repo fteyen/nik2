@@ -316,11 +316,6 @@ function zahlObenauf(x: number, y: number, n: number, nabe?: string): string {
   return `<g transform="translate(${X(x) + 20} ${X(y) + 20}) scale(${k}) translate(${1.5 * hinten} ${1.5 * hinten})">${zahnradNabe(n, nabe)}</g>`;
 }
 
-/** Die Systemeinstellung „Bewegung reduzieren“ wird bewusst nicht abgefragt: Animationen laufen immer. */
-function ruhigeBewegung(): boolean {
-  return false;
-}
-
 /** Konvexe Hülle (monotone Kette) einer Punktmenge. */
 function huelle(punkte: [number, number][]): [number, number][] {
   const p = [...punkte].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
@@ -582,7 +577,6 @@ export class WeltAnsicht {
       const m = new DOMMatrixReadOnly(getComputedStyle(this.niki).transform);
       return { x: m.e, y: m.f, winkel: (Math.atan2(m.b, m.a) * 180) / Math.PI };
     });
-    this.starteHalogen();
     // Jeder Niki blinzelt in einem etwas anderen Takt.
     this.niki.style.setProperty("--blinzel-versatz", `${-Math.random() * 4}s`);
     const rahmen = `<rect x="${RAND - 5}" y="${RAND - 5}" width="${GROESSE * ZELLE + 10}" height="${GROESSE * ZELLE + 10}" rx="10" class="rahmen"/>
@@ -712,7 +706,7 @@ export class WeltAnsicht {
         const hier = w.niki.x === x && w.niki.y === y;
         if (f.ziel) s += teil("ziel", x, y, zielFlaeche(x, y, hier && amZiel, this.zielAnkunft, hier && this.zielFalsch));
         const unterNiki = w.niki.x === x && w.niki.y === y;
-        if (f.scheiben > 0) s += teil("scheibe", x, y, muenze(x, y, f.scheiben, unterNiki && ruhigeBewegung(), unterNiki && BLAUE_FIGUREN.includes(figurNr)));
+        if (f.scheiben > 0) s += teil("scheibe", x, y, muenze(x, y, f.scheiben, unterNiki, unterNiki && BLAUE_FIGUREN.includes(figurNr)));
       }
     }
     this.felder.innerHTML = s;
@@ -747,21 +741,16 @@ export class WeltAnsicht {
     if (this.letzterOrt && ort !== this.letzterOrt && dauer > 0) this.funken.fahre(dauer);
     this.letzterOrt = ort;
 
-    // Auf Zahnrädern blendet die Figur langsam aus und wieder ein, sodass das Zahnrad darunter zu sehen ist.
-    // Während der Fahrt oder Drehung ruht das, im Stillstand beginnt es von vorn. Bei reduzierter Bewegung
-    // bleibt die Figur stattdessen durchsichtig und die Zahl liegt obenauf.
     const unten = w.felder[x][y].scheiben;
-    const ruhig = ruhigeBewegung();
     const gold = BLAUE_FIGUREN.includes(figurNr);
     window.clearTimeout(this.aufZahnradTimer);
-    this.niki.classList.remove("blinkt");
+    // R3 (Fabian 02.11.): auf Zahnrädern ist die Figur im Stillstand immer ruhig halb durchsichtig mit der Zahl obenauf, kein Aus- und Einblenden
     const setze = () => {
-      this.niki.classList.toggle("auf-zahnrad", unten > 0 && ruhig);
-      this.niki.classList.toggle("blinkt", unten > 0 && !ruhig);
-      this.zahlen.innerHTML = unten > 0 && ruhig ? zahlObenauf(x, y, unten, gold ? GOLD[farben.dunkel ? 1 : 0].nabe : undefined) : "";
+      this.niki.classList.toggle("auf-zahnrad", unten > 0);
+      this.zahlen.innerHTML = unten > 0 ? zahlObenauf(x, y, unten, gold ? GOLD[farben.dunkel ? 1 : 0].nabe : undefined) : "";
     };
     if (unten > 0 && dauer > 0) {
-      if (ruhig && !this.niki.classList.contains("auf-zahnrad")) this.zahlen.innerHTML = "";
+      if (!this.niki.classList.contains("auf-zahnrad")) this.zahlen.innerHTML = "";
       this.aufZahnradTimer = window.setTimeout(setze, dauer);
     } else setze();
   }
@@ -1101,24 +1090,6 @@ export class WeltAnsicht {
   /** Niki wurde im Editor versetzt: er landet federnd auf dem neuen Feld. */
   nikiGesetzt(): void {
     this.einmal(this.figur, "landen", false);
-  }
-
-  /** Halogen-Stimmung: selten und zufällig ein kurzes Flackern oder eine leichte Änderung der Helligkeit. */
-  private starteHalogen(): void {
-    const naechstes = () => {
-      window.setTimeout(() => {
-        if (farben.dunkel && !this.figur.classList.contains("schlaeft")) {
-          if (Math.random() < 0.45) {
-            this.figur.classList.remove("flackert");
-            void this.figur.getBoundingClientRect();
-            this.figur.classList.add("flackert");
-            window.setTimeout(() => this.figur.classList.remove("flackert"), 800);
-          } else this.niki.style.setProperty("--licht", (0.72 + Math.random() * 0.28).toFixed(2));
-        }
-        naechstes();
-      }, 7000 + Math.random() * 16000);
-    };
-    naechstes();
   }
 
   /** Scheinwerfer leuchtet kurz (Einsammeln) oder lang und stark (Ziel) heller auf; sichtbar nur im Dunkelmodus. */
