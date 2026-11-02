@@ -10,13 +10,6 @@ import { urkundeFrei } from "./urkunde";
 import { zeigeUrkunde } from "./urkundeFenster";
 import { pruefeText } from "./eingabe";
 
-/** Text eines Menüeintrags ändern, ohne sein Symbol zu verlieren */
-function setzeMenueText(el: HTMLElement, text: string): void {
-  const feld = el.querySelector(".m-sym");
-  el.textContent = text;
-  if (feld) el.prepend(feld);
-}
-
 type Art = "info" | "erfolg" | "fehler" | "statistik" | "begruessung" | "tipp";
 
 export interface KontoUmgebung {
@@ -650,13 +643,10 @@ export function richteKontoEin(u: KontoUmgebung): void {
       const n = u.anzahlAnweisungen();
       const anw = $<HTMLButtonElement>("sichern-anweisungen");
       anw.disabled = !n;
-      setzeMenueText(anw, n > 1 ? `${n} eigene Anweisungen als Datei herunterladen` : "Eigene Anweisung als Datei herunterladen");
       anw.title = n ? "" : "Es gibt noch keine eigene Anweisung.";
-      setzeMenueText($("sichern-online"), konto.angemeldet() ? "Level online speichern …" : "Level online speichern … (ohne Anmeldung auf diesem Gerät)");
       const anwOnline = $<HTMLButtonElement>("sichern-anweisungen-online");
       anwOnline.disabled = !n;
       anwOnline.title = n ? "" : "Es gibt noch keine eigene Anweisung.";
-      setzeMenueText(anwOnline, konto.angemeldet() ? "Eigene Anweisungen online speichern …" : "Eigene Anweisungen online speichern … (ohne Anmeldung auf diesem Gerät)");
     }
     sichernMenue.hidden = !offen;
     sichernKnopf.setAttribute("aria-expanded", String(offen));
@@ -668,6 +658,10 @@ export function richteKontoEin(u: KontoUmgebung): void {
     zeigeSichernMenue(auf);
   });
   document.addEventListener("menue-auf", (e) => (e as CustomEvent).detail !== "sichern" && zeigeSichernMenue(false));
+  // O1: der Hinweis unter „Online“ nur ohne Anmeldung (in beiden Menüs)
+  document.addEventListener("menue-auf", () => {
+    for (const h of document.querySelectorAll<HTMLElement>(".menue-hinweis")) h.hidden = !!konto.angemeldet();
+  });
   document.addEventListener("click", () => zeigeSichernMenue(false));
   document.addEventListener("keydown", (e) => e.key === "Escape" && zeigeSichernMenue(false));
   $("sichern-datei").addEventListener("click", () => u.herunterladen());

@@ -2356,3 +2356,14 @@ header .lesezeichen { --l1-g: #3e8e41; --l1-l: #e0a800; }
 }
 html:not(.dos) header .lesezeichen button[data-art="g"][aria-pressed="false"]:focus-visible .lz-band > path:first-of-type { fill: var(--l1-g); fill-opacity: 0.55; }
 html:not(.dos) header .lesezeichen button[data-art="l"][aria-pressed="false"]:focus-visible .lz-band > path:first-of-type { fill: var(--l1-l); fill-opacity: 0.55; }
+/* O1 (Fabian 02.11.): Öffnen und Sichern in zwei Abschnitten „Auf diesem Rechner“ und „Online“ mit feiner Trennlinie */
+:root { --ma-rechner: color-mix(in srgb, #3a7bf0 72%, #000); --ma-online: color-mix(in srgb, #2cc4c0 62%, #000); --ma-linie: #cfd6e0; }
+:root[data-thema="dunkel"] { --ma-rechner: color-mix(in srgb, #6c9cf5 80%, #fff); --ma-online: color-mix(in srgb, #4fd6d2 80%, #fff); --ma-linie: #46557a; }
+:is(#oeffnen-menue, #sichern-menue) .menue-abschnitt { display: flex; align-items: center; gap: 8px; padding: 6px 12px 2px; font: 700 12px/1.2 system-ui, sans-serif; text-transform: uppercase; letter-spacing: 0.07em; color: var(--ma-rechner); cursor: default; }
+:is(#oeffnen-menue, #sichern-menue) .menue-abschnitt.online { color: var(--ma-online); }
+:is(#oeffnen-menue, #sichern-menue) .ma-sym { display: inline-flex; }
+:is(#oeffnen-menue, #sichern-menue) .ma-sym .sym-svg .sym-f { fill: none; }
+:is(#oeffnen-menue, #sichern-menue) .menue-hinweis { padding: 0 12px 4px 36px; font-size: 12.5px; color: var(--ma-online); cursor: default; }
+:is(#oeffnen-menue, #sichern-menue) .menue-hinweis[hidden] { display: none; }
+:is(#oeffnen-menue, #sichern-menue) .menue-linie { height: 1px; background: var(--ma-linie); margin: 5px 4px; flex: none; }
+#oeffnen-menue, #sichern-menue { width: max-content; max-width: calc(100vw - 16px); }

@@ -52,9 +52,14 @@
         <div class="menue">
           <button id="oeffnen" aria-haspopup="menu" aria-expanded="false" title="Öffnen" aria-label="Öffnen"><span class="sym" aria-hidden="true">📂</span><span class="btn-text">Öffnen</span> ▾</button>
           <div id="oeffnen-menue" role="menu" hidden>
-            <button id="oeffnen-level" role="menuitem">Level auswählen …</button>
-            <button id="oeffnen-rechner" role="menuitem">Vom Rechner öffnen …</button>
-            <button id="oeffnen-anweisungen" role="menuitem">Anweisungen aus Datei laden …</button>
+            <button id="oeffnen-level" role="menuitem">Niki-Level auswählen …</button>
+            <div class="menue-linie" role="separator"></div>
+            <div class="menue-abschnitt rechner" role="presentation">Auf diesem Rechner</div>
+            <button id="oeffnen-rechner" role="menuitem">Level-Datei öffnen …</button>
+            <button id="oeffnen-anweisungen" role="menuitem">Anweisungen-Datei öffnen …</button>
+            <div class="menue-linie" role="separator"></div>
+            <div class="menue-abschnitt online" role="presentation">Online</div>
+            <div class="menue-hinweis" role="presentation">ohne Anmeldung nur in diesem Browser</div>
             <button id="oeffnen-meine" role="menuitem">Meine Level …</button>
             <button id="oeffnen-meine-anweisungen" role="menuitem">Meine Anweisungen …</button>
           </div>
@@ -62,10 +67,14 @@
         <div class="menue">
           <button id="sichern" aria-haspopup="menu" aria-expanded="false" title="Sichern" aria-label="Sichern"><span class="sym" aria-hidden="true">💾</span><span class="btn-text">Sichern</span> ▾</button>
           <div id="sichern-menue" role="menu" hidden>
-            <button id="sichern-datei" role="menuitem">Als Datei herunterladen</button>
-            <button id="sichern-anweisungen" role="menuitem">Eigene Anweisungen als Datei herunterladen</button>
+            <div class="menue-abschnitt rechner" role="presentation">Auf diesem Rechner</div>
+            <button id="sichern-datei" role="menuitem">Level als Datei speichern</button>
+            <button id="sichern-anweisungen" role="menuitem">Anweisungen als Datei speichern</button>
+            <div class="menue-linie" role="separator"></div>
+            <div class="menue-abschnitt online" role="presentation">Online</div>
+            <div class="menue-hinweis" role="presentation">ohne Anmeldung nur in diesem Browser</div>
             <button id="sichern-online" role="menuitem">Level online speichern …</button>
-            <button id="sichern-anweisungen-online" role="menuitem">Eigene Anweisungen online speichern …</button>
+            <button id="sichern-anweisungen-online" role="menuitem">Anweisungen online speichern …</button>
           </div>
         </div>
         <input id="datei" type="file" accept=".xml,text/xml" hidden />

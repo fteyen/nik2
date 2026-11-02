@@ -245,3 +245,9 @@ html.dos body :is(#__dos, header button, .umschalter label, .werkzeuge label, .v
 /* Urkunde im DOS-Stil: Blatt mit hartem Schatten wie die Fenster */
 html.dos .urkunde-ebene .blatt { box-shadow: 8px 8px 0 #000 !important; }
 @media print { html.dos .urkunde-ebene .blatt { box-shadow: none !important; } }
+/* O1 im DOS-Stil: Abschnitts-Überschriften als Textzeilen ohne Symbol, Trennlinie 1 px #5555ff */
+html.dos :is(#oeffnen-menue, #sichern-menue) .ma-sym { display: none; }
+html.dos :is(#oeffnen-menue, #sichern-menue) .menue-abschnitt { color: #55ffff; font-family: "VT323", ui-monospace, monospace; font-size: 16px; font-weight: 400; letter-spacing: 0.04em; }
+html.dos :is(#oeffnen-menue, #sichern-menue) .menue-abschnitt.online { color: #ffff55; }
+html.dos :is(#oeffnen-menue, #sichern-menue) .menue-hinweis { color: #aaaaaa; padding-left: 12px; }
+html.dos :is(#oeffnen-menue, #sichern-menue) .menue-linie { background: #5555ff; }
