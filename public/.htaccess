@@ -4,3 +4,11 @@
     Header always set X-Content-Type-Options "nosniff"
     Header always set Referrer-Policy "same-origin"
 </IfModule>
+
+# Eine Adresse für Suchmaschinen: http:// und www. leiten dauerhaft (301) auf https://nikineo.de um, Pfad und Parameter bleiben erhalten.
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteCond %{HTTPS} !=on [OR]
+    RewriteCond %{HTTP_HOST} ^www\. [NC]
+    RewriteRule ^ https://nikineo.de%{REQUEST_URI} [R=301,L]
+</IfModule>
