@@ -28,6 +28,10 @@ const LOESUNG: Record<string, string> = {
   "AB2/niki16.xml": "wh 5 [gv] dr wh 2 [gv]",
   "AB2/niki17.xml": "wh 6 [gv] dr wh 5 [gv] dr wh 4 [gv] dr wh 3 [gv] dr wh 2 [gv] dr gv",
   "AB2/niki18.xml": "wh 6 [gv] wh 4 [na] dr wh 5 [gv] wh 3 [na] dr wh 4 [gv] wh 2 [na] dr wh 3 [gv] na dr wh 2 [gv] dr gv",
+  // niki19–21: das Startfeld ist das Ziel, Niki fährt einmal herum
+  "AB2/niki19.xml": "wh 4 [wh 5 [gv] dl]",
+  "AB2/niki20.xml": "wh 4 [gv] wh 2 [dl wh 4 [gv] dr wh 3 [gv] dr wh 4 [gv] dl wh 5 [gv] dr wh 4 [gv] dr wh 5 [gv]] wh 2 [dr] wh 4 [gv]",
+  "AB2/niki21.xml": "wh 12 [gv] dr wh 4 [gv] dr wh 13 [gv] dr wh 4 [gv] dr gv",
   "AB2/niki23.xml": "whs (nicht rf?) [gv na]",
   "AB2/niki25.xml": "wh 5 [dl gv dr gv] wh 5 [gv] na",
   "AB2/niki26.xml": "whs (nicht fb?) [falls (vf?) [gv] sonst [dl gv dr]] na",
