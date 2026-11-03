@@ -2012,10 +2012,17 @@ function zaehleBloecke(): { anzahl: number; schleife: boolean; anweisung: boolea
   }
   return { anzahl, schleife, anweisung, zaehl };
 }
+/** Erster Punkt der Gold-Checkliste: „das Ziel erreichen“ nur mit Zielflagge; ohne Flagge „das Ende erreichen“ (niki22, niki24) oder „die Aufgabe lösen“ */
+function zielWorte(level: string): [string, string] {
+  if (pruefung[level]) return ["das Ende erreichen", "Ende erreicht"];
+  if (entwurf.felder.flat().some((f) => f.ziel)) return ["das Ziel erreichen", "Ziel erreicht"];
+  return ["die Aufgabe lösen", "Aufgabe gelöst"];
+}
 /** B2 Gold-Checkliste: die Punkte für Gold, vor dem Lauf (offen) und danach (abgehakt: [v] erfüllt, [x] fehlt) */
 function goldListe(level: string, grenze: number): { offen: string; nachher: () => string }[] {
   const bl = (n: number) => `${n} ${n === 1 ? "Block" : "Blöcke"}`;
-  const liste = [{ offen: "das Ziel erreichen", nachher: () => "[v] Ziel erreicht" }];
+  const [offen, erreicht] = zielWorte(level);
+  const liste = [{ offen, nachher: () => `[v] ${erreicht}` }];
   const zaehl = mitZaehlschleife[level] ?? 0;
   if (zaehl) {
     const name = zaehl === 1 ? "eine [[Zählschleife]]" : `${zaehl} [[Zählschleifen]]`;
@@ -2124,7 +2131,8 @@ function startZeilen(info: LevelInfo | null): string[] {
   const etiketten = (b: Baustein[]) => b.map((x) => `[[${x}]]`).join(" ");
   if (level && gibtBand()) {
     const g = goldGrenze(level);
-    const silber = silberMitSchleife.has(level.split("/")[0]) ? "~Silber: das Ziel mit einer [[Schleife]] erreichen." : "~Silber: nur das Ziel erreichen.";
+    const [offen] = zielWorte(level);
+    const silber = silberMitSchleife.has(level.split("/")[0]) ? `~Silber: ${offen}, mit einer [[Schleife]].` : `~Silber: nur ${offen}.`;
     // B2 Gold-Checkliste (Fabian 03.11.): leere Kästchen, nach dem Lauf abgehakt (goldListe)
     if (g !== undefined) zeilen.push("Für Gold brauchst du:", ...goldListe(level, g).map((p) => `[ ] ${p.offen}`));
     zeilen.push(silber);
