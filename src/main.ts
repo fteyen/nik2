@@ -1944,7 +1944,7 @@ let mitEigenerAnweisung = new Set<string>();
 let mitZaehlschleife: Record<string, number> = {};
 /** Felder „x,y“, deren Zahnräder liegen bleiben müssen (AB2 niki30: hinter dem Ziel) */
 let liegenLassen: Record<string, string[]> = {};
-/** Unsichtbare Prüfung ohne Zielflagge (AB2 niki22, niki24): Felder „x,y“, über die Niki fahren muss, und das Feld, auf dem er am Ende steht („start“ = Startfeld) */
+/** Unsichtbare Prüfung (AB2 niki22, niki24 ohne Zielflagge; niki19–21 einmal an der Mauer entlang): Felder „x,y“, über die Niki fahren muss, und das Feld, auf dem er am Ende steht („start“ = Startfeld) */
 type Pruefung = { besuchen?: string[]; ende: string; hinweisBesuchen?: string; hinweisEnde: string };
 let pruefung: Record<string, Pruefung> = {};
 /** Felder, über die Niki in diesem Lauf gefahren ist (für die unsichtbare Prüfung) */
@@ -2014,8 +2014,8 @@ function zaehleBloecke(): { anzahl: number; schleife: boolean; anweisung: boolea
 }
 /** Erster Punkt der Gold-Checkliste: „das Ziel erreichen“ nur mit Zielflagge; ohne Flagge „das Ende erreichen“ (niki22, niki24) oder „die Aufgabe lösen“ */
 function zielWorte(level: string): [string, string] {
-  if (pruefung[level]) return ["das Ende erreichen", "Ende erreicht"];
   if (entwurf.felder.flat().some((f) => f.ziel)) return ["das Ziel erreichen", "Ziel erreicht"];
+  if (pruefung[level]) return ["das Ende erreichen", "Ende erreicht"];
   return ["die Aufgabe lösen", "Aufgabe gelöst"];
 }
 /** B2 Gold-Checkliste: die Punkte für Gold, vor dem Lauf (offen) und danach (abgehakt: [v] erfüllt, [x] fehlt) */
