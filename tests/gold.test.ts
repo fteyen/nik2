@@ -29,9 +29,9 @@ const LOESUNG: Record<string, string> = {
   "AB2/niki17.xml": "whs (nicht ze?) [whs (vf?) [gv] dr]",
   "AB2/niki18.xml": "wh 6 [gv] wh 4 [na] dr wh 5 [gv] wh 3 [na] dr wh 4 [gv] wh 2 [na] dr wh 3 [gv] na dr wh 2 [gv] dr gv",
   "AB2/niki23.xml": "whs (nicht rf?) [gv na]",
-  "AB2/niki25.xml": "wh 5 [dl gv dr gv] wh 5 [gv] na",
-  "AB2/niki26.xml": "whs (nicht fb?) [falls (vf?) [gv] sonst [dl gv dr]] na",
-  "AB2/niki27.xml": "wh 2 [gv] wh 3 [dl wh 3 [gv] dr wh 3 [gv]] wh 2 [gv] na", // Überhang: die Treppe aus 26 läuft hier gegen eine Mauer
+  "AB2/niki25.xml": "anweisung stufe [dl gv dr gv] wh 5 [stufe] wh 5 [gv] na",
+  "AB2/niki26.xml": "anweisung stufe [dl gv dr] whs (nicht fb?) [falls (vf?) [gv] sonst [stufe]] na",
+  "AB2/niki27.xml": "anweisung drei [wh 3 [gv]] wh 2 [gv] wh 3 [dl drei dr drei] wh 2 [gv] na", // Überhang: die Treppe aus 26 läuft hier gegen eine Mauer
   "AB2/niki28.xml": "whs (vf?) [gv]", // bis zum Wegpunkt vor der Mauer
   "AB2/niki29.xml": "whs (vf?) [whs (fb?) [na] gv]",
   "AB2/niki30.xml": "whs (vf?) [whs (fb?) [na] gv] wh 2 [dl] whs (nicht ze?) [gv]",
@@ -59,7 +59,7 @@ LOESUNG["AB5/Staffellauf-Fundstuecke.xml"] = "anweisung schritt [falls (fb?) [na
 // Spirale: Zahnrad ablegen, an der Mauer oder vor einem schon gelegten Zahnrad rechts abbiegen
 LOESUNG["AB4/A_3_Spirale.xml"] = "whs (hv?) [lg falls (vf?) [gv falls (fb?) [dr dr gv dl gv]] sonst [dr gv]]";
 // Gänge: in jeden Gang bis zum Wegpunkt, ein Zahnrad ablegen, zurück
-LOESUNG["AB3/A_7_Gaenge.xml"] = "wh 7 [dr whs (vf?) [gv] lg dl dl whs (vf?) [gv] dr falls (vf?) [gv gv]]";
+LOESUNG["AB3/A_7_Gaenge.xml"] = "anweisung bismauer [whs (vf?) [gv]] wh 7 [dr bismauer lg dl dl bismauer dr falls (vf?) [gv gv]]";
 LOESUNG["AB4/A_2_Vorratsammeln.xml"] = "anweisung Z [whs (fb?) [na]] anweisung R [Z wh 2 [gv Z]] R dl gv dl R dr gv dr R";
 
 // Labyrinth (nach dem Blockly-Labyrinth), Gold nur mit Schleife
