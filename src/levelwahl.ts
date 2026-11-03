@@ -1,4 +1,5 @@
 // Auswahlbildschirm für die mitgelieferten Level (public/levels), mit Vorschaubild je Level.
+import { bausteineVon, type Baustein, type GoldRegeln } from "./bausteine";
 import { weltBild } from "./view";
 import { alleLesezeichen, angemeldet, baender, bestzeit, type Lesezeichen } from "./konto";
 import { band, beschreibung, istGeschafft, miniBand } from "./lesezeichen";
@@ -63,14 +64,23 @@ export interface LevelInfo {
   idee?: string;
   quelle: "belegt" | "abgeleitet" | "unklar";
 }
-export type Baustein = "Abfragen" | "Verzweigungen" | "Zählschleife" | "Wiederholschleife" | "Eigene Anweisungen";
+export type { Baustein };
 
 let infos: Promise<Record<string, LevelInfo>> | null = null;
+/** Level-Infos; die Bausteine kommen, wo es Gold-Bedingungen gibt, aus gold.json (bausteine.ts) */
 function ladeInfos(): Promise<Record<string, LevelInfo>> {
-  infos ??= fetch(`${BASIS}level-info.json${FRISCH}`)
-    .then((a) => (a.ok ? a.json() : { level: {} }))
-    .then((d: { level: Record<string, LevelInfo> }) => d.level)
-    .catch(() => ({}));
+  infos ??= Promise.all([
+    fetch(`${BASIS}level-info.json${FRISCH}`)
+      .then((a) => (a.ok ? a.json() : { level: {} }))
+      .then((d: { level: Record<string, LevelInfo> }) => d.level)
+      .catch(() => ({}) as Record<string, LevelInfo>),
+    fetch(`${BASIS}gold.json${FRISCH}`)
+      .then((a) => (a.ok ? a.json() : {}))
+      .catch(() => ({})) as Promise<GoldRegeln>,
+  ]).then(([level, g]) => {
+    for (const [pfad, info] of Object.entries(level)) info.bausteine = bausteineVon(pfad, g, info.bausteine);
+    return level;
+  });
   return infos;
 }
 export async function ladeLevelInfo(pfad: string): Promise<LevelInfo | null> {
@@ -82,14 +92,15 @@ type Filter = Baustein | "Anweisungen";
 const FILTER: { wert: Filter; klasse: string }[] = [
   { wert: "Anweisungen", klasse: "anweisungen" },
   { wert: "Zählschleife", klasse: "schleifen" },
-  { wert: "Abfragen", klasse: "abfragen" },
   { wert: "Wiederholschleife", klasse: "schleifen" },
+  { wert: "Schleife in Schleife", klasse: "schleifen" },
   { wert: "Verzweigungen", klasse: "verzweigungen" },
+  { wert: "und/oder", klasse: "abfragen" },
   { wert: "Eigene Anweisungen", klasse: "eigene" },
 ];
 const klasseVon = (wert: Filter) => FILTER.find((f) => f.wert === wert)!.klasse;
 /** Kürzel der Bausteine auf den Karten, angelehnt an die Kurzschrift */
-const KUERZEL: Record<Filter, string> = { Anweisungen: "Anw", Abfragen: "?", Verzweigungen: "falls", Zählschleife: "wh", Wiederholschleife: "whs", "Eigene Anweisungen": "eA" };
+const KUERZEL: Record<Filter, string> = { Anweisungen: "Anw", Abfragen: "?", Verzweigungen: "falls", Zählschleife: "wh", Wiederholschleife: "whs", "Schleife in Schleife": "wh²", "und/oder": "und", "Eigene Anweisungen": "eA" };
 const aktiveFilter = new Set<Filter>();
 type LzFilter = "g" | "l" | "gold" | "silber";
 const lzFilter = new Set<LzFilter>();

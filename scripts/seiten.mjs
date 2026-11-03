@@ -3,6 +3,7 @@
 // Die Level kommen aus public/levels/index.json und level-info.json, Datenschutz und Impressum aus dem Info-Fenster in index.html,
 // damit nichts doppelt gepflegt werden muss.
 import { readFileSync } from "node:fs";
+import { bausteineVon } from "../src/bausteine.ts";
 
 export const ADRESSE = "https://nikineo.de/";
 
@@ -163,6 +164,7 @@ ${abschnitt(2, "Im Unterricht", "Was sich für Lernende und Lehrkräfte ändert"
 function level() {
   const index = JSON.parse(lies("public/levels/index.json"));
   const info = JSON.parse(lies("public/levels/level-info.json")).level ?? {};
+  const gold = JSON.parse(lies("public/levels/gold.json"));
   const NAMEN = {
     Beispiele: ["Beispiele", "Kleine Beispiele zum Ausprobieren, die ersten zwei zum Programmieren, die anderen für das Spiel gegen die Zeit."],
     AB2: ["Arbeitsheft „Programmieren mit Niki“", "Vom ersten Programm über die Zählschleife bis zu Sensoren und Wiederholschleife."],
@@ -179,7 +181,9 @@ function level() {
       const karten = g.levels
         .map((l) => {
           const i = info[l.pfad] ?? {};
-          const bausteine = i.bausteine?.length ? i.bausteine.join(", ") : "nur Anweisungen";
+          // wie in der App: aus den Gold-Bedingungen abgeleitet (src/bausteine.ts)
+          const b = bausteineVon(l.pfad, gold, i.bausteine ?? []);
+          const bausteine = b.length ? b.join(", ") : "nur Anweisungen";
           return `<li><strong>${esc(l.titel)}</strong>${i.ziel ? esc(i.ziel) : ""}<div class="bausteine">Bausteine: ${esc(bausteine)}</div></li>`;
         })
         .join("\n");

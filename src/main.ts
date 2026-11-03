@@ -2176,7 +2176,7 @@ new MutationObserver(() => zeigeLesezeichen()).observe(document.documentElement,
 function benutzteBausteine(): Set<Baustein> {
   const art: Record<string, Baustein> = {
     vornefrei: "Abfragen", linksfrei: "Abfragen", rechtsfrei: "Abfragen", feldbelegt: "Abfragen", hatvorrat: "Abfragen", zielerreicht: "Abfragen",
-    logic_negate: "Abfragen", logic_operation: "Abfragen", if: "Verzweigungen", ifelse: "Verzweigungen",
+    logic_negate: "Abfragen", logic_operation: "und/oder", if: "Verzweigungen", ifelse: "Verzweigungen",
     controls_repeat_ext: "Zählschleife", schleife: "Wiederholschleife", procedures_callnoreturn: "Eigene Anweisungen",
   };
   const benutzt = new Set<Baustein>();

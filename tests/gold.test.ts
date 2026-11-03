@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import { Interpreter } from "../src/interpreter";
 import { vonKurzschrift } from "../src/kurzschrift";
 import { leseWeltDatei } from "../src/worldFile";
+import { bausteineVon, type Baustein } from "../src/bausteine";
 
 const gold = JSON.parse(readFileSync("public/levels/gold.json", "utf8")) as { grenzen: Record<string, number>; ohneSchleife?: string[]; mitEigenerAnweisung?: string[]; mitZaehlschleife?: Record<string, number>; mitWiederholschleife?: string[]; mitVerzweigung?: string[]; mitSchachtelung?: string[]; mitUndOder?: string[]; liegenLassen?: Record<string, string[]>; pruefung?: Record<string, { besuchen?: string[]; ende: string }>; vorratLeer?: string[]; wegpunkteBelegt?: string[]; jedesFeldEins?: string[] };
 
@@ -36,14 +37,14 @@ const LOESUNG: Record<string, string> = {
   "AB2/niki24.xml": "gv whs (nicht rf?) [gv] gv whs (nicht rf?) [gv] wh 2 [dl] wh 10 [gv]",
   "AB2/niki21.xml": "wh 12 [gv] dr wh 4 [gv] dr wh 13 [gv] dr wh 4 [gv] dr gv",
   "AB2/niki23.xml": "whs (nicht rf?) [gv na]",
-  "AB2/niki25.xml": "whs (nicht fb?) [falls (vf?) [gv] sonst [dl gv dr]] na",
+  "AB2/niki25.xml": "whs (nicht vf?) [dl gv dr gv] whs (nicht rf?) [gv] na", // Jg7 Kap. 5, Aufg. 2,
   "AB2/niki26.xml": "whs (nicht fb?) [falls (vf?) [gv] sonst [dl gv dr]] na",
   "AB2/niki27.xml": "whs (nicht fb?) [falls (rf?) [dr gv] sonst [falls (vf?) [gv] sonst [dl]]] na", // rechte Hand an der Mauer, klappt in allen drei Treppen
   "AB2/niki28.xml": "whs (vf?) [gv]", // bis zum Wegpunkt vor der Mauer
   "AB2/niki29.xml": "whs (vf?) [whs (fb?) [na] gv]",
   "AB2/niki30.xml": "whs (nicht ze?) [whs (fb?) [na] gv]", // die Zahnräder hinter dem Ziel bleiben liegen
   "AB2/niki31.xml": "whs (nicht lf? oder nicht rf?) [whs (fb?) [na] gv] na", // Jg6 Kap. 9: und/oder
-  "AB2/niki32.xml": "whs (vf?) [falls (fb?) [na] gv]",
+  "AB2/niki32.xml": "whs (vf?) [whs (fb?) [na] gv]",
   "AB2/niki33.xml": "dl whs (vf? und nicht fb?) [gv] na", // Jg6 Kap. 9, Aufg. 3b; Niki schaut am Anfang zur Mauer
   // Gänge (Jg6 Kap. 8, Aufg. 4): ein Programm für alle vier
   "AB3/A_1_Gang.xml": "whs (vf?) [gv whs (fb?) [na]]",
@@ -141,6 +142,36 @@ describe("Gold-Grenzen", () => {
       if (gold.mitUndOder?.includes(pfad)) expect(xml).toContain('type="logic_operation"');
       if (gold.mitSchachtelung?.includes(pfad)) expect(xml).toMatch(/type="(schleife|controls_repeat_ext)"[\s\S]*type="(schleife|controls_repeat_ext)"/);
       if (zaehl) expect(xml.split('type="controls_repeat_ext"').length - 1).toBeGreaterThanOrEqual(zaehl);
+    });
+  }
+});
+
+// Wächter (Fabian 03.11.): Die Beispiel-Lösung benutzt genau die Bausteine, die der Filter in der Levelauswahl zeigt.
+// Eine zusätzliche Zählschleife ist erlaubt (z. B. niki24: „wh 10 [gv]“ für den Rückweg).
+const info = JSON.parse(readFileSync("public/levels/level-info.json", "utf8")).level as Record<string, { bausteine: Baustein[] }>;
+function benutzt(xml: string): Set<Baustein> {
+  const doc = new DOMParser().parseFromString(xml, "text/xml");
+  const b = new Set<Baustein>();
+  for (const el of doc.getElementsByTagName("block")) {
+    const t = el.getAttribute("type");
+    if (t === "controls_repeat_ext") b.add("Zählschleife");
+    if (t === "schleife") b.add("Wiederholschleife");
+    if (t === "if" || t === "ifelse") b.add("Verzweigungen");
+    if (t === "logic_operation") b.add("und/oder");
+    if (t === "procedures_callnoreturn") b.add("Eigene Anweisungen");
+    const schleife = (x: string | null) => x === "controls_repeat_ext" || x === "schleife";
+    if (schleife(t) && [...el.getElementsByTagName("block")].some((d) => schleife(d.getAttribute("type")))) b.add("Schleife in Schleife");
+  }
+  return b;
+}
+describe("Filter-Bausteine passen zur Beispiel-Lösung", () => {
+  for (const pfad of Object.keys(gold.grenzen)) {
+    it(pfad, () => {
+      const erwartet = bausteineVon(pfad, gold, info[pfad]?.bausteine ?? []);
+      const hat = benutzt(vonKurzschrift(LOESUNG[pfad]));
+      if (!erwartet.includes("Schleife in Schleife")) hat.delete("Schleife in Schleife");
+      if (!erwartet.includes("Zählschleife")) hat.delete("Zählschleife");
+      expect([...hat].sort()).toEqual([...erwartet].sort());
     });
   }
 });
