@@ -6,7 +6,7 @@ import { Interpreter } from "../src/interpreter";
 import { vonKurzschrift } from "../src/kurzschrift";
 import { leseWeltDatei } from "../src/worldFile";
 
-const gold = JSON.parse(readFileSync("public/levels/gold.json", "utf8")) as { grenzen: Record<string, number>; ohneSchleife?: string[]; mitEigenerAnweisung?: string[]; mitZaehlschleife?: Record<string, number>; liegenLassen?: Record<string, string[]>; pruefung?: Record<string, { besuchen?: string[]; ende: string }>; vorratLeer?: string[]; wegpunkteBelegt?: string[]; jedesFeldEins?: string[] };
+const gold = JSON.parse(readFileSync("public/levels/gold.json", "utf8")) as { grenzen: Record<string, number>; ohneSchleife?: string[]; mitEigenerAnweisung?: string[]; mitZaehlschleife?: Record<string, number>; mitWiederholschleife?: string[]; mitVerzweigung?: string[]; liegenLassen?: Record<string, string[]>; pruefung?: Record<string, { besuchen?: string[]; ende: string }>; vorratLeer?: string[]; wegpunkteBelegt?: string[]; jedesFeldEins?: string[] };
 
 /** Beispiel-Lösungen in Kurzschrift (gleiche Zählweise wie in der App) */
 const LOESUNG: Record<string, string> = {
@@ -36,9 +36,9 @@ const LOESUNG: Record<string, string> = {
   "AB2/niki24.xml": "gv whs (nicht rf?) [gv] gv whs (nicht rf?) [gv] wh 2 [dl] wh 10 [gv]",
   "AB2/niki21.xml": "wh 12 [gv] dr wh 4 [gv] dr wh 13 [gv] dr wh 4 [gv] dr gv",
   "AB2/niki23.xml": "whs (nicht rf?) [gv na]",
-  "AB2/niki25.xml": "wh 5 [dl gv dr gv] wh 5 [gv] na",
+  "AB2/niki25.xml": "whs (nicht fb?) [falls (vf?) [gv] sonst [dl gv dr]] na",
   "AB2/niki26.xml": "whs (nicht fb?) [falls (vf?) [gv] sonst [dl gv dr]] na",
-  "AB2/niki27.xml": "wh 2 [gv] wh 3 [dl wh 3 [gv] dr wh 3 [gv]] wh 2 [gv] na", // Überhang: die Treppe aus 26 läuft hier gegen eine Mauer
+  "AB2/niki27.xml": "whs (nicht fb?) [falls (rf?) [dr gv] sonst [falls (vf?) [gv] sonst [dl]]] na", // rechte Hand an der Mauer, klappt in allen drei Treppen
   "AB2/niki28.xml": "whs (vf?) [gv]", // bis zum Wegpunkt vor der Mauer
   "AB2/niki29.xml": "whs (vf?) [whs (fb?) [na] gv]",
   "AB2/niki30.xml": "whs (nicht ze?) [whs (fb?) [na] gv]", // die Zahnräder hinter dem Ziel bleiben liegen
@@ -134,6 +134,8 @@ describe("Gold-Grenzen", () => {
       if (!gold.ohneSchleife?.includes(pfad)) expect(schleife).toBe(true);
       if (gold.mitEigenerAnweisung?.includes(pfad)) expect(xml).toContain("procedures_callnoreturn");
       const zaehl = gold.mitZaehlschleife?.[pfad];
+      if (gold.mitWiederholschleife?.includes(pfad)) expect(xml).toContain('type="schleife"');
+      if (gold.mitVerzweigung?.includes(pfad)) expect(xml).toMatch(/type="if(else)?"/);
       if (zaehl) expect(xml.split('type="controls_repeat_ext"').length - 1).toBeGreaterThanOrEqual(zaehl);
     });
   }
