@@ -1946,6 +1946,8 @@ let mitZaehlschleife: Record<string, number> = {};
 let mitWiederholschleife = new Set<string>();
 /** Level, in denen es Gold nur mit „wenn … dann“ gibt (AB2 niki26–27, niki31–33, Kap. 6/7) */
 let mitVerzweigung = new Set<string>();
+/** Level, in denen es auch Silber erst mit „solange … wiederhole“ gibt, ohne nur „geschafft“ (AB2 niki22–33) */
+let silberMitWiederholschleife = new Set<string>();
 /** Felder „x,y“, deren Zahnräder liegen bleiben müssen (AB2 niki30: hinter dem Ziel) */
 let liegenLassen: Record<string, string[]> = {};
 /** Unsichtbare Prüfung (AB2 niki22, niki24 ohne Zielflagge; niki19–21 einmal an der Mauer entlang): Felder „x,y“, über die Niki fahren muss, und das Feld, auf dem er am Ende steht („start“ = Startfeld) */
@@ -1968,13 +1970,14 @@ const brauchtAnweisung = (level: string) => !!aktuellerPfad && mitEigenerAnweisu
 const brauchtSchleife = (level: string) => !(aktuellerPfad && ohneSchleife.has(level));
 const goldGeladen = fetch(`${import.meta.env.BASE_URL}levels/gold.json?v=${__BUILDZEIT__}`)
   .then((a) => (a.ok ? a.json() : { grenzen: {} }))
-  .then((d: { grenzen?: Record<string, number>; ohneSchleife?: string[]; mitEigenerAnweisung?: string[]; mitZaehlschleife?: Record<string, number>; mitWiederholschleife?: string[]; mitVerzweigung?: string[]; liegenLassen?: Record<string, string[]>; pruefung?: Record<string, Pruefung>; vorratLeer?: string[]; wegpunkteBelegt?: string[]; jedesFeldEins?: string[]; silberMitSchleife?: string[] }) => {
+  .then((d: { grenzen?: Record<string, number>; ohneSchleife?: string[]; mitEigenerAnweisung?: string[]; mitZaehlschleife?: Record<string, number>; mitWiederholschleife?: string[]; mitVerzweigung?: string[]; silberMitWiederholschleife?: string[]; liegenLassen?: Record<string, string[]>; pruefung?: Record<string, Pruefung>; vorratLeer?: string[]; wegpunkteBelegt?: string[]; jedesFeldEins?: string[]; silberMitSchleife?: string[] }) => {
     goldTabelle = d.grenzen ?? {};
     ohneSchleife = new Set(d.ohneSchleife ?? []);
     mitEigenerAnweisung = new Set(d.mitEigenerAnweisung ?? []);
     mitZaehlschleife = d.mitZaehlschleife ?? {};
     mitWiederholschleife = new Set(d.mitWiederholschleife ?? []);
     mitVerzweigung = new Set(d.mitVerzweigung ?? []);
+    silberMitWiederholschleife = new Set(d.silberMitWiederholschleife ?? []);
     liegenLassen = d.liegenLassen ?? {};
     pruefung = d.pruefung ?? {};
     vorratLeer = new Set(d.vorratLeer ?? []);
@@ -2071,7 +2074,7 @@ function vergibBand(): { kopf: string; zeile?: string; liste?: boolean; neu: boo
   // B2 (Fabian 03.11.): dieselbe Liste wie auf der Start-Karte, abgehakt
   const liste = grenze !== undefined ? goldListe(level, grenze).map((p) => p.nachher()).join("\n") : undefined;
   // AB3: ohne Schleife nur „geschafft“, Silber erst mit Schleife; niki22–33: Silber erst mit „solange“ (Fabian 03.11.)
-  if ((!schleife && silberMitSchleife.has(level.split("/")[0])) || (!solange && mitWiederholschleife.has(level))) {
+  if ((!schleife && silberMitSchleife.has(level.split("/")[0])) || (!solange && silberMitWiederholschleife.has(level))) {
     const neu = !konto.lesezeichen(level).g;
     konto.setzeLesezeichen(level, { g: true });
     if (liste) return { kopf: "Geschafft!", zeile: liste, liste: true, neu };
@@ -2145,7 +2148,7 @@ function startZeilen(info: LevelInfo | null): string[] {
   if (level && gibtBand()) {
     const g = goldGrenze(level);
     const [offen] = zielWorte(level);
-    const silber = mitWiederholschleife.has(level)
+    const silber = silberMitWiederholschleife.has(level)
       ? `~Silber: ${offen}, mit einer Schleife [[solange … wiederhole]].`
       : silberMitSchleife.has(level.split("/")[0])
         ? `~Silber: ${offen}, mit einer [[Schleife]].`
