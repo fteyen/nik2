@@ -315,22 +315,23 @@ export async function zeigeLevelwahl(gewaehlt: (text: string, name: string, pfad
   const label = document.createElement("span");
   label.className = "levelfilter-label";
   label.textContent = "Bausteine:";
+  // „alle“ vorne wie beim Stand (Fabian 03.11.): immer genau ein Schild gewählt, „alle“ = kein Filter
+  const istAn = (wert: string) => (wert === "alle" ? !aktiveFilter.size : aktiveFilter.has(wert as Filter));
   filterLeiste.replaceChildren(
     label,
-    ...FILTER.map(({ wert, klasse }) => {
+    ...[{ wert: "alle", klasse: "alle" }, ...FILTER].map(({ wert, klasse }) => {
       const knopf = document.createElement("button");
       knopf.type = "button";
       knopf.className = `baustein-schild filter ${klasse}`;
       knopf.textContent = wert === "Anweisungen" ? "nur Anweisungen" : wert;
       knopf.dataset.wert = wert;
-      knopf.setAttribute("aria-pressed", String(aktiveFilter.has(wert)));
+      knopf.setAttribute("aria-pressed", String(istAn(wert)));
       knopf.addEventListener("click", () => {
-        // immer nur ein Filter: ein zweiter Klick auf den gewählten hebt ihn auf
-        const war = aktiveFilter.has(wert);
+        // ein zweiter Klick auf den gewählten Filter führt zurück zu „alle“
+        const war = istAn(wert);
         aktiveFilter.clear();
-        if (!war) aktiveFilter.add(wert);
-        for (const k of filterLeiste.querySelectorAll<HTMLButtonElement>("button.filter"))
-          k.setAttribute("aria-pressed", String(aktiveFilter.has(k.dataset.wert as Filter)));
+        if (!war && wert !== "alle") aktiveFilter.add(wert as Filter);
+        for (const k of filterLeiste.querySelectorAll<HTMLButtonElement>("button.filter")) k.setAttribute("aria-pressed", String(istAn(k.dataset.wert!)));
         beschrifteReiter();
         zeigeGruppe(letzteGruppe);
       });

@@ -2474,3 +2474,9 @@ html:not(.kontrast) #levelwahl .f-lz:is(.f-lz-alle, .f-lz-offen) { --fc: #5d6b82
 [data-thema="dunkel"] .lz-trenner { background: #7886a8; }
 html.dos .lz-trenner { background: #5555ff; }
 html.dos #levelwahl .f-lz:is(.f-lz-alle, .f-lz-offen) { --fc: #555555; }
+/* „alle“ bei den Bausteinfiltern: neutral wie beim Stand, ohne Farbpunkt */
+html:not(.kontrast) #levelwahl .baustein-schild.filter.alle { --fc: #5d6b82; }
+html:not(.kontrast) #levelwahl .baustein-schild.filter.alle:not([aria-pressed="true"])::before { display: none; }
+html.dos #levelwahl .baustein-schild.filter.alle { --fc: #555555; }
+/* beide Filterzeilen beginnen bündig: Beschriftungen gleich breit */
+#levelwahl .levelfilter-label { min-width: 5.4em; }
