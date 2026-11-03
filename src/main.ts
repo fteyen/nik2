@@ -1942,6 +1942,10 @@ let ohneSchleife = new Set<string>();
 let mitEigenerAnweisung = new Set<string>();
 /** Level, in denen es Gold nur mit mindestens so vielen Zählschleifen gibt (AB2 niki13–18, wie im Arbeitsheft) */
 let mitZaehlschleife: Record<string, number> = {};
+/** Level, in denen es Gold nur mit „solange … wiederhole“ gibt (AB2 niki22–33, Kap. 5–7: die Schleife braucht eine Abfrage) */
+let mitWiederholschleife = new Set<string>();
+/** Level, in denen es Gold nur mit „wenn … dann“ gibt (AB2 niki26–27, niki31–33, Kap. 6/7) */
+let mitVerzweigung = new Set<string>();
 /** Felder „x,y“, deren Zahnräder liegen bleiben müssen (AB2 niki30: hinter dem Ziel) */
 let liegenLassen: Record<string, string[]> = {};
 /** Unsichtbare Prüfung (AB2 niki22, niki24 ohne Zielflagge; niki19–21 einmal an der Mauer entlang): Felder „x,y“, über die Niki fahren muss, und das Feld, auf dem er am Ende steht („start“ = Startfeld) */
@@ -1964,11 +1968,13 @@ const brauchtAnweisung = (level: string) => !!aktuellerPfad && mitEigenerAnweisu
 const brauchtSchleife = (level: string) => !(aktuellerPfad && ohneSchleife.has(level));
 const goldGeladen = fetch(`${import.meta.env.BASE_URL}levels/gold.json?v=${__BUILDZEIT__}`)
   .then((a) => (a.ok ? a.json() : { grenzen: {} }))
-  .then((d: { grenzen?: Record<string, number>; ohneSchleife?: string[]; mitEigenerAnweisung?: string[]; mitZaehlschleife?: Record<string, number>; liegenLassen?: Record<string, string[]>; pruefung?: Record<string, Pruefung>; vorratLeer?: string[]; wegpunkteBelegt?: string[]; jedesFeldEins?: string[]; silberMitSchleife?: string[] }) => {
+  .then((d: { grenzen?: Record<string, number>; ohneSchleife?: string[]; mitEigenerAnweisung?: string[]; mitZaehlschleife?: Record<string, number>; mitWiederholschleife?: string[]; mitVerzweigung?: string[]; liegenLassen?: Record<string, string[]>; pruefung?: Record<string, Pruefung>; vorratLeer?: string[]; wegpunkteBelegt?: string[]; jedesFeldEins?: string[]; silberMitSchleife?: string[] }) => {
     goldTabelle = d.grenzen ?? {};
     ohneSchleife = new Set(d.ohneSchleife ?? []);
     mitEigenerAnweisung = new Set(d.mitEigenerAnweisung ?? []);
     mitZaehlschleife = d.mitZaehlschleife ?? {};
+    mitWiederholschleife = new Set(d.mitWiederholschleife ?? []);
+    mitVerzweigung = new Set(d.mitVerzweigung ?? []);
     liegenLassen = d.liegenLassen ?? {};
     pruefung = d.pruefung ?? {};
     vorratLeer = new Set(d.vorratLeer ?? []);
@@ -1993,9 +1999,11 @@ function goldGrenze(level: string): number | undefined {
   return gibtBand() ? goldTabelle[level] : undefined;
 }
 /** Blöcke im Programm (mit eigenen Anweisungen, ohne Schatten- und ausgeschaltete Blöcke) und ob eine Schleife dabei ist. */
-function zaehleBloecke(): { anzahl: number; schleife: boolean; anweisung: boolean; zaehl: number } {
+function zaehleBloecke(): { anzahl: number; schleife: boolean; anweisung: boolean; zaehl: number; solange: boolean; wenn: boolean } {
   let anzahl = 0;
   let zaehl = 0;
+  let solange = false;
+  let wenn = false;
   let schleife = false;
   // eigene Anweisung zählt, wenn sie definiert ist und das Programm (auch über andere Anweisungen) sie aufruft
   const definiert = new Set(definitionen().filter((b) => b.isEnabled()).map((b) => b.getFieldValue("NAME")));
@@ -2007,10 +2015,12 @@ function zaehleBloecke(): { anzahl: number; schleife: boolean; anweisung: boolea
       anzahl++;
       if (b.type === "controls_repeat_ext" || b.type === "schleife") schleife = true;
       if (b.type === "controls_repeat_ext") zaehl++;
+      if (b.type === "schleife") solange = true;
+      if (b.type === "if" || b.type === "ifelse") wenn = true;
       if (oben.type === "programm" && b.type === "procedures_callnoreturn" && definiert.has(b.getFieldValue("NAME"))) anweisung = true;
     }
   }
-  return { anzahl, schleife, anweisung, zaehl };
+  return { anzahl, schleife, anweisung, zaehl, solange, wenn };
 }
 /** Erster Punkt der Gold-Checkliste: „das Ziel erreichen“ nur mit Zielflagge; ohne Flagge „das Ende erreichen“ (niki22, niki24) oder „die Aufgabe lösen“ */
 function zielWorte(level: string): [string, string] {
@@ -2034,7 +2044,10 @@ function goldListe(level: string, grenze: number): { offen: string; nachher: () 
         return zaehl === 1 ? "[x] [[Zählschleife]] fehlt" : `[x] ${hat} von ${zaehl} [[Zählschleifen]]`;
       },
     });
+  } else if (mitWiederholschleife.has(level)) {
+    liste.push({ offen: "eine Schleife [[solange … wiederhole]]", nachher: () => (zaehleBloecke().solange ? "[v] [[solange … wiederhole]] benutzt" : "[x] [[solange … wiederhole]] fehlt") });
   } else if (brauchtSchleife(level)) liste.push({ offen: "eine [[Schleife]]", nachher: () => (zaehleBloecke().schleife ? "[v] [[Schleife]] benutzt" : "[x] [[Schleife]] fehlt") });
+  if (mitVerzweigung.has(level)) liste.push({ offen: "eine Verzweigung [[wenn … dann]]", nachher: () => (zaehleBloecke().wenn ? "[v] [[wenn … dann]] benutzt" : "[x] [[wenn … dann]] fehlt") });
   if (brauchtAnweisung(level)) liste.push({ offen: "eine [[eigene Anweisung]]", nachher: () => (zaehleBloecke().anweisung ? "[v] [[eigene Anweisung]] benutzt" : "[x] [[eigene Anweisung]] fehlt") });
   liste.push({
     offen: `höchstens ${bl(grenze)}`,
@@ -2050,11 +2063,11 @@ function vergibBand(): { kopf: string; zeile?: string; liste?: boolean; neu: boo
   const level = lzLevel();
   // Silber und Gold nur in den vorgegebenen Leveln (nicht in eigenen Leveln und nicht in den Beispielen)
   if (!level || !gibtBand()) return null;
-  const { anzahl, schleife, anweisung, zaehl } = zaehleBloecke();
+  const { anzahl, schleife, anweisung, zaehl, solange, wenn } = zaehleBloecke();
   const grenze = goldGrenze(level);
   const mitSchleife = brauchtSchleife(level);
   const mitAnweisung = brauchtAnweisung(level);
-  const gold = grenze !== undefined && anzahl <= grenze && (schleife || !mitSchleife) && (anweisung || !mitAnweisung) && zaehl >= (mitZaehlschleife[level] ?? 0);
+  const gold = grenze !== undefined && anzahl <= grenze && (schleife || !mitSchleife) && (anweisung || !mitAnweisung) && zaehl >= (mitZaehlschleife[level] ?? 0) && (solange || !mitWiederholschleife.has(level)) && (wenn || !mitVerzweigung.has(level));
   // B2 (Fabian 03.11.): dieselbe Liste wie auf der Start-Karte, abgehakt
   const liste = grenze !== undefined ? goldListe(level, grenze).map((p) => p.nachher()).join("\n") : undefined;
   // AB3: ohne Schleife nur „geschafft“, Silber erst mit Schleife
