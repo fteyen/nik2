@@ -13,7 +13,8 @@ function titel(datei) {
     .replace(/^A_(\d+)_/, "A$1 ")
     .replace(/^niki(\d+)$/i, "Niki $1")
     .replace(/[_-]+/g, " ")
-    .replace(/Gaenge/, "Gänge");
+    .replace(/\bGaenge\b/, "Gänge")
+    .replace(/\bVorratsammeln\b/, "Vorrat sammeln");
 }
 
 /** Feste Namen und Reihenfolge für die Beispiele; alle anderen Dateien folgen alphabetisch. */

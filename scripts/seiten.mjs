@@ -161,42 +161,88 @@ ${abschnitt(2, "Im Unterricht", "Was sich für Lernende und Lehrkräfte ändert"
   });
 }
 
+/** Gold-Zeile einer Levelkarte aus gold.json, z. B. „höchstens 26 Blöcke, mit Wiederholschleife, bedingter Anweisung und eigener Anweisung“ */
+function goldText(pfad, gold) {
+  const grenze = gold.grenzen?.[pfad];
+  if (grenze === undefined) return "nur Silber, kein Gold";
+  const mit = [];
+  const zaehl = gold.mitZaehlschleife?.[pfad];
+  if (zaehl) mit.push(zaehl === 1 ? "Zählschleife" : `${zaehl} Zählschleifen`);
+  if (gold.mitWiederholschleife?.includes(pfad)) mit.push("Wiederholschleife");
+  if (gold.mitSchachtelung?.includes(pfad)) mit.push("Schleife in Schleife");
+  if (gold.mitVerzweigung?.includes(pfad)) mit.push("bedingter Anweisung");
+  if (gold.mitUndOder?.includes(pfad)) mit.push("„und“ oder „oder“");
+  if (gold.mitEigenerAnweisung?.includes(pfad)) mit.push("eigener Anweisung");
+  if (!mit.length && !gold.ohneSchleife?.includes(pfad)) mit.push("einer Schleife");
+  const liste = mit.length > 1 ? `${mit.slice(0, -1).join(", ")} und ${mit.at(-1)}` : mit[0];
+  return `höchstens ${grenze} ${grenze === 1 ? "Block" : "Blöcke"}${liste ? `, mit ${liste}` : ""}`;
+}
+
+/** Silber-Zeile nur dort, wo Silber mehr verlangt als das Ziel (AB3: eine Schleife, Niki 22–33: Wiederholschleife) */
+function silberText(pfad, gold) {
+  if (gold.grenzen?.[pfad] === undefined && !gold.silberMitSchleife?.includes(pfad.split("/")[0])) return "";
+  if (gold.silberMitWiederholschleife?.includes(pfad)) return "nur mit Wiederholschleife";
+  if (gold.silberMitSchleife?.includes(pfad.split("/")[0])) return "nur mit einer Schleife";
+  return "";
+}
+
 function level() {
   const index = JSON.parse(lies("public/levels/index.json"));
   const info = JSON.parse(lies("public/levels/level-info.json")).level ?? {};
   const gold = JSON.parse(lies("public/levels/gold.json"));
   const NAMEN = {
-    Beispiele: ["Beispiele", "Kleine Beispiele zum Ausprobieren, die ersten zwei zum Programmieren, die anderen für das Spiel gegen die Zeit."],
-    AB2: ["Arbeitsheft „Programmieren mit Niki“", "Vom ersten Programm über die Zählschleife bis zu Sensoren und Wiederholschleife."],
-    AB3: ["Bedingte Anweisung und Schachtelung", "Gänge, Vorräte und Labyrinthe mit Verzweigungen und geschachtelten Schleifen."],
-    AB4: ["Übungen", "Größere Aufgaben wie das Lager-Problem und eine Spirale."],
-    AB5: ["Eigene Befehle", "Längere Wege mit Hindernissen und Wegpunkten, eigene Anweisungen machen die Lösung kurz."],
-    Labyrinth: ["Labyrinth", "Zehn Labyrinthe, vom kurzen Weg bis zum Irrgarten."],
+    Beispiele: ["Beispiele", "Kleine Welten zum Ausprobieren. Die ersten zwei sind zum Programmieren, die anderen zum Spiel gegen die Zeit. Sie geben weder Silber noch Gold."],
+    AB2: ["Arbeitsheft „Programmieren mit Niki“", "Die 33 Welten aus dem Arbeitsheft: vom ersten Programm über Zählschleife und Wiederholschleife bis zur bedingten Anweisung, zur Schachtelung und zu „und/oder“. Niki 22 bis 27 kommen auch im Arbeitsheft für Klasse 7 vor."],
+    AB3: ["Gänge, Lager und Labyrinth", "Ein Programm für mehrere Welten: Gänge mit Zahnrädern und Stapeln (Kap. 8), Lager leer räumen und Gänge erkunden mit eigenen Anweisungen (Kap. 10)."],
+    AB4: ["Übungen", "Das Labyrinth, ein Raum zum Leerräumen und die Spirale (Kap. 10)."],
+    AB5: ["Eigene Befehle", "Längere Wege mit Hindernissen und Wegpunkten. Gold gibt es hier nur mit einer eigenen Anweisung."],
+    Labyrinth: ["Labyrinth", "Zehn Labyrinthe in Stufen: erst Anweisungen, dann die Schleife, dann „wenn“ und zum Schluss die Linke-Hand-Regel."],
   };
   const gruppen = index.gruppen
     .map((g) => {
       const [name, text] = NAMEN[g.name] ?? [g.name, ""];
       if (g.name === "Knobeln")
-        return `<h2>Knobeln</h2><p>${g.levels.length} schwierige Level. Sie werden erst sichtbar, wenn man den Rang „Programmierer“ erreicht hat, deshalb steht ihr Inhalt hier nicht.</p>`;
+        return `<h2>Knobeln</h2><p>${g.levels.length} schwierige Level. Sie werden erst sichtbar, wenn man den Rang „Programmierer“ (15 Gold) erreicht hat, deshalb steht ihr Inhalt hier nicht.</p>`;
       const karten = g.levels
         .map((l) => {
           const i = info[l.pfad] ?? {};
           // wie in der App: aus den Gold-Bedingungen abgeleitet (src/bausteine.ts)
           const b = bausteineVon(l.pfad, gold, i.bausteine ?? []);
           const bausteine = b.length ? b.join(", ") : "nur Anweisungen";
-          return `<li><strong>${esc(l.titel)}</strong>${i.ziel ? esc(i.ziel) : ""}<div class="bausteine">Bausteine: ${esc(bausteine)}</div></li>`;
+          // Arbeitsheft und Gold aus den Level-Daten, damit die Seite bei jeder Änderung von selbst stimmt
+          const heft = /^Kl\. /.test(i.aufgabe ?? "") ? `Arbeitsheft: ${i.aufgabe}` : /^Übung, ohne/.test(i.aufgabe ?? "") ? "Übung ohne Aufgabe im Arbeitsheft" : "";
+          const silber = g.name === "Beispiele" ? "" : silberText(l.pfad, gold);
+          const gt = goldText(l.pfad, gold);
+          const goldZeile = g.name === "Beispiele" ? "" : gt.startsWith("nur") ? "Nur Silber, kein Gold" : `Gold: ${gt}`;
+          const zeilen = [heft, `Bausteine: ${bausteine}`, silber && `Silber: ${silber}`, goldZeile].filter(Boolean);
+          return `<li><strong>${esc(l.titel)}</strong>${i.ziel ? esc(i.ziel) : ""}${zeilen.map((z) => `<div class="bausteine">${esc(z)}</div>`).join("")}</li>`;
         })
         .join("\n");
       return `<h2>${esc(name)}</h2>${text ? `<p>${esc(text)}</p>` : ""}<ul class="karten">\n${karten}\n</ul>`;
     })
     .join("\n");
   const anzahl = index.gruppen.reduce((n, g) => n + g.levels.length, 0);
+  const LERNPFAD = [
+    ["Kl. 6 Kap. 2", "Anweisungen und Sequenzen", "Niki 1–12"],
+    ["Kl. 6 Kap. 3", "Zählschleife", "Niki 13–21"],
+    ["Kl. 7 Kap. 5 (Kl. 6 Kap. 5)", "Wiederholschleife", "Niki 22–25"],
+    ["Kl. 7 Kap. 5 (Kl. 6 Kap. 6)", "bedingte Anweisung", "Niki 26–27"],
+    ["Kl. 6 Kap. 8", "Schachtelungen", "Niki 28–30, A1–A4 Gang"],
+    ["Kl. 6 Kap. 9", "und, oder, nicht", "Niki 31–33"],
+    ["Kl. 6 Kap. 10", "eigene Anweisungen", "A5, A6 Vorrat, A7 Gänge, A3 Spirale"],
+    ["ohne Kapitel", "Übungen", "A8/A1 Labyrinth, A2 Vorrat sammeln, AB5, Labyrinth, Knobeln"],
+  ];
   return seite({
     pfad: "level/",
     titel: "Die Level",
-    beschreibung: `Alle ${anzahl} Level von Niki Neo mit Ziel und passenden Bausteinen: Beispiele, Arbeitsheft, bedingte Anweisung, eigene Anweisungen, Labyrinthe und Knobel-Level.`,
+    beschreibung: `Alle ${anzahl} Level von Niki Neo mit Ziel, Aufgabe im Arbeitsheft, passenden Bausteinen und Gold-Bedingung.`,
     inhalt: `<h1>Die Level von Niki Neo</h1>
-<p class="einleitung">Niki Neo bringt ${anzahl} Level mit. Zu jedem steht hier das Ziel und welche Bausteine dabei helfen. In der App öffnet man sie über „Öffnen“ und „Level auswählen“.</p>
+<p class="einleitung">Niki Neo bringt ${anzahl} Level mit. Die Level der Arbeitsblätter gehören zu den Arbeitsheften „Programmieren mit Niki“ (Klasse 6) und „Handlungsvorschriften und Kurzschrift“ (Klasse 7). Zu jedem Level steht hier das Ziel, die passende Aufgabe im Arbeitsheft, die Bausteine, die dabei helfen, und was es für Gold braucht. In der App öffnet man die Level über „Öffnen“ und „Level auswählen“.</p>
+<ul class="karten zwei"><li class="hinweis"><strong>Silber und Gold</strong><b>Silber</b> gibt es, wenn Niki das Ziel des Levels schafft. <b>Gold</b> gibt es, wenn das Programm außerdem kurz ist (höchstens so viele Blöcke wie angegeben) und die Bausteine aus dem Arbeitsheft benutzt, zum Beispiel eine Zählschleife in Kapitel 3. In AB3 gibt es Silber erst mit einer Schleife, bei Niki 22 bis 33 erst mit einer Wiederholschleife. Fährt Niki gegen eine Mauer, ist das Level nicht geschafft. Die Beispiele und eigene Level geben weder Silber noch Gold. Niki 1 bis 12 und Labyrinth 1 und 2 geben nur Silber. Aus Silber und Gold ergibt sich der Rang: Schrauber ab 10 Silber oder Gold, Programmierer ab 15 Gold, Robotik-Profi ab 30 Gold.</li></ul>
+<h2>Der Lernpfad</h2>
+<div class="tabelle"><table><thead><tr><th>Arbeitsheft</th><th>Thema</th><th>Level</th></tr></thead><tbody>
+${LERNPFAD.map(([a, t, l]) => `<tr><th>${esc(a)}</th><td>${esc(t)}</td><td>${esc(l)}</td></tr>`).join("\n")}
+</tbody></table></div>
 ${gruppen}
 <p class="klein">Die Level der Arbeitsblätter gehören zum jeweiligen Unterrichtsmaterial, die Rechte liegen bei den Verfasserinnen und Verfassern (siehe <a href="/impressum/">Impressum</a>).</p>`,
   });
