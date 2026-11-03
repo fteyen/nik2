@@ -1428,6 +1428,7 @@ function zumAnfang(dauer = 0, konsoleBehalten = false): void {
   loescheWarnungen();
   if (!konsoleBehalten) leereKonsole();
   if (typeof wegpunkte !== "undefined") setzeWegpunkteZurueck();
+  if (typeof befahren !== "undefined") befahren.clear();
   // Beginnt Niki auf dem Ziel, ist es zunächst rot; grün erst nach dem Wegfahren und Wiederkommen
   ansicht.zielAktiv = !welt.felder[welt.niki.x][welt.niki.y].ziel;
   ansicht.zeichne(welt, dauer);
@@ -1447,6 +1448,7 @@ function setzeWegpunkteZurueck(): void {
 function pruefeWegpunkt(): void {
   // hat Niki das Startfeld verlassen, zählt das Ziel wieder (siehe zumAnfang)
   if (!ansicht.zielAktiv && (welt.niki.x !== welt.start.x || welt.niki.y !== welt.start.y)) ansicht.zielAktiv = true;
+  befahren.add(`${welt.niki.x},${welt.niki.y}`);
   if (wegpunkte.aus) return;
   const k = `${welt.niki.x},${welt.niki.y}`;
   if (!welt.felder[welt.niki.x][welt.niki.y].wegpunkt || wegpunkte.gruen.has(k)) return;
@@ -1942,6 +1944,14 @@ let mitEigenerAnweisung = new Set<string>();
 let mitZaehlschleife: Record<string, number> = {};
 /** Felder „x,y“, deren Zahnräder liegen bleiben müssen (AB2 niki30: hinter dem Ziel) */
 let liegenLassen: Record<string, string[]> = {};
+/** Unsichtbare Prüfung ohne Zielflagge (AB2 niki22, niki24): Felder „x,y“, über die Niki fahren muss, und das Feld, auf dem er am Ende steht („start“ = Startfeld) */
+type Pruefung = { besuchen?: string[]; ende: string; hinweisBesuchen?: string; hinweisEnde: string };
+let pruefung: Record<string, Pruefung> = {};
+/** Felder, über die Niki in diesem Lauf gefahren ist (für die unsichtbare Prüfung) */
+const befahren = new Set<string>();
+const pruefungJetzt = () => (aktuellerPfad ? pruefung[aktuellerPfad] : undefined);
+const pruefungEndeOk = (p: Pruefung) => (p.ende === "start" ? `${welt.start.x},${welt.start.y}` : p.ende) === `${welt.niki.x},${welt.niki.y}`;
+const pruefungBesuchtOk = (p: Pruefung) => (p.besuchen ?? []).every((f) => befahren.has(f));
 /** Level, die geschafft sind, sobald der Vorrat leer ist (und alle Wegpunkte befahren, AB3 A_7) */
 let vorratLeer = new Set<string>();
 /** Level, die geschafft sind, wenn auf jedem Wegpunkt ein Zahnrad liegt (AB3 A_7: am Ende jedes Ganges) */
@@ -1954,12 +1964,13 @@ const brauchtAnweisung = (level: string) => !!aktuellerPfad && mitEigenerAnweisu
 const brauchtSchleife = (level: string) => !(aktuellerPfad && ohneSchleife.has(level));
 const goldGeladen = fetch(`${import.meta.env.BASE_URL}levels/gold.json?v=${__BUILDZEIT__}`)
   .then((a) => (a.ok ? a.json() : { grenzen: {} }))
-  .then((d: { grenzen?: Record<string, number>; ohneSchleife?: string[]; mitEigenerAnweisung?: string[]; mitZaehlschleife?: Record<string, number>; liegenLassen?: Record<string, string[]>; vorratLeer?: string[]; wegpunkteBelegt?: string[]; jedesFeldEins?: string[]; silberMitSchleife?: string[] }) => {
+  .then((d: { grenzen?: Record<string, number>; ohneSchleife?: string[]; mitEigenerAnweisung?: string[]; mitZaehlschleife?: Record<string, number>; liegenLassen?: Record<string, string[]>; pruefung?: Record<string, Pruefung>; vorratLeer?: string[]; wegpunkteBelegt?: string[]; jedesFeldEins?: string[]; silberMitSchleife?: string[] }) => {
     goldTabelle = d.grenzen ?? {};
     ohneSchleife = new Set(d.ohneSchleife ?? []);
     mitEigenerAnweisung = new Set(d.mitEigenerAnweisung ?? []);
     mitZaehlschleife = d.mitZaehlschleife ?? {};
     liegenLassen = d.liegenLassen ?? {};
+    pruefung = d.pruefung ?? {};
     vorratLeer = new Set(d.vorratLeer ?? []);
     jedesFeldEins = new Set(d.jedesFeldEins ?? []);
     wegpunkteBelegt = new Set(d.wegpunkteBelegt ?? []);
@@ -2414,6 +2425,9 @@ function meldeEnde(mitBausteinen = true): boolean {
   if (hatteScheiben && rest > 0) offen.push(rest === 1 ? "1 Zahnrad liegt noch" : `${rest} Zahnräder liegen noch`);
   if (gibtZiel && !welt.felder[welt.niki.x][welt.niki.y].ziel) offen.push("Niki steht nicht auf dem Ziel");
   else if (gibtZiel && !ansicht.zielAktiv) offen.push("Niki ist noch nicht losgefahren");
+  const pr = pruefungJetzt();
+  if (pr && !pruefungBesuchtOk(pr)) offen.push(pr.hinweisBesuchen ?? "Niki ist noch nicht weit genug gefahren");
+  else if (pr && !pruefungEndeOk(pr)) offen.push(pr.hinweisEnde);
   const wpOffen = fehlendeWegpunkte();
   if (wpOffen) offen.push(wpOffen === 1 ? "1 Wegpunkt fehlt" : `${wpOffen} Wegpunkte fehlen`);
   if (offen.length) melde(`Programm beendet, aber noch nicht gelöst: ${offen.join(", ")}.`, "fehler");
@@ -2457,6 +2471,9 @@ function aufgabeGeloest(): boolean {
   if (aktuellerPfad && wegpunkteBelegt.has(aktuellerPfad)) return wegpunkteOhneZahnrad() === 0 && (!gibtZiel || welt.felder[welt.niki.x][welt.niki.y].ziel);
   // Vorrat ablegen: geschafft, sobald der Vorrat leer ist und alle Wegpunkte befahren sind
   if (aktuellerPfad && vorratLeer.has(aktuellerPfad)) return welt.niki.vorrat === 0 && (!gibtZiel || welt.felder[welt.niki.x][welt.niki.y].ziel) && fehlendeWegpunkte() === 0;
+  // ohne Zielflagge (niki22, niki24): über bestimmte Felder fahren und auf dem richtigen Feld stehen bleiben
+  const p = pruefungJetzt();
+  if (p) return pruefungBesuchtOk(p) && pruefungEndeOk(p) && restScheiben() === 0 && fehlendeWegpunkte() === 0;
   if (!gibtZiel && !hatteScheiben && !hatWegpunkte) return false;
   const allesAufgenommen = restScheiben() === 0 && liegenGeblieben();
   // Ist das Startfeld das Ziel (niki19–21), zählt es erst, wenn Niki losgefahren und wiedergekommen ist
