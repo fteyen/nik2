@@ -87,20 +87,26 @@ export async function ladeLevelInfo(pfad: string): Promise<LevelInfo | null> {
   return (await ladeInfos())[pfad] ?? null;
 }
 
-/** Filter-Schilder in den Farben der Blockly-Kategorien; "Anweisungen" steht für Level, die nur Anweisungen brauchen. */
+/** Filter-Schilder in den Farben der Blockly-Kategorien; "Anweisungen" steht für Level, die nur Anweisungen brauchen.
+ *  Ein Level, ein Baustein (Fabian 03.11.): jedes Level steht nur unter seinem höchsten Baustein, wie die Kapitel im Heft
+ *  aufeinander aufbauen; „Schleife in Schleife“ und „und/oder“ zählen zur Wiederholschleife und stehen nur als Kürzel auf der Karte. */
 type Filter = Baustein | "Anweisungen";
 const FILTER: { wert: Filter; klasse: string }[] = [
   { wert: "Anweisungen", klasse: "anweisungen" },
   { wert: "Zählschleife", klasse: "schleifen" },
   { wert: "Wiederholschleife", klasse: "schleifen" },
-  { wert: "Schleife in Schleife", klasse: "schleifen" },
   { wert: "Verzweigungen", klasse: "verzweigungen" },
-  { wert: "und/oder", klasse: "abfragen" },
   { wert: "Eigene Anweisungen", klasse: "eigene" },
 ];
-const klasseVon = (wert: Filter) => FILTER.find((f) => f.wert === wert)!.klasse;
+const KLASSE: Record<Filter, string> = { Anweisungen: "anweisungen", Abfragen: "abfragen", Verzweigungen: "verzweigungen", Zählschleife: "schleifen", Wiederholschleife: "schleifen", "Schleife in Schleife": "schleifen", "und/oder": "abfragen", "Eigene Anweisungen": "eigene" };
+const klasseVon = (wert: Filter) => KLASSE[wert];
 /** Kürzel der Bausteine auf den Karten, angelehnt an die Kurzschrift */
 const KUERZEL: Record<Filter, string> = { Anweisungen: "Anw", Abfragen: "?", Verzweigungen: "falls", Zählschleife: "wh", Wiederholschleife: "whs", "Schleife in Schleife": "wh²", "und/oder": "und", "Eigene Anweisungen": "eA" };
+/** Der höchste Baustein eines Levels: eigene Anweisungen > Verzweigungen > Wiederholschleife > Zählschleife > nur Anweisungen */
+function stufe(b: Baustein[]): Filter {
+  for (const f of ["Eigene Anweisungen", "Verzweigungen", "Wiederholschleife", "Zählschleife"] as const) if (b.includes(f)) return f;
+  return b.includes("Schleife in Schleife") || b.includes("und/oder") ? "Wiederholschleife" : "Anweisungen";
+}
 const aktiveFilter = new Set<Filter>();
 type LzFilter = "g" | "l" | "gold" | "silber";
 const lzFilter = new Set<LzFilter>();
@@ -111,7 +117,7 @@ function passt(info: LevelInfo | undefined, pfad = ""): boolean {
   if (lzFilter.size && !passtLz(alleLesezeichen()[pfad])) return false;
   if (!aktiveFilter.size) return true;
   if (!info) return false;
-  return [...aktiveFilter].every((f) => (f === "Anweisungen" ? info.bausteine.length === 0 : info.bausteine.includes(f)));
+  return aktiveFilter.has(stufe(info.bausteine));
 }
 function schild(text: string, klasse: string): HTMLSpanElement {
   const s = document.createElement("span");
@@ -314,13 +320,10 @@ export async function zeigeLevelwahl(gewaehlt: (text: string, name: string, pfad
       knopf.dataset.wert = wert;
       knopf.setAttribute("aria-pressed", String(aktiveFilter.has(wert)));
       knopf.addEventListener("click", () => {
-        if (aktiveFilter.has(wert)) aktiveFilter.delete(wert);
-        else {
-          // „nur Anweisungen“ schließt die anderen Bausteine aus und umgekehrt.
-          if (wert === "Anweisungen") aktiveFilter.clear();
-          else aktiveFilter.delete("Anweisungen");
-          aktiveFilter.add(wert);
-        }
+        // immer nur ein Filter: ein zweiter Klick auf den gewählten hebt ihn auf
+        const war = aktiveFilter.has(wert);
+        aktiveFilter.clear();
+        if (!war) aktiveFilter.add(wert);
         for (const k of filterLeiste.querySelectorAll<HTMLButtonElement>("button.filter"))
           k.setAttribute("aria-pressed", String(aktiveFilter.has(k.dataset.wert as Filter)));
         beschrifteReiter();
