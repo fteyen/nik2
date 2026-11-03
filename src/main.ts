@@ -1821,8 +1821,17 @@ griff.addEventListener("pointerdown", (ev) => {
   griff.addEventListener("pointercancel", ende, { once: true });
 });
 
+/** Zahnräder, die noch eingesammelt werden müssen (ohne Felder aus „liegenLassen“, niki30: hinter dem Ziel) */
 function restScheiben(): number {
-  return welt.felder.flat().reduce((summe, f) => summe + f.scheiben, 0);
+  return welt.felder.reduce((summe, sp, x) => sp.reduce((n, f, y) => n + (bleibtLiegen(x, y) ? 0 : f.scheiben), summe), 0);
+}
+const bleibtLiegen = (x: number, y: number) => !!aktuellerPfad && !!liegenLassen[aktuellerPfad]?.includes(`${x},${y}`);
+/** Liegen die Zahnräder auf den Feldern aus „liegenLassen“ noch wie am Anfang? */
+function liegenGeblieben(): boolean {
+  return (aktuellerPfad ? liegenLassen[aktuellerPfad] ?? [] : []).every((xy) => {
+    const [x, y] = xy.split(",").map(Number);
+    return welt.felder[x]?.[y]?.scheiben === entwurf.felder[x]?.[y]?.scheiben;
+  });
 }
 /** Was vor dem Ziel noch fehlt (Zahnräder, Wegpunkte); leer = das Ziel darf grün werden. */
 function offeneAufgaben(): string[] {
@@ -1929,6 +1938,10 @@ let goldTabelle: Record<string, number> = {};
 let ohneSchleife = new Set<string>();
 /** Level, in denen es Gold nur mit einer eigenen Anweisung gibt (AB5) */
 let mitEigenerAnweisung = new Set<string>();
+/** Level, in denen es Gold nur mit mindestens so vielen Zählschleifen gibt (AB2 niki13–18, wie im Arbeitsheft) */
+let mitZaehlschleife: Record<string, number> = {};
+/** Felder „x,y“, deren Zahnräder liegen bleiben müssen (AB2 niki30: hinter dem Ziel) */
+let liegenLassen: Record<string, string[]> = {};
 /** Level, die geschafft sind, sobald der Vorrat leer ist (und alle Wegpunkte befahren, AB3 A_7) */
 let vorratLeer = new Set<string>();
 /** Level, die geschafft sind, wenn auf jedem Wegpunkt ein Zahnrad liegt (AB3 A_7: am Ende jedes Ganges) */
@@ -1941,10 +1954,12 @@ const brauchtAnweisung = (level: string) => !!aktuellerPfad && mitEigenerAnweisu
 const brauchtSchleife = (level: string) => !(aktuellerPfad && ohneSchleife.has(level));
 const goldGeladen = fetch(`${import.meta.env.BASE_URL}levels/gold.json?v=${__BUILDZEIT__}`)
   .then((a) => (a.ok ? a.json() : { grenzen: {} }))
-  .then((d: { grenzen?: Record<string, number>; ohneSchleife?: string[]; mitEigenerAnweisung?: string[]; vorratLeer?: string[]; wegpunkteBelegt?: string[]; jedesFeldEins?: string[]; silberMitSchleife?: string[] }) => {
+  .then((d: { grenzen?: Record<string, number>; ohneSchleife?: string[]; mitEigenerAnweisung?: string[]; mitZaehlschleife?: Record<string, number>; liegenLassen?: Record<string, string[]>; vorratLeer?: string[]; wegpunkteBelegt?: string[]; jedesFeldEins?: string[]; silberMitSchleife?: string[] }) => {
     goldTabelle = d.grenzen ?? {};
     ohneSchleife = new Set(d.ohneSchleife ?? []);
     mitEigenerAnweisung = new Set(d.mitEigenerAnweisung ?? []);
+    mitZaehlschleife = d.mitZaehlschleife ?? {};
+    liegenLassen = d.liegenLassen ?? {};
     vorratLeer = new Set(d.vorratLeer ?? []);
     jedesFeldEins = new Set(d.jedesFeldEins ?? []);
     wegpunkteBelegt = new Set(d.wegpunkteBelegt ?? []);
@@ -1967,8 +1982,9 @@ function goldGrenze(level: string): number | undefined {
   return gibtBand() ? goldTabelle[level] : undefined;
 }
 /** Blöcke im Programm (mit eigenen Anweisungen, ohne Schatten- und ausgeschaltete Blöcke) und ob eine Schleife dabei ist. */
-function zaehleBloecke(): { anzahl: number; schleife: boolean; anweisung: boolean } {
+function zaehleBloecke(): { anzahl: number; schleife: boolean; anweisung: boolean; zaehl: number } {
   let anzahl = 0;
+  let zaehl = 0;
   let schleife = false;
   // eigene Anweisung zählt, wenn sie definiert ist und das Programm (auch über andere Anweisungen) sie aufruft
   const definiert = new Set(definitionen().filter((b) => b.isEnabled()).map((b) => b.getFieldValue("NAME")));
@@ -1979,16 +1995,28 @@ function zaehleBloecke(): { anzahl: number; schleife: boolean; anweisung: boolea
       if (b.isShadow() || !b.isEnabled() || b.type === "programm") continue;
       anzahl++;
       if (b.type === "controls_repeat_ext" || b.type === "schleife") schleife = true;
+      if (b.type === "controls_repeat_ext") zaehl++;
       if (oben.type === "programm" && b.type === "procedures_callnoreturn" && definiert.has(b.getFieldValue("NAME"))) anweisung = true;
     }
   }
-  return { anzahl, schleife, anweisung };
+  return { anzahl, schleife, anweisung, zaehl };
 }
 /** B2 Gold-Checkliste: die Punkte für Gold, vor dem Lauf (offen) und danach (abgehakt: [v] erfüllt, [x] fehlt) */
 function goldListe(level: string, grenze: number): { offen: string; nachher: () => string }[] {
   const bl = (n: number) => `${n} ${n === 1 ? "Block" : "Blöcke"}`;
   const liste = [{ offen: "das Ziel erreichen", nachher: () => "[v] Ziel erreicht" }];
-  if (brauchtSchleife(level)) liste.push({ offen: "eine [[Schleife]]", nachher: () => (zaehleBloecke().schleife ? "[v] [[Schleife]] benutzt" : "[x] [[Schleife]] fehlt") });
+  const zaehl = mitZaehlschleife[level] ?? 0;
+  if (zaehl) {
+    const name = zaehl === 1 ? "eine [[Zählschleife]]" : `${zaehl} [[Zählschleifen]]`;
+    liste.push({
+      offen: name,
+      nachher: () => {
+        const hat = zaehleBloecke().zaehl;
+        if (hat >= zaehl) return `[v] ${zaehl === 1 ? "[[Zählschleife]]" : name} benutzt`;
+        return zaehl === 1 ? "[x] [[Zählschleife]] fehlt" : `[x] ${hat} von ${zaehl} [[Zählschleifen]]`;
+      },
+    });
+  } else if (brauchtSchleife(level)) liste.push({ offen: "eine [[Schleife]]", nachher: () => (zaehleBloecke().schleife ? "[v] [[Schleife]] benutzt" : "[x] [[Schleife]] fehlt") });
   if (brauchtAnweisung(level)) liste.push({ offen: "eine [[eigene Anweisung]]", nachher: () => (zaehleBloecke().anweisung ? "[v] [[eigene Anweisung]] benutzt" : "[x] [[eigene Anweisung]] fehlt") });
   liste.push({
     offen: `höchstens ${bl(grenze)}`,
@@ -2004,11 +2032,11 @@ function vergibBand(): { kopf: string; zeile?: string; liste?: boolean; neu: boo
   const level = lzLevel();
   // Silber und Gold nur in den vorgegebenen Leveln (nicht in eigenen Leveln und nicht in den Beispielen)
   if (!level || !gibtBand()) return null;
-  const { anzahl, schleife, anweisung } = zaehleBloecke();
+  const { anzahl, schleife, anweisung, zaehl } = zaehleBloecke();
   const grenze = goldGrenze(level);
   const mitSchleife = brauchtSchleife(level);
   const mitAnweisung = brauchtAnweisung(level);
-  const gold = grenze !== undefined && anzahl <= grenze && (schleife || !mitSchleife) && (anweisung || !mitAnweisung);
+  const gold = grenze !== undefined && anzahl <= grenze && (schleife || !mitSchleife) && (anweisung || !mitAnweisung) && zaehl >= (mitZaehlschleife[level] ?? 0);
   // B2 (Fabian 03.11.): dieselbe Liste wie auf der Start-Karte, abgehakt
   const liste = grenze !== undefined ? goldListe(level, grenze).map((p) => p.nachher()).join("\n") : undefined;
   // AB3: ohne Schleife nur „geschafft“, Silber erst mit Schleife
@@ -2125,7 +2153,7 @@ function bloeckeText(): string {
 }
 /** K2 Ergebnis-Karte, dritte Zeile: „24 Schritte · 5 von 5 Zahnrädern“ (Zahnräder nur, wenn es welche gab) */
 function ergebnisZeile(): string {
-  const gesamt = entwurf.felder.flat().reduce((n, f) => n + f.scheiben, 0);
+  const gesamt = entwurf.felder.reduce((summe, sp, x) => sp.reduce((n, f, y) => n + (bleibtLiegen(x, y) ? 0 : f.scheiben), summe), 0);
   const teile = [`${schritte} ${schritte === 1 ? "Schritt" : "Schritte"}`];
   if (gesamt) teile.push(`${Math.min(aufgesammelt, gesamt)} von ${gesamt} ${gesamt === 1 ? "Zahnrad" : "Zahnrädern"}`);
   return teile.join(" · ");
@@ -2382,6 +2410,7 @@ function meldeEnde(mitBausteinen = true): boolean {
     if (n) offen.push(n === 1 ? "1 Gang ohne Zahnrad am Ende" : `${n} Gänge ohne Zahnrad am Ende`);
   }
   if (aktuellerPfad && vorratLeer.has(aktuellerPfad) && welt.niki.vorrat > 0) offen.push(welt.niki.vorrat === 1 ? "1 Zahnrad ist noch im Vorrat" : `${welt.niki.vorrat} Zahnräder sind noch im Vorrat`);
+  if (!liegenGeblieben()) offen.push("die Zahnräder hinter dem Ziel sollen liegen bleiben");
   if (hatteScheiben && rest > 0) offen.push(rest === 1 ? "1 Zahnrad liegt noch" : `${rest} Zahnräder liegen noch`);
   if (gibtZiel && !welt.felder[welt.niki.x][welt.niki.y].ziel) offen.push("Niki steht nicht auf dem Ziel");
   const wpOffen = fehlendeWegpunkte();
@@ -2415,7 +2444,6 @@ function raumBelegung(): { leer: number; doppelt: number } {
 function aufgabeGeloest(): boolean {
   if (angestossen || zeitspiel?.anprall) return false; // nach einem Anprall nicht mehr lösbar (im Zeitspiel das ganze Rennen nicht)
   const start = entwurf.felder.flat();
-  const jetzt = welt.felder.flat();
   const gibtZiel = start.some((f) => f.ziel);
   const hatteScheiben = start.some((f) => f.scheiben > 0);
   const hatWegpunkte = start.some((f) => f.wegpunkt);
@@ -2429,7 +2457,7 @@ function aufgabeGeloest(): boolean {
   // Vorrat ablegen: geschafft, sobald der Vorrat leer ist und alle Wegpunkte befahren sind
   if (aktuellerPfad && vorratLeer.has(aktuellerPfad)) return welt.niki.vorrat === 0 && (!gibtZiel || welt.felder[welt.niki.x][welt.niki.y].ziel) && fehlendeWegpunkte() === 0;
   if (!gibtZiel && !hatteScheiben && !hatWegpunkte) return false;
-  const allesAufgenommen = jetzt.every((f) => f.scheiben === 0);
+  const allesAufgenommen = restScheiben() === 0 && liegenGeblieben();
   const amZiel = !gibtZiel || welt.felder[welt.niki.x][welt.niki.y].ziel;
   return allesAufgenommen && amZiel && fehlendeWegpunkte() === 0;
 }
