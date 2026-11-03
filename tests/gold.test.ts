@@ -6,7 +6,7 @@ import { Interpreter } from "../src/interpreter";
 import { vonKurzschrift } from "../src/kurzschrift";
 import { leseWeltDatei } from "../src/worldFile";
 
-const gold = JSON.parse(readFileSync("public/levels/gold.json", "utf8")) as { grenzen: Record<string, number>; ohneSchleife?: string[]; mitEigenerAnweisung?: string[]; mitZaehlschleife?: Record<string, number>; liegenLassen?: Record<string, string[]>; vorratLeer?: string[]; wegpunkteBelegt?: string[]; jedesFeldEins?: string[] };
+const gold = JSON.parse(readFileSync("public/levels/gold.json", "utf8")) as { grenzen: Record<string, number>; ohneSchleife?: string[]; mitEigenerAnweisung?: string[]; mitZaehlschleife?: Record<string, number>; liegenLassen?: Record<string, string[]>; pruefung?: Record<string, { besuchen?: string[]; ende: string }>; vorratLeer?: string[]; wegpunkteBelegt?: string[]; jedesFeldEins?: string[] };
 
 /** Beispiel-Lösungen in Kurzschrift (gleiche Zählweise wie in der App) */
 const LOESUNG: Record<string, string> = {
@@ -31,6 +31,9 @@ const LOESUNG: Record<string, string> = {
   // niki19–21: das Startfeld ist das Ziel, Niki fährt einmal herum
   "AB2/niki19.xml": "wh 4 [wh 5 [gv] dl]",
   "AB2/niki20.xml": "wh 4 [gv] wh 2 [dl wh 4 [gv] dr wh 3 [gv] dr wh 4 [gv] dl wh 5 [gv] dr wh 4 [gv] dr wh 5 [gv]] wh 2 [dr] wh 4 [gv]",
+  // niki22, niki24: ohne Zielflagge, gold.json „pruefung“
+  "AB2/niki22.xml": "whs (nicht rf?) [gv]",
+  "AB2/niki24.xml": "gv whs (nicht rf?) [gv] gv whs (nicht rf?) [gv] wh 2 [dl] wh 10 [gv]",
   "AB2/niki21.xml": "wh 12 [gv] dr wh 4 [gv] dr wh 13 [gv] dr wh 4 [gv] dr gv",
   "AB2/niki23.xml": "whs (nicht rf?) [gv na]",
   "AB2/niki25.xml": "wh 5 [dl gv dr gv] wh 5 [gv] na",
@@ -121,6 +124,11 @@ describe("Gold-Grenzen", () => {
         welt.felder.forEach((sp, x) => sp.forEach((f, y) => expect(f.scheiben, `Feld ${x},${y}`).toBe(bleiben.includes(`${x},${y}`) ? anfang.felder[x][y].scheiben : 0)));
       }
       if (gibtZiel) expect(welt.felder[welt.niki.x][welt.niki.y].ziel).toBe(true);
+      const pr = gold.pruefung?.[pfad];
+      if (pr) {
+        for (const f of pr.besuchen ?? []) expect(besucht.has(f), `über ${f} gefahren`).toBe(true);
+        expect(`${welt.niki.x},${welt.niki.y}`).toBe(pr.ende === "start" ? `${welt.start.x},${welt.start.y}` : pr.ende);
+      }
       const { anzahl, schleife } = zaehle(xml);
       expect(anzahl).toBeLessThanOrEqual(grenze);
       if (!gold.ohneSchleife?.includes(pfad)) expect(schleife).toBe(true);

@@ -1,5 +1,5 @@
 {
-  "hinweis": "Gold-Lesezeichen: höchstens so viele Blöcke (ohne den Block „Programm“, die Zahl in „wiederhole“ zählt nicht, eigene Anweisungen zählen mit) und immer mindestens eine Schleife (wiederhole oder solange). Schlüssel = Pfad wie in index.json. Vorgegebene Level ohne Eintrag geben nur Silber (auch die einfachen Level AB2 niki1–12 und Labyrinth 1–2, dort gibt es kein Gold); Beispiele und eigene Level geben weder Silber noch Gold. Die Level-Dateien bleiben unverändert. Level ohne Ziel und ohne Zahnräder (AB2 niki22, 24) gelten nie als geschafft und haben deshalb keine Grenze. Jede Grenze prüft tests/gold.test.ts mit einer Beispiel-Lösung. mitEigenerAnweisung: Level, in denen es Gold nur mit einer eigenen Anweisung gibt (AB5, AB3 A_7, wie im Arbeitsblatt). mitZaehlschleife: Gold nur mit mindestens so vielen Zählschleifen „wiederhole … mal“ (AB2 niki13–18, wie im Arbeitsheft). liegenLassen: Felder „x,y“, deren Zahnräder liegen bleiben müssen; alle übrigen werden eingesammelt (AB2 niki30: hinter dem Ziel). wegpunkteBelegt: Level, die geschafft sind, wenn auf jedem Wegpunkt ein Zahnrad liegt (AB3 A_7: am Ende jedes Ganges). vorratLeer: geschafft, sobald der Vorrat 0 ist (zurzeit kein Level). jedesFeldEins: geschafft, wenn auf jedem vom Start erreichbaren Feld genau ein Zahnrad liegt (AB4 A_3 Spirale). silberMitSchleife: Ordner, in denen es Silber nur mit Schleife gibt, ohne Schleife nur „geschafft“ (AB3). Gold-Grenzen nahe an der Beispiel-Lösung, nicht genau darauf. Jede Grenze liegt mit Spielraum über der Beispiel-Lösung (plus 20 %, aufgerundet, mindestens 1 Block mehr).",
+  "hinweis": "Gold-Lesezeichen: höchstens so viele Blöcke (ohne den Block „Programm“, die Zahl in „wiederhole“ zählt nicht, eigene Anweisungen zählen mit) und immer mindestens eine Schleife (wiederhole oder solange). Schlüssel = Pfad wie in index.json. Vorgegebene Level ohne Eintrag geben nur Silber (auch die einfachen Level AB2 niki1–12 und Labyrinth 1–2, dort gibt es kein Gold); Beispiele und eigene Level geben weder Silber noch Gold. Die Level-Dateien bleiben unverändert. pruefung: Level ohne Zielflagge (AB2 niki22, 24), unsichtbar geprüft: Niki fährt über die Felder „besuchen“ und steht am Ende auf „ende“ („start“ = Startfeld). Jede Grenze prüft tests/gold.test.ts mit einer Beispiel-Lösung. mitEigenerAnweisung: Level, in denen es Gold nur mit einer eigenen Anweisung gibt (AB5, AB3 A_7, wie im Arbeitsblatt). mitZaehlschleife: Gold nur mit mindestens so vielen Zählschleifen „wiederhole … mal“ (AB2 niki13–18, wie im Arbeitsheft). liegenLassen: Felder „x,y“, deren Zahnräder liegen bleiben müssen; alle übrigen werden eingesammelt (AB2 niki30: hinter dem Ziel). wegpunkteBelegt: Level, die geschafft sind, wenn auf jedem Wegpunkt ein Zahnrad liegt (AB3 A_7: am Ende jedes Ganges). vorratLeer: geschafft, sobald der Vorrat 0 ist (zurzeit kein Level). jedesFeldEins: geschafft, wenn auf jedem vom Start erreichbaren Feld genau ein Zahnrad liegt (AB4 A_3 Spirale). silberMitSchleife: Ordner, in denen es Silber nur mit Schleife gibt, ohne Schleife nur „geschafft“ (AB3). Gold-Grenzen nahe an der Beispiel-Lösung, nicht genau darauf. Jede Grenze liegt mit Spielraum über der Beispiel-Lösung (plus 20 %, aufgerundet, mindestens 1 Block mehr).",
   "grenzen": {
     "AB2/niki13.xml": 3,
     "AB2/niki14.xml": 6,
@@ -7,6 +7,8 @@
     "AB2/niki16.xml": 6,
     "AB2/niki17.xml": 20,
     "AB2/niki18.xml": 28,
+    "AB2/niki22.xml": 5,
+    "AB2/niki24.xml": 17,
     "AB2/niki19.xml": 5,
     "AB2/niki20.xml": 30,
     "AB2/niki21.xml": 16,
@@ -58,6 +60,10 @@
     "AB2/niki16.xml": 2,
     "AB2/niki17.xml": 2,
     "AB2/niki18.xml": 2
+  },
+  "pruefung": {
+    "AB2/niki22.xml": { "ende": "11,8", "hinweisEnde": "Niki steht nicht direkt hinter dem Ende der Mauerreihe" },
+    "AB2/niki24.xml": { "besuchen": ["13,9"], "ende": "start", "hinweisBesuchen": "Niki war noch nicht hinter dem Ende der Mauerreihe", "hinweisEnde": "Niki steht nicht wieder auf seinem Startfeld" }
   },
   "liegenLassen": {
     "AB2/niki30.xml": ["10,7"]
