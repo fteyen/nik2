@@ -1121,7 +1121,7 @@ const KURZLEBIG = [/ist jetzt deine Figur/, /^Angemeldet als/, /^Tasten:/, /^Zum
 function melde(text: string, art: Art = "info"): HTMLLIElement {
   const eintrag = document.createElement("li");
   eintrag.className = art;
-  if (/\[\[|\*\*|\n/.test(text)) eintrag.append(...mitEtiketten(text));
+  if (/\[\[|\*\*|!!|\n/.test(text)) eintrag.append(...mitEtiketten(text));
   else eintrag.textContent = text;
   konsole.prepend(eintrag);
   while (konsole.children.length > MAX_EINTRAEGE) konsole.lastElementChild!.remove();
@@ -1141,8 +1141,33 @@ function mitEtiketten(text: string): (string | Node)[] {
     return text.split("\n").flatMap((z, i) => {
       const zeile = document.createElement("span");
       zeile.className = i === 0 ? "zeile kopf" : "zeile";
+      // B2 Gold-Checkliste: „[ ] …“ leeres Kästchen, „[v] …“ erfüllt, „[x] …“ fehlt; „~…“ kleine Zeile
+      const haken = /^\[( |v|x)\] /.exec(z);
+      if (haken) {
+        const zustand = haken[1] === "v" ? "ja" : haken[1] === "x" ? "nein" : "offen";
+        zeile.classList.add("haken", `haken-${zustand}`);
+        const k = document.createElement("span");
+        k.className = "kaestchen";
+        k.setAttribute("aria-hidden", "true");
+        const inhalt = document.createElement("span");
+        inhalt.append(...mitEtiketten(z.slice(haken[0].length)));
+        zeile.append(k, inhalt);
+        return [zeile];
+      } else if (z.startsWith("~")) {
+        zeile.classList.add("klein");
+        z = z.slice(1);
+      }
       zeile.append(...mitEtiketten(z));
       return [zeile];
+    });
+  }
+  if (text.includes("!!")) {
+    return text.split(/!!(.+?)!!/).flatMap((t, i) => {
+      if (i % 2 === 0) return t ? mitEtiketten(t) : [];
+      const r = document.createElement("span");
+      r.className = "rot";
+      r.append(...mitEtiketten(t));
+      return [r];
     });
   }
   if (text.includes("**")) {
@@ -1959,8 +1984,23 @@ function zaehleBloecke(): { anzahl: number; schleife: boolean; anweisung: boolea
   }
   return { anzahl, schleife, anweisung };
 }
+/** B2 Gold-Checkliste: die Punkte für Gold, vor dem Lauf (offen) und danach (abgehakt: [v] erfüllt, [x] fehlt) */
+function goldListe(level: string, grenze: number): { offen: string; nachher: () => string }[] {
+  const bl = (n: number) => `${n} ${n === 1 ? "Block" : "Blöcke"}`;
+  const liste = [{ offen: "das Ziel erreichen", nachher: () => "[v] Ziel erreicht" }];
+  if (brauchtSchleife(level)) liste.push({ offen: "eine [[Schleife]]", nachher: () => (zaehleBloecke().schleife ? "[v] [[Schleife]] benutzt" : "[x] [[Schleife]] fehlt") });
+  if (brauchtAnweisung(level)) liste.push({ offen: "eine [[eigene Anweisung]]", nachher: () => (zaehleBloecke().anweisung ? "[v] [[eigene Anweisung]] benutzt" : "[x] [[eigene Anweisung]] fehlt") });
+  liste.push({
+    offen: `höchstens ${bl(grenze)}`,
+    nachher: () => {
+      const { anzahl } = zaehleBloecke();
+      return anzahl <= grenze ? `[v] ${bl(anzahl)}` : `[x] ${bl(anzahl)}, !!${anzahl - grenze} zu viel!!`;
+    },
+  });
+  return liste;
+}
 /** Vergibt Silber oder Gold; gibt Kopfzeile und Gold-Hinweis für die Erfolgsmeldung zurück (null: kein Band). */
-function vergibBand(): { kopf: string; zeile?: string; dosZeile?: string; neu: boolean } | null {
+function vergibBand(): { kopf: string; zeile?: string; liste?: boolean; neu: boolean } | null {
   const level = lzLevel();
   // Silber und Gold nur in den vorgegebenen Leveln (nicht in eigenen Leveln und nicht in den Beispielen)
   if (!level || !gibtBand()) return null;
@@ -1969,31 +2009,21 @@ function vergibBand(): { kopf: string; zeile?: string; dosZeile?: string; neu: b
   const mitSchleife = brauchtSchleife(level);
   const mitAnweisung = brauchtAnweisung(level);
   const gold = grenze !== undefined && anzahl <= grenze && (schleife || !mitSchleife) && (anweisung || !mitAnweisung);
+  // B2 (Fabian 03.11.): dieselbe Liste wie auf der Start-Karte, abgehakt
+  const liste = grenze !== undefined ? goldListe(level, grenze).map((p) => p.nachher()).join("\n") : undefined;
   // AB3: ohne Schleife nur „geschafft“, Silber erst mit Schleife
   if (!schleife && silberMitSchleife.has(level.split("/")[0])) {
     const neu = !konto.lesezeichen(level).g;
     konto.setzeLesezeichen(level, { g: true });
+    if (liste) return { kopf: "Geschafft!", zeile: liste, liste: true, neu };
     const zaehl = !levelInfo?.bausteine.includes("Wiederholschleife");
     return { kopf: "Geschafft!", zeile: `Für Silber: eine Schleife [[${zaehl ? "wiederhole … mal" : "solange … wiederhole"}]]`, neu };
   }
   const vorher = konto.lesezeichen(level).p;
   konto.setzeLesezeichen(level, { p: gold ? "gold" : "silber" });
   const neu = vorher !== konto.lesezeichen(level).p;
-  const bl = (n: number) => `${n} ${n === 1 ? "Block" : "Blöcke"}`;
-  if (gold) return { kopf: "Geschafft! Gold", zeile: `${bl(anzahl)}${schleife ? " mit [[Schleife]]" : ""}${mitAnweisung ? " und [[eigener Anweisung]]" : ""}`, neu };
-  if (grenze === undefined) return { kopf: "Geschafft! Silber", neu }; // einfache Level: kein Gold, keine Gold-Hinweise
-  // woran es für Gold noch fehlt
-  const fehlt: string[] = [];
-  if (anzahl > grenze) fehlt.push(`höchstens ${bl(grenze)} (du hast ${anzahl})`);
-  if (mitSchleife && !schleife) {
-    // „solange“, wenn das Level sie vorsieht, sonst die Zählschleife
-    const zaehl = !levelInfo?.bausteine.includes("Wiederholschleife");
-    fehlt.push(`eine Schleife [[${zaehl ? "wiederhole … mal" : "solange … wiederhole"}]]`);
-  }
-  if (mitAnweisung && !anweisung) fehlt.push("eine [[eigene Anweisung]]");
-  // DOS (D2): kurz, was für Gold fehlt, z. B. „Für Gold: 2 Blöcke weniger.“ oder „Für Gold: mit Schleife.“
-  const kurz = [anzahl > grenze ? `${bl(anzahl - grenze)} weniger` : "", mitSchleife && !schleife ? "mit Schleife" : "", mitAnweisung && !anweisung ? "mit eigener Anweisung" : ""].filter(Boolean);
-  return { kopf: "Geschafft! Silber", zeile: fehlt.length ? `Für Gold: ${fehlt.join(" und ")}` : undefined, dosZeile: kurz.length ? `Für Gold: ${kurz.join(" und ")}.` : undefined, neu };
+  if (!liste) return { kopf: "Geschafft! Silber", neu }; // einfache Level: kein Gold, keine Gold-Hinweise
+  return { kopf: gold ? "Geschafft! Gold" : "Geschafft! Silber", zeile: liste, liste: true, neu };
 }
 const lzBehaelter = $("lesezeichen");
 /** Zeichnet die Lesezeichen an der Kopfleiste; neu: das Band vom Spiel fällt herein. */
@@ -2055,14 +2085,10 @@ function startZeilen(info: LevelInfo | null): string[] {
   const etiketten = (b: Baustein[]) => b.map((x) => `[[${x}]]`).join(" ");
   if (level && gibtBand()) {
     const g = goldGrenze(level);
-    const silberSchleife = silberMitSchleife.has(level.split("/")[0]);
-    if (g === undefined) zeilen.push(silberSchleife ? "Silber gibt es fürs Erreichen des Ziels mit einer [[Schleife]]." : "Silber gibt es fürs Erreichen des Ziels.");
-    else {
-      // „mit“ den empfohlenen Bausteinen; ohne Level-Infos die Bedingungen für Gold
-      const teile = [brauchtSchleife(level) ? "[[Schleife]]" : "", brauchtAnweisung(level) ? "[[eigener Anweisung]]" : ""].filter(Boolean);
-      const mit = info?.bausteine.length ? ` mit ${etiketten(info.bausteine)}` : teile.length ? ` mit ${teile.join(" und ")}` : "";
-      zeilen.push(`Gold: höchstens ${g} ${g === 1 ? "Block" : "Blöcke"}${mit}${silberSchleife ? ". Silber gibt es nur mit einer [[Schleife]]." : ""}`);
-    }
+    const silber = silberMitSchleife.has(level.split("/")[0]) ? "~Silber: das Ziel mit einer [[Schleife]] erreichen." : "~Silber: nur das Ziel erreichen.";
+    // B2 Gold-Checkliste (Fabian 03.11.): leere Kästchen, nach dem Lauf abgehakt (goldListe)
+    if (g !== undefined) zeilen.push("Für Gold brauchst du:", ...goldListe(level, g).map((p) => `[ ] ${p.offen}`));
+    zeilen.push(silber);
   } else if (info) zeilen.push(info.bausteine.length ? `Empfohlene Bausteine: ${etiketten(info.bausteine)}` : "Dafür reichen die [[Anweisungen]].");
   return zeilen;
 }
@@ -2318,14 +2344,14 @@ function meldeEnde(mitBausteinen = true): boolean {
     tonErfolg(imRennen ? "zeit" : stufe);
     // K2 (Fabian 02.11.): eine Ergebnis-Karte. Kopf, dann Blöcke (oder was für Gold fehlt) mit Bausteinen, dann Schritte und Zahnräder.
     // Direkt gesteuert (ohne Programm) nur die Kopfzeile.
-    const fuerGold = band?.zeile?.startsWith("Für Gold");
+    const fuerGold = band?.liste || band?.zeile?.startsWith("Für Silber");
     const kurz = mitBausteinen && !fuerGold ? kurzBausteine() : null;
     const zweite = (z?: string) => (mitBausteinen ? (fuerGold ? z : [z ?? bloeckeText(), kurz].filter(Boolean).join(", ")) : undefined);
     const dritte = mitBausteinen ? ergebnisZeile() : undefined;
     if (document.documentElement.classList.contains("dos")) {
       // D2 „Sternchen-Zeile“ (Fabian 25.10.): *** GOLD *** / *** SILBER *** vor der Kopfzeile, sonst „GESCHAFFT.“
       const marke = band && stufe !== "geschafft" ? (stufe === "gold" ? "*** GOLD ***" : "*** SILBER ***") : "";
-      const zeilen = [`**${marke ? band!.kopf : "GESCHAFFT."}**`, zweite(stufe === "silber" ? band?.dosZeile : band?.zeile), dritte];
+      const zeilen = [`**${marke ? band!.kopf : "GESCHAFFT."}**`, zweite(band?.zeile), dritte];
       const li = melde(zeilen.filter(Boolean).join("\n"), "erfolg");
       li.classList.add(`dos-${stufe}`);
       if (marke) li.querySelector("strong")?.prepend(Object.assign(document.createElement("span"), { className: "dos-marke", textContent: `${marke} ` }));
