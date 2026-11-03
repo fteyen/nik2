@@ -1182,7 +1182,7 @@ function mitEtiketten(text: string): (string | Node)[] {
     if (i % 2 === 0) return t;
     const s = document.createElement("span");
     const n = t.toLowerCase();
-    const art = /schleife|wiederhol/.test(n) ? "schleife" : /eigene/.test(n) ? "eigene" : /abfrage|verzweig|wenn|frei|belegt|vorrat\?|ziel/.test(n) ? "abfrage" : "anweisung";
+    const art = /schleife|wiederhol/.test(n) ? "schleife" : /eigene/.test(n) ? "eigene" : /abfrage|verzweig|wenn|frei|belegt|vorrat\?|ziel|^und$|^oder$/.test(n) ? "abfrage" : "anweisung";
     s.className = `etikett etikett-${art}`;
     s.textContent = t;
     return s;
@@ -1948,6 +1948,10 @@ let mitWiederholschleife = new Set<string>();
 let mitVerzweigung = new Set<string>();
 /** Level, in denen es auch Silber erst mit „solange … wiederhole“ gibt, ohne nur „geschafft“ (AB2 niki22–33) */
 let silberMitWiederholschleife = new Set<string>();
+/** Level, in denen es Gold nur mit einer Schleife in einer Schleife gibt (Jg6 Kap. 8: niki29, niki30, AB3 A1–A4) */
+let mitSchachtelung = new Set<string>();
+/** Level, in denen es Gold nur mit „und“ oder „oder“ gibt (Jg6 Kap. 9: niki31, niki33) */
+let mitUndOder = new Set<string>();
 /** Felder „x,y“, deren Zahnräder liegen bleiben müssen (AB2 niki30: hinter dem Ziel) */
 let liegenLassen: Record<string, string[]> = {};
 /** Unsichtbare Prüfung (AB2 niki22, niki24 ohne Zielflagge; niki19–21 einmal an der Mauer entlang): Felder „x,y“, über die Niki fahren muss, und das Feld, auf dem er am Ende steht („start“ = Startfeld) */
@@ -1970,7 +1974,7 @@ const brauchtAnweisung = (level: string) => !!aktuellerPfad && mitEigenerAnweisu
 const brauchtSchleife = (level: string) => !(aktuellerPfad && ohneSchleife.has(level));
 const goldGeladen = fetch(`${import.meta.env.BASE_URL}levels/gold.json?v=${__BUILDZEIT__}`)
   .then((a) => (a.ok ? a.json() : { grenzen: {} }))
-  .then((d: { grenzen?: Record<string, number>; ohneSchleife?: string[]; mitEigenerAnweisung?: string[]; mitZaehlschleife?: Record<string, number>; mitWiederholschleife?: string[]; mitVerzweigung?: string[]; silberMitWiederholschleife?: string[]; liegenLassen?: Record<string, string[]>; pruefung?: Record<string, Pruefung>; vorratLeer?: string[]; wegpunkteBelegt?: string[]; jedesFeldEins?: string[]; silberMitSchleife?: string[] }) => {
+  .then((d: { grenzen?: Record<string, number>; ohneSchleife?: string[]; mitEigenerAnweisung?: string[]; mitZaehlschleife?: Record<string, number>; mitWiederholschleife?: string[]; mitVerzweigung?: string[]; silberMitWiederholschleife?: string[]; mitSchachtelung?: string[]; mitUndOder?: string[]; liegenLassen?: Record<string, string[]>; pruefung?: Record<string, Pruefung>; vorratLeer?: string[]; wegpunkteBelegt?: string[]; jedesFeldEins?: string[]; silberMitSchleife?: string[] }) => {
     goldTabelle = d.grenzen ?? {};
     ohneSchleife = new Set(d.ohneSchleife ?? []);
     mitEigenerAnweisung = new Set(d.mitEigenerAnweisung ?? []);
@@ -1978,6 +1982,8 @@ const goldGeladen = fetch(`${import.meta.env.BASE_URL}levels/gold.json?v=${__BUI
     mitWiederholschleife = new Set(d.mitWiederholschleife ?? []);
     mitVerzweigung = new Set(d.mitVerzweigung ?? []);
     silberMitWiederholschleife = new Set(d.silberMitWiederholschleife ?? []);
+    mitSchachtelung = new Set(d.mitSchachtelung ?? []);
+    mitUndOder = new Set(d.mitUndOder ?? []);
     liegenLassen = d.liegenLassen ?? {};
     pruefung = d.pruefung ?? {};
     vorratLeer = new Set(d.vorratLeer ?? []);
@@ -2002,7 +2008,10 @@ function goldGrenze(level: string): number | undefined {
   return gibtBand() ? goldTabelle[level] : undefined;
 }
 /** Blöcke im Programm (mit eigenen Anweisungen, ohne Schatten- und ausgeschaltete Blöcke) und ob eine Schleife dabei ist. */
-function zaehleBloecke(): { anzahl: number; schleife: boolean; anweisung: boolean; zaehl: number; solange: boolean; wenn: boolean } {
+function zaehleBloecke(): { anzahl: number; schleife: boolean; anweisung: boolean; zaehl: number; solange: boolean; wenn: boolean; schachtel: boolean; undOder: boolean } {
+  let schachtel = false;
+  let undOder = false;
+  const istSchleife = (t: string) => t === "controls_repeat_ext" || t === "schleife";
   let anzahl = 0;
   let zaehl = 0;
   let solange = false;
@@ -2020,10 +2029,12 @@ function zaehleBloecke(): { anzahl: number; schleife: boolean; anweisung: boolea
       if (b.type === "controls_repeat_ext") zaehl++;
       if (b.type === "schleife") solange = true;
       if (b.type === "if" || b.type === "ifelse") wenn = true;
+      if (b.type === "logic_operation") undOder = true;
+      if (istSchleife(b.type) && b.getDescendants(false).some((d) => d !== b && d.isEnabled() && istSchleife(d.type))) schachtel = true;
       if (oben.type === "programm" && b.type === "procedures_callnoreturn" && definiert.has(b.getFieldValue("NAME"))) anweisung = true;
     }
   }
-  return { anzahl, schleife, anweisung, zaehl, solange, wenn };
+  return { anzahl, schleife, anweisung, zaehl, solange, wenn, schachtel, undOder };
 }
 /** Erster Punkt der Gold-Checkliste: „das Ziel erreichen“ nur mit Zielflagge; ohne Flagge „das Ende erreichen“ (niki22, niki24) oder „die Aufgabe lösen“ */
 function zielWorte(level: string): [string, string] {
@@ -2050,6 +2061,8 @@ function goldListe(level: string, grenze: number): { offen: string; nachher: () 
   } else if (mitWiederholschleife.has(level)) {
     liste.push({ offen: "eine Schleife [[solange … wiederhole]]", nachher: () => (zaehleBloecke().solange ? "[v] [[solange … wiederhole]] benutzt" : "[x] [[solange … wiederhole]] fehlt") });
   } else if (brauchtSchleife(level)) liste.push({ offen: "eine [[Schleife]]", nachher: () => (zaehleBloecke().schleife ? "[v] [[Schleife]] benutzt" : "[x] [[Schleife]] fehlt") });
+  if (mitSchachtelung.has(level)) liste.push({ offen: "eine Schleife in einer Schleife", nachher: () => (zaehleBloecke().schachtel ? "[v] Schleife in einer Schleife benutzt" : "[x] Schleife in einer Schleife fehlt") });
+  if (mitUndOder.has(level)) liste.push({ offen: "eine Bedingung mit [[und]] oder [[oder]]", nachher: () => (zaehleBloecke().undOder ? "[v] [[und]] / [[oder]] benutzt" : "[x] [[und]] / [[oder]] fehlt") });
   if (mitVerzweigung.has(level)) liste.push({ offen: "eine Verzweigung [[wenn … dann]]", nachher: () => (zaehleBloecke().wenn ? "[v] [[wenn … dann]] benutzt" : "[x] [[wenn … dann]] fehlt") });
   if (brauchtAnweisung(level)) liste.push({ offen: "eine [[eigene Anweisung]]", nachher: () => (zaehleBloecke().anweisung ? "[v] [[eigene Anweisung]] benutzt" : "[x] [[eigene Anweisung]] fehlt") });
   liste.push({
@@ -2066,11 +2079,11 @@ function vergibBand(): { kopf: string; zeile?: string; liste?: boolean; neu: boo
   const level = lzLevel();
   // Silber und Gold nur in den vorgegebenen Leveln (nicht in eigenen Leveln und nicht in den Beispielen)
   if (!level || !gibtBand()) return null;
-  const { anzahl, schleife, anweisung, zaehl, solange, wenn } = zaehleBloecke();
+  const { anzahl, schleife, anweisung, zaehl, solange, wenn, schachtel, undOder } = zaehleBloecke();
   const grenze = goldGrenze(level);
   const mitSchleife = brauchtSchleife(level);
   const mitAnweisung = brauchtAnweisung(level);
-  const gold = grenze !== undefined && anzahl <= grenze && (schleife || !mitSchleife) && (anweisung || !mitAnweisung) && zaehl >= (mitZaehlschleife[level] ?? 0) && (solange || !mitWiederholschleife.has(level)) && (wenn || !mitVerzweigung.has(level));
+  const gold = grenze !== undefined && anzahl <= grenze && (schleife || !mitSchleife) && (anweisung || !mitAnweisung) && zaehl >= (mitZaehlschleife[level] ?? 0) && (solange || !mitWiederholschleife.has(level)) && (wenn || !mitVerzweigung.has(level)) && (schachtel || !mitSchachtelung.has(level)) && (undOder || !mitUndOder.has(level));
   // B2 (Fabian 03.11.): dieselbe Liste wie auf der Start-Karte, abgehakt
   const liste = grenze !== undefined ? goldListe(level, grenze).map((p) => p.nachher()).join("\n") : undefined;
   // AB3: ohne Schleife nur „geschafft“, Silber erst mit Schleife; niki22–33: Silber erst mit „solange“ (Fabian 03.11.)
