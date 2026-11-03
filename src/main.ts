@@ -2569,12 +2569,18 @@ function bearbeite(x: number, y: number, ersatz?: string): void {
   merkeFuerRueckgaengig(vorher, entwurf);
   zeigeStoppuhr();
 }
+let sperrMeldung: HTMLLIElement | null = null;
 function bearbeiteFeld(x: number, y: number, ersatz?: string): void {
   unberuehrt = false;
   merkeZuletzt();
   if (sperreFeld.checked) {
     ungueltig(x, y);
-    melde(`Das Spielfeld ist gesperrt. Zum Bearbeiten das Schloss ${document.documentElement.classList.contains("kontrast") ? "[#]" : "🔒"} lösen.`, "fehler");
+    // nur einmal in der Konsole (Fabian 03.11.): steht sie schon oben, kommt keine neue dazu (auch nicht beim Ziehen);
+    // weiter unten wandert die alte Zeile weg und die neue nach oben
+    if (!sperrMeldung || konsole.firstElementChild !== sperrMeldung) {
+      sperrMeldung?.remove();
+      sperrMeldung = melde(`Das Spielfeld ist gesperrt. Zum Bearbeiten das Schloss ${document.documentElement.classList.contains("dos") ? "[#]" : "🔒"} lösen.`, "fehler");
+    }
     return;
   }
   const werkzeug = ersatz ?? (document.querySelector('input[name="werkzeug"]:checked') as HTMLInputElement | null)?.value;
