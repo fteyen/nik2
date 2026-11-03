@@ -435,6 +435,27 @@ function zaehleWerkstatt(string $name, int $tage = 400): void
     $pdo->prepare('INSERT INTO niki_sperre (schluessel, fehler, stufe, bis, zuletzt) VALUES (?, ?, 0, ?, ?)')->execute([$k, $n, time() + $tage * 86400, time()]);
 }
 
+/** Aktive Benutzer je Tag (Werkstatt): jeder Benutzer zählt einmal am Tag. Gemerkt wird nur der Tag in seiner eigenen
+ *  Statistik, der Zähler „aktiv:JJJJMMTT“ selbst enthält keine Namen und bleibt 40 Tage stehen. */
+function merkeAktivHeute(array $statistik): array
+{
+    $tag = date('Ymd');
+    if (($statistik['tag'] ?? '') === $tag) return $statistik;
+    zaehleWerkstatt('aktiv:' . $tag, 40);
+    $statistik['tag'] = $tag;
+    return $statistik;
+}
+
+/** Begonnene Level (Werkstatt „Stolperstellen“): Pfad eines mitgelieferten Levels in der eigenen Statistik merken. */
+function merkeBegonnen(array $statistik, string $pfad): array
+{
+    if (!preg_match('~^[A-Za-z0-9_-]+/[A-Za-z0-9_.-]+\.xml$~', $pfad)) return $statistik;
+    $b = is_array($statistik['begonnen'] ?? null) ? $statistik['begonnen'] : [];
+    if (!in_array($pfad, $b, true) && count($b) < 1000) $b[] = $pfad;
+    $statistik['begonnen'] = $b;
+    return $statistik;
+}
+
 function werkstattWert(string $name): int
 {
     $s = db()->prepare('SELECT fehler FROM niki_sperre WHERE schluessel = ?');

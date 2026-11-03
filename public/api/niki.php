@@ -85,7 +85,8 @@ switch ($aktion) {
         }
         loescheSperre($geraet);
         $vorher = (int) $b['zuletzt'];
-        $pdo->prepare('UPDATE niki_benutzer SET zuletzt = ? WHERE id = ?')->execute([time(), $b['id']]);
+        $pdo->prepare('UPDATE niki_benutzer SET zuletzt = ?, statistik = ? WHERE id = ?')
+            ->execute([time(), json_encode(merkeAktivHeute(leseStatistik($b['statistik'])), JSON_UNESCAPED_UNICODE), $b['id']]);
         session_regenerate_id(true);
         $_SESSION['benutzer'] = (int) $b['id'];
         antworte(['ok' => true, 'vorher' => $vorher] + daten(angemeldet()));
@@ -100,7 +101,9 @@ switch ($aktion) {
     case 'speichern': {
         // Statistik als Zuwachs seit dem letzten Speichern, eigene Anweisungen als ganze Sammlung.
         $b = brauchtAnmeldung();
-        $statistik = addiereStatistik(leseStatistik($b['statistik']), $a['statistik'] ?? null);
+        $statistik = merkeAktivHeute(addiereStatistik(leseStatistik($b['statistik']), $a['statistik'] ?? null));
+        $z = $a['zuletzt'] ?? null;
+        if (is_array($z) && is_string($z['pfad'] ?? null)) $statistik = merkeBegonnen($statistik, $z['pfad']);
         $anweisungen = $b['anweisungen'];
         if (array_key_exists('anweisungen', $a)) {
             $neu = $a['anweisungen'];
@@ -112,7 +115,6 @@ switch ($aktion) {
         $pdo->prepare('UPDATE niki_benutzer SET statistik = ?, anweisungen = ? WHERE id = ?')
             ->execute([json_encode($statistik, JSON_UNESCAPED_UNICODE), $anweisungen, $b['id']]);
         // zuletzt geöffnete Welt (mit aktuellem Stand), damit sie beim nächsten Start wieder da ist
-        $z = $a['zuletzt'] ?? null;
         if (is_array($z) && is_string($z['inhalt'] ?? null) && strlen($z['inhalt']) <= MAX_GROESSE && str_contains($z['inhalt'], '</xml>')) {
             $pdo->prepare('DELETE FROM niki_zuletzt WHERE benutzer_id = ?')->execute([$b['id']]);
             $pdo->prepare('INSERT INTO niki_zuletzt (benutzer_id, name, pfad, inhalt, geaendert) VALUES (?, ?, ?, ?, ?)')->execute([
