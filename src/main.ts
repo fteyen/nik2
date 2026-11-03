@@ -2070,8 +2070,8 @@ function vergibBand(): { kopf: string; zeile?: string; liste?: boolean; neu: boo
   const gold = grenze !== undefined && anzahl <= grenze && (schleife || !mitSchleife) && (anweisung || !mitAnweisung) && zaehl >= (mitZaehlschleife[level] ?? 0) && (solange || !mitWiederholschleife.has(level)) && (wenn || !mitVerzweigung.has(level));
   // B2 (Fabian 03.11.): dieselbe Liste wie auf der Start-Karte, abgehakt
   const liste = grenze !== undefined ? goldListe(level, grenze).map((p) => p.nachher()).join("\n") : undefined;
-  // AB3: ohne Schleife nur „geschafft“, Silber erst mit Schleife
-  if (!schleife && silberMitSchleife.has(level.split("/")[0])) {
+  // AB3: ohne Schleife nur „geschafft“, Silber erst mit Schleife; niki22–33: Silber erst mit „solange“ (Fabian 03.11.)
+  if ((!schleife && silberMitSchleife.has(level.split("/")[0])) || (!solange && mitWiederholschleife.has(level))) {
     const neu = !konto.lesezeichen(level).g;
     konto.setzeLesezeichen(level, { g: true });
     if (liste) return { kopf: "Geschafft!", zeile: liste, liste: true, neu };
@@ -2145,7 +2145,11 @@ function startZeilen(info: LevelInfo | null): string[] {
   if (level && gibtBand()) {
     const g = goldGrenze(level);
     const [offen] = zielWorte(level);
-    const silber = silberMitSchleife.has(level.split("/")[0]) ? `~Silber: ${offen}, mit einer [[Schleife]].` : `~Silber: nur ${offen}.`;
+    const silber = mitWiederholschleife.has(level)
+      ? `~Silber: ${offen}, mit einer Schleife [[solange … wiederhole]].`
+      : silberMitSchleife.has(level.split("/")[0])
+        ? `~Silber: ${offen}, mit einer [[Schleife]].`
+        : `~Silber: nur ${offen}.`;
     // B2 Gold-Checkliste (Fabian 03.11.): leere Kästchen, nach dem Lauf abgehakt (goldListe)
     if (g !== undefined) zeilen.push("Für Gold brauchst du:", ...goldListe(level, g).map((p) => `[ ] ${p.offen}`));
     zeilen.push(silber);
