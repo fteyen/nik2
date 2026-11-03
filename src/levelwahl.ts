@@ -108,13 +108,18 @@ function stufe(b: Baustein[]): Filter {
   return b.includes("Schleife in Schleife") || b.includes("und/oder") ? "Wiederholschleife" : "Anweisungen";
 }
 const aktiveFilter = new Set<Filter>();
-type LzFilter = "g" | "l" | "gold" | "silber";
-const lzFilter = new Set<LzFilter>();
+/** Lesezeichen-Filter (Fabian 03.11.): „Stand“ ist immer genau einer (alle, offen, geschafft, Silber, Gold),
+ *  „Merken“ lässt sich dazunehmen, z. B. gemerkt und noch offen. */
+type Stand = "alle" | "offen" | "g" | "silber" | "gold";
+let stand: Stand = "alle";
+let nurGemerkt = false;
+const lzAktiv = () => stand !== "alle" || nurGemerkt;
 function passtLz(l: Lesezeichen | undefined): boolean {
-  return [...lzFilter].every((f) => (f === "g" ? istGeschafft(l) : f === "l" ? !!l?.l : l?.p === f));
+  if (nurGemerkt && !l?.l) return false;
+  return stand === "alle" ? true : stand === "offen" ? !istGeschafft(l) : stand === "g" ? istGeschafft(l) : l?.p === stand;
 }
 function passt(info: LevelInfo | undefined, pfad = ""): boolean {
-  if (lzFilter.size && !passtLz(alleLesezeichen()[pfad])) return false;
+  if (lzAktiv() && !passtLz(alleLesezeichen()[pfad])) return false;
   if (!aktiveFilter.size) return true;
   if (!info) return false;
   return aktiveFilter.has(stufe(info.bausteine));
@@ -201,7 +206,7 @@ export async function zeigeLevelwahl(gewaehlt: (text: string, name: string, pfad
       leer.className = "levelleer";
       // groß und orange mit Warnsymbol, damit man den leeren Ordner nicht übersieht
       leer.innerHTML = `<svg class="levelleer-sym" viewBox="-12 -12 24 24" width="30" height="30" aria-hidden="true"><path d="M0 -9.5L10 8.5H-10Z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M0 -3V2.5" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><circle cy="5.6" r="1.4" fill="#fff"/></svg><span></span>`;
-      leer.querySelector("span")!.textContent = lzFilter.size ? "In diesem Ordner passt kein Level zu diesen Lesezeichen." : "In diesem Ordner gibt es kein Level mit diesen Bausteinen.";
+      leer.querySelector("span")!.textContent = lzAktiv() ? "In diesem Ordner passt kein Level zu diesen Lesezeichen." : "In diesem Ordner gibt es kein Level mit diesen Bausteinen.";
       raster.append(leer);
     }
     for (const level of passende) {
@@ -277,7 +282,7 @@ export async function zeigeLevelwahl(gewaehlt: (text: string, name: string, pfad
     for (const knopf of reiter.querySelectorAll<HTMLButtonElement>("button")) {
       const g = daten.gruppen.find((gr) => gr.name === knopf.dataset.gruppe)!;
       const n = g.levels.filter((l) => passt(info[l.pfad], l.pfad)).length;
-      const gefiltert = aktiveFilter.size > 0 || lzFilter.size > 0;
+      const gefiltert = aktiveFilter.size > 0 || lzAktiv();
       const alle = alleLesezeichen();
       const fertig = g.levels.filter((l) => istGeschafft(alle[l.pfad])).length;
       // F1 (Fabian 02.11.): Name mit Ordnersymbol (per CSS), darunter klein der Fortschritt geschafft/gesamt
@@ -344,32 +349,40 @@ export async function zeigeLevelwahl(gewaehlt: (text: string, name: string, pfad
   const dunkel = document.documentElement.dataset.thema === "dunkel";
   const lzTitel = document.createElement("span");
   lzTitel.className = "levelfilter-label";
-  lzTitel.textContent = "Lesezeichen:";
+  lzTitel.textContent = "Stand:";
+  // gleiche Schilder (.f-lz) wie bisher, damit Größe und Abstände in Hell, Dunkel und DOS gleich bleiben
+  const lzKnopf = (wert: string, bild: string, text: string, an: () => boolean, klick: () => void) => {
+    const knopf = document.createElement("button");
+    knopf.type = "button";
+    knopf.className = `f-lz f-lz-${wert}`;
+    knopf.dataset.wert = wert;
+    knopf.innerHTML = `${bild}<span>${text}</span>`;
+    knopf.setAttribute("aria-pressed", String(an()));
+    knopf.addEventListener("click", () => {
+      klick();
+      for (const k of lzLeiste!.querySelectorAll<HTMLButtonElement>("button.f-lz"))
+        k.setAttribute("aria-pressed", String(k.dataset.wert === "l" ? nurGemerkt : k.dataset.wert === stand));
+      beschrifteReiter();
+      zeigeGruppe(letzteGruppe);
+    });
+    return knopf;
+  };
+  const trenner = document.createElement("span");
+  trenner.className = "lz-trenner";
+  trenner.setAttribute("aria-hidden", "true");
   lzLeiste.replaceChildren(
     lzTitel,
+    // Stand: immer genau einer; „alle“ ist der Ausgangszustand
     ...([
+      ["alle", "", "alle"],
+      ["offen", "", "offen"],
       ["g", miniBand("g", dunkel), "geschafft"],
-      ["l", miniBand("l", dunkel), "Merken"],
-      ["gold", miniBand("gold", dunkel, 12, 19), "Gold"],
       ["silber", miniBand("silber", dunkel, 12, 19), "Silber"],
-    ] as [LzFilter, string, string][]).map(([wert, bild, text]) => {
-      const knopf = document.createElement("button");
-      knopf.type = "button";
-      knopf.className = `f-lz f-lz-${wert}`;
-      knopf.dataset.wert = wert;
-      knopf.innerHTML = `${bild}<span>${text}</span>`;
-      knopf.setAttribute("aria-pressed", String(lzFilter.has(wert)));
-      knopf.addEventListener("click", () => {
-        // immer nur ein Lesezeichen-Filter; nochmal antippen schaltet ihn aus
-        const war = lzFilter.has(wert);
-        lzFilter.clear();
-        if (!war) lzFilter.add(wert);
-        for (const k of lzLeiste!.querySelectorAll<HTMLButtonElement>("button.f-lz")) k.setAttribute("aria-pressed", String(lzFilter.has(k.dataset.wert as LzFilter)));
-        beschrifteReiter();
-        zeigeGruppe(letzteGruppe);
-      });
-      return knopf;
-    }),
+      ["gold", miniBand("gold", dunkel, 12, 19), "Gold"],
+    ] as [Stand, string, string][]).map(([wert, bild, text]) => lzKnopf(wert, bild, text, () => stand === wert, () => (stand = wert))),
+    trenner,
+    // Merken lässt sich zu jedem Stand dazunehmen
+    lzKnopf("l", miniBand("l", dunkel), "Merken", () => nurGemerkt, () => (nurGemerkt = !nurGemerkt)),
   );
   beschrifteReiter();
   // Die Auswahl startet immer im Reiter AB2 (Fabian 02.11.), sonst im ersten Reiter mit Leveln
