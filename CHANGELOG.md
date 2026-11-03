@@ -3,7 +3,8 @@
 Buildnummer: yy.name, die Namen gehen alphabetisch von alex bis zoi und beginnen jedes Jahr neu. Sie steht in der App unter Einstellungen → Info.
 
 ## 26.nina
-- Ruhigere Konsole: beim Öffnen eine Karte mit Ziel und Gold-Checkliste, am Ende dieselbe Liste abgehakt; Ziele und Gold-Bedingungen nach den Arbeitsheften (z. B. Zählschleife in Kap. 3).
+- Ruhigere Konsole: beim Öffnen eine Karte mit Ziel und Gold-Checkliste, am Ende dieselbe Liste abgehakt; Ziele, Silber und Gold nach den Arbeitsheften Jg6/Jg7.
+- Levelauswahl: ein Level, ein Baustein (fünf Filter mit „alle“), Stand alle/offen/geschafft/Silber/Gold, dazu Merken.
 - Ruhige Menüs: Öffnen und Sichern mit den Abschnitten „Auf diesem Rechner“ und „Online“, alle Menüs mit flachen Zeilen; Benutzer zeigt Anmeldung und Fortschritt.
 - Einheitliche Knöpfe mit feinem Rand, ruhiger Niki im Stillstand, ruhige Wegpunkte; Urkunde mit G, S und Haken für den Schwarz-Weiß-Druck.
 - Neue Seiten „Für Lehrkräfte“, „Die Level“ und „Impressum und Datenschutz“, dazu Sitemap und Vorschaubild.
