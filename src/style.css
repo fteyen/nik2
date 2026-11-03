@@ -2468,3 +2468,9 @@ body.bloecke-gesperrt .sperr-hinweis { display: block; }
 #konsole li .rot { color: #c62828; font-weight: 700; }
 [data-thema="dunkel"] #konsole li .rot { color: #ff7b7b; }
 #konsole li .zeile.klein { font-size: .85em; opacity: .85; }
+/* Lesezeichen-Filter „Stand“ + „Merken“ (Fabian 03.11.): gleiche Schilder wie bisher, „alle“ und „offen“ neutral, Trennstrich vor „Merken“ */
+html:not(.kontrast) #levelwahl .f-lz:is(.f-lz-alle, .f-lz-offen) { --fc: #5d6b82; }
+.lz-trenner { width: 1px; height: 20px; margin: 0 4px; background: #868fa1; }
+[data-thema="dunkel"] .lz-trenner { background: #7886a8; }
+html.dos .lz-trenner { background: #5555ff; }
+html.dos #levelwahl .f-lz:is(.f-lz-alle, .f-lz-offen) { --fc: #555555; }
