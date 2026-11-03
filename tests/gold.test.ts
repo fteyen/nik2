@@ -6,7 +6,7 @@ import { Interpreter } from "../src/interpreter";
 import { vonKurzschrift } from "../src/kurzschrift";
 import { leseWeltDatei } from "../src/worldFile";
 
-const gold = JSON.parse(readFileSync("public/levels/gold.json", "utf8")) as { grenzen: Record<string, number>; ohneSchleife?: string[]; mitEigenerAnweisung?: string[]; vorratLeer?: string[]; wegpunkteBelegt?: string[]; jedesFeldEins?: string[] };
+const gold = JSON.parse(readFileSync("public/levels/gold.json", "utf8")) as { grenzen: Record<string, number>; ohneSchleife?: string[]; mitEigenerAnweisung?: string[]; mitZaehlschleife?: Record<string, number>; liegenLassen?: Record<string, string[]>; vorratLeer?: string[]; wegpunkteBelegt?: string[]; jedesFeldEins?: string[] };
 
 /** Beispiel-Lösungen in Kurzschrift (gleiche Zählweise wie in der App) */
 const LOESUNG: Record<string, string> = {
@@ -26,15 +26,15 @@ const LOESUNG: Record<string, string> = {
   "AB2/niki14.xml": "wh 6 [gv] dl wh 4 [gv]",
   "AB2/niki15.xml": "wh 14 [gv] dl wh 14 [gv]",
   "AB2/niki16.xml": "wh 5 [gv] dr wh 2 [gv]",
-  "AB2/niki17.xml": "whs (nicht ze?) [whs (vf?) [gv] dr]",
+  "AB2/niki17.xml": "wh 6 [gv] dr wh 5 [gv] dr wh 4 [gv] dr wh 3 [gv] dr wh 2 [gv] dr gv",
   "AB2/niki18.xml": "wh 6 [gv] wh 4 [na] dr wh 5 [gv] wh 3 [na] dr wh 4 [gv] wh 2 [na] dr wh 3 [gv] na dr wh 2 [gv] dr gv",
   "AB2/niki23.xml": "whs (nicht rf?) [gv na]",
-  "AB2/niki25.xml": "anweisung stufe [dl gv dr gv] wh 5 [stufe] wh 5 [gv] na",
-  "AB2/niki26.xml": "anweisung stufe [dl gv dr] whs (nicht fb?) [falls (vf?) [gv] sonst [stufe]] na",
-  "AB2/niki27.xml": "anweisung drei [wh 3 [gv]] wh 2 [gv] wh 3 [dl drei dr drei] wh 2 [gv] na", // Überhang: die Treppe aus 26 läuft hier gegen eine Mauer
+  "AB2/niki25.xml": "wh 5 [dl gv dr gv] wh 5 [gv] na",
+  "AB2/niki26.xml": "whs (nicht fb?) [falls (vf?) [gv] sonst [dl gv dr]] na",
+  "AB2/niki27.xml": "wh 2 [gv] wh 3 [dl wh 3 [gv] dr wh 3 [gv]] wh 2 [gv] na", // Überhang: die Treppe aus 26 läuft hier gegen eine Mauer
   "AB2/niki28.xml": "whs (vf?) [gv]", // bis zum Wegpunkt vor der Mauer
   "AB2/niki29.xml": "whs (vf?) [whs (fb?) [na] gv]",
-  "AB2/niki30.xml": "whs (vf?) [whs (fb?) [na] gv] wh 2 [dl] whs (nicht ze?) [gv]",
+  "AB2/niki30.xml": "whs (nicht ze?) [whs (fb?) [na] gv]", // die Zahnräder hinter dem Ziel bleiben liegen
   "AB2/niki31.xml": "whs (vf?) [falls (fb?) [na] gv]",
   "AB2/niki32.xml": "whs (vf?) [falls (fb?) [na] gv]",
   "AB2/niki33.xml": "dl whs (nicht rf?) [falls (fb?) [na] gv]", // Niki schaut am Anfang zur Mauer
@@ -110,12 +110,19 @@ describe("Gold-Grenzen", () => {
       if (gold.jedesFeldEins?.includes(pfad)) expect(welt.felder.slice(0, 5).every((sp) => sp.slice(0, 4).every((f) => f.scheiben === 1))).toBe(true);
       if (gold.vorratLeer?.includes(pfad) || gold.jedesFeldEins?.includes(pfad)) expect(welt.niki.vorrat).toBe(0);
       else if (gold.wegpunkteBelegt?.includes(pfad)) expect(welt.felder.flat().filter((f) => f.wegpunkt && f.scheiben === 0)).toEqual([]);
-      else expect(welt.felder.flat().every((f) => f.scheiben === 0)).toBe(true);
+      else {
+        // liegenLassen: diese Felder behalten ihre Zahnräder, alle anderen sind leer
+        const bleiben = gold.liegenLassen?.[pfad] ?? [];
+        const { welt: anfang } = leseWeltDatei(readFileSync(`public/levels/${pfad}`, "utf8"));
+        welt.felder.forEach((sp, x) => sp.forEach((f, y) => expect(f.scheiben, `Feld ${x},${y}`).toBe(bleiben.includes(`${x},${y}`) ? anfang.felder[x][y].scheiben : 0)));
+      }
       if (gibtZiel) expect(welt.felder[welt.niki.x][welt.niki.y].ziel).toBe(true);
       const { anzahl, schleife } = zaehle(xml);
       expect(anzahl).toBeLessThanOrEqual(grenze);
       if (!gold.ohneSchleife?.includes(pfad)) expect(schleife).toBe(true);
       if (gold.mitEigenerAnweisung?.includes(pfad)) expect(xml).toContain("procedures_callnoreturn");
+      const zaehl = gold.mitZaehlschleife?.[pfad];
+      if (zaehl) expect(xml.split('type="controls_repeat_ext"').length - 1).toBeGreaterThanOrEqual(zaehl);
     });
   }
 });
