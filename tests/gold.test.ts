@@ -6,7 +6,7 @@ import { Interpreter } from "../src/interpreter";
 import { vonKurzschrift } from "../src/kurzschrift";
 import { leseWeltDatei } from "../src/worldFile";
 
-const gold = JSON.parse(readFileSync("public/levels/gold.json", "utf8")) as { grenzen: Record<string, number>; ohneSchleife?: string[]; mitEigenerAnweisung?: string[]; mitZaehlschleife?: Record<string, number>; mitWiederholschleife?: string[]; mitVerzweigung?: string[]; liegenLassen?: Record<string, string[]>; pruefung?: Record<string, { besuchen?: string[]; ende: string }>; vorratLeer?: string[]; wegpunkteBelegt?: string[]; jedesFeldEins?: string[] };
+const gold = JSON.parse(readFileSync("public/levels/gold.json", "utf8")) as { grenzen: Record<string, number>; ohneSchleife?: string[]; mitEigenerAnweisung?: string[]; mitZaehlschleife?: Record<string, number>; mitWiederholschleife?: string[]; mitVerzweigung?: string[]; mitSchachtelung?: string[]; mitUndOder?: string[]; liegenLassen?: Record<string, string[]>; pruefung?: Record<string, { besuchen?: string[]; ende: string }>; vorratLeer?: string[]; wegpunkteBelegt?: string[]; jedesFeldEins?: string[] };
 
 /** Beispiel-Lösungen in Kurzschrift (gleiche Zählweise wie in der App) */
 const LOESUNG: Record<string, string> = {
@@ -42,16 +42,18 @@ const LOESUNG: Record<string, string> = {
   "AB2/niki28.xml": "whs (vf?) [gv]", // bis zum Wegpunkt vor der Mauer
   "AB2/niki29.xml": "whs (vf?) [whs (fb?) [na] gv]",
   "AB2/niki30.xml": "whs (nicht ze?) [whs (fb?) [na] gv]", // die Zahnräder hinter dem Ziel bleiben liegen
-  "AB2/niki31.xml": "whs (vf?) [falls (fb?) [na] gv]",
+  "AB2/niki31.xml": "whs (nicht lf? oder nicht rf?) [whs (fb?) [na] gv] na", // Jg6 Kap. 9: und/oder
   "AB2/niki32.xml": "whs (vf?) [falls (fb?) [na] gv]",
-  "AB2/niki33.xml": "dl whs (nicht rf?) [falls (fb?) [na] gv]", // Niki schaut am Anfang zur Mauer
-  "AB3/A_1_Gang.xml": "whs (vf?) [falls (fb?) [na] gv]",
-  "AB3/A_2_Gang.xml": "whs (vf?) [whs (fb?) [na] gv]",
-  "AB3/A_3_Gang.xml": "whs (vf?) [falls (fb?) [na] gv]",
-  "AB3/A_4_Gang.xml": "whs (vf?) [whs (fb?) [na] gv]",
+  "AB2/niki33.xml": "dl whs (vf? und nicht fb?) [gv] na", // Jg6 Kap. 9, Aufg. 3b; Niki schaut am Anfang zur Mauer
+  // Gänge (Jg6 Kap. 8, Aufg. 4): ein Programm für alle vier
+  "AB3/A_1_Gang.xml": "whs (vf?) [gv whs (fb?) [na]]",
+  "AB3/A_2_Gang.xml": "whs (vf?) [gv whs (fb?) [na]]",
+  "AB3/A_3_Gang.xml": "whs (vf?) [gv whs (fb?) [na]]",
+  "AB3/A_4_Gang.xml": "whs (vf?) [gv whs (fb?) [na]]",
 };
 // Ein Programm für alle Vorrats-Räume: Reihe abräumen, am Ende eine Reihe weiter und zurück
-const RAUM = "anweisung R [na wh 4 [gv na]] R whs (rf?) [dr gv dr R falls (lf?) [dl gv dl R] sonst [dl]]";
+// Jg6 Kap. 10, Aufg. 2: eigene Anweisung „reihe“
+const RAUM = "anweisung reihe [whs (fb?) [na] whs (vf?) [gv whs (fb?) [na]] dl dl whs (vf?) [gv] dl] reihe whs (vf?) [gv dl reihe]";
 LOESUNG["AB3/A_5_Vorrat_kl.xml"] = RAUM;
 LOESUNG["AB3/A_6_Vorrat_gr.xml"] = RAUM;
 LOESUNG["AB3/A_6_Vorrat_var.xml"] = RAUM;
@@ -64,9 +66,9 @@ LOESUNG["AB5/Schnitzeljagd.xml"] = "anweisung abbiegen [falls (fb?) [na dl] sons
 LOESUNG["AB5/Kletterpark.xml"] = "anweisung klettere [dl whs (nicht rf?) [gv] dr gv gv dr whs (vf?) [gv] dl] whs (nicht ze?) [falls (vf?) [gv] sonst [klettere]]";
 LOESUNG["AB5/Staffellauf-Fundstuecke.xml"] = "anweisung schritt [falls (fb?) [na] falls (vf?) [gv] sonst [dl gv dr gv gv dr gv dl]] whs (lf?) [schritt] dl dl whs (nicht ze?) [schritt]";
 // Spirale: Zahnrad ablegen, an der Mauer oder vor einem schon gelegten Zahnrad rechts abbiegen
-LOESUNG["AB4/A_3_Spirale.xml"] = "whs (hv?) [lg falls (vf?) [gv falls (fb?) [dr dr gv dl gv]] sonst [dr gv]]";
+LOESUNG["AB4/A_3_Spirale.xml"] = "anweisung vier [wh 4 [gv lg]] anweisung drei [wh 3 [gv lg]] anweisung zwei [wh 2 [gv lg]] anweisung eins [gv lg] lg vier dr drei dr vier dr zwei dr drei dr eins dr zwei"; // Jg6 Kap. 10, Aufg. 3
 // Gänge: in jeden Gang bis zum Wegpunkt, ein Zahnrad ablegen, zurück
-LOESUNG["AB3/A_7_Gaenge.xml"] = "anweisung bismauer [whs (vf?) [gv]] wh 7 [dr bismauer lg dl dl bismauer dr falls (vf?) [gv gv]]";
+LOESUNG["AB3/A_7_Gaenge.xml"] = "anweisung gangErkunden [dr whs (vf?) [gv] lg dl dl whs (vf?) [gv] dr] falls (rf?) [gangErkunden] whs (vf?) [gv falls (rf?) [gangErkunden]]"; // Jg6 Kap. 10, ★ Aufg. 4
 LOESUNG["AB4/A_2_Vorratsammeln.xml"] = "anweisung Z [whs (fb?) [na]] anweisung R [Z wh 2 [gv Z]] R dl gv dl R dr gv dr R";
 
 // Labyrinth (nach dem Blockly-Labyrinth), Gold nur mit Schleife
@@ -136,6 +138,8 @@ describe("Gold-Grenzen", () => {
       const zaehl = gold.mitZaehlschleife?.[pfad];
       if (gold.mitWiederholschleife?.includes(pfad)) expect(xml).toContain('type="schleife"');
       if (gold.mitVerzweigung?.includes(pfad)) expect(xml).toMatch(/type="if(else)?"/);
+      if (gold.mitUndOder?.includes(pfad)) expect(xml).toContain('type="logic_operation"');
+      if (gold.mitSchachtelung?.includes(pfad)) expect(xml).toMatch(/type="(schleife|controls_repeat_ext)"[\s\S]*type="(schleife|controls_repeat_ext)"/);
       if (zaehl) expect(xml.split('type="controls_repeat_ext"').length - 1).toBeGreaterThanOrEqual(zaehl);
     });
   }
