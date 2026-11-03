@@ -2413,6 +2413,7 @@ function meldeEnde(mitBausteinen = true): boolean {
   if (!liegenGeblieben()) offen.push("die Zahnräder hinter dem Ziel sollen liegen bleiben");
   if (hatteScheiben && rest > 0) offen.push(rest === 1 ? "1 Zahnrad liegt noch" : `${rest} Zahnräder liegen noch`);
   if (gibtZiel && !welt.felder[welt.niki.x][welt.niki.y].ziel) offen.push("Niki steht nicht auf dem Ziel");
+  else if (gibtZiel && !ansicht.zielAktiv) offen.push("Niki ist noch nicht losgefahren");
   const wpOffen = fehlendeWegpunkte();
   if (wpOffen) offen.push(wpOffen === 1 ? "1 Wegpunkt fehlt" : `${wpOffen} Wegpunkte fehlen`);
   if (offen.length) melde(`Programm beendet, aber noch nicht gelöst: ${offen.join(", ")}.`, "fehler");
@@ -2458,7 +2459,8 @@ function aufgabeGeloest(): boolean {
   if (aktuellerPfad && vorratLeer.has(aktuellerPfad)) return welt.niki.vorrat === 0 && (!gibtZiel || welt.felder[welt.niki.x][welt.niki.y].ziel) && fehlendeWegpunkte() === 0;
   if (!gibtZiel && !hatteScheiben && !hatWegpunkte) return false;
   const allesAufgenommen = restScheiben() === 0 && liegenGeblieben();
-  const amZiel = !gibtZiel || welt.felder[welt.niki.x][welt.niki.y].ziel;
+  // Ist das Startfeld das Ziel (niki19–21), zählt es erst, wenn Niki losgefahren und wiedergekommen ist
+  const amZiel = !gibtZiel || (welt.felder[welt.niki.x][welt.niki.y].ziel && ansicht.zielAktiv);
   return allesAufgenommen && amZiel && fehlendeWegpunkte() === 0;
 }
 
