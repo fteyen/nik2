@@ -96,6 +96,21 @@ class NikiFlyout extends ContinuousFlyout {
     // echte Breite der Fläche (getWidth ist im kleinen Fenster schmaler gerechnet)
     const flaeche = (this as unknown as { svgBackground_?: SVGPathElement | null }).svgBackground_;
     const breite = flaeche?.getBBox().width || this.getWidth();
+    // Fabian 04.11.: alle Überschriften gleich groß, so groß, dass das längste Wort passt (höchstens 17 px);
+    // nur „Eigene Anweisungen“ darf darunter noch kleiner werden. Dafür zuerst jede Überschrift ausmessen.
+    const passend = new Map<string, number>();
+    for (const eintrag of this.getContents()) {
+      const label = eintrag.getElement();
+      if (!(label instanceof Blockly.FlyoutButton) || !label.isLabel()) continue;
+      const text = label.getSvgRoot().querySelector<SVGTextElement>(".blocklyFlyoutLabelText");
+      if (!text || !werkzeugkasten.contents.some((k) => k.name === label.getButtonText())) continue;
+      text.textContent = label.getButtonText().toUpperCase();
+      text.style.letterSpacing = "0.4px";
+      text.style.setProperty("font-size", "17px", "important");
+      const platz = breite - 2 * label.getPosition().x - 22; // Punkt mit Abstand muss davor passen
+      passend.set(label.getButtonText(), Math.min(17, (17 * platz) / (text.getBBox().width || 1)));
+    }
+    const gemeinsam = Math.max(8, Math.min(17, ...[...passend].filter(([name]) => name !== "Eigene Anweisungen").map(([, g]) => g)));
     for (const eintrag of this.getContents()) {
       const label = eintrag.getElement();
       // Retro-DOS (Kontrast): Knöpfe ohne Bildzeichen davor (z. B. „📂 Datei laden“ → „Datei laden“)
@@ -132,17 +147,10 @@ class NikiFlyout extends ContinuousFlyout {
       text.style.setProperty("--trenner-dunkel", dunkel);
       const x = label.getPosition().x;
       const nutzbar = breite - 2 * x; // Breite innerhalb der Blockauswahl
-      // N1 (Fabian 02.11.): in allen Darstellungen 17 px, ohne Verkleinern; Linien und Lage nach der echten Textbreite
-      let groesse = 17;
+      // gemeinsame Größe; „Eigene Anweisungen“ höchstens so groß, dass es hineinpasst. Linien und Lage nach der echten Textbreite
+      const groesse = Math.max(8, Math.min(gemeinsam, passend.get(kategorie.name) ?? gemeinsam));
       text.style.setProperty("font-size", `${groesse}px`, "important");
-      let box = text.getBBox();
-      // passt ein langer Name (z. B. „Eigene Anweisungen“) in Hell und Dunkel nicht in die Blockauswahl, wird nur er so weit kleiner, dass er hineinpasst
-      const platz = nutzbar - 22; // Punkt mit Abstand muss davor passen
-      if (box.width > platz) {
-        groesse = Math.max(8, (groesse * platz) / box.width);
-        text.style.setProperty("font-size", `${groesse}px`, "important");
-        box = text.getBBox();
-      }
+      const box = text.getBBox();
       const mitte = label.height / 2;
       const punkt = 7;
       const gruppe = punkt + 9 + box.width; // Punkt + Abstand (9) + Text
