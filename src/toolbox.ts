@@ -97,20 +97,20 @@ class NikiFlyout extends ContinuousFlyout {
     const flaeche = (this as unknown as { svgBackground_?: SVGPathElement | null }).svgBackground_;
     const breite = flaeche?.getBBox().width || this.getWidth();
     // Fabian 04.11.: alle Überschriften gleich groß, so groß, dass das längste Wort passt (höchstens 17 px);
-    // nur „Eigene Anweisungen“ darf darunter noch kleiner werden. Dafür zuerst jede Überschrift ausmessen.
+    // „Eigene Anweisungen“ heißt dafür „EIGENE ANW.“. Zuerst jede Überschrift ausmessen.
     const passend = new Map<string, number>();
     for (const eintrag of this.getContents()) {
       const label = eintrag.getElement();
       if (!(label instanceof Blockly.FlyoutButton) || !label.isLabel()) continue;
       const text = label.getSvgRoot().querySelector<SVGTextElement>(".blocklyFlyoutLabelText");
       if (!text || !werkzeugkasten.contents.some((k) => k.name === label.getButtonText())) continue;
-      text.textContent = label.getButtonText().toUpperCase();
+      text.textContent = ueberschrift(label.getButtonText());
       text.style.letterSpacing = "0.4px";
       text.style.setProperty("font-size", "17px", "important");
       const platz = breite - 2 * label.getPosition().x - 22; // Punkt mit Abstand muss davor passen
       passend.set(label.getButtonText(), Math.min(17, (17 * platz) / (text.getBBox().width || 1)));
     }
-    const gemeinsam = Math.max(8, Math.min(17, ...[...passend].filter(([name]) => name !== "Eigene Anweisungen").map(([, g]) => g)));
+    const gemeinsam = Math.max(8, Math.min(17, ...passend.values()));
     for (const eintrag of this.getContents()) {
       const label = eintrag.getElement();
       // Retro-DOS (Kontrast): Knöpfe ohne Bildzeichen davor (z. B. „📂 Datei laden“ → „Datei laden“)
@@ -125,7 +125,7 @@ class NikiFlyout extends ContinuousFlyout {
       const root = label.getSvgRoot();
       const text = root.querySelector<SVGTextElement>(".blocklyFlyoutLabelText");
       if (!text) continue;
-      text.textContent = kategorie.name.toUpperCase();
+      text.textContent = ueberschrift(kategorie.name);
       text.setAttribute("text-anchor", "start");
       // Retro-DOS (Kontrast): ohne Namen, nur ein Strich aus Textzeichen über die ganze Breite
       if (document.documentElement.classList.contains("kontrast")) {
@@ -147,8 +147,8 @@ class NikiFlyout extends ContinuousFlyout {
       text.style.setProperty("--trenner-dunkel", dunkel);
       const x = label.getPosition().x;
       const nutzbar = breite - 2 * x; // Breite innerhalb der Blockauswahl
-      // gemeinsame Größe; „Eigene Anweisungen“ höchstens so groß, dass es hineinpasst. Linien und Lage nach der echten Textbreite
-      const groesse = Math.max(8, Math.min(gemeinsam, passend.get(kategorie.name) ?? gemeinsam));
+      // gemeinsame Größe für alle; Linien und Lage nach der echten Textbreite
+      const groesse = gemeinsam;
       text.style.setProperty("font-size", `${groesse}px`, "important");
       const box = text.getBBox();
       const mitte = label.height / 2;
@@ -167,6 +167,9 @@ class NikiFlyout extends ContinuousFlyout {
     }
   }
 }
+
+/** Überschrift einer Kategorie in der Blockauswahl, „Eigene Anweisungen“ abgekürzt, damit alle gleich groß sein können (Fabian 04.11.) */
+const ueberschrift = (name: string) => (name === "Eigene Anweisungen" ? "EIGENE ANW." : name.toUpperCase());
 
 /** Schriftfarbe der Trenner [hell, dunkel] laut Entwurf; sonst aus der Kategoriefarbe gemischt. */
 const TRENNER_FARBEN: Record<string, [string, string]> = {
