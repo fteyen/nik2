@@ -2486,3 +2486,7 @@ html.dos #levelwahl .baustein-schild.filter.alle { --fc: #555555; }
 .konto-einwilligung input[type="checkbox"] { width: 18px; height: 18px; margin: 0 6px 0 0; vertical-align: -3px; }
 .konto-einwilligung .konto-link { align-self: flex-start; }
 .konto-einwilligung p { margin: 2px 0 0; }
+/* Links in den Benutzer-Fenstern („Was wird gespeichert?“, „Datenschutz“): beim Darüberfahren lesbar bleiben,
+   keine blaue Knopffläche hinter blauer Schrift (Fabian 05.11.) */
+:is(dialog, #konto) .konto-link:hover, :is(dialog, #konto) .konto-link:active { background: transparent !important; filter: none !important; box-shadow: none !important; text-decoration-thickness: 2px; }
+html.dos :is(dialog, #konto) .konto-link:hover { color: #ffff55 !important; }
