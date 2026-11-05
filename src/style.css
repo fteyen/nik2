@@ -2480,3 +2480,9 @@ html:not(.kontrast) #levelwahl .baustein-schild.filter.alle:not([aria-pressed="t
 html.dos #levelwahl .baustein-schild.filter.alle { --fc: #555555; }
 /* beide Filterzeilen beginnen bündig: Beschriftungen gleich breit */
 #levelwahl .levelfilter-label { min-width: 5.4em; }
+/* Einwilligung beim Anlegen und beim Nachholen (Fabian 05.11.) */
+.konto-einwilligung { display: flex; flex-direction: column; gap: 2px; font-size: 15px; }
+.konto-einwilligung label { display: block; font-weight: 400; }
+.konto-einwilligung input[type="checkbox"] { width: 18px; height: 18px; margin: 0 6px 0 0; vertical-align: -3px; }
+.konto-einwilligung .konto-link { align-self: flex-start; }
+.konto-einwilligung p { margin: 2px 0 0; }

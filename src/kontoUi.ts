@@ -162,6 +162,7 @@ export function richteKontoEin(u: KontoUmgebung): void {
       if (k) {
         teile.push(el("div", { klasse: "zeile konto-name" }, el("span", {}, k.vorname), el("strong", {}, k.name)));
         teile.push(zeile("Abmelden", "", () => void abmelden()));
+        teile.push(zeile("Meine Daten herunterladen", "", () => void ladeAuskunft()));
         teile.push(zeile("Benutzer löschen …", "", zeigeLoeschen, "gefahr"));
       } else {
         teile.push(zeile("Anmelden …", "", zeigeAnmelden));
@@ -261,7 +262,10 @@ export function richteKontoEin(u: KontoUmgebung): void {
       vorschau.classList.toggle("konto-fehler", !ok);
     });
     const meldung = el("p", { klasse: "konto-meldung" });
-    const knopf = el("button", { type: "submit", klasse: "konto-haupt" }, "Benutzer anlegen");
+    const knopf = el("button", { type: "submit", klasse: "konto-haupt", disabled: true }, "Benutzer anlegen");
+    // Einwilligung (Fabian 05.11.): erst mit Häkchen lässt sich der Benutzer anlegen
+    const haken = el("input", { type: "checkbox" });
+    haken.addEventListener("change", () => (knopf.disabled = !haken.checked));
     const datenschutz = el("button", { type: "button", klasse: "konto-link" }, "Was wird gespeichert?");
     datenschutz.addEventListener("click", () => {
       dialog.close();
@@ -273,13 +277,14 @@ export function richteKontoEin(u: KontoUmgebung): void {
       el("label", {}, "Dein Vorname", feld),
       el("p", { klasse: "konto-klein" }, "Gib nur deinen Vornamen oder einen Spitznamen ein, keine weiteren Angaben. Gespeichert werden dann deine Level, eigenen Anweisungen und deine Statistik."),
       vorschau,
+      einwilligungsZeile(haken),
       knopf,
       meldung,
       datenschutz,
     );
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
-      if (!feld.value.trim()) return;
+      if (!feld.value.trim() || !haken.checked) return;
       if (pruefeVorname(feld.value) === null) {
         meldung.textContent = "Bitte nur Buchstaben verwenden (mindestens 2, höchstens 30).";
         return;
@@ -311,6 +316,7 @@ export function richteKontoEin(u: KontoUmgebung): void {
 
   /** Nach Anmelden oder Anlegen: Daten vom Gerät übernehmen, Anweisungen tauschen, begrüßen. */
   function nachAnmeldung(k: konto.Konto, vorher?: number): void {
+    if (!k.einwilligung) return frageEinwilligung(() => nachAnmeldung(k, vorher));
     const fertig = () => {
       dialog.close();
       u.tauscheAnweisungen();
@@ -680,11 +686,70 @@ export function richteKontoEin(u: KontoUmgebung): void {
   $("sichern-anweisungen-online").addEventListener("click", () => zeigeSichern("anweisungen"));
   $("sichern-online").addEventListener("click", () => zeigeSichern("level"));
 
+  /** Häkchen mit Text und Link zum Datenschutz (beim Anlegen und beim Nachholen) */
+  function einwilligungsZeile(haken: HTMLInputElement): HTMLElement {
+    const link = el("button", { type: "button", klasse: "konto-link" }, "Datenschutz");
+    link.addEventListener("click", () => {
+      dialog.close();
+      u.zeigeDatenschutz();
+    });
+    return el(
+      "div",
+      { klasse: "konto-einwilligung" },
+      el("label", {}, haken, " Ich bin einverstanden, dass mein Vorname, meine Level, eigenen Anweisungen und meine Statistik auf dem Server von Niki Neo gespeichert werden. "),
+      link,
+      el("p", { klasse: "konto-klein" }, "Bist du jünger als 16, frag vorher deine Eltern oder deine Lehrkraft."),
+    );
+  }
+  /** Benutzer von vor dem 05.11.2026: Einwilligung einmal bestätigen, sonst abmelden */
+  function frageEinwilligung(weiter: () => void): void {
+    const haken = el("input", { type: "checkbox" });
+    const ja = el("button", { type: "button", klasse: "konto-haupt", disabled: true }, "Weiter");
+    const nein = el("button", { type: "button", klasse: "konto-zweit" }, "Nicht einverstanden, abmelden");
+    haken.addEventListener("change", () => (ja.disabled = !haken.checked));
+    ja.addEventListener("click", async () => {
+      ja.disabled = nein.disabled = true;
+      try {
+        await konto.einwilligen();
+        weiter();
+      } catch (fehler) {
+        u.melde(fehlerText(fehler), "fehler");
+        ja.disabled = nein.disabled = false;
+      }
+    });
+    nein.addEventListener("click", () => {
+      dialog.close();
+      void abmelden();
+    });
+    zeige(
+      "Einverstanden?",
+      el("p", {}, "Bitte bestätige einmal, dass deine Daten auf dem Server gespeichert werden dürfen. Möchtest du das nicht, kannst du dich abmelden oder deinen Benutzer löschen."),
+      einwilligungsZeile(haken),
+      ja,
+      nein,
+    );
+  }
+  /** DSGVO-Auskunft als txt herunterladen */
+  async function ladeAuskunft(): Promise<void> {
+    try {
+      const { datei, text } = await konto.auskunft();
+      const a = el("a", { href: URL.createObjectURL(new Blob([text], { type: "text/plain;charset=utf-8" })), download: datei });
+      document.body.append(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      u.melde(`Deine Daten sind als „${datei}“ heruntergeladen.`, "erfolg");
+    } catch (fehler) {
+      u.melde(fehlerText(fehler), "fehler");
+    }
+  }
+
   // Beim Start: Server prüfen, ggf. noch angemeldet (Sitzung)
   zeigeZeilen();
   void konto.pruefeServer().then((k) => {
     zeigeZeilen();
     if (k) {
+      if (!k.einwilligung) frageEinwilligung(() => dialog.close());
       u.tauscheAnweisungen();
       u.melde(`Angemeldet als ${k.name}.`, "info");
       if (k.zuletzt && u.istUnberuehrt()) u.oeffneZuletzt(k.zuletzt);

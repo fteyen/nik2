@@ -34,6 +34,8 @@ switch ($aktion) {
 
     case 'anlegen': {
         if (freigaben()['anmeldung'] === 'aus') antworte(['ok' => false, 'fehler' => 'Neue Benutzer können gerade nicht angelegt werden. Anmelden mit einem vorhandenen Benutzernamen geht weiter.']);
+        // Einwilligung (Fabian 05.11.): ohne Häkchen kein neuer Benutzer
+        if (($a['einwilligung'] ?? false) !== true) antworte(['ok' => false, 'fehler' => 'Bitte setze zuerst das Häkchen, dass deine Daten gespeichert werden dürfen.']);
         $vorname = sauberVorname((string) ($a['vorname'] ?? ''));
         if ($vorname === null) antworte(['ok' => false, 'fehler' => 'Bitte nur Buchstaben verwenden (mindestens 2, höchstens 30).']);
         // Bremse: höchstens 60 neue Benutzer pro Stunde und IP (eine ganze Schule teilt sich oft eine IP).
@@ -58,7 +60,7 @@ switch ($aktion) {
         if ($name === '') antworte(['ok' => false, 'fehler' => 'Es konnte kein freier Benutzername gefunden werden.'], 500);
         $jetzt = time();
         $pdo->prepare('INSERT INTO niki_benutzer (name, vorname, angelegt, zuletzt, statistik, anweisungen) VALUES (?, ?, ?, ?, ?, ?)')
-            ->execute([$name, $vorname, $jetzt, $jetzt, json_encode(STATISTIK_LEER), '{}']);
+            ->execute([$name, $vorname, $jetzt, $jetzt, json_encode(['einwilligung' => $jetzt] + STATISTIK_LEER), '{}']);
         $neueId = (int) $pdo->lastInsertId(); // vor zaehleAnlegen: danach gehört lastInsertId zur Sperr-Tabelle
         zaehleAnlegen($geraete);
         session_regenerate_id(true);
@@ -126,8 +128,25 @@ switch ($aktion) {
 
     case 'statistik_zuruecksetzen': {
         $b = brauchtAnmeldung();
-        $pdo->prepare('UPDATE niki_benutzer SET statistik = ? WHERE id = ?')->execute([json_encode(STATISTIK_LEER), $b['id']]);
+        // die Einwilligung bleibt stehen, sie gehört nicht zur Statistik
+        $einwilligung = leseStatistik($b['statistik'])['einwilligung'] ?? null;
+        $pdo->prepare('UPDATE niki_benutzer SET statistik = ? WHERE id = ?')->execute([json_encode(($einwilligung ? ['einwilligung' => $einwilligung] : []) + STATISTIK_LEER), $b['id']]);
         antworte(['ok' => true]);
+    }
+
+    case 'einwilligen': {
+        // Benutzer von vor dem 05.11.2026 bestätigen die Einwilligung einmal beim Anmelden
+        $b = brauchtAnmeldung();
+        $s = leseStatistik($b['statistik']);
+        $s['einwilligung'] ??= time();
+        $pdo->prepare('UPDATE niki_benutzer SET statistik = ? WHERE id = ?')->execute([json_encode($s, JSON_UNESCAPED_UNICODE), $b['id']]);
+        antworte(['ok' => true, 'einwilligung' => (int) $s['einwilligung']]);
+    }
+
+    case 'auskunft': {
+        // DSGVO-Auskunft als Text zum Herunterladen (Fabian 05.11.)
+        $b = brauchtAnmeldung();
+        antworte(['ok' => true, 'datei' => 'niki-neo-auskunft-' . $b['name'] . '.txt', 'text' => auskunft($b)]);
     }
 
     // Meine Level und Meine Anweisungen: gleiche Aktionen, eigene Tabelle
@@ -218,6 +237,7 @@ function daten(array $b): array
         'name' => $b['name'],
         'vorname' => $b['vorname'],
         'statistik' => leseStatistik($b['statistik']),
+        'einwilligung' => (int) (leseStatistik($b['statistik'])['einwilligung'] ?? 0),
         'anweisungen' => json_decode($b['anweisungen'] ?: '{}', true) ?: new stdClass(),
     ];
 }
@@ -229,4 +249,76 @@ function loescheBenutzer(int $id): void
     $pdo->prepare('DELETE FROM niki_anweisungen WHERE benutzer_id = ?')->execute([$id]);
     $pdo->prepare('DELETE FROM niki_zuletzt WHERE benutzer_id = ?')->execute([$id]);
     $pdo->prepare('DELETE FROM niki_benutzer WHERE id = ?')->execute([$id]);
+}
+
+/** DSGVO-Auskunft (Art. 15) als Text: alles, was der Server zu diesem Benutzer gespeichert hat, Level und Anweisungen als Liste. */
+function auskunft(array $b): string
+{
+    $pdo = db();
+    $s = leseStatistik($b['statistik']);
+    $tag = fn (int $t): string => date('d.m.Y', $t);
+    $de = fn (int|float $n, int $nk = 0): string => number_format($n, $nk, ',', '.');
+    $zeile = fn (string $was, string $wert): string => $was . ':' . str_repeat(' ', max(1, 25 - mb_strlen($was, 'UTF-8') - 1)) . $wert . "\n";
+    $titel = fn (string $t): string => "\n\n" . $t . "\n" . str_repeat('-', mb_strlen($t, 'UTF-8')) . "\n";
+
+    // Statistik zusammenfassen
+    $lz = is_array($s['lesezeichen'] ?? null) ? $s['lesezeichen'] : [];
+    $geschafft = array_fill_keys(array_filter($s['level'] ?? [], 'is_string'), true);
+    $silber = $gold = $gemerkt = 0;
+    foreach ($lz as $p => $z) {
+        if (!is_array($z)) continue;
+        if (!empty($z['g']) || isset($z['p'])) $geschafft[(string) $p] = true;
+        if (($z['p'] ?? '') === 'gold') $gold++;
+        elseif (($z['p'] ?? '') === 'silber') $silber++;
+        if (!empty($z['l'])) $gemerkt++;
+    }
+    $rang = $gold >= 30 ? 'Robotik-Profi' : ($gold >= 15 ? 'Programmierer' : ($silber + $gold >= 10 ? 'Schrauber' : 'noch keiner'));
+    $sek = (int) ($s['sekunden'] ?? 0);
+    $einw = (int) ($s['einwilligung'] ?? 0);
+    $letzterTag = '–';
+    if (isset($s['tag']) && preg_match('/^(\d{4})(\d{2})(\d{2})$/', (string) $s['tag'], $m)) $letzterTag = "$m[3].$m[2].$m[1]";
+
+    $t = "NIKI NEO – AUSKUNFT ÜBER DEINE GESPEICHERTEN DATEN\n(Auskunft nach Art. 15 DSGVO)\n\n"
+        . 'Erstellt am: ' . date('d.m.Y, H:i') . " Uhr\nWebsite: https://nikineo.de\n\n"
+        . "Das sind alle Daten, die der Server von Niki Neo zu deinem Benutzernamen gespeichert hat.\n"
+        . "Nachname, E-Mail-Adresse, Passwort und Klasse werden nicht gespeichert.";
+    $t .= $titel('1. DEIN BENUTZER')
+        . $zeile('Benutzername', $b['name']) . $zeile('Vorname', $b['vorname'])
+        . $zeile('Angelegt am', $tag((int) $b['angelegt']))
+        . $zeile('Einverstanden seit', $einw ? date('d.m.Y, H:i', $einw) . ' Uhr' : 'noch nicht bestätigt')
+        . $zeile('Zuletzt angemeldet', $tag((int) $b['zuletzt']))
+        . $zeile('Wird gelöscht am', $tag((int) $b['zuletzt'] + SECHS_MONATE) . ' (wenn du dich bis dahin nicht mehr anmeldest)');
+    $t .= $titel('2. DEINE STATISTIK')
+        . $zeile('Geschaffte Level', $de(count($geschafft))) . $zeile('davon mit Silber', $de($silber)) . $zeile('davon mit Gold', $de($gold))
+        . $zeile('Rang', $rang)
+        . $zeile('Aktive Zeit', intdiv($sek, 3600) . ' Std. ' . intdiv($sek % 3600, 60) . ' Min.')
+        . $zeile('Gesetzte Blöcke', $de((int) ($s['bloecke'] ?? 0))) . $zeile('Eingesammelte Zahnräder', $de((int) ($s['zahnraeder'] ?? 0)))
+        . $zeile('Gefahrene Strecke', $de(((int) ($s['meter'] ?? 0)) / 1000, 1) . ' km')
+        . $zeile('Bestzeiten', $de(count(is_array($s['bestzeiten'] ?? null) ? $s['bestzeiten'] : [])) . ' (Spiel gegen die Zeit)')
+        . $zeile('Gemerkte Level', $de($gemerkt))
+        . $zeile('Begonnene Level', $de(count(is_array($s['begonnen'] ?? null) ? $s['begonnen'] : [])))
+        . $zeile('Zuletzt aktiv am', $letzterTag);
+    foreach ([['niki_level', '3. DEINE EIGENEN LEVEL', MAX_LEVEL], ['niki_anweisungen', '4. DEINE EIGENEN ANWEISUNGEN', MAX_ANWEISUNGEN]] as [$tabelle, $ueber, $max]) {
+        $q = $pdo->prepare("SELECT name, geaendert FROM $tabelle WHERE benutzer_id = ? ORDER BY geaendert");
+        $q->execute([$b['id']]);
+        $liste = $q->fetchAll();
+        $t .= $titel($ueber . ' (' . count($liste) . ' von höchstens ' . $max . ')');
+        foreach ($liste as $z) $t .= '- ' . $z['name'] . str_repeat(' ', max(1, 24 - mb_strlen((string) $z['name'], 'UTF-8'))) . 'zuletzt geändert am ' . $tag((int) $z['geaendert']) . "\n";
+        if (!$liste) $t .= "keine\n";
+    }
+    $sammlung = array_keys(json_decode($b['anweisungen'] ?: '{}', true) ?: []);
+    $t .= "\nIn der Sammlung deines Kontos (werden mit dem Programm geladen):\n" . ($sammlung ? implode('', array_map(fn ($n) => '- ' . $n . "\n", $sammlung)) : "keine\n");
+    $q = $pdo->prepare('SELECT name, pfad, geaendert FROM niki_zuletzt WHERE benutzer_id = ?');
+    $q->execute([$b['id']]);
+    $z = $q->fetch();
+    // mitgelieferte Level mit ihrem Titel wie in der Levelauswahl, z. B. „AB3 · A5 Vorrat kl“
+    $levelTitel = [];
+    $index = json_decode((string) @file_get_contents(__DIR__ . '/../levels/index.json'), true);
+    foreach (is_array($index['gruppen'] ?? null) ? $index['gruppen'] : [] as $g) foreach ($g['levels'] ?? [] as $l) $levelTitel[(string) $l['pfad']] = ($g['name'] ?? '') . ' · ' . ($l['titel'] ?? '');
+    $t .= $titel('5. ZULETZT GEÖFFNETE WELT') . ($z ? ($levelTitel[$z['pfad']] ?? ($z['pfad'] ?: $z['name'])) . ', zuletzt gespeichert am ' . $tag((int) $z['geaendert']) . "\n" : "keine\n");
+    $t .= $titel('6. WAS DU TUN KANNST')
+        . "- Alles löschen: Benutzer > Benutzer löschen. Dann ist alles sofort vom Server entfernt.\n"
+        . "- Einwilligung widerrufen: geht genauso über „Benutzer löschen“.\n"
+        . "- Fragen zum Datenschutz: Kontakt siehe https://nikineo.de/impressum/\n";
+    return $t;
 }

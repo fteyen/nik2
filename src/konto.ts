@@ -33,6 +33,8 @@ export interface Konto {
   zuletzt: ZuletztWelt | null;
   statistik: Statistik;
   anweisungen: Record<string, string>;
+  /** Zeitpunkt der Einwilligung (Unix-Sekunden), 0 = noch nicht bestätigt (Benutzer von vor dem 05.11.2026) */
+  einwilligung: number;
 }
 export interface LevelEintrag {
   name: string;
@@ -139,7 +141,7 @@ function alsKonto(a: Record<string, unknown>): Konto {
   const anweisungen = a.anweisungen && typeof a.anweisungen === "object" && !Array.isArray(a.anweisungen) ? (a.anweisungen as Record<string, string>) : {};
   const z = a.zuletzt as Partial<ZuletztWelt> | null | undefined;
   const zuletzt = z && typeof z.inhalt === "string" ? { name: String(z.name ?? "welt.xml"), pfad: String(z.pfad ?? ""), inhalt: z.inhalt } : null;
-  return { name: String(a.name), vorname: String(a.vorname), zuletzt, statistik: { ...LEER, ...s, level: s.level ?? [] }, anweisungen };
+  return { name: String(a.name), vorname: String(a.vorname), zuletzt, statistik: { ...LEER, ...s, level: s.level ?? [] }, anweisungen, einwilligung: Number(a.einwilligung) || 0 };
 }
 
 // ---------- Sperre pro Gerät ----------
@@ -186,10 +188,26 @@ export async function vornamePruefen(vorname: string): Promise<{ ok: true; vorna
 }
 
 export async function anlegen(vorname: string): Promise<Ergebnis> {
-  const a = await rufe("anlegen", { vorname, geraet: geraetId() });
+  // nur mit gesetztem Häkchen (Einwilligung), der Server prüft es noch einmal
+  const a = await rufe("anlegen", { vorname, geraet: geraetId(), einwilligung: true });
   if (a.ok !== true) return { ok: false, fehler: String(a.fehler ?? "Das Anlegen hat nicht geklappt.") };
   konto = alsKonto(a);
   return { ok: true, konto };
+}
+
+/** Einwilligung nachholen (Benutzer von vor dem 05.11.2026, einmal beim Anmelden) */
+export async function einwilligen(): Promise<void> {
+  const a = await rufe("einwilligen");
+  if (a.ok !== true) throw new ServerFehler(String(a.fehler ?? "Das hat nicht geklappt."));
+  if (konto) konto.einwilligung = Number(a.einwilligung) || Math.floor(Date.now() / 1000);
+}
+
+/** DSGVO-Auskunft: Text und Dateiname vom Server */
+export async function auskunft(): Promise<{ datei: string; text: string }> {
+  await sende().catch(() => undefined); // zuerst den neuesten Stand speichern
+  const a = await rufe("auskunft");
+  if (a.ok !== true || typeof a.text !== "string") throw new ServerFehler(String(a.fehler ?? "Die Auskunft konnte nicht erstellt werden."));
+  return { datei: String(a.datei ?? "niki-neo-auskunft.txt"), text: a.text };
 }
 
 export async function abmelden(): Promise<void> {

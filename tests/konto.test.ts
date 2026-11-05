@@ -104,7 +104,7 @@ describe("Benutzer", () => {
 
   it("begrüßt mit Datum und einem Fakt aus der eigenen Statistik", async () => {
     const k = await import("../src/konto");
-    const konto = { name: "fab123456", vorname: "Fabian", zuletzt: null, statistik: { level: [], sekunden: 0, bloecke: 0, zahnraeder: 0, meter: 210 }, anweisungen: {} };
+    const konto = { name: "fab123456", vorname: "Fabian", zuletzt: null, statistik: { level: [], sekunden: 0, bloecke: 0, zahnraeder: 0, meter: 210 }, anweisungen: {}, einwilligung: 0 };
     expect(k.begruessung(konto)).toBe("Willkommen bei Niki, Fabian! Niki ist für dich schon 210 m gefahren, das sind 2,0 Fußballfelder (je 105 m).");
     expect(k.begruessung(konto, Date.UTC(2026, 9, 19, 12) / 1000)).toMatch(/^Hallo Fabian! Du warst zuletzt am Montag, 19\. Oktober 2026 hier\./);
   });
