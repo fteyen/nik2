@@ -268,7 +268,7 @@ export function richteKontoEin(u: KontoUmgebung): void {
     haken.addEventListener("change", () => (knopf.disabled = !haken.checked));
     const datenschutz = el("button", { type: "button", klasse: "konto-link" }, "Was wird gespeichert?");
     datenschutz.addEventListener("click", () => {
-      dialog.close();
+      // Datenschutz liegt über dem Fenster; nach dem Schließen ist „Benutzer anlegen“ wieder da (Fabian 05.11.)
       u.zeigeDatenschutz();
     });
     const form = el(
@@ -690,7 +690,7 @@ export function richteKontoEin(u: KontoUmgebung): void {
   function einwilligungsZeile(haken: HTMLInputElement): HTMLElement {
     const link = el("button", { type: "button", klasse: "konto-link" }, "Datenschutz");
     link.addEventListener("click", () => {
-      dialog.close();
+      // Datenschutz liegt über dem Fenster; nach dem Schließen ist „Benutzer anlegen“ wieder da (Fabian 05.11.)
       u.zeigeDatenschutz();
     });
     return el(
