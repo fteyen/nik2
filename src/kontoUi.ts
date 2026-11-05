@@ -160,10 +160,10 @@ export function richteKontoEin(u: KontoUmgebung): void {
     const teile: Node[] = [gruppe("Anmeldung")];
     if (konto.verfuegbar()) {
       if (k) {
-        teile.push(el("div", { klasse: "zeile konto-name" }, el("span", {}, k.vorname), el("strong", {}, k.name)));
+        // U1 (Fabian 05.11.): der Name öffnet „Mein Benutzer“ mit Daten, Datenschutz und Löschen
+        const name = el("div", { klasse: "zeile konto-name" }, el("span", {}, k.vorname), el("strong", {}, k.name));
+        teile.push(klickbar(name, "Mein Benutzer öffnen", zeigeMeinBenutzer));
         teile.push(zeile("Abmelden", "", () => void abmelden()));
-        teile.push(zeile("Meine Daten herunterladen", "", () => void ladeAuskunft()));
-        teile.push(zeile("Benutzer löschen …", "", zeigeLoeschen, "gefahr"));
       } else {
         teile.push(zeile("Anmelden …", "", zeigeAnmelden));
         if (freigabe().anmeldung === "an") teile.push(zeile("Benutzer anlegen …", "", zeigeAnlegen));
@@ -172,23 +172,44 @@ export function richteKontoEin(u: KontoUmgebung): void {
     else teile.push(el("p", { klasse: "zeile konto-klein" }, "Anmelden geht nur auf der Website mit Server."));
     teile.push(el("div", { klasse: "menue-trenner" }), gruppe("Fortschritt"));
     // Gold, Silber und Rang führen wie „Statistik und Urkunde …“ zur Statistik (Fabian 02.11.)
-    for (const z of rangZeilen()) {
-      z.classList.add("konto-klick");
-      z.setAttribute("role", "button");
-      z.tabIndex = 0;
-      z.title = "Statistik und Urkunde öffnen";
-      const oeffne = (e: Event) => {
-        e.stopPropagation();
-        zeigeMenue(false);
-        zeigeStatistik();
-      };
-      z.addEventListener("click", oeffne);
-      z.addEventListener("keydown", (e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), oeffne(e)));
-      teile.push(z);
-    }
-    teile.push(zeile("Statistik und Urkunde …", "", zeigeStatistik));
+    // „Statistik und Urkunde …“ als eigene Zeile entfällt (U1)
+    for (const z of rangZeilen()) teile.push(klickbar(z, "Statistik und Urkunde öffnen", zeigeStatistik));
     zeilen.replaceChildren(...teile);
     zeigeAvatar();
+  }
+  /** Eine Menüzeile anklickbar machen (Maus und Tastatur), z. B. Name, Gold und Silber, Rang */
+  function klickbar(z: HTMLElement, titel: string, aktion: () => void): HTMLElement {
+    z.classList.add("konto-klick");
+    z.setAttribute("role", "button");
+    z.tabIndex = 0;
+    z.title = titel;
+    const oeffne = (e: Event) => {
+      e.stopPropagation();
+      zeigeMenue(false);
+      aktion();
+    };
+    z.addEventListener("click", oeffne);
+    z.addEventListener("keydown", (e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), oeffne(e)));
+    return z;
+  }
+  /** Fenster „Mein Benutzer“: Benutzername groß, darunter Daten herunterladen, Datenschutz und Löschen */
+  function zeigeMeinBenutzer(): void {
+    const k = konto.angemeldet();
+    if (!k) return;
+    const daten = el("button", { type: "button", klasse: "konto-zweit" }, "Meine Daten herunterladen");
+    daten.addEventListener("click", () => void ladeAuskunft());
+    const schutz = el("button", { type: "button", klasse: "konto-zweit" }, "Datenschutz ansehen");
+    schutz.addEventListener("click", () => u.zeigeDatenschutz());
+    const loeschen = el("button", { type: "button", klasse: "konto-haupt gefahr" }, "Benutzer löschen …");
+    loeschen.addEventListener("click", zeigeLoeschen);
+    zeige(
+      "Mein Benutzer",
+      el("p", {}, `Hallo ${k.vorname}! Dein Benutzername zum Anmelden:`),
+      el("p", { klasse: "konto-gross" }, k.name),
+      daten,
+      schutz,
+      loeschen,
+    );
   }
   konto.wennAbgemeldet(() => {
     u.melde("Du bist nicht mehr angemeldet. Deine Arbeit bleibt hier, melde dich zum Speichern wieder an.", "fehler");

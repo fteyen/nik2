@@ -317,7 +317,7 @@ function auskunft(array $b): string
     foreach (is_array($index['gruppen'] ?? null) ? $index['gruppen'] : [] as $g) foreach ($g['levels'] ?? [] as $l) $levelTitel[(string) $l['pfad']] = ($g['name'] ?? '') . ' · ' . ($l['titel'] ?? '');
     $t .= $titel('5. ZULETZT GEÖFFNETE WELT') . ($z ? ($levelTitel[$z['pfad']] ?? ($z['pfad'] ?: $z['name'])) . ', zuletzt gespeichert am ' . $tag((int) $z['geaendert']) . "\n" : "keine\n");
     $t .= $titel('6. WAS DU TUN KANNST')
-        . "- Alles löschen: Benutzer > Benutzer löschen. Dann ist alles sofort vom Server entfernt.\n"
+        . "- Alles löschen: Benutzer > dein Name > Benutzer löschen. Dann ist alles sofort vom Server entfernt.\n"
         . "- Einwilligung widerrufen: geht genauso über „Benutzer löschen“.\n"
         . "- Fragen zum Datenschutz: Kontakt siehe https://nikineo.de/impressum/\n";
     return $t;
