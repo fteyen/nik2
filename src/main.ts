@@ -437,7 +437,7 @@ function messeKonsole(): void {
   if (!huelle) return;
   const spalte = $("weltbereich");
   spalte.style.setProperty("--konsole-oben", `${Math.round(huelle.offsetTop + (huelle.offsetHeight * 2) / 3)}px`);
-  spalte.style.setProperty("--konsole-zu-oben", `${Math.round(huelle.offsetTop + huelle.offsetHeight + 4)}px`);
+  spalte.style.setProperty("--konsole-zu-oben", `${Math.round(huelle.offsetTop + huelle.offsetHeight + 2)}px`);
   const unten = document.getElementById("steuer-unterteil");
   const innen = unten?.querySelector<HTMLElement>(".steuer-innen");
   if (unten) spalte.style.setProperty("--konsole-unten", `${Math.round(unten.offsetHeight + (unten.classList.contains("zu") || !innen ? 0 : innen.offsetHeight))}px`);
