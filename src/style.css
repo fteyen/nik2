@@ -2548,3 +2548,60 @@ html.dos :is(dialog, #konto) .konto-link:hover { color: #ffff55 !important; }
 @media (pointer: coarse) { header { column-gap: 10px !important; padding-inline: 8px !important; } header .gruppe { gap: 4px !important; } header button { padding-inline: 6px !important; } }
 /* iPad: Wort unter dem Symbol, so klein, dass „Einstellungen“ in 76 px passt (Fabian 11.11.) */
 @media (pointer: coarse) { header button:not(.immer-text) .btn-text, header #einstellungen .btn-text, header #konto-knopf .btn-text { font-size: 11px; letter-spacing: -0.1px; } }
+
+/* ---------- V1 (Fabian 11.11.): eine Knopfreihe über dem Spielfeld – Werkzeuge, Vorrat-Pille, Größenknopf S1 ganz rechts ---------- */
+html body #weltbereich .spielfeldleiste { flex-wrap: nowrap; gap: 6px; align-items: center; margin-bottom: 8px; }
+html body #weltbereich .spielfeldleiste > .werkzeuge { flex: 0 1 auto; min-width: 0; margin: 0; }
+body.ohne-spielfeld #weltbereich .spielfeldleiste > .werkzeuge { display: none; }
+body.klein-spielfeld #weltbereich .spielfeldleiste { flex-wrap: wrap; }
+/* Vorrat als Pille: − | Zahnrad Zahl | +, so hoch wie die Werkzeuge; das Wort steht im Tooltip */
+html body #weltbereich .spielfeldleiste .vorrat-box { flex: none; display: inline-flex; align-items: stretch; gap: 0; height: 36px; padding: 0; border-radius: 8px; box-shadow: inset 0 0 0 1px var(--fs-rand, #868fa1); background: var(--fs-flaeche, #fff); font-size: 0; }
+html body #weltbereich .spielfeldleiste .vorrat-box .vorrat-text { display: none !important; }
+html body #weltbereich .spielfeldleiste .vorrat-box .pfeil { min-width: 28px !important; min-height: 0 !important; height: 100%; padding: 0 !important; border: 0 !important; border-radius: 8px !important; background: transparent !important; box-shadow: none !important; color: var(--text) !important; font: 700 17px/1 system-ui, sans-serif !important; }
+html body #weltbereich .spielfeldleiste .vorrat-mitte { display: inline-flex; align-items: center; gap: 4px; padding: 0 6px; box-shadow: inset 1px 0 0 var(--fs-rand, #868fa1), inset -1px 0 0 var(--fs-rand, #868fa1); font-size: 16px; }
+html body #weltbereich .spielfeldleiste #vorrat-anzeige { background: none !important; border: 0 !important; padding: 0 !important; min-width: 12px; text-align: center; font: 800 16px/1 system-ui, sans-serif !important; color: var(--text) !important; }
+.vorrat-zahnrad { width: 20px; height: 20px; flex: none; }
+.vorrat-zahnrad .zr-zaehne { fill: #3f74e0; }
+.vorrat-zahnrad .zr-loch { fill: var(--fs-flaeche, #fff); }
+/* Größenknopf S1: abgesetzt ganz rechts, gefüllte graublaue Fläche mit Pfeil, öffnet ein kleines Menü */
+.groesse-wahl { position: relative; margin-left: auto; flex: none; }
+html body .groesse-knopf { height: 36px; min-height: 0 !important; padding: 0 8px !important; display: inline-flex; align-items: center; gap: 4px; border-radius: 8px; border: 0 !important;
+  background: #dfe6f2 !important; box-shadow: inset 0 0 0 1px #868fa1 !important; color: #1d2433 !important; filter: none; }
+[data-thema="dunkel"] body .groesse-knopf { background: #3a4764 !important; box-shadow: inset 0 0 0 1px #7886a8 !important; color: #e6eaf2 !important; }
+html body .groesse-knopf[aria-expanded="true"] { box-shadow: inset 0 0 0 1.5px #2f6fb3 !important; }
+[data-thema="dunkel"] body .groesse-knopf[aria-expanded="true"] { box-shadow: inset 0 0 0 1.5px #8fb6ff !important; }
+.groesse-knopf .groesse-bild svg { width: 22px; height: 22px; display: block; }
+.groesse-knopf .chev { font-size: 11px; opacity: 0.85; }
+.groesse-menue { position: absolute; right: 0; top: calc(100% + 6px); z-index: 50; min-width: 170px; padding: 4px 0; border-radius: 8px; background: var(--fs-flaeche, #fff);
+  box-shadow: inset 0 0 0 1px #868fa1, 0 12px 32px rgba(20, 40, 80, 0.3), 0 2px 6px rgba(20, 40, 80, 0.3); }
+[data-thema="dunkel"] .groesse-menue { box-shadow: inset 0 0 0 1px #7886a8, 0 12px 32px rgba(0, 0, 0, 0.6), 0 2px 6px rgba(0, 0, 0, 0.6); }
+.groesse-menue[hidden] { display: none !important; }
+html body .groesse-menue .umschalter.fenster { display: flex !important; flex-direction: column; align-items: stretch !important; gap: 0; margin: 0; padding: 0; border: 0 !important; background: none !important; box-shadow: none !important; }
+html body .groesse-menue .umschalter.fenster label { width: auto !important; height: auto !important; min-height: 40px; display: flex !important; align-items: center; justify-content: flex-start !important; gap: 10px; padding: 4px 14px !important;
+  border: 0 !important; border-radius: 0 !important; background: transparent !important; box-shadow: none !important; color: var(--text) !important; font-size: 15px; cursor: pointer; }
+html body .groesse-menue .umschalter.fenster label svg { width: 22px; height: 22px; flex: none; }
+html body .groesse-menue .umschalter.fenster label:has(input:checked) { background: #cfe0f8 !important; font-weight: 700; }
+[data-thema="dunkel"] body .groesse-menue .umschalter.fenster label:has(input:checked) { background: #4a5a80 !important; }
+@media (hover: hover) { html body .groesse-menue .umschalter.fenster label:hover { background: #e3ecfb !important; } [data-thema="dunkel"] body .groesse-menue .umschalter.fenster label:hover { background: #34405c !important; } }
+.groesse-menue .umschalter input { position: absolute; opacity: 0; pointer-events: none; }
+/* DOS: eckig, flach, DOS-Farben */
+html.dos .groesse-knopf, html.dos #weltbereich .spielfeldleiste .vorrat-box, html.dos .groesse-menue { border-radius: 0 !important; }
+html.dos body .groesse-knopf { background: #0000aa !important; box-shadow: inset 0 0 0 1px #5555ff !important; color: #fff !important; }
+html.dos .groesse-menue { background: #000033; box-shadow: inset 0 0 0 1px #5555ff, 4px 4px 0 #000 !important; }
+html.dos body .groesse-menue .umschalter.fenster label:has(input:checked) { background: #0000aa !important; }
+@media (hover: hover) { html.dos body .groesse-menue .umschalter.fenster label:hover { background: #5555ff !important; color: #fff !important; } }
+html.dos .vorrat-zahnrad .zr-zaehne { fill: #55ffff; }
+html.dos .vorrat-zahnrad .zr-loch { fill: #000033; }
+/* iPad: so hoch wie die Werkzeuge (48 px) */
+@media (pointer: coarse) {
+  html body #weltbereich .spielfeldleiste .vorrat-box, html body .groesse-knopf { height: 48px; }
+  html body #weltbereich .spielfeldleiste .vorrat-box .pfeil { min-width: 40px !important; }
+  html body .groesse-menue .umschalter.fenster label { min-height: 52px; font-size: 17px; }
+}
+.groesse-bild .fs-rahmen { fill: none; stroke: currentColor; stroke-width: 1.5; }
+.groesse-bild .fs-voll, .groesse-bild .fs-fuell { fill: currentColor; }
+.groesse-bild .fs-winkel { fill: none; stroke: #3a4764; stroke-width: 1.5; stroke-linecap: round; }
+html:not([data-thema="dunkel"]) .groesse-bild .fs-winkel { stroke: #dfe6f2; }
+html.dos .groesse-bild .fs-winkel { stroke: #0000aa; }
+.groesse-bild .fs-strich { stroke: currentColor; stroke-width: 1.5; stroke-dasharray: 1.6 1.6; }
+.groesse-bild .fs-pfeil { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
