@@ -251,7 +251,24 @@ function legeAusgabe(): void {
   if (dock && rechts && innerWidth > 760 && dock.right > rechts.left - 8) bau.classList.add("eng");
   if (istHochkant()) {
     bau.classList.remove("k3", "eng");
-    for (const e of ["left", "top", "width", "height", "max-height"]) ausgabe.style.removeProperty(e);
+    for (const e of ["left", "top", "width", "height", "max-height", "margin-left", "justify-self"]) ausgabe.style.removeProperty(e);
+    // Steuerkreuz neben der Ausgabe (Fabian 11.11.): die Ausgabe wird so schmal, dass das Kreuz daneben Platz hat
+    const kreuz = document.querySelector<HTMLElement>(".kreuz");
+    const k = kreuz && !kreuz.hidden && kreuz.offsetWidth ? kreuz.getBoundingClientRect() : null;
+    const a = ausgabe.getBoundingClientRect();
+    if (k && k.bottom > a.top && k.top < a.bottom) {
+      const feld = karte.getBoundingClientRect();
+      let links = feld.left;
+      let rechts = feld.right;
+      if (k.left + k.width / 2 > innerWidth / 2) rechts = Math.min(rechts, k.left - 12);
+      else links = Math.max(links, k.right + 12);
+      if (rechts - links >= 200) {
+        const start = bau.getBoundingClientRect().left + parseFloat(getComputedStyle(bau).paddingLeft);
+        ausgabe.style.setProperty("justify-self", "start", "important");
+        ausgabe.style.setProperty("margin-left", `${Math.round(links - start)}px`, "important");
+        ausgabe.style.setProperty("width", `${Math.round(rechts - links)}px`, "important");
+      }
+    }
     return;
   }
   const r = karte.getBoundingClientRect();
@@ -1777,6 +1794,7 @@ function zeigeSteuerung(): void {
     steuerleiste.hidden = touch.matches;
     steuerkreuz.hidden = !touch.matches;
     requestAnimationFrame(() => document.dispatchEvent(new Event("niki-bau")));
+    window.setTimeout(legeAusgabe, 150); // hochkant: Ausgabe neben dem Steuerkreuz
     return;
   }
   // Steuerungs-Lasche unten rechts: aufgeklappt sitzen Leiste bzw. Steuerkreuz (iPad) im Unterteil unter der Konsole
@@ -1823,7 +1841,10 @@ function setzeKreuzLage(links: number, oben: number): void {
 }
 let kreuzLage: [number, number] | null = null;
 window.addEventListener("resize", () => kreuzLage && setzeKreuzLage(...kreuzLage));
-document.addEventListener("niki-bau", () => requestAnimationFrame(() => kreuzLage && setzeKreuzLage(...kreuzLage)));
+document.addEventListener("niki-bau", () => requestAnimationFrame(() => {
+  if (kreuzLage) setzeKreuzLage(...kreuzLage);
+  window.setTimeout(legeAusgabe, 120);
+}));
 try {
   const lage = JSON.parse(lies("niki.kreuz") ?? "null") as [number, number] | null;
   if (lage) {
@@ -1853,6 +1874,7 @@ griff.addEventListener("pointerdown", (ev) => {
   const ende = () => {
     griff.removeEventListener("pointermove", bewege);
     if (kreuzLage) merke("niki.kreuz", JSON.stringify(kreuzLage));
+    legeAusgabe(); // großes Spielfeld hochkant: Ausgabe neben dem Kreuz
   };
   griff.addEventListener("pointermove", bewege);
   griff.addEventListener("pointerup", ende, { once: true });
