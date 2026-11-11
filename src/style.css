@@ -2538,3 +2538,11 @@ html.dos :is(dialog, #konto) .konto-link:hover { color: #ffff55 !important; }
 }
 /* iPad, kleines Spielfeld: reicht die schmale Spalte nicht, rutscht der Vorrat in die nächste Zeile statt abgeschnitten zu werden (Fabian 11.11.) */
 @media (pointer: coarse) { body.klein-spielfeld .spielfeldleiste { flex-wrap: wrap; } }
+/* iPad: „Einstellungen“ und „Anmelden“ passen in ihre Knöpfe (Fabian 11.11.): Breite nach dem Wort, Avatar kleiner */
+@media (pointer: coarse) {
+  header #einstellungen, header #konto-knopf { width: auto !important; height: auto !important; flex-shrink: 0; min-width: max-content !important; min-height: 56px !important; padding: 4px 8px !important; gap: 2px !important; }
+  header #konto-knopf .kranz, header #konto-knopf .kranz .kranz-svg { width: 26px; height: 26px; }
+  header #konto-knopf .kranz.mit-kranz .avatar { width: 19px; height: 19px; }
+}
+/* iPad hochkant (768 px): engere Abstände in der Kopfleiste, damit Knöpfe mit Wort in eine Zeile passen */
+@media (pointer: coarse) { header { column-gap: 10px !important; padding-inline: 8px !important; } header .gruppe { gap: 4px !important; } header button { padding-inline: 6px !important; } }
