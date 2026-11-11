@@ -249,6 +249,11 @@ function legeAusgabe(): void {
   const dock = document.getElementById("bau-dock")?.getBoundingClientRect();
   const rechts = document.getElementById("bau-rechts")?.getBoundingClientRect();
   if (dock && rechts && innerWidth > 760 && dock.right > rechts.left - 8) bau.classList.add("eng");
+  if (istHochkant()) {
+    bau.classList.remove("k3", "eng");
+    for (const e of ["left", "top", "width", "height", "max-height"]) ausgabe.style.removeProperty(e);
+    return;
+  }
   const r = karte.getBoundingClientRect();
   const von = r.right + 24;
   const bis = innerWidth - 16;
@@ -362,7 +367,12 @@ function verlasseBau(): void {
   bau.remove();
 }
 
+/** iPad hochkant (P3, Fabian 11.11.): Spielfeld oben, Programm darunter, nur die Größen „Groß“ und „Mittel“ */
+const istHochkant = () => matchMedia("(pointer: coarse) and (orientation: portrait)").matches;
+let letzteArt: Spielfeld = "normal";
 function zeigeSpielfeld(art: Spielfeld): void {
+  if (istHochkant() && (art === "klein" || art === "aus")) art = "normal";
+  letzteArt = art;
   if (art === "max") betreteBau();
   else {
     verlasseBau();
@@ -378,6 +388,7 @@ function zeigeSpielfeld(art: Spielfeld): void {
   spielfeldBasis = art === "max" || art === "aus" ? 0 : groesse;
   document.documentElement.style.setProperty("--spielfeld", `${groesse}px`);
   window.setTimeout(passeSpielfeldHoeheAn, 30);
+  if (istHochkant() && art === "normal") window.setTimeout(passeHochkantAn, 0);
   window.setTimeout(() => zeigeSteuerung(), 0); // nach dem Start, wenn die Steuerung angelegt ist
   window.setTimeout(zeigeStoppuhr, 0);
   // Beim Wechsel ins große Spielfeld die Tastenbelegung in der Konsole zeigen
@@ -432,6 +443,7 @@ document.getElementById("steuer-unterteil")?.addEventListener("transitionend", (
 function passeSpielfeldHoeheAn(): void {
   const spalte = document.getElementById("weltbereich");
   const huelle = document.querySelector<HTMLElement>("#weltbereich > .welt-huelle");
+  if (istHochkant()) return passeHochkantAn();
   if (!spalte || !huelle || !spielfeldBasis || window.innerWidth <= 900) return;
   const st = getComputedStyle(spalte);
   let rest = parseFloat(st.paddingTop) + parseFloat(st.paddingBottom);
@@ -458,6 +470,28 @@ function passeSpielfeldHoeheAn(): void {
   window.setTimeout(messeKonsole, 0);
 }
 window.addEventListener("resize", () => window.setTimeout(passeSpielfeldHoeheAn, 30));
+/** Hochkant: das Spielfeld so groß, dass es ganz sichtbar ist und das Programm darunter gut 40 % der Höhe behält */
+function passeHochkantAn(): void {
+  const spalte = document.getElementById("weltbereich");
+  const huelle = document.querySelector<HTMLElement>("#weltbereich > .welt-huelle");
+  if (!istHochkant() || !spalte || !huelle || document.body.classList.contains("max-spielfeld") || document.body.classList.contains("ohne-spielfeld")) return;
+  const kopf = document.querySelector("header")?.getBoundingClientRect().height ?? 60;
+  const drumherum = spalte.offsetHeight - huelle.offsetHeight; // Leiste, Werkzeuge, Konsole und Laschen
+  const ziel = Math.floor(Math.min(innerWidth - 32, innerHeight - kopf - drumherum - innerHeight * 0.4));
+  const g = Math.max(240, ziel);
+  if (getComputedStyle(document.documentElement).getPropertyValue("--spielfeld").trim() !== `${g}px`) {
+    document.documentElement.style.setProperty("--spielfeld", `${g}px`);
+    Blockly.svgResize(workspace);
+  }
+  window.setTimeout(messeKonsole, 0);
+}
+// Drehen des iPads: Größe und Anordnung neu, hochkant wird „Klein“ oder „Aus“ zu „Mittel“
+let warHochkant = istHochkant();
+window.addEventListener("resize", () => {
+  if (istHochkant() === warHochkant) return;
+  warHochkant = istHochkant();
+  window.setTimeout(() => zeigeSpielfeld(warHochkant ? letzteArt : ((lies("niki.spielfeld") as Spielfeld | null) ?? letzteArt)), 50);
+});
 // Erst wenn die Schriften geladen sind (VT323 in der kontrastreichen Darstellung), stimmen die Breiten der Werkzeugleiste;
 // sonst bricht sie beim ersten Laden um und das Spielfeld bleibt zu schmal. Darum dann noch einmal von der vollen Größe aus.
 // Das gilt auch, wenn die Schrift erst beim ersten Umschalten auf „Kontrast“ nachgeladen wird (iPad, Fabian 25.10.).
@@ -470,6 +504,8 @@ document.fonts?.ready.then(messeSpielfeldNeu);
 document.fonts?.addEventListener?.("loadingdone", messeSpielfeldNeu);
 /** Größe des Spielfelds im Modus „max“: so groß, wie Breite und Höhe es zulassen. */
 function maxGroesse(): number {
+  // hochkant: Werkzeuge oben (zwei Reihen), darunter Spielfeld, Steuerung als Reihe und mindestens 140 px Ausgabe
+  if (istHochkant()) return Math.max(260, Math.min(innerWidth - 32, innerHeight - 440, 900));
   // Platz zwischen Dock oben, Steuerung links (ca. 110 px) und Ausgabe rechts (ca. 200 px)
   return Math.max(260, Math.min(innerHeight - 130, innerWidth - 420, 900)); // Ausgabe rechts ist 240 px breit
 }

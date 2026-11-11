@@ -2490,3 +2490,49 @@ html.dos #levelwahl .baustein-schild.filter.alle { --fc: #555555; }
    keine blaue Knopffläche hinter blauer Schrift (Fabian 05.11.) */
 :is(dialog, #konto) .konto-link:hover, :is(dialog, #konto) .konto-link:active { background: transparent !important; filter: none !important; box-shadow: none !important; text-decoration-thickness: 2px; }
 html.dos :is(dialog, #konto) .konto-link:hover { color: #ffff55 !important; }
+
+/* ---------- P3 iPad (Fabian 11.11.) ---------- */
+@media (pointer: coarse) {
+  /* Kopfknöpfe: Symbol mit kleinem Wort darunter */
+  header button { flex-direction: column; gap: 2px !important; min-height: 56px; padding: 4px 8px !important; }
+  header button:not(.immer-text) .btn-text, header #einstellungen .btn-text, header #konto-knopf .btn-text { display: block !important; font-size: 12px; line-height: 1.1; font-weight: 600; white-space: nowrap; }
+  header button .pfeil { display: none !important; }
+  /* Kategorien ausgeschrieben, lange Namen in zwei Zeilen */
+  .blocklyToolbox .blocklyToolboxCategoryLabel[data-kurz] { width: 78px; font-size: 11px !important; white-space: normal; line-height: 1.15; text-align: center; hyphens: manual; }
+  .blocklyToolbox .blocklyToolboxCategoryLabel[data-kurz]::after { content: none !important; }
+  #immer-label { width: 78px; }
+  /* Laschen 44 px hoch */
+  .kurz-laschen { top: -44px !important; }
+  .kurz-laschen > .kurz-lasche, .kurz-laschen > .kurz-gross { height: 44px !important; }
+  .steuer-lasche { height: 44px !important; }
+  body:not(.max-spielfeld):not(.ohne-spielfeld) .steuer-lasche { top: auto; bottom: 0; }
+  /* die Konsole endet über den 44 px hohen Laschen */
+  body:not(.max-spielfeld):not(.ohne-spielfeld) #weltbereich > #konsole { bottom: max(var(--konsole-unten, 28px), 46px); }
+  /* Zoom und Mitte kräftiger */
+  html:not(.dos) #programm .blocklyZoom { opacity: 1 !important; }
+  html:not(.dos) #programm .blocklyZoom > image { filter: brightness(0.45) contrast(1.6); }
+}
+/* Hochformat: Spielfeld oben und ganz sichtbar, Programm darunter; nur die Größen „Groß“ und „Mittel“ */
+@media (pointer: coarse) and (orientation: portrait) {
+  body { height: 100dvh !important; min-height: 0 !important; }
+  main { grid-template-columns: minmax(0, 1fr) !important; grid-template-rows: auto minmax(0, 1fr) !important; }
+  #weltbereich { grid-row: 1; width: auto !important; max-width: none !important; border-left: 0 !important; border-bottom: 1px solid var(--rahmen-fein, #868fa1); }
+  #programmbereich { grid-row: 2; min-height: 0; }
+  #weltbereich > .welt-huelle { align-self: center; width: var(--spielfeld); max-width: 100%; }
+  /* die Konsole beginnt unter dem Spielfeld und liegt nie darüber */
+  body:not(.max-spielfeld):not(.ohne-spielfeld) #weltbereich > #konsole { top: var(--konsole-zu-oben, 70%) !important; }
+  body:not(.max-spielfeld):not(.ohne-spielfeld) #weltbereich > .konsole-platz { min-height: 120px; }
+  .spielfeldleiste label:has(> input[name="spielfeld"][value="klein"]), .spielfeldleiste label:has(> input[name="spielfeld"][value="aus"]) { display: none !important; }
+}
+/* Großes Spielfeld im Hochformat: Werkzeuge oben in zwei Reihen, Spielfeld so breit wie möglich, darunter Steuerung und Ausgabe */
+@media (pointer: coarse) and (orientation: portrait) {
+  #bau, #bau.k3, #bau.eng { grid-template-columns: minmax(0, 1fr) auto !important; grid-template-rows: auto auto auto minmax(0, 1fr) !important;
+    grid-template-areas: "dock rechts" "feld feld" "steuer steuer" "ausgabe ausgabe" !important; align-content: start; }
+  #bau .bau-dock { overflow-x: visible; flex-wrap: wrap; justify-content: center; justify-self: stretch; }
+  #bau .werkzeuge { flex-wrap: wrap; justify-content: center; }
+  #bau .bau-feld { justify-self: center; }
+  #bau .bau-steuer { align-self: start; justify-self: center; }
+  #bau .leiste { flex-direction: row !important; flex-wrap: wrap; justify-content: center; }
+  #bau .bau-ausgabe, #bau.k3 .bau-ausgabe { position: static !important; justify-self: center; width: var(--spielfeld) !important; max-width: 100%; min-width: 0 !important;
+    height: auto !important; max-height: none !important; min-height: 140px; align-self: stretch; }
+}
