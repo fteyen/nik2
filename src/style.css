@@ -2608,3 +2608,13 @@ html.dos .groesse-bild .fs-winkel { stroke: #0000aa; }
 /* Mehr Höhe für die Konsole (Fabian 11.11.): kleinere Abstände über der Knopfreihe, zwischen Reihe und Spielfeld und unter dem Spielfeld */
 body:not(.max-spielfeld) #weltbereich { padding-top: 4px; }
 html body #weltbereich .spielfeldleiste { margin-bottom: 4px; }
+/* Gleicher Vorrat überall (Fabian 11.11.): auch im großen Spielfeld die Pille − | Zahnrad Zahl | + mit denselben Maßen */
+html body #bau .vorrat-box { flex: none; align-self: center; display: inline-flex; align-items: stretch; gap: 0; height: 36px; padding: 0; border-radius: 8px; box-shadow: inset 0 0 0 1px var(--fs-rand, #868fa1); background: var(--fs-flaeche, #fff); font-size: 0; border: 0; }
+html body #bau .vorrat-box .vorrat-text { display: none !important; }
+html body #bau .vorrat-box .pfeil { min-width: 28px !important; min-height: 0 !important; height: 100%; padding: 0 !important; border: 0 !important; border-radius: 8px !important; background: transparent !important; box-shadow: none !important; color: var(--text) !important; font: 700 17px/1 system-ui, sans-serif !important; }
+html body #bau .vorrat-mitte { display: inline-flex; align-items: center; gap: 4px; padding: 0 6px; box-shadow: inset 1px 0 0 var(--fs-rand, #868fa1), inset -1px 0 0 var(--fs-rand, #868fa1); font-size: 16px; }
+html body #bau #vorrat-anzeige { background: none !important; border: 0 !important; padding: 0 !important; min-width: 12px; text-align: center; font: 800 16px/1 system-ui, sans-serif !important; color: var(--text) !important; }
+html.dos body #bau .vorrat-box { border-radius: 0 !important; }
+@media (pointer: coarse) { html body #bau .vorrat-box { height: 48px; } html body #bau .vorrat-box .pfeil { min-width: 40px !important; } }
+/* Kleines Spielfeld: Werkzeuge gleichmäßig über die ganze Breite, darunter Vorrat links und Größe rechts – beide Reihen so breit wie das Spielfeld */
+body.klein-spielfeld #weltbereich .spielfeldleiste > .werkzeuge { flex: 1 0 100%; justify-content: space-between; }
