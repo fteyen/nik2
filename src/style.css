@@ -2605,3 +2605,6 @@ html:not([data-thema="dunkel"]) .groesse-bild .fs-winkel { stroke: #dfe6f2; }
 html.dos .groesse-bild .fs-winkel { stroke: #0000aa; }
 .groesse-bild .fs-strich { stroke: currentColor; stroke-width: 1.5; stroke-dasharray: 1.6 1.6; }
 .groesse-bild .fs-pfeil { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+/* Mehr Höhe für die Konsole (Fabian 11.11.): kleinere Abstände über der Knopfreihe, zwischen Reihe und Spielfeld und unter dem Spielfeld */
+body:not(.max-spielfeld) #weltbereich { padding-top: 4px; }
+html body #weltbereich .spielfeldleiste { margin-bottom: 4px; }
