@@ -414,6 +414,7 @@ function zeigeSpielfeld(art: Spielfeld): void {
     window.setTimeout(() => melde(TASTENHILFE, "info"), 0);
   }
   for (const feld of spielfeldWahl) feld.checked = feld.value === art;
+  window.setTimeout(() => zeigeGroesseBild(), 0); // Bild im Größenknopf (V1)
   merke("niki.spielfeld", art);
   // Lesezeichen und Spielfeldzeile nach dem Größenwechsel neu ausrichten
   requestAnimationFrame(() => passeLeistenAn());
@@ -533,6 +534,34 @@ window.addEventListener("resize", () => {
 const gemerkt = lies("niki.spielfeld");
 zeigeSpielfeld(gemerkt === "klein" || gemerkt === "aus" || gemerkt === "max" ? gemerkt : "normal");
 for (const feld of spielfeldWahl) feld.addEventListener("change", () => zeigeSpielfeld(feld.value as Spielfeld));
+// V1 (Fabian 11.11.): die Größe steckt hinter dem Knopf ganz rechts; er zeigt das Bild der gewählten Größe und öffnet ein kleines Menü
+const groesseKnopf = $<HTMLButtonElement>("groesse-knopf");
+const groesseMenue = $("groesse-menue");
+function zeigeGroesseBild(): void {
+  const gewaehlt = [...spielfeldWahl].find((f) => f.checked);
+  const bild = gewaehlt?.parentElement?.querySelector("svg");
+  groesseKnopf.querySelector(".groesse-bild")!.replaceChildren(...(bild ? [bild.cloneNode(true)] : []));
+  const name = gewaehlt?.parentElement?.querySelector(".groesse-name")?.textContent ?? "";
+  groesseKnopf.title = `Spielfeldgröße: ${name}`;
+}
+function oeffneGroesseMenue(auf: boolean): void {
+  groesseMenue.hidden = !auf;
+  groesseKnopf.setAttribute("aria-expanded", String(auf));
+}
+groesseKnopf.addEventListener("click", (e) => {
+  e.stopPropagation();
+  oeffneGroesseMenue(groesseMenue.hidden);
+});
+for (const feld of spielfeldWahl)
+  feld.addEventListener("change", () => {
+    oeffneGroesseMenue(false);
+    zeigeGroesseBild();
+  });
+document.addEventListener("click", (e) => {
+  if (!groesseMenue.hidden && !(e.target as HTMLElement).closest(".groesse-wahl")) oeffneGroesseMenue(false);
+});
+document.addEventListener("keydown", (e) => e.key === "Escape" && !groesseMenue.hidden && oeffneGroesseMenue(false));
+zeigeGroesseBild();
 
 // Darstellung: hell, dunkel oder Kontrast; die Wahl bleibt im Browser gespeichert.
 // Kontrast (seit 25.10.2026) ist der dunkle Modus (data-thema="dunkel") mit der DOS-Farbpalette (html.dos): gleiche Größen
