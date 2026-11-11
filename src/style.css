@@ -2536,3 +2536,5 @@ html.dos :is(dialog, #konto) .konto-link:hover { color: #ffff55 !important; }
   #bau .bau-ausgabe, #bau.k3 .bau-ausgabe { position: static !important; justify-self: center; width: var(--spielfeld) !important; max-width: 100%; min-width: 0 !important;
     height: auto !important; max-height: none !important; min-height: 140px; align-self: stretch; }
 }
+/* iPad, kleines Spielfeld: reicht die schmale Spalte nicht, rutscht der Vorrat in die nächste Zeile statt abgeschnitten zu werden (Fabian 11.11.) */
+@media (pointer: coarse) { body.klein-spielfeld .spielfeldleiste { flex-wrap: wrap; } }
