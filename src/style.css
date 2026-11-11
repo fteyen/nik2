@@ -2618,3 +2618,11 @@ html.dos body #bau .vorrat-box { border-radius: 0 !important; }
 @media (pointer: coarse) { html body #bau .vorrat-box { height: 48px; } html body #bau .vorrat-box .pfeil { min-width: 40px !important; } }
 /* Kleines Spielfeld: Werkzeuge gleichmäßig über die ganze Breite, darunter Vorrat links und Größe rechts – beide Reihen so breit wie das Spielfeld */
 body.klein-spielfeld #weltbereich .spielfeldleiste > .werkzeuge { flex: 1 0 100%; justify-content: space-between; }
+/* Knopfreihe richtet sich nach dem sichtbaren Spielfeldrahmen (Abstand misst main.ts) */
+html body #weltbereich .spielfeldleiste { box-sizing: border-box; padding-left: var(--rahmen-links, 0px); padding-right: var(--rahmen-rechts, 0px); }
+/* Kleines Spielfeld: oben Vorrat links und Größe rechts, darunter direkt am Spielfeld die Werkzeuge über die volle Breite */
+body.klein-spielfeld #weltbereich .spielfeldleiste > .vorrat-box { order: 1; }
+body.klein-spielfeld #weltbereich .spielfeldleiste > .groesse-wahl { order: 2; }
+body.klein-spielfeld #weltbereich .spielfeldleiste > .werkzeuge { order: 3; }
+/* Werkzeuge in jeder Größe gleich: 36 × 36 px, nicht stauchen */
+@media not (pointer: coarse) { html body #weltbereich .spielfeldleiste .werkzeuge label { flex: none; width: 36px !important; min-width: 36px !important; padding: 0 !important; } }

@@ -405,6 +405,7 @@ function zeigeSpielfeld(art: Spielfeld): void {
   spielfeldBasis = art === "max" || art === "aus" ? 0 : groesse;
   document.documentElement.style.setProperty("--spielfeld", `${groesse}px`);
   window.setTimeout(passeSpielfeldHoeheAn, 30);
+  for (const t of [80, 400]) window.setTimeout(passeLeisteAnRahmen, t); // Knopfreihe an den Rahmen der neuen Größe
   if (istHochkant() && art === "normal") window.setTimeout(passeHochkantAn, 0);
   window.setTimeout(() => zeigeSteuerung(), 0); // nach dem Start, wenn die Steuerung angelegt ist
   window.setTimeout(zeigeStoppuhr, 0);
@@ -3778,3 +3779,22 @@ for (const knopf of document.querySelectorAll<HTMLButtonElement>(".d-vorwaerts")
 
 // Umbenannte Beispiel-Level: Bestzeiten und Lesezeichen auf die neuen Namen übertragen (ohne Anmeldung sofort, sonst nach dem Anmelden)
 konto.zieheLevelUm();
+
+/** Knopfreihe über dem Spielfeld genau so breit wie der sichtbare rote Rahmen (Fabian 11.11.) */
+function passeLeisteAnRahmen(): void {
+  const svg = document.querySelector<SVGSVGElement>("#weltbereich .welt-huelle svg");
+  const rahmen = svg?.querySelector(".rahmen");
+  const leiste = document.querySelector<HTMLElement>("#weltbereich .spielfeldleiste");
+  if (!svg || !rahmen || !leiste) return;
+  const a = svg.getBoundingClientRect();
+  const b = rahmen.getBoundingClientRect();
+  if (!a.width || !b.width) return;
+  leiste.style.setProperty("--rahmen-links", `${Math.max(0, Math.round(b.left - a.left))}px`);
+  leiste.style.setProperty("--rahmen-rechts", `${Math.max(0, Math.round(a.right - b.right))}px`);
+}
+{
+  const huelle = document.querySelector("#weltbereich .welt-huelle");
+  if (huelle) new ResizeObserver(() => { window.setTimeout(passeLeisteAnRahmen, 30); window.setTimeout(passeLeisteAnRahmen, 300); }).observe(huelle);
+  window.setTimeout(passeLeisteAnRahmen, 500);
+  window.addEventListener("resize", () => window.setTimeout(passeLeisteAnRahmen, 60));
+}
