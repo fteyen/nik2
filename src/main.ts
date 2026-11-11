@@ -401,7 +401,8 @@ function zeigeSpielfeld(art: Spielfeld): void {
   document.body.classList.toggle("klein-spielfeld", art === "klein"); // Werkzeuge nur mit Symbol, damit sie in eine Reihe passen
   // Auf dem iPad (Finger) 15 % kleiner, damit die Blöcke mehr Platz haben
   const faktor = matchMedia("(pointer: coarse)").matches ? 0.85 : 1;
-  const groesse = art === "max" ? maxGroesse() : Math.round((art === "klein" ? 300 : 524) * faktor);
+  // Klein 340 statt 300 (Fabian 11.11.): alle Werkzeuge mit 36 px passen in eine Reihe über dem Rahmen
+  const groesse = art === "max" ? maxGroesse() : Math.round((art === "klein" ? 340 : 524) * faktor);
   spielfeldBasis = art === "max" || art === "aus" ? 0 : groesse;
   document.documentElement.style.setProperty("--spielfeld", `${groesse}px`);
   window.setTimeout(passeSpielfeldHoeheAn, 30);
