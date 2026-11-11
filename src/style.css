@@ -2195,16 +2195,16 @@ html[data-thema="dunkel"]:not(.kontrast) .werkzeuge .sperre, html[data-thema="du
 html:not(.kontrast) .werkzeuge .sperre:has(input:checked) { border-color: #d9534f; box-shadow: 0 0 0 2px #d9534f; }
 html[data-thema="dunkel"]:not(.kontrast) .werkzeuge .sperre:has(input:checked) { border-color: #ff6b6b; box-shadow: 0 0 0 2px #ff6b6b; }
 html:not(.kontrast) .werkzeuge .sperre:has(input:checked) .btn-text { color: var(--text); }
-/* iPad-Kopfleiste B2 (Fabian 25.10.): alle Knöpfe gleich breit (72 px), Inhalt mittig, Höhe 44 px; auch im DOS-Stil (nur die Breite) */
+/* iPad-Kopfleiste B2 (Fabian 25.10.): alle Knöpfe gleich breit, Inhalt mittig; seit P3 (11.11.) 76 × 56 px mit Wort unter dem Symbol, auch im DOS-Stil */
 @media (pointer: coarse) {
   header :is(#neu, #oeffnen, #sichern, #ausfuehren, #schritt, #stopp, #anfang, #bleiben, #einstellungen, #konto-knopf) {
-    width: 72px !important; min-width: 72px !important; max-width: 72px !important; padding-inline: 0 !important; justify-content: center; box-sizing: border-box; }
+    width: 76px !important; min-width: 76px !important; max-width: 76px !important; height: 56px !important; min-height: 56px !important; padding: 4px 2px !important; justify-content: center; box-sizing: border-box; flex-shrink: 0; }
 }
 /* iPad: „In Blöcke“ so hoch wie das Kurzschrift-Feld (44 px) statt der allgemeinen 48 px (Fabian 25.10.) */
 @media (pointer: coarse) { #kurz-umwandeln { height: 44px; min-height: 44px !important; padding: 0 14px; font-size: 16px; line-height: 1; white-space: nowrap; box-sizing: border-box; } }
 /* iPad-Rückfrage D2 (Fabian 25.10.): im Nachfragezustand steht „Sicher?“ statt des Symbols, der Knopf bleibt 72 × 44 px */
 @media (pointer: coarse) {
-  header :is(#neu, #anfang).nachfragen { flex: none; height: 44px; overflow: hidden; box-sizing: border-box; }
+  header :is(#neu, #anfang).nachfragen { flex: none; height: 56px; overflow: hidden; box-sizing: border-box; }
   header :is(#neu, #anfang).nachfragen :is(.sym, .chevron-feld, .pfeil) { display: none !important; }
   header :is(#neu, #anfang).nachfragen .btn-text { display: inline !important; font: 700 14px/1 system-ui, sans-serif; color: #fff; text-align: center; white-space: nowrap; }
   html.kontrast header :is(#neu, #anfang).nachfragen .btn-text { font: 20px/1 "VT323", ui-monospace, monospace !important; color: inherit; }
@@ -2261,10 +2261,10 @@ html:not(.dos) .blocklyToolboxSelected .blocklyToolboxCategoryLabel { color: #ff
   html:not(.kontrast):not(.dos) :is(#__fs, .umschalter.fenster label):hover:not(:has(input:checked)):not(.__b2) { background: #cfe0f8 !important; box-shadow: inset 0 0 0 1px #2f6fb3 !important; filter: none !important; }
   html[data-thema="dunkel"]:not(.kontrast):not(.dos) :is(#__fs, .umschalter.fenster label):hover:not(:has(input:checked)):not(.__b2) { background: #3a4764 !important; box-shadow: inset 0 0 0 1px #8fb6ff !important; }
 }
-/* Kopfleiste (Fabian 25.10.): alle Knöpfe gleich hoch, am Rechner 42 px wie Einstellungen und Benutzer, am iPad 44 px */
+/* Kopfleiste (Fabian 25.10.): alle Knöpfe gleich hoch, am Rechner 42 px wie Einstellungen und Benutzer, am iPad seit P3 (11.11.) 56 px mit Wort */
 header :is(#neu, #oeffnen, #sichern, #ausfuehren, #schritt, #stopp, #anfang, #bleiben, #einstellungen, #konto-knopf) { height: 42px !important; min-height: 42px !important; max-height: 42px; box-sizing: border-box; }
 @media (pointer: coarse) {
-  header :is(#neu, #oeffnen, #sichern, #ausfuehren, #schritt, #stopp, #anfang, #bleiben, #einstellungen, #konto-knopf) { height: 44px !important; min-height: 44px !important; max-height: 44px; }
+  header :is(#neu, #oeffnen, #sichern, #ausfuehren, #schritt, #stopp, #anfang, #bleiben, #einstellungen, #konto-knopf) { height: 56px !important; min-height: 56px !important; max-height: 56px; }
 }
 /* M1 „Rand und kräftiger Schatten“ (Fabian 25.10.): Menüs der Kopfleiste heben sich deutlicher ab (Hell und Dunkel) */
 :root { --menue-schatten: rgba(20, 40, 80, 0.3); }
@@ -2538,11 +2538,13 @@ html.dos :is(dialog, #konto) .konto-link:hover { color: #ffff55 !important; }
 }
 /* iPad, kleines Spielfeld: reicht die schmale Spalte nicht, rutscht der Vorrat in die nächste Zeile statt abgeschnitten zu werden (Fabian 11.11.) */
 @media (pointer: coarse) { body.klein-spielfeld .spielfeldleiste { flex-wrap: wrap; } }
-/* iPad: „Einstellungen“ und „Anmelden“ passen in ihre Knöpfe (Fabian 11.11.): Breite nach dem Wort, Avatar kleiner */
+/* iPad: Avatar kleiner, damit „Anmelden“ in den Knopf passt (Fabian 11.11.) */
 @media (pointer: coarse) {
-  header #einstellungen, header #konto-knopf { width: auto !important; height: auto !important; flex-shrink: 0; min-width: max-content !important; min-height: 56px !important; padding: 4px 8px !important; gap: 2px !important; }
+  header #einstellungen, header #konto-knopf { gap: 2px !important; }
   header #konto-knopf .kranz, header #konto-knopf .kranz .kranz-svg { width: 26px; height: 26px; }
   header #konto-knopf .kranz.mit-kranz .avatar { width: 19px; height: 19px; }
 }
 /* iPad hochkant (768 px): engere Abstände in der Kopfleiste, damit Knöpfe mit Wort in eine Zeile passen */
 @media (pointer: coarse) { header { column-gap: 10px !important; padding-inline: 8px !important; } header .gruppe { gap: 4px !important; } header button { padding-inline: 6px !important; } }
+/* iPad: Wort unter dem Symbol, so klein, dass „Einstellungen“ in 76 px passt (Fabian 11.11.) */
+@media (pointer: coarse) { header button:not(.immer-text) .btn-text, header #einstellungen .btn-text, header #konto-knopf .btn-text { font-size: 11px; letter-spacing: -0.1px; } }
