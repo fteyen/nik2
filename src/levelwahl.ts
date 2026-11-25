@@ -31,6 +31,8 @@ export async function vorgegebenePfade(): Promise<Set<string>> {
 /** Knobeln ist verhüllt, bis der Rang Programmierer erreicht ist (15 Gold). */
 const KNOBEL_GOLD = 15;
 const knobelFehlt = () => Math.max(0, KNOBEL_GOLD - baender().gold);
+/** G6: wie viel Gold für Knobeln noch fehlt (0 = frei) */
+export const knobelGoldFehlt = (): number => knobelFehlt();
 /** Retro-DOS (Darstellung „Kontrast“): ohne Schloss-Bildzeichen */
 // D1 (Fabian 02.11.): im DOS-Stil ein Pixel-Schloss statt 🔒 (Bügel grau, Körper gelb, Schlüsselloch in der Flächenfarbe); beide Fassungen
 // stehen im Dokument, das CSS zeigt je nach Darstellung die passende

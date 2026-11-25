@@ -17,12 +17,12 @@ import { MAX_WEGPUNKTE, type WegpunktZustand } from "./wegpunkte";
 import { entsperreToene, tonErfolg, tonKetten, setzeToene, tonUngueltig, tonAnstossen, tonHallo, tonAufnehmen, tonEntfernen, tonSetzen } from "./toene";
 import { KurzschriftFehler, vonKurzschrift, zuKurzschriftMitStellen } from "./kurzschrift";
 import { anweisungsName, MAX_WIEDERHOLUNGEN } from "./namen";
-import { ladeLevelText, zeigeLevelwahl, ladeLevelInfo, vorgegebenePfade, ladeKnobelPfade, ladeGruppen, merkeLevel, type Baustein, type LevelInfo } from "./levelwahl";
+import { ladeLevelText, zeigeLevelwahl, ladeLevelInfo, vorgegebenePfade, ladeKnobelPfade, ladeGruppen, merkeLevel, knobelGoldFehlt, type Baustein, type LevelInfo } from "./levelwahl";
 import { registriereToolbox, setzeImmerAnzeigen, toolboxPlugins } from "./toolbox";
 import { figurBild, FIGUREN, WeltAnsicht, faviconSvg, werkzeugBild } from "./view";
 import { type Feld, GROESSE, kopiereWelt, leereWelt, linksVon, MAX_VORRAT, type NikiZustand, rechtsVon, SCHRITT, type Welt } from "./world";
 import { leseWeltDatei, schreibeWeltDatei, erkenneDatei } from "./worldFile";
-import { freigabe, ladeFreigaben } from "./freigaben";
+import { freigabe, ladeFreigaben, ordnerGesperrt } from "./freigaben";
 import { dosFigur, dosWerkzeug } from "./dosPixel";
 import { aktualisiereDosText, starteDosText } from "./dosText";
 import { faerbeKurz, richteKurzHilfeEin } from "./kurzHilfe";
@@ -2537,7 +2537,31 @@ async function weiterKnoepfe(li: HTMLLIElement): Promise<void> {
       }),
       knopf("Zu den Leveln", "neben", zuDenLeveln),
     );
-  } else reihe.append(knopf("Zur Übersicht", "primaer", zuDenLeveln));
+  } else {
+    // G6 (Fabian 25.11.): nach dem letzten Level eines Ordners weiter mit dem ersten Level des nächsten Ordners
+    // (Reihenfolge wie in der Levelauswahl, ohne Beispiele); gesperrt oder letzter Ordner: „Zur Übersicht“
+    const ordner = (await ladeGruppen()).filter((g) => g.name !== "Beispiele" && g.levels.length);
+    const folgt = ordner[ordner.findIndex((g) => g.name === bereich) + 1];
+    const goldFehlt = folgt?.name === "Knobeln" ? knobelGoldFehlt() : 0;
+    const erstes = folgt?.levels[0];
+    if (folgt && erstes && !goldFehlt && !ordnerGesperrt(folgt.name)) {
+      reihe.append(
+        knopf(`Weiter mit ${folgt.name} →`, "primaer", async () => {
+          const text = await ladeLevelText(erstes.pfad);
+          oeffneWelt(text, erstes.pfad.split("/").pop()!, erstes.pfad);
+        }),
+        knopf("Zu den Leveln", "neben", zuDenLeveln),
+      );
+    } else {
+      reihe.append(knopf("Zur Übersicht", "primaer", zuDenLeveln));
+      if (folgt && goldFehlt) {
+        const z = document.createElement("span");
+        z.className = "zeile weiter-hinweis";
+        z.textContent = `${folgt.name} ab 15 Gold: noch ${goldFehlt} Gold`;
+        li.append(z);
+      }
+    }
+  }
   // Gold: nur wenn es im Level Gold gibt und es noch fehlt; der Hinweis nennt, was die Gold-Liste noch nicht abhakt
   const grenze = goldGrenze(pfad);
   let hinweis: HTMLElement | null = null;
