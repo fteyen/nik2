@@ -161,6 +161,26 @@ function leseOrdner(): string | null {
     return null;
   }
 }
+/** L2 (Fabian 25.11.): das zuletzt geöffnete Level, in der Auswahl blau umrandet und ins Bild gescrollt */
+const ZULETZT_SCHLUESSEL = "niki.levelzuletzt";
+function leseZuletzt(): string | null {
+  try {
+    return localStorage.getItem(ZULETZT_SCHLUESSEL);
+  } catch {
+    return null;
+  }
+}
+/** Merkt Level und Ordner, sobald ein mitgeliefertes Level geöffnet wird (aus der Auswahl oder mit „Nächstes Level“) */
+export async function merkeLevel(pfad: string): Promise<void> {
+  const gruppe = (await ladeIndex().catch(() => null))?.gruppen.find((g) => g.levels.some((l) => l.pfad === pfad));
+  if (!gruppe) return;
+  merkeOrdner(gruppe.name);
+  try {
+    localStorage.setItem(ZULETZT_SCHLUESSEL, pfad);
+  } catch {
+    /* ohne Speicher keine Markierung */
+  }
+}
 export async function zeigeLevelwahl(gewaehlt: (text: string, name: string, pfad: string) => void, gruppe?: string): Promise<void> {
   const dialog = document.getElementById("levelwahl") as HTMLDialogElement;
   const reiter = dialog.querySelector(".reiter")!;
@@ -181,6 +201,7 @@ export async function zeigeLevelwahl(gewaehlt: (text: string, name: string, pfad
     letzteGruppe = name;
     for (const knopf of reiter.querySelectorAll<HTMLButtonElement>("button")) knopf.setAttribute("aria-selected", String(knopf.dataset.gruppe === name));
     raster.replaceChildren();
+    const zuletzt = leseZuletzt();
     const passende = (daten.gruppen.find((g) => g.name === name)?.levels ?? []).filter((l) => passt(info[l.pfad], l.pfad));
     // Knobeln: verhüllt bis Programmierer; beim ersten Öffnen danach ploppen die Karten einmal golden auf
     const fehlt = name === "Knobeln" ? knobelFehlt() : 0;
@@ -260,6 +281,10 @@ export async function zeigeLevelwahl(gewaehlt: (text: string, name: string, pfad
         karte.title = [beschreibung(lz), karte.title].filter(Boolean).join(" · ");
       }
       karte.classList.toggle("lz-gold", lz?.p === "gold");
+      if (level.pfad === zuletzt) {
+        karte.classList.add("zuletzt");
+        karte.title = ["Zuletzt geöffnet", karte.title].filter(Boolean).join(" · ");
+      }
       if (fehlt || vorher) {
         // verhüllt: sichtbar, aber nicht wählbar
         const grund = vorher ? "noch nicht freigegeben" : `noch ${fehlt} Gold`;
@@ -286,13 +311,39 @@ export async function zeigeLevelwahl(gewaehlt: (text: string, name: string, pfad
         },
       });
       karte.addEventListener("click", async () => {
-        merkeOrdner(letzteGruppe);
         const name = level.pfad.split("/").pop()!;
         gewaehlt(await ladeLevelText(level.pfad), name, level.pfad);
         dialog.close();
       });
     }
   };
+
+  // L2: das zuletzt geöffnete Level ins Bild holen
+  const zeigeGruppeUndZuletzt = (name: string) => {
+    zeigeGruppe(name);
+    raster.querySelector(".levelkarte.zuletzt")?.scrollIntoView({ block: "nearest" });
+    stelleOffenKnopf(name);
+  };
+  // L4 (Fabian 25.11.): „Nächstes offenes Level“ öffnet das erste Level im Ordner, das noch nicht geschafft ist
+  const offenKnopf = document.createElement("button");
+  offenKnopf.type = "button";
+  offenKnopf.className = "offen-knopf";
+  let offenesLevel: LevelEintrag | undefined;
+  const stelleOffenKnopf = (name: string) => {
+    const levels = daten.gruppen.find((g) => g.name === name)?.levels ?? [];
+    const zu = ordnerGesperrt(name) || (name === "Knobeln" && knobelFehlt() > 0);
+    offenesLevel = zu ? undefined : levels.find((l) => !istGeschafft(alleLesezeichen()[l.pfad]));
+    offenKnopf.hidden = zu || !levels.length;
+    offenKnopf.disabled = !offenesLevel;
+    offenKnopf.textContent = offenesLevel ? `Nächstes offenes Level: ${offenesLevel.titel} →` : "Alles geschafft ✓";
+    offenKnopf.title = offenesLevel ? "Öffnet das erste Level in diesem Ordner, das du noch nicht geschafft hast" : "In diesem Ordner hast du alle Level geschafft";
+  };
+  offenKnopf.addEventListener("click", async () => {
+    if (!offenesLevel) return;
+    const l = offenesLevel;
+    gewaehlt(await ladeLevelText(l.pfad), l.pfad.split("/").pop()!, l.pfad);
+    dialog.close();
+  });
 
   // Reiter zeigen bei aktivem Filter die Anzahl passender Level.
   const beschrifteReiter = () => {
@@ -325,7 +376,7 @@ export async function zeigeLevelwahl(gewaehlt: (text: string, name: string, pfad
       knopf.setAttribute("role", "tab");
       knopf.dataset.gruppe = g.name;
       knopf.textContent = g.name;
-      knopf.addEventListener("click", () => zeigeGruppe(g.name));
+      knopf.addEventListener("click", () => zeigeGruppeUndZuletzt(g.name));
       return knopf;
     }),
   );
@@ -408,7 +459,8 @@ export async function zeigeLevelwahl(gewaehlt: (text: string, name: string, pfad
   // sonst der Ordner, aus dem zuletzt ein Level geöffnet wurde (Fabian 25.11.), beim ersten Mal AB2
   const ziel = gruppe ?? leseOrdner();
   const start = daten.gruppen.find((g) => g.name === ziel && g.levels.length) ?? daten.gruppen.find((g) => g.name === "AB2" && g.levels.length) ?? daten.gruppen.find((g) => g.levels.length);
-  zeigeGruppe(start?.name ?? "");
+  lzLeiste.append(offenKnopf);
+  zeigeGruppeUndZuletzt(start?.name ?? "");
 }
 
 /** Ordner und Level der mitgelieferten Level (für die Urkunde) */
