@@ -2682,3 +2682,23 @@ html:not(.dos) #konsole li.stopp-fest { background: #c0392b !important; color: #
 /* DOS: kein Blinken, 1 s #ff5555 mit schwarzer Schrift */
 html.dos header #stopp.stopp-fest, html.dos #konsole li.stopp-fest { background: #ff5555 !important; color: #000 !important; animation: none; }
 html.dos header #stopp.stopp-fest *, html.dos #konsole li.stopp-fest * { color: #000 !important; -webkit-text-fill-color: #000; }
+/* K2 (Fabian 25.11.): Stempel auf geschafften Levelkarten, 46 px unten rechts im Levelbild; Levelbild blasser */
+#levelwahl .levelbild { position: relative; }
+#levelwahl .levelkarte.ist-geschafft .levelbild > svg { opacity: 0.5; }
+#levelwahl .karte-stempel { position: absolute; right: 6px; bottom: 6px; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; box-sizing: border-box;
+  box-shadow: 0 0 0 3px #fff; color: #fff; font: 800 22px/1 system-ui, sans-serif; pointer-events: none; z-index: 1; }
+[data-thema="dunkel"] #levelwahl .karte-stempel { box-shadow: 0 0 0 3px #252e44; }
+#levelwahl .stempel-geschafft { background: #237a3b; }
+#levelwahl .stempel-silber { background: #6b7380; }
+#levelwahl .stempel-gold { background: #b9800c; color: #2a1d00; }
+[data-thema="dunkel"] #levelwahl .stempel-geschafft { background: #4caf6a; }
+[data-thema="dunkel"] #levelwahl .stempel-silber { background: #a5b1c7; }
+[data-thema="dunkel"] #levelwahl .stempel-gold { background: #e0b040; }
+#levelwahl .karte-stempel .st-dos { display: none; }
+/* DOS: eckig, schwarzer Grund, Doppelrahmen, Textmarke in EGA-Farbe */
+html.dos #levelwahl .karte-stempel { border-radius: 0; background: #000 !important; font: 400 24px/1 "VT323", ui-monospace, monospace; }
+html.dos #levelwahl .karte-stempel .st-bunt { display: none; }
+html.dos #levelwahl .karte-stempel .st-dos { display: inline; }
+html.dos #levelwahl .stempel-geschafft { color: #55ff55; box-shadow: inset 0 0 0 1px #55ff55, inset 0 0 0 3px #000, inset 0 0 0 4px #55ff55; }
+html.dos #levelwahl .stempel-silber { color: #aaaaaa; box-shadow: inset 0 0 0 1px #aaaaaa, inset 0 0 0 3px #000, inset 0 0 0 4px #aaaaaa; }
+html.dos #levelwahl .stempel-gold { color: #ffff55; box-shadow: inset 0 0 0 1px #ffff55, inset 0 0 0 3px #000, inset 0 0 0 4px #ffff55; }

@@ -274,17 +274,27 @@ export async function zeigeLevelwahl(gewaehlt: (text: string, name: string, pfad
       karte.append(bild, unter, bausteine);
       // Gesetzte Lesezeichen oben rechts an der Karte
       const lz = alleLesezeichen()[level.pfad];
+      // K2 (Fabian 25.11.): geschafft, Silber und Gold als runder Stempel unten rechts im Levelbild (der höchste Stand zählt),
+      // das Levelbild wird blasser; nur „Merken“ bleibt als Band oben rechts. DOS: eckiger Stempel [√] [S] [G].
       if (lz && (lz.g || lz.l || lz.p)) {
         const dunkel = document.documentElement.dataset.thema === "dunkel";
-        const baender = document.createElement("span");
-        baender.className = "karte-lz";
-        baender.innerHTML = (lz.g ? band("g", true, 26, 26, dunkel, 18) : "") + (lz.l ? band("l", true, 26, 26, dunkel, 18) : "") + (lz.p ? band(lz.p, true, 32, 32, dunkel, 18) : "");
-        // Darstellung „Kontrast“: Textmarken statt Bänder (style.css)
-        baender.insertAdjacentHTML("beforeend", `<span class="lz-dos" aria-hidden="true">${lz.g ? "[√]" : ""}${lz.l ? "[!]" : ""}${lz.p === "gold" ? '<b class="g">[G]</b>' : lz.p === "silber" ? '<b class="s">[S]</b>' : ""}</span>`);
-        karte.append(baender);
+        if (lz.l) {
+          const baender = document.createElement("span");
+          baender.className = "karte-lz";
+          baender.innerHTML = band("l", true, 26, 26, dunkel, 18) + '<span class="lz-dos" aria-hidden="true">[!]</span>';
+          karte.append(baender);
+        }
+        const stand = lz.p === "gold" ? "gold" : lz.p === "silber" ? "silber" : istGeschafft(lz) ? "geschafft" : "";
+        if (stand) {
+          const stempel = document.createElement("span");
+          stempel.className = `karte-stempel stempel-${stand}`;
+          stempel.setAttribute("aria-hidden", "true");
+          stempel.innerHTML = `<span class="st-bunt">${stand === "gold" ? "G" : stand === "silber" ? "S" : "✓"}</span><span class="st-dos">${stand === "gold" ? "[G]" : stand === "silber" ? "[S]" : "[√]"}</span>`;
+          bild.append(stempel);
+          karte.classList.add("ist-geschafft");
+        }
         karte.title = [beschreibung(lz), karte.title].filter(Boolean).join(" · ");
       }
-      karte.classList.toggle("lz-gold", lz?.p === "gold");
       if (level.pfad === zuletzt) {
         karte.classList.add("zuletzt");
         karte.title = ["Zuletzt geöffnet", karte.title].filter(Boolean).join(" · ");
