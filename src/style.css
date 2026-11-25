@@ -2705,3 +2705,26 @@ html.dos #levelwahl .stempel-gold { color: #ffff55; box-shadow: inset 0 0 0 1px 
 /* M3 (Fabian 25.11.): Silber ist das Höchste (Level ohne Gold) – Stempel als Pille „S ✓“, gleiche Höhe */
 #levelwahl .karte-stempel.stempel-max { width: auto; padding: 0 12px; border-radius: 23px; white-space: nowrap; }
 html.dos #levelwahl .karte-stempel.stempel-max { padding: 0 8px; border-radius: 0; }
+/* iPad-Konsole K1–K5 (Fabian 25.11.) */
+@media (pointer: coarse) {
+  /* K1: Ablaufbalken als Hintergrund der Lasche, nimmt von rechts nach links ab */
+  .steuer-lasche.konsole-lasche { overflow: hidden; isolation: isolate; }
+  .steuer-lasche.konsole-lasche.ablauf::before { content: ""; position: absolute; inset: 0; z-index: -1; background: rgba(47, 111, 179, 0.35); transform-origin: left; animation: konsoleAblauf var(--ablauf, 10s) linear forwards; }
+  [data-thema="dunkel"] .steuer-lasche.konsole-lasche.ablauf::before { background: rgba(143, 182, 255, 0.35); }
+  html.dos .steuer-lasche.konsole-lasche.ablauf::before, html.ruhig .steuer-lasche.konsole-lasche.ablauf::before { display: none; }
+  /* K3: kurzes Hinunterschieben beim Schließen */
+  body.konsole-schliesst #weltbereich > #konsole { transition: transform 0.2s ease-in, opacity 0.2s ease-in !important; transform: translateY(30px) !important; opacity: 0 !important; }
+  /* K4: Pinn auf der Lasche */
+  .steuer-lasche.konsole-lasche.gepinnt .pf::before { content: "📌 "; font-size: 12px; }
+  html.dos .steuer-lasche.konsole-lasche.gepinnt .pf::before { content: "[*] "; }
+  /* K5: die Lasche färbt sich bei neuer Meldung, blinkt zweimal und bleibt gefärbt bis zum Öffnen */
+  .steuer-lasche.konsole-lasche.meldung-gruen { background: #2e8b3e !important; color: #fff !important; box-shadow: none !important; }
+  .steuer-lasche.konsole-lasche.meldung-rot { background: #c0392b !important; color: #fff !important; box-shadow: none !important; }
+  .steuer-lasche.konsole-lasche:is(.meldung-gruen, .meldung-rot) * { color: #fff !important; stroke: #fff; }
+  .steuer-lasche.konsole-lasche.meldung-blinkt { animation: laschenMeldung 0.8s ease-in-out; }
+  html.dos .steuer-lasche.konsole-lasche.meldung-gruen { background: #55ff55 !important; color: #000 !important; }
+  html.dos .steuer-lasche.konsole-lasche.meldung-rot { background: #ff5555 !important; color: #000 !important; }
+  html.dos .steuer-lasche.konsole-lasche:is(.meldung-gruen, .meldung-rot) * { color: #000 !important; stroke: #000; }
+}
+@keyframes konsoleAblauf { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+@keyframes laschenMeldung { 0%, 50%, 100% { filter: none; } 25%, 75% { filter: brightness(1.45); } }
