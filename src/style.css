@@ -2670,3 +2670,15 @@ html.dos #konsole li .weiter-knopf { padding: 0 8px; }
 [data-thema="dunkel"] #konsole li .tipp-kasten { background: #34405c; color: #e6eaf2; }
 #konsole li .tipp-kasten[hidden] { display: none; }
 html.dos #konsole li .tipp-kasten { border-radius: 0; background: #00004a; color: #55ffff; }
+/* A1 (Fabian 25.11.): Stopp-Hinweis bei Änderungsversuch während des Laufs – Stopp und Konsolenzeile hellen zweimal auf */
+@keyframes stopp-zweimal { 0%, 50%, 100% { filter: none; } 25%, 75% { filter: brightness(1.45); } }
+@keyframes zeile-zweimal { 0%, 50%, 100% { filter: none; } 25%, 75% { filter: brightness(1.12) saturate(1.3); } }
+header #stopp.stopp-blinkt { animation: stopp-zweimal 0.8s ease-in-out; }
+#konsole li.stopp-blinkt { animation: zeile-zweimal 0.8s ease-in-out; }
+/* ruhig (Bewegung reduzieren) in Hell und Dunkel: 1 s fest hervorgehoben, ohne Größenänderung */
+html:not(.dos) header #stopp.stopp-fest { background: #fff !important; color: #c0392b !important; box-shadow: inset 0 0 0 2px #c0392b !important; }
+html:not(.dos) header #stopp.stopp-fest * { color: #c0392b !important; }
+html:not(.dos) #konsole li.stopp-fest { background: #c0392b !important; color: #fff !important; }
+/* DOS: kein Blinken, 1 s #ff5555 mit schwarzer Schrift */
+html.dos header #stopp.stopp-fest, html.dos #konsole li.stopp-fest { background: #ff5555 !important; color: #000 !important; animation: none; }
+html.dos header #stopp.stopp-fest *, html.dos #konsole li.stopp-fest * { color: #000 !important; -webkit-text-fill-color: #000; }
