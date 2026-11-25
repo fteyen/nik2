@@ -169,6 +169,9 @@ function zeigeTipp(el: HTMLElement): void {
     zeile.textContent = satz.join(" – ");
     tipp.replaceChildren(kopf, zeile);
   } else tipp.textContent = name;
+  // In offenen Fenstern (Levelauswahl u. a.) liegt der Tooltip im Fenster, sonst bliebe er hinter dem Fenster (Fabian 25.11.)
+  const ort = el.closest("dialog[open]") ?? document.body;
+  if (tipp.parentElement !== ort) ort.append(tipp);
   const r = el.getBoundingClientRect();
   const links = Math.max(8, Math.min(innerWidth - 8 - 230, r.left + r.width / 2 - 115));
   tipp.style.left = `${links}px`;
