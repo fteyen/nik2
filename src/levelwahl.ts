@@ -297,7 +297,8 @@ export async function zeigeLevelwahl(gewaehlt: (text: string, name: string, pfad
           stempel.innerHTML = `<span class="st-bunt">${stand === "gold" ? "G" : max ? "S ✓" : stand === "silber" ? "S" : "✓"}</span><span class="st-dos">${stand === "gold" ? "[G]" : max ? "[S√]" : stand === "silber" ? "[S]" : "[√]"}</span>`;
           if (max) karte.title = ["Silber ist hier das Höchste", karte.title].filter(Boolean).join(" · ");
           bild.append(stempel);
-          karte.classList.add("ist-geschafft");
+          // nur ausgegraut, wenn das Höchste erreicht ist: Gold, oder Silber wo es kein Gold gibt (Fabian 25.11.)
+          if (stand === "gold" || max) karte.classList.add("ist-maximal");
         }
         karte.title = [beschreibung(lz), karte.title].filter(Boolean).join(" · ");
       }
