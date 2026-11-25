@@ -431,10 +431,11 @@ function zeigeSpielfeld(art: Spielfeld): void {
 let spielfeldBasis = 0;
 /** Konsolen-Lasche K1: auf/zu (gemerkt pro Gerät, Standard zu); die Oberkante liegt bei 2/3 der Spielfeldhöhe. */
 const konsoleLasche = $<HTMLButtonElement>("konsole-lasche");
-function setzeKonsole(auf: boolean): void {
+function setzeKonsole(auf: boolean, merken = true): void {
   document.body.classList.toggle("konsole-zu", !auf);
   konsoleLasche.setAttribute("aria-expanded", String(auf));
-  merke("niki.konsole", auf ? "auf" : "zu");
+  if (merken) merke("niki.konsole", auf ? "auf" : "zu");
+  if (auf) loescheLaschenMeldung();
   messeKonsole();
 }
 function messeKonsole(): void {
@@ -455,9 +456,105 @@ function weiseAufKonsoleHin(): void {
   window.setTimeout(() => konsoleLasche.classList.remove("hinweis"), 3600);
 }
 konsoleLasche.addEventListener("click", () => {
+  beendeAutoKonsole();
   setzeKonsole(document.body.classList.contains("konsole-zu"));
   konsoleLasche.blur();
 });
+
+// ---------- iPad: Konsole klappt von selbst auf (Fabian 25.11., K1 bis K5) ----------
+// K1 Level geladen: nach 3 s auf, 10 s offen, die Lasche zeigt die Zeit als abnehmenden Balken (DOS/ruhig: Zahl).
+// K2 Level geschafft: nach 3 s auf, ohne Ablauf. K3 Tipp außerhalb schließt sie (kurzes Hinunterschieben).
+// K4 Tipp in die Konsole hält sie offen (Pinn auf der Lasche). K5 neue Meldung bei geschlossener Konsole: die Lasche
+// färbt sich (Fehler rot, sonst grün), blinkt zweimal und bleibt gefärbt, bis man die Konsole öffnet.
+function istIpad(): boolean {
+  return matchMedia("(pointer: coarse)").matches;
+}
+function ruhigeDarstellung(): boolean {
+  return document.documentElement.classList.contains("dos") || document.documentElement.classList.contains("ruhig") || matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+let autoKonsoleAuf = false;
+let autoWarten: number | undefined;
+let autoAblauf: number | undefined;
+let autoZaehler: number | undefined;
+const laschenText = konsoleLasche.querySelector<HTMLElement>("span:not(.lasche-punkt):not(.pf)");
+function zeigeRestzeit(sek: number | null): void {
+  if (laschenText) laschenText.textContent = sek === null ? "Konsole" : `Konsole ${sek}`;
+}
+function beendeAutoKonsole(): void {
+  window.clearTimeout(autoWarten);
+  window.clearTimeout(autoAblauf);
+  window.clearInterval(autoZaehler);
+  autoKonsoleAuf = false;
+  konsoleLasche.classList.remove("ablauf", "gepinnt");
+  document.body.classList.remove("konsole-auto");
+  zeigeRestzeit(null);
+}
+/** Öffnet die Konsole nach verzoegerung ms; sekunden: so lange offen mit Ablaufbalken, null: offen bis zum nächsten Tipp */
+function autoKonsole(sekunden: number | null, verzoegerung = 3000): void {
+  if (!istIpad() || document.getElementById("bau")) return;
+  beendeAutoKonsole();
+  if (!document.body.classList.contains("konsole-zu")) return; // schon offen: nichts tun
+  autoWarten = window.setTimeout(() => {
+    if (!document.body.classList.contains("konsole-zu")) return;
+    setzeKonsole(true, false);
+    autoKonsoleAuf = true;
+    document.body.classList.add("konsole-auto");
+    if (sekunden === null) return;
+    konsoleLasche.style.setProperty("--ablauf", `${sekunden}s`);
+    void konsoleLasche.offsetWidth;
+    konsoleLasche.classList.add("ablauf");
+    if (ruhigeDarstellung()) {
+      let rest = sekunden;
+      zeigeRestzeit(rest);
+      autoZaehler = window.setInterval(() => zeigeRestzeit(Math.max(0, --rest)), 1000);
+    }
+    autoAblauf = window.setTimeout(schliesseAutoKonsole, sekunden * 1000);
+  }, verzoegerung);
+}
+function schliesseAutoKonsole(): void {
+  if (!autoKonsoleAuf) return;
+  const fertig = () => {
+    document.body.classList.remove("konsole-schliesst");
+    setzeKonsole(false, false);
+  };
+  beendeAutoKonsole();
+  if (ruhigeDarstellung()) return fertig();
+  document.body.classList.add("konsole-schliesst");
+  window.setTimeout(fertig, 200);
+}
+document.addEventListener(
+  "pointerdown",
+  (e) => {
+    const ziel = e.target as Node;
+    if (autoKonsoleAuf && !konsoleLasche.contains(ziel)) {
+      if (konsole.contains(ziel)) {
+        // K4: festhalten
+        window.clearTimeout(autoAblauf);
+        window.clearInterval(autoZaehler);
+        autoKonsoleAuf = false;
+        document.body.classList.remove("konsole-auto");
+        konsoleLasche.classList.remove("ablauf");
+        konsoleLasche.classList.add("gepinnt");
+        zeigeRestzeit(null);
+      } else schliesseAutoKonsole(); // K3
+    }
+  },
+  true,
+);
+/** K5: neue Meldung, während die Konsole zu ist */
+function meldeAnLasche(art: string): void {
+  if (!istIpad() || !document.body.classList.contains("konsole-zu") || document.body.classList.contains("programm-laeuft")) return;
+  if (art === "statistik") return;
+  // Erfolg färbt grün, Fehler rot; andere Meldungen behalten die Farbe, die schon da ist
+  const rot = art === "fehler" || (art !== "erfolg" && konsoleLasche.classList.contains("meldung-rot"));
+  konsoleLasche.classList.remove("meldung-gruen", "meldung-rot", "meldung-blinkt");
+  void konsoleLasche.offsetWidth;
+  konsoleLasche.classList.add(rot ? "meldung-rot" : "meldung-gruen");
+  if (!ruhigeDarstellung()) konsoleLasche.classList.add("meldung-blinkt");
+}
+function loescheLaschenMeldung(): void {
+  konsoleLasche.classList.remove("meldung-gruen", "meldung-rot", "meldung-blinkt");
+}
 setzeKonsole(lies("niki.konsole") === "auf");
 window.addEventListener("load", () => window.setTimeout(passeSpielfeldHoeheAn, 50));
 window.setTimeout(passeSpielfeldHoeheAn, 600);
@@ -1211,6 +1308,7 @@ function melde(text: string, art: Art = "info"): HTMLLIElement {
   if (/\[\[|\*\*|!!|\n/.test(text)) eintrag.append(...mitEtiketten(text));
   else eintrag.textContent = text;
   konsole.prepend(eintrag);
+  meldeAnLasche(art);
   while (konsole.children.length > MAX_EINTRAEGE) konsole.lastElementChild!.remove();
   if (art !== "fehler" && art !== "erfolg" && art !== "statistik" && KURZLEBIG.some((m) => m.test(text))) {
     window.setTimeout(() => {
@@ -2472,29 +2570,17 @@ const TASTENHILFE = "Tasten: W vor, A links drehen, D rechts drehen, S umdrehen,
 
 // iPad: Nach „Geschafft“ bleibt die Konsole 5 s oben eingeblendet und gleitet dann nach unten.
 let konsoleTimer: number | undefined;
-function konsoleOben(dauer = 5000): void {
-  if (!matchMedia("(pointer: coarse)").matches) return;
-  if (document.getElementById("bau")) return; // im großen Spielfeld steht die Ausgabe schon rechts
+// K2 (Fabian 25.11.): statt oben einzublenden klappt die Konsole nach 3 s unten auf und bleibt bis zum nächsten Tipp offen
+function konsoleOben(): void {
   window.clearTimeout(konsoleTimer);
-  document.body.classList.remove("konsole-runter");
-  document.body.classList.add("konsole-oben");
-  konsoleTimer = window.setTimeout(konsoleRunter, dauer);
+  autoKonsole(null, 3000);
 }
 function konsoleRunter(): void {
   if (!document.body.classList.contains("konsole-oben") && !document.body.classList.contains("konsole-gross")) return;
   document.body.classList.add("konsole-runter");
   window.setTimeout(() => document.body.classList.remove("konsole-oben", "konsole-gross", "konsole-runter"), 420);
 }
-konsole.addEventListener("click", (e) => {
-  if (!matchMedia("(pointer: coarse)").matches) return;
-  e.stopPropagation();
-  window.clearTimeout(konsoleTimer);
-  document.body.classList.remove("konsole-runter");
-  document.body.classList.add("konsole-gross");
-});
-document.addEventListener("pointerdown", (e) => {
-  if (document.body.classList.contains("konsole-gross") && !konsole.contains(e.target as Node)) konsoleRunter();
-}, true);
+void konsoleRunter; // alter Weg (oben einblenden) bleibt nur für laufende Programme
 
 let geloestGemeldet = false;
 /** Niki ist in diesem Versuch gegen eine Mauer gefahren: dann gibt es kein „Geschafft“ (zurück mit „Zum Anfang“). */
@@ -3591,7 +3677,8 @@ function oeffneWelt(text: string, name: string, pfad = ""): void {
     void Promise.all([infoGeladen, goldGeladen]).then(([info]) => {
       if (aktuellesLevel !== level) return; // inzwischen ein anderes Level geöffnet
       begruesse(`„${levelName(name)}“ geöffnet.`, startZeilen(info));
-      if (info) weiseAufKonsoleHin();
+      if (istIpad()) autoKonsole(10);
+      else if (info) weiseAufKonsoleHin();
     });
   } catch (e) {
     melde(`Datei kann nicht geöffnet werden: ${(e as Error).message}`, "fehler");
