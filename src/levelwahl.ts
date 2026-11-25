@@ -71,6 +71,8 @@ export interface LevelInfo {
 export type { Baustein };
 
 let infos: Promise<Record<string, LevelInfo>> | null = null;
+/** Level, in denen es Gold gibt (gold.json „grenzen“); in den anderen ist Silber das Höchste (M3) */
+let mitGold = new Set<string>();
 /** Level-Infos; die Bausteine kommen, wo es Gold-Bedingungen gibt, aus gold.json (bausteine.ts) */
 function ladeInfos(): Promise<Record<string, LevelInfo>> {
   infos ??= Promise.all([
@@ -82,6 +84,7 @@ function ladeInfos(): Promise<Record<string, LevelInfo>> {
       .then((a) => (a.ok ? a.json() : {}))
       .catch(() => ({})) as Promise<GoldRegeln>,
   ]).then(([level, g]) => {
+    mitGold = new Set(Object.keys((g as { grenzen?: Record<string, number> }).grenzen ?? {}));
     for (const [pfad, info] of Object.entries(level)) info.bausteine = bausteineVon(pfad, g, info.bausteine);
     return level;
   });
@@ -287,9 +290,12 @@ export async function zeigeLevelwahl(gewaehlt: (text: string, name: string, pfad
         const stand = lz.p === "gold" ? "gold" : lz.p === "silber" ? "silber" : istGeschafft(lz) ? "geschafft" : "";
         if (stand) {
           const stempel = document.createElement("span");
-          stempel.className = `karte-stempel stempel-${stand}`;
+          // M3 (Fabian 25.11.): wo es kein Gold gibt, ist Silber das Höchste: Pille „S ✓“
+          const max = stand === "silber" && !mitGold.has(level.pfad);
+          stempel.className = `karte-stempel stempel-${stand}${max ? " stempel-max" : ""}`;
           stempel.setAttribute("aria-hidden", "true");
-          stempel.innerHTML = `<span class="st-bunt">${stand === "gold" ? "G" : stand === "silber" ? "S" : "✓"}</span><span class="st-dos">${stand === "gold" ? "[G]" : stand === "silber" ? "[S]" : "[√]"}</span>`;
+          stempel.innerHTML = `<span class="st-bunt">${stand === "gold" ? "G" : max ? "S ✓" : stand === "silber" ? "S" : "✓"}</span><span class="st-dos">${stand === "gold" ? "[G]" : max ? "[S√]" : stand === "silber" ? "[S]" : "[√]"}</span>`;
+          if (max) karte.title = ["Silber ist hier das Höchste", karte.title].filter(Boolean).join(" · ");
           bild.append(stempel);
           karte.classList.add("ist-geschafft");
         }
