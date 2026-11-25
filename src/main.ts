@@ -2610,8 +2610,43 @@ function meldeEnde(mitBausteinen = true): boolean {
   else if (pr && !pruefungEndeOk(pr)) offen.push(pr.hinweisEnde);
   const wpOffen = fehlendeWegpunkte();
   if (wpOffen) offen.push(wpOffen === 1 ? "1 Wegpunkt fehlt" : `${wpOffen} Wegpunkte fehlen`);
-  if (offen.length) melde(`Programm beendet, aber noch nicht gelöst: ${offen.join(", ")}.`, "fehler");
-  return false;
+  if (!offen.length) return false;
+  meldeNichtGeschafft(offen);
+  return true;
+}
+/** N3 (Fabian 25.11.): eine Karte statt „Statistik …“ und „Programm beendet, aber noch nicht gelöst …“:
+ *  fette Kopfzeile mit dem, was fehlt, darunter wo Niki angehalten hat, ein Tipp-Kasten (nur wenn das Level einen Tipp hat)
+ *  und die Knöpfe „Zum Anfang“ und „Tipp ausblenden“/„Tipp zeigen“ wie bei W1. */
+function meldeNichtGeschafft(offen: string[]): void {
+  const bloecke = workspace.getAllBlocks(false).filter((b) => !b.isShadow() && b.type !== "programm").length;
+  const mz = (n: number, eins: string, viele: string) => `${n} ${n === 1 ? eins : viele}`;
+  const wo = `Niki hat nach ${mz(schritte, "Schritt", "Schritten")} angehalten · ${mz(bloecke, "Block", "Blöcke")} · ${mz(aufgesammelt, "Zahnrad", "Zahnräder")} aufgesammelt`;
+  const li = melde(`**Noch nicht geschafft: ${offen.join(", ")}.**\n${wo}`, "fehler");
+  li.classList.add("nicht-geschafft");
+  const reihe = document.createElement("span");
+  reihe.className = "weiter-reihe";
+  const knopf = (text: string, klasse: string, klick: () => void) => {
+    const k = document.createElement("button");
+    k.type = "button";
+    k.className = `weiter-knopf ${klasse}`;
+    k.textContent = text;
+    k.addEventListener("click", klick);
+    return k;
+  };
+  reihe.append(knopf("Zum Anfang", "primaer", () => zumAnfang()));
+  const tipp = levelInfo?.tipp;
+  if (tipp) {
+    const kasten = document.createElement("span");
+    kasten.className = "zeile tipp-kasten";
+    kasten.append(...mitEtiketten(`Tipp: ${tipp}`));
+    li.append(kasten);
+    const schalter = knopf("Tipp ausblenden", "neben", () => {
+      kasten.hidden = !kasten.hidden;
+      schalter.textContent = kasten.hidden ? "Tipp zeigen" : "Tipp ausblenden";
+    });
+    reihe.append(schalter);
+  }
+  li.append(reihe);
 }
 
 /** Gelöst: Es gab etwas zu tun, alles ist aufgenommen und Niki steht auf einem Ziel (falls es eins gibt). */
