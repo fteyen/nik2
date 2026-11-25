@@ -2684,7 +2684,7 @@ html.dos header #stopp.stopp-fest, html.dos #konsole li.stopp-fest { background:
 html.dos header #stopp.stopp-fest *, html.dos #konsole li.stopp-fest * { color: #000 !important; -webkit-text-fill-color: #000; }
 /* K2 (Fabian 25.11.): Stempel auf geschafften Levelkarten, 46 px unten rechts im Levelbild; Levelbild blasser */
 #levelwahl .levelbild { position: relative; }
-#levelwahl .levelkarte.ist-geschafft .levelbild > svg { opacity: 0.5; }
+#levelwahl .levelkarte.ist-maximal .levelbild > svg { opacity: 0.5; }
 #levelwahl .karte-stempel { position: absolute; right: 6px; bottom: 6px; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; box-sizing: border-box;
   box-shadow: 0 0 0 3px #fff; color: #fff; font: 800 22px/1 system-ui, sans-serif; pointer-events: none; z-index: 1; }
 [data-thema="dunkel"] #levelwahl .karte-stempel { box-shadow: 0 0 0 3px #252e44; }
