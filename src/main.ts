@@ -1765,23 +1765,36 @@ document.addEventListener("keydown", (e) => {
   if (folge.length > 1) window.setTimeout(() => direkt(folge[1]), 220);
 });
 
-// Wer bei laufendem Programm an die Blöcke will, bekommt einen Hinweis in der Konsole: je Programmlauf nur eine Zeile,
-// weitere Versuche zählen in derselben Zeile hoch, solange sie oben steht (Fabian 02.11.)
-const GESPERRT_TEXT = "Blöcke gesperrt, solange das Programm läuft. Mit „Stopp“ kannst du wieder ändern.";
+// Wer bei laufendem Programm an die Blöcke will, bekommt EINE Zeile je Programmlauf in der Konsole (Fabian 02.11.).
+// A1 (Fabian 25.11.): kein Mitzählen mehr; bei jedem Versuch hellen „Stopp“ und die Zeile zweimal kurz auf
+// (DOS und „Bewegung reduzieren“: 1 s fest hervorgehoben, kein Blinken). Ein neuer Versuch startet das neu.
+const GESPERRT_TEXT = "Blöcke gesperrt, solange das Programm läuft. Zum Ändern erst „Stopp“.";
 let laufNummer = 0;
-let gesperrtZeile: { li: HTMLLIElement; anzahl: number; lauf: number } | null = null;
+let gesperrtZeile: { li: HTMLLIElement; lauf: number } | null = null;
+let stoppHinweisTimer: number | undefined;
+function stoppHinweis(zeile: HTMLElement): void {
+  const ruhig = document.documentElement.classList.contains("dos") || document.documentElement.classList.contains("ruhig") || matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const klasse = ruhig ? "stopp-fest" : "stopp-blinkt";
+  window.clearTimeout(stoppHinweisTimer);
+  for (const e of [stoppKnopfA1(), zeile]) {
+    if (!e) continue;
+    e.classList.remove("stopp-blinkt", "stopp-fest");
+    void e.offsetWidth; // Animation neu starten
+    e.classList.add(klasse);
+  }
+  stoppHinweisTimer = window.setTimeout(() => {
+    for (const e of [stoppKnopfA1(), zeile]) e?.classList.remove("stopp-blinkt", "stopp-fest");
+  }, ruhig ? 1000 : 850);
+}
+const stoppKnopfA1 = () => document.getElementById("stopp");
 for (const ort of ["programm", "kurzschrift"]) {
   document.getElementById(ort)?.addEventListener(
     "pointerdown",
     () => {
       if (!document.body.classList.contains("bloecke-gesperrt")) return;
       const z = gesperrtZeile;
-      if (z && z.lauf === laufNummer && konsole.firstElementChild === z.li) {
-        z.anzahl++;
-        z.li.textContent = `${z.anzahl} Versuche: ${GESPERRT_TEXT}`;
-        return;
-      }
-      gesperrtZeile = { li: melde(GESPERRT_TEXT), anzahl: 1, lauf: laufNummer };
+      if (!z || z.lauf !== laufNummer || !z.li.isConnected) gesperrtZeile = { li: melde(GESPERRT_TEXT), lauf: laufNummer };
+      stoppHinweis(gesperrtZeile!.li);
     },
     true,
   );
