@@ -2626,3 +2626,21 @@ body.klein-spielfeld #weltbereich .spielfeldleiste > .groesse-wahl { order: 2; }
 body.klein-spielfeld #weltbereich .spielfeldleiste > .werkzeuge { order: 3; }
 /* Werkzeuge in jeder Größe gleich: 36 × 36 px, nicht stauchen */
 @media not (pointer: coarse) { html body #weltbereich .spielfeldleiste .werkzeuge label { flex: none; width: 36px !important; min-width: 36px !important; padding: 0 !important; } }
+/* W1 (Fabian 25.11.): Knöpfe unter der Erfolgsmeldung in Labyrinth und Knobeln – Nächstes Level, Zu den Leveln, Nochmal für Gold */
+#konsole li .weiter-hinweis { display: block; margin-top: 6px; font-weight: 600; }
+#konsole li .weiter-reihe { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+#konsole li .weiter-knopf { height: 36px; min-height: 0; padding: 0 12px; border: 0; border-radius: 8px; font: 600 14px/1 system-ui, sans-serif; cursor: pointer; filter: none; transform: none; }
+#konsole li .weiter-knopf.primaer { background: #2f6fb3; color: #fff; box-shadow: none; }
+#konsole li .weiter-knopf.neben { background: #fff; color: #1d2433; box-shadow: inset 0 0 0 1px #a4bae7; }
+[data-thema="dunkel"] #konsole li .weiter-knopf.neben { background: transparent; color: #e6eaf2; box-shadow: inset 0 0 0 1px #6b7a9e; }
+@media (hover: hover) {
+  #konsole li .weiter-knopf.primaer:hover { filter: brightness(1.3) saturate(1.1); }
+  #konsole li .weiter-knopf.neben:hover { background: #cfe0f8; box-shadow: inset 0 0 0 1px #2f6fb3; }
+  [data-thema="dunkel"] #konsole li .weiter-knopf.neben:hover { background: #4a5a80; box-shadow: inset 0 0 0 1px #8fb6ff; }
+}
+@media (pointer: coarse) { #konsole li .weiter-knopf { height: 44px; } }
+/* DOS: eckig, flach, EGA-Farben, keine Filter */
+html.dos #konsole li .weiter-knopf { border-radius: 0; font-family: inherit; }
+html.dos #konsole li .weiter-knopf.primaer { background: #00aaaa; color: #000; }
+html.dos #konsole li .weiter-knopf.neben { background: #0000aa; color: #fff; box-shadow: inset 0 0 0 1px #5555ff; }
+@media (hover: hover) { html.dos #konsole li .weiter-knopf:hover { background: #5555ff !important; color: #fff !important; filter: none !important; } }

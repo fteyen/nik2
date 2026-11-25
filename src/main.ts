@@ -17,7 +17,7 @@ import { MAX_WEGPUNKTE, type WegpunktZustand } from "./wegpunkte";
 import { entsperreToene, tonErfolg, tonKetten, setzeToene, tonUngueltig, tonAnstossen, tonHallo, tonAufnehmen, tonEntfernen, tonSetzen } from "./toene";
 import { KurzschriftFehler, vonKurzschrift, zuKurzschriftMitStellen } from "./kurzschrift";
 import { anweisungsName, MAX_WIEDERHOLUNGEN } from "./namen";
-import { ladeLevelText, zeigeLevelwahl, ladeLevelInfo, vorgegebenePfade, ladeKnobelPfade, type Baustein, type LevelInfo } from "./levelwahl";
+import { ladeLevelText, zeigeLevelwahl, ladeLevelInfo, vorgegebenePfade, ladeKnobelPfade, ladeGruppen, type Baustein, type LevelInfo } from "./levelwahl";
 import { registriereToolbox, setzeImmerAnzeigen, toolboxPlugins } from "./toolbox";
 import { figurBild, FIGUREN, WeltAnsicht, faviconSvg, werkzeugBild } from "./view";
 import { type Feld, GROESSE, kopiereWelt, leereWelt, linksVon, MAX_VORRAT, type NikiZustand, rechtsVon, SCHRITT, type Welt } from "./world";
@@ -2491,6 +2491,52 @@ function merkeAnprall(): void {
   window.clearTimeout(gewinnTimer);
   if (zeitspiel?.ende !== undefined) beendeZeitspiel(); // am Ziel angehalten, dann doch angestoßen: kein „Geschafft“
 }
+/** W1 (Fabian 25.11.): nach einem geschafften Labyrinth- oder Knobel-Level drei Knöpfe unter der Erfolgsmeldung:
+ *  „Nächstes Level“ (nach dem letzten „Zur Übersicht“), „Zu den Leveln“ und „Nochmal für Gold“ mit Hinweis, was fehlt
+ *  (ohne Gold im Level: „Hier bleiben“). Das Layout der Meldung bleibt, die Knöpfe stehen darunter. */
+async function weiterKnoepfe(li: HTMLLIElement): Promise<void> {
+  const pfad = aktuellerPfad;
+  const bereich = pfad.split("/")[0];
+  if (bereich !== "Labyrinth" && bereich !== "Knobeln") return;
+  const gruppe = (await ladeGruppen()).find((g) => g.name === bereich);
+  const nr = gruppe?.levels.findIndex((l) => l.pfad === pfad) ?? -1;
+  if (!gruppe || nr < 0 || !li.isConnected) return;
+  const naechstes = gruppe.levels[nr + 1];
+  const knopf = (text: string, klasse: string, klick: () => void) => {
+    const k = document.createElement("button");
+    k.type = "button";
+    k.className = `weiter-knopf ${klasse}`;
+    k.textContent = text;
+    k.addEventListener("click", klick);
+    return k;
+  };
+  const zuDenLeveln = () => void zeigeLevelwahl((text, name, p) => oeffneWelt(text, name, p), bereich);
+  const reihe = document.createElement("span");
+  reihe.className = "weiter-reihe";
+  if (naechstes) {
+    const [nummer, ...rest] = naechstes.titel.split(" ");
+    reihe.append(
+      knopf(`Nächstes Level: ${nummer} „${rest.join(" ")}“ →`, "primaer", async () => {
+        const text = await ladeLevelText(naechstes.pfad);
+        oeffneWelt(text, naechstes.pfad.split("/").pop()!, naechstes.pfad);
+      }),
+      knopf("Zu den Leveln", "neben", zuDenLeveln),
+    );
+  } else reihe.append(knopf("Zur Übersicht", "primaer", zuDenLeveln));
+  // Gold: nur wenn es im Level Gold gibt und es noch fehlt; der Hinweis nennt, was die Gold-Liste noch nicht abhakt
+  const grenze = goldGrenze(pfad);
+  let hinweis: HTMLElement | null = null;
+  if (grenze === undefined) reihe.append(knopf("Hier bleiben", "neben", () => li.remove()));
+  else if (konto.lesezeichen(pfad).p !== "gold") {
+    const fehlt = goldListe(pfad, grenze).filter((p) => p.nachher().startsWith("[x]")).map((p) => p.offen);
+    hinweis = document.createElement("span");
+    hinweis.className = "zeile weiter-hinweis";
+    hinweis.append(...mitEtiketten(`Für Gold: ${(fehlt.length ? fehlt : goldListe(pfad, grenze).map((p) => p.offen)).join(" und ")}`));
+    reihe.append(knopf("Nochmal für Gold", "neben", () => zumAnfang()));
+  }
+  if (hinweis) li.append(hinweis);
+  li.append(reihe);
+}
 /** gibt true zurück, wenn die Ergebnis-Karte kam (dann keine eigene Statistik-Zeile) */
 function meldeEnde(mitBausteinen = true): boolean {
   if (aufgabeGeloest() && geloestGemeldet) {
@@ -2523,10 +2569,12 @@ function meldeEnde(mitBausteinen = true): boolean {
       const zeilen = [`**${marke ? band!.kopf : "GESCHAFFT."}**`, zweite(band?.zeile), dritte];
       const li = melde(zeilen.filter(Boolean).join("\n"), "erfolg");
       li.classList.add(`dos-${stufe}`);
+      if (mitBausteinen) void weiterKnoepfe(li);
       if (marke) li.querySelector("strong")?.prepend(Object.assign(document.createElement("span"), { className: "dos-marke", textContent: `${marke} ` }));
     } else {
       const zeilen = [`**${band?.kopf ?? "Geschafft! Niki freut sich."}**`, zweite(band?.zeile), dritte].filter(Boolean);
-      melde(zeilen.join("\n"), "erfolg");
+      const li = melde(zeilen.join("\n"), "erfolg");
+      if (mitBausteinen) void weiterKnoepfe(li);
     }
     if (mitBausteinen) konto.geschafft(aktuellesLevel || dateiname);
     if (band) {

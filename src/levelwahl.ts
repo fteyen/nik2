@@ -145,7 +145,7 @@ export function ladeLevelText(pfad: string): Promise<string> {
 }
 
 /** Zeigt den Auswahlbildschirm; gewaehlt bekommt Text und Dateinamen des gewählten Levels. */
-export async function zeigeLevelwahl(gewaehlt: (text: string, name: string, pfad: string) => void): Promise<void> {
+export async function zeigeLevelwahl(gewaehlt: (text: string, name: string, pfad: string) => void, gruppe?: string): Promise<void> {
   const dialog = document.getElementById("levelwahl") as HTMLDialogElement;
   const reiter = dialog.querySelector(".reiter")!;
   const raster = dialog.querySelector(".levelraster")!;
@@ -387,7 +387,8 @@ export async function zeigeLevelwahl(gewaehlt: (text: string, name: string, pfad
   );
   beschrifteReiter();
   // Die Auswahl startet immer im Reiter AB2 (Fabian 02.11.), sonst im ersten Reiter mit Leveln
-  const start = daten.gruppen.find((g) => g.name === "AB2" && g.levels.length) ?? daten.gruppen.find((g) => g.levels.length);
+  // W1 (Fabian 25.11.): „Zu den Leveln“ aus der Erfolgsmeldung öffnet beim Bereich des Levels
+  const start = daten.gruppen.find((g) => g.name === gruppe && g.levels.length) ?? daten.gruppen.find((g) => g.name === "AB2" && g.levels.length) ?? daten.gruppen.find((g) => g.levels.length);
   zeigeGruppe(start?.name ?? "");
 }
 
