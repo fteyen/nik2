@@ -2,6 +2,13 @@
 
 Buildnummer: yy.name, die Namen gehen alphabetisch von alex bis zoi und beginnen jedes Jahr neu. Sie steht in der App unter Einstellungen → Info.
 
+## 26.otto
+- Nach einem geschafften Level geht es mit „Nächstes Level“ weiter, am Ende eines Ordners mit „Weiter mit …“; dazu „Zu den Leveln“ und „Nochmal für Gold“ mit dem, was für Gold noch fehlt.
+- Levelauswahl: startet im zuletzt benutzten Ordner, markiert das zuletzt geöffnete Level, Knopf „Nächstes offenes Level“; geschaffte Level tragen einen Stempel ✓, S oder G.
+- „Noch nicht geschafft“ als eine Karte mit „Zum Anfang“; Stopp leuchtet kurz auf, wenn man während des Laufs Blöcke ändern will.
+- Eine Knopfreihe über dem Spielfeld mit Vorrat und Größenmenü, mehr Platz für die Konsole, iPad-Hochformat; die Spur erscheint erst, wenn Niki das Feld erreicht hat.
+- Datenschutz: Einwilligung beim Anlegen, eigene Daten als Textdatei herunterladen, Fenster „Mein Benutzer“.
+
 ## 26.nina
 - Ruhigere Konsole: beim Öffnen eine Karte mit Ziel und Gold-Checkliste, am Ende dieselbe Liste abgehakt; Ziele, Silber und Gold nach den Arbeitsheften Jg6/Jg7.
 - Levelauswahl: ein Level, ein Baustein (fünf Filter mit „alle“), Stand alle/offen/geschafft/Silber/Gold, dazu Merken.
