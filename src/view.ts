@@ -860,11 +860,34 @@ export class WeltAnsicht {
    *  Niki das Stück fährt (egal in welche Richtung), desto größer und kräftiger die Punkte. */
   private spurZaehler = new Map<string, number>();
 
-  spurSchritt(von: [number, number], nach: [number, number]): void {
+  /** S1 (Fabian 25.11.): das Spurstück erscheint erst, wenn Niki das nächste Feld betreten hat (nach verzoegerung ms),
+   *  und blendet dann in 0,3 s ein (CSS .spur .neu; im DOS-Stil und mit „Bewegung reduzieren“ ohne Effekt). */
+  private spurWartet = new Map<number, string>();
+  private spurNeu = "";
+  spurSchritt(von: [number, number], nach: [number, number], verzoegerung = 0): void {
     const [a, b] = [von.join(","), nach.join(",")].sort();
     const schluessel = `${a}|${b}`;
-    this.spurZaehler.set(schluessel, (this.spurZaehler.get(schluessel) ?? 0) + 1);
+    if (verzoegerung <= 0) return this.spurSetzen(schluessel);
+    const t = window.setTimeout(() => {
+      this.spurWartet.delete(t);
+      this.spurSetzen(schluessel);
+    }, verzoegerung);
+    this.spurWartet.set(t, schluessel);
+  }
+  private spurSetzen(schluessel: string): void {
+    const n = this.spurZaehler.get(schluessel) ?? 0;
+    this.spurZaehler.set(schluessel, n + 1);
+    this.spurNeu = n === 0 ? schluessel : "";
     this.zeichneSpur();
+    this.spurNeu = "";
+  }
+  /** noch wartende Spurstücke sofort setzen (vor dem Sichern) oder verwerfen */
+  private spurWartendeAbschliessen(setzen: boolean): void {
+    for (const [t, schluessel] of this.spurWartet) {
+      window.clearTimeout(t);
+      if (setzen) this.spurZaehler.set(schluessel, (this.spurZaehler.get(schluessel) ?? 0) + 1);
+    }
+    this.spurWartet.clear();
   }
 
   private zeichneSpur(): void {
@@ -876,16 +899,21 @@ export class WeltAnsicht {
         for (let k = 0; k < 4; k++) s += `<rect x="${ax + ((bx - ax) * k) / 4 - 2}" y="${ay + ((by - ay) * k) / 4 - 2}" width="4" height="4" class="dos-spur"/>`;
         continue;
       }
-      s += `<path d="M${ax} ${ay} L${bx} ${by}"/>`;
+      s += `<path d="M${ax} ${ay} L${bx} ${by}"${schluessel === this.spurNeu ? ' class="neu"' : ""}/>`;
     }
     this.spur.innerHTML = s;
   }
 
   spurSichern(): string {
+    if (this.spurWartet.size) {
+      this.spurWartendeAbschliessen(true);
+      this.zeichneSpur();
+    }
     return JSON.stringify([...this.spurZaehler]);
   }
 
   spurWiederherstellen(gesichert: string): void {
+    this.spurWartendeAbschliessen(false);
     this.spurZaehler = new Map(JSON.parse(gesichert));
     this.zeichneSpur();
   }
@@ -902,6 +930,7 @@ export class WeltAnsicht {
   }
 
   loescheSpur(): void {
+    this.spurWartendeAbschliessen(false);
     this.spurZaehler.clear();
     this.spur.replaceChildren();
   }

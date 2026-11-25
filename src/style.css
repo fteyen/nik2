@@ -2644,3 +2644,8 @@ html.dos #konsole li .weiter-knopf { border-radius: 0; font-family: inherit; }
 html.dos #konsole li .weiter-knopf.primaer { background: #00aaaa; color: #000; }
 html.dos #konsole li .weiter-knopf.neben { background: #0000aa; color: #fff; box-shadow: inset 0 0 0 1px #5555ff; }
 @media (hover: hover) { html.dos #konsole li .weiter-knopf:hover { background: #5555ff !important; color: #fff !important; filter: none !important; } }
+/* S1 Spur einblenden (Fabian 25.11.): ein neues Spurstück blendet in 0,3 s ein, sobald Niki das Feld betreten hat */
+#welt .spur path.neu { animation: spur-ein 300ms ease-out both; }
+@keyframes spur-ein { from { opacity: 0; } to { opacity: 1; } }
+html.dos #welt .spur path.neu, html.ruhig #welt .spur path.neu { animation: none; }
+@media (prefers-reduced-motion: reduce) { #welt .spur path.neu { animation: none; } }

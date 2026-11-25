@@ -1584,7 +1584,7 @@ function einSchritt(): boolean {
     }
     const vorher: [number, number] = [welt.niki.x, welt.niki.y];
     const r = lauf.next();
-    if (welt.niki.x !== vorher[0] || welt.niki.y !== vorher[1]) ansicht.spurSchritt(vorher, [welt.niki.x, welt.niki.y]);
+    if (welt.niki.x !== vorher[0] || welt.niki.y !== vorher[1]) ansicht.spurSchritt(vorher, [welt.niki.x, welt.niki.y], Math.min(300, pause() * 0.8));
     zeichne(true);
     pruefeWegpunkt();
     if (r.done) {
@@ -1701,7 +1701,7 @@ function direkt(typ: string): void {
     const vorher: [number, number] = [welt.niki.x, welt.niki.y];
     const xml = `<xml><block type="programm"><next><block type="${typ}"></block></next></block></xml>`;
     for (const _ of new Interpreter(xml, welt).lauf());
-    if (welt.niki.x !== vorher[0] || welt.niki.y !== vorher[1]) ansicht.spurSchritt(vorher, [welt.niki.x, welt.niki.y]);
+    if (welt.niki.x !== vorher[0] || welt.niki.y !== vorher[1]) ansicht.spurSchritt(vorher, [welt.niki.x, welt.niki.y], Math.min(300, pause() * 0.8));
     ansicht.heile(); // nach einem Anprall: Schäden verschwinden mit der nächsten Bewegung
     zeichne(true);
     pruefeWegpunkt();
