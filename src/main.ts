@@ -2493,7 +2493,7 @@ function merkeAnprall(): void {
 }
 /** W1 (Fabian 25.11.): nach einem geschafften Labyrinth- oder Knobel-Level drei Knöpfe unter der Erfolgsmeldung:
  *  „Nächstes Level“ (nach dem letzten „Zur Übersicht“), „Zu den Leveln“ und „Nochmal für Gold“ mit Hinweis, was fehlt
- *  (ohne Gold im Level: „Hier bleiben“). Das Layout der Meldung bleibt, die Knöpfe stehen darunter. */
+ *  (ohne Gold im Level nur die ersten beiden). Das Layout der Meldung bleibt, die Knöpfe stehen darunter. */
 async function weiterKnoepfe(li: HTMLLIElement): Promise<void> {
   const pfad = aktuellerPfad;
   // L3 (Fabian 25.11.): auch in AB2 bis AB5, nicht bei den Beispielen
@@ -2528,8 +2528,8 @@ async function weiterKnoepfe(li: HTMLLIElement): Promise<void> {
   // Gold: nur wenn es im Level Gold gibt und es noch fehlt; der Hinweis nennt, was die Gold-Liste noch nicht abhakt
   const grenze = goldGrenze(pfad);
   let hinweis: HTMLElement | null = null;
-  if (grenze === undefined) reihe.append(knopf("Hier bleiben", "neben", () => li.remove()));
-  else if (konto.lesezeichen(pfad).p !== "gold") {
+  // „Hier bleiben“ entfällt (Fabian 25.11.), damit die Knöpfe in eine Zeile passen
+  if (grenze !== undefined && konto.lesezeichen(pfad).p !== "gold") {
     const fehlt = goldListe(pfad, grenze).filter((p) => p.nachher().startsWith("[x]")).map((p) => p.offen);
     hinweis = document.createElement("span");
     hinweis.className = "zeile weiter-hinweis";

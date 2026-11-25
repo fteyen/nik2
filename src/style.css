@@ -2662,3 +2662,5 @@ html.dos #levelwahl .levelkarte.zuletzt { outline: 2px solid #55ffff; outline-of
 html.dos #levelwahl .levelfilter .offen-knopf { border-radius: 0 !important; background: #00aaaa !important; color: #000 !important; padding: 0 10px !important; }
 html.dos #levelwahl .levelfilter .offen-knopf:disabled { background: transparent !important; color: #aaaaaa !important; }
 @media (hover: hover) { html.dos #levelwahl .levelfilter .offen-knopf:hover:not(:disabled) { background: #5555ff !important; color: #fff !important; filter: none; } }
+/* W1 ohne „Hier bleiben“ (Fabian 25.11.): Knöpfe in einer Zeile, im DOS-Stil mit etwas weniger Innenabstand (breitere Schrift) */
+html.dos #konsole li .weiter-knopf { padding: 0 8px; }
