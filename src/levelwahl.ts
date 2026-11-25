@@ -145,6 +145,22 @@ export function ladeLevelText(pfad: string): Promise<string> {
 }
 
 /** Zeigt den Auswahlbildschirm; gewaehlt bekommt Text und Dateinamen des gewählten Levels. */
+/** Ordner, aus dem zuletzt ein Level geöffnet wurde (nur in diesem Browser) */
+const ORDNER_SCHLUESSEL = "niki.levelordner";
+function merkeOrdner(name: string): void {
+  try {
+    localStorage.setItem(ORDNER_SCHLUESSEL, name);
+  } catch {
+    /* ohne Speicher startet die Auswahl bei AB2 */
+  }
+}
+function leseOrdner(): string | null {
+  try {
+    return localStorage.getItem(ORDNER_SCHLUESSEL);
+  } catch {
+    return null;
+  }
+}
 export async function zeigeLevelwahl(gewaehlt: (text: string, name: string, pfad: string) => void, gruppe?: string): Promise<void> {
   const dialog = document.getElementById("levelwahl") as HTMLDialogElement;
   const reiter = dialog.querySelector(".reiter")!;
@@ -270,6 +286,7 @@ export async function zeigeLevelwahl(gewaehlt: (text: string, name: string, pfad
         },
       });
       karte.addEventListener("click", async () => {
+        merkeOrdner(letzteGruppe);
         const name = level.pfad.split("/").pop()!;
         gewaehlt(await ladeLevelText(level.pfad), name, level.pfad);
         dialog.close();
@@ -387,8 +404,10 @@ export async function zeigeLevelwahl(gewaehlt: (text: string, name: string, pfad
   );
   beschrifteReiter();
   // Die Auswahl startet immer im Reiter AB2 (Fabian 02.11.), sonst im ersten Reiter mit Leveln
-  // W1 (Fabian 25.11.): „Zu den Leveln“ aus der Erfolgsmeldung öffnet beim Bereich des Levels
-  const start = daten.gruppen.find((g) => g.name === gruppe && g.levels.length) ?? daten.gruppen.find((g) => g.name === "AB2" && g.levels.length) ?? daten.gruppen.find((g) => g.levels.length);
+  // W1 (Fabian 25.11.): „Zu den Leveln“ aus der Erfolgsmeldung öffnet beim Bereich des Levels;
+  // sonst der Ordner, aus dem zuletzt ein Level geöffnet wurde (Fabian 25.11.), beim ersten Mal AB2
+  const ziel = gruppe ?? leseOrdner();
+  const start = daten.gruppen.find((g) => g.name === ziel && g.levels.length) ?? daten.gruppen.find((g) => g.name === "AB2" && g.levels.length) ?? daten.gruppen.find((g) => g.levels.length);
   zeigeGruppe(start?.name ?? "");
 }
 
