@@ -705,13 +705,6 @@ html.ruhig .steuer-lasche.konsole-lasche.hinweis::after { animation: none; opaci
   body:not(.max-spielfeld):not(.ohne-spielfeld) .steuer-unterteil > .steuer-innen { bottom: 25px; }
   body.klein-spielfeld .steuer-lasche { width: 75px; }
   body.klein-spielfeld .steuer-lasche.konsole-lasche { right: 89px; }
-  /* iPad: beim Laufen und nach „Geschafft“ erscheinen die Meldungen oben, auch wenn die Konsole zu ist */
-  body.programm-laeuft #weltbereich > #konsole, body.konsole-oben #weltbereich > #konsole, body.konsole-gross #weltbereich > #konsole {
-    transform: none !important; opacity: 1 !important; pointer-events: auto !important; top: 8px !important; left: 12px !important; right: 12px !important; bottom: auto !important;
-    max-height: 132px; padding: 6px !important; border: 0 !important; border-radius: 12px !important; background: rgba(255, 255, 255, 0.96) !important; box-shadow: 0 6px 20px rgba(20, 40, 80, 0.25) !important; z-index: 20 !important; overflow: hidden !important; }
-  [data-thema="dunkel"] body.programm-laeuft #weltbereich > #konsole, [data-thema="dunkel"] body.konsole-oben #weltbereich > #konsole, [data-thema="dunkel"] body.konsole-gross #weltbereich > #konsole { background: rgba(37, 46, 68, 0.96) !important; }
-  body.konsole-gross #weltbereich > #konsole { max-height: 60vh; overflow-y: auto !important; }
-  body.konsole-runter #weltbereich > #konsole { transform: translateY(40px) !important; opacity: 0 !important; }
   /* iPad: die Lasche klebt unten an der Spalte und ist immer zu sehen, auch wenn die Spalte scrollt */
   body:not(.max-spielfeld) .steuer-unterteil { position: sticky; bottom: 0; z-index: 6; }
   body:not(.max-spielfeld) #weltbereich > #konsole { min-height: 3em; }
@@ -1254,19 +1247,8 @@ button:active, .umschalter label:active, .levelkarte:active { transform: scale(0
 }
 /* Touch-Geräte (iPad): Werkzeuge und Regler groß genug für den Finger */
 @media (pointer: coarse) {
-  /* Läuft ein Programm, liegen die neuesten Meldungen über den Knöpfen des Spielfelds (sonst außerhalb des Bildes) */
+  /* Konsole nur noch unten aus der Lasche (Fabian 25.11.), kein Einblenden oben beim Laufen */
   #weltbereich { position: relative; }
-  body.programm-laeuft #konsole { position: absolute; top: 8px; left: 12px; right: 12px; z-index: 20; margin: 0; height: auto; max-height: 132px; resize: none;
-    padding: 6px; border-radius: 12px; background: rgba(255, 255, 255, 0.96); box-shadow: 0 6px 20px rgba(20, 40, 80, 0.25); overflow: hidden; }
-  body.programm-laeuft #konsole li:nth-child(n + 4) { display: none; }
-  [data-thema="dunkel"] body.programm-laeuft #konsole { background: rgba(37, 46, 68, 0.96); }
-  /* nach „Geschafft“ 5 s oben, dann nach unten ausblenden; Tippen auf die Konsole vergrößert sie */
-  body.konsole-oben #konsole, body.konsole-gross #konsole { position: absolute; top: 8px; left: 12px; right: 12px; z-index: 20; margin: 0; height: auto; max-height: 132px; resize: none;
-    padding: 6px; border-radius: 12px; background: rgba(255, 255, 255, 0.96); box-shadow: 0 6px 20px rgba(20, 40, 80, 0.25); overflow: hidden; transition: transform 0.4s, opacity 0.4s; }
-  body.konsole-oben #konsole li:nth-child(n + 4) { display: none; }
-  body.konsole-gross #konsole { max-height: 60vh; overflow-y: auto; }
-  body.konsole-runter #konsole { transform: translateY(40px); opacity: 0; }
-  [data-thema="dunkel"] body.konsole-oben #konsole, [data-thema="dunkel"] body.konsole-gross #konsole { background: rgba(37, 46, 68, 0.96); }
   /* Blockspalte: Wischen statt Scrollbalken */
   /* nicht entfernen (Blockly braucht sie zum Scrollen, auch beim Wischen), nur unsichtbar machen */
   #programm .blocklyFlyoutScrollbar, #programm .blocklyScrollbarVertical, #programm .blocklyScrollbarHorizontal { opacity: 0 !important; }
