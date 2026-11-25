@@ -17,7 +17,7 @@ import { MAX_WEGPUNKTE, type WegpunktZustand } from "./wegpunkte";
 import { entsperreToene, tonErfolg, tonKetten, setzeToene, tonUngueltig, tonAnstossen, tonHallo, tonAufnehmen, tonEntfernen, tonSetzen } from "./toene";
 import { KurzschriftFehler, vonKurzschrift, zuKurzschriftMitStellen } from "./kurzschrift";
 import { anweisungsName, MAX_WIEDERHOLUNGEN } from "./namen";
-import { ladeLevelText, zeigeLevelwahl, ladeLevelInfo, vorgegebenePfade, ladeKnobelPfade, ladeGruppen, type Baustein, type LevelInfo } from "./levelwahl";
+import { ladeLevelText, zeigeLevelwahl, ladeLevelInfo, vorgegebenePfade, ladeKnobelPfade, ladeGruppen, merkeLevel, type Baustein, type LevelInfo } from "./levelwahl";
 import { registriereToolbox, setzeImmerAnzeigen, toolboxPlugins } from "./toolbox";
 import { figurBild, FIGUREN, WeltAnsicht, faviconSvg, werkzeugBild } from "./view";
 import { type Feld, GROESSE, kopiereWelt, leereWelt, linksVon, MAX_VORRAT, type NikiZustand, rechtsVon, SCHRITT, type Welt } from "./world";
@@ -2496,9 +2496,9 @@ function merkeAnprall(): void {
  *  (ohne Gold im Level: „Hier bleiben“). Das Layout der Meldung bleibt, die Knöpfe stehen darunter. */
 async function weiterKnoepfe(li: HTMLLIElement): Promise<void> {
   const pfad = aktuellerPfad;
-  const bereich = pfad.split("/")[0];
-  if (bereich !== "Labyrinth" && bereich !== "Knobeln") return;
-  const gruppe = (await ladeGruppen()).find((g) => g.name === bereich);
+  // L3 (Fabian 25.11.): auch in AB2 bis AB5, nicht bei den Beispielen
+  const gruppe = (await ladeGruppen()).find((g) => g.name !== "Beispiele" && g.levels.some((l) => l.pfad === pfad));
+  const bereich = gruppe?.name ?? "";
   const nr = gruppe?.levels.findIndex((l) => l.pfad === pfad) ?? -1;
   if (!gruppe || nr < 0 || !li.isConnected) return;
   const naechstes = gruppe.levels[nr + 1];
@@ -2515,8 +2515,10 @@ async function weiterKnoepfe(li: HTMLLIElement): Promise<void> {
   reihe.className = "weiter-reihe";
   if (naechstes) {
     const [nummer, ...rest] = naechstes.titel.split(" ");
+    // Labyrinth und Knobeln: Nummer „Name“, sonst der ganze Titel in Anführungszeichen (z. B. „Niki 2“, „A2 Gang“)
+    const titel = /^\d+$/.test(nummer) && rest.length ? `${nummer} „${rest.join(" ")}“` : `„${naechstes.titel}“`;
     reihe.append(
-      knopf(`Nächstes Level: ${nummer} „${rest.join(" ")}“ →`, "primaer", async () => {
+      knopf(`Nächstes Level: ${titel} →`, "primaer", async () => {
         const text = await ladeLevelText(naechstes.pfad);
         oeffneWelt(text, naechstes.pfad.split("/").pop()!, naechstes.pfad);
       }),
@@ -3473,6 +3475,7 @@ function oeffneWelt(text: string, name: string, pfad = ""): void {
   waehleWerkzeugAb(); // neues Level: kein Werkzeug ausgewählt
   aktuellesLevel = pfad || name;
   aktuellerPfad = pfad;
+  if (pfad) void merkeLevel(pfad); // L2: Level und Ordner für die Auswahl merken
   unberuehrt = false;
   window.setTimeout(merkeZuletzt, 0);
   setzeSperre(/^AB\d/.test(pfad)); // AB-Level sind gesperrt, eigene Welten und Beispiele nicht

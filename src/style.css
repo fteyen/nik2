@@ -2649,3 +2649,16 @@ html.dos #konsole li .weiter-knopf.neben { background: #0000aa; color: #fff; box
 @keyframes spur-ein { from { opacity: 0; } to { opacity: 1; } }
 html.dos #welt .spur path.neu, html.ruhig #welt .spur path.neu { animation: none; }
 @media (prefers-reduced-motion: reduce) { #welt .spur path.neu { animation: none; } }
+/* L2 (Fabian 25.11.): zuletzt geöffnetes Level blau umrandet (Umriss außen, keine Größenänderung) */
+#levelwahl .levelkarte.zuletzt { outline: 2px solid #2f6fb3; outline-offset: 2px; }
+[data-thema="dunkel"] #levelwahl .levelkarte.zuletzt { outline-color: #8fb6ff; }
+html.dos #levelwahl .levelkarte.zuletzt { outline: 2px solid #55ffff; outline-offset: 2px; }
+/* L4: Knopf „Nächstes offenes Level“ rechts in der Zeile „Stand:“ */
+#levelwahl .levelfilter .offen-knopf { margin-left: auto; height: 32px; padding: 0 12px; border: 0; border-radius: 8px; background: #2f6fb3; color: #fff; font: 600 14px/1 system-ui, sans-serif; cursor: pointer; box-shadow: none; }
+#levelwahl .levelfilter .offen-knopf[hidden] { display: none; }
+#levelwahl .levelfilter .offen-knopf:disabled { background: transparent; color: var(--text); box-shadow: inset 0 0 0 1px #a4bae7; cursor: default; opacity: 0.8; }
+@media (hover: hover) { #levelwahl .levelfilter .offen-knopf:hover:not(:disabled) { filter: brightness(1.3) saturate(1.1); } }
+@media (pointer: coarse) { #levelwahl .levelfilter .offen-knopf { height: 44px; } }
+html.dos #levelwahl .levelfilter .offen-knopf { border-radius: 0 !important; background: #00aaaa !important; color: #000 !important; padding: 0 10px !important; }
+html.dos #levelwahl .levelfilter .offen-knopf:disabled { background: transparent !important; color: #aaaaaa !important; }
+@media (hover: hover) { html.dos #levelwahl .levelfilter .offen-knopf:hover:not(:disabled) { background: #5555ff !important; color: #fff !important; filter: none; } }
