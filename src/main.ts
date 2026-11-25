@@ -480,12 +480,21 @@ const laschenText = konsoleLasche.querySelector<HTMLElement>("span:not(.lasche-p
 function zeigeRestzeit(sek: number | null): void {
   if (laschenText) laschenText.textContent = sek === null ? "Konsole" : `Konsole ${sek}`;
 }
+let autoEnde: number | undefined;
+/** F2: der Pfeil auf der Lasche hellt zweimal auf, wenn die Konsole von selbst auf- oder zugeht */
+function pfeilBlinkt(): void {
+  if (ruhigeDarstellung()) return;
+  konsoleLasche.classList.remove("pfeil-blinkt");
+  void konsoleLasche.offsetWidth;
+  konsoleLasche.classList.add("pfeil-blinkt");
+}
 function beendeAutoKonsole(): void {
   window.clearTimeout(autoWarten);
   window.clearTimeout(autoAblauf);
+  window.clearTimeout(autoEnde);
   window.clearInterval(autoZaehler);
   autoKonsoleAuf = false;
-  konsoleLasche.classList.remove("ablauf", "gepinnt");
+  konsoleLasche.classList.remove("ablauf", "gepinnt", "ankuendigen", "automatik", "ablauf-ende");
   document.body.classList.remove("konsole-auto");
   zeigeRestzeit(null);
 }
@@ -494,12 +503,29 @@ function autoKonsole(sekunden: number | null, verzoegerung = 3000): void {
   if (!istIpad() || document.getElementById("bau")) return;
   beendeAutoKonsole();
   if (!document.body.classList.contains("konsole-zu")) return; // schon offen: nichts tun
+  loescheLaschenMeldung(); // die Konsole geht ohnehin gleich auf
+  // F1 (Fabian 25.11.): in den Sekunden vor dem Aufklappen blinkt die Lasche im Sekundentakt (DOS/ruhig: 3, 2, 1)
+  if (ruhigeDarstellung()) {
+    let vor = Math.round(verzoegerung / 1000);
+    zeigeRestzeit(vor);
+    autoZaehler = window.setInterval(() => zeigeRestzeit(Math.max(1, --vor)), 1000);
+  } else {
+    konsoleLasche.style.setProperty("--ankuendigen", String(Math.max(1, Math.round(verzoegerung / 1000))));
+    konsoleLasche.classList.add("ankuendigen");
+  }
   autoWarten = window.setTimeout(() => {
+    window.clearInterval(autoZaehler);
+    zeigeRestzeit(null);
+    konsoleLasche.classList.remove("ankuendigen");
     if (!document.body.classList.contains("konsole-zu")) return;
     setzeKonsole(true, false);
     autoKonsoleAuf = true;
     document.body.classList.add("konsole-auto");
+    konsoleLasche.classList.add("automatik"); // F3: Rand, solange die Konsole von selbst offen ist
+    pfeilBlinkt();
     if (sekunden === null) return;
+    // F4: in den letzten 3 s blinkt die Lasche einmal pro Sekunde
+    if (!ruhigeDarstellung()) autoEnde = window.setTimeout(() => konsoleLasche.classList.add("ablauf-ende"), Math.max(0, sekunden - 3) * 1000);
     konsoleLasche.style.setProperty("--ablauf", `${sekunden}s`);
     void konsoleLasche.offsetWidth;
     konsoleLasche.classList.add("ablauf");
@@ -518,6 +544,7 @@ function schliesseAutoKonsole(): void {
     setzeKonsole(false, false);
   };
   beendeAutoKonsole();
+  pfeilBlinkt();
   if (ruhigeDarstellung()) return fertig();
   document.body.classList.add("konsole-schliesst");
   window.setTimeout(fertig, 200);
@@ -533,7 +560,8 @@ document.addEventListener(
         window.clearInterval(autoZaehler);
         autoKonsoleAuf = false;
         document.body.classList.remove("konsole-auto");
-        konsoleLasche.classList.remove("ablauf");
+        window.clearTimeout(autoEnde);
+        konsoleLasche.classList.remove("ablauf", "automatik", "ablauf-ende");
         konsoleLasche.classList.add("gepinnt");
         zeigeRestzeit(null);
       } else schliesseAutoKonsole(); // K3
