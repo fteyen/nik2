@@ -62,6 +62,8 @@ export interface LevelInfo {
   /** empfohlene Bausteine laut Anleitung; leer = nur Anweisungen */
   bausteine: Baustein[];
   idee?: string;
+  /** N3 (Fabian 25.11.): Tipp für die Karte „Noch nicht geschafft“; Blöcke in [[…]] */
+  tipp?: string;
   quelle: "belegt" | "abgeleitet" | "unklar";
 }
 export type { Baustein };

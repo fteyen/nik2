@@ -2664,3 +2664,9 @@ html.dos #levelwahl .levelfilter .offen-knopf:disabled { background: transparent
 @media (hover: hover) { html.dos #levelwahl .levelfilter .offen-knopf:hover:not(:disabled) { background: #5555ff !important; color: #fff !important; filter: none; } }
 /* W1 ohne „Hier bleiben“ (Fabian 25.11.): Knöpfe in einer Zeile, im DOS-Stil mit etwas weniger Innenabstand (breitere Schrift) */
 html.dos #konsole li .weiter-knopf { padding: 0 8px; }
+/* N3 (Fabian 25.11.): Karte „Noch nicht geschafft“ mit Tipp-Kasten und Knöpfen wie bei W1 */
+#konsole li.nicht-geschafft .zeile.kopf { font-weight: 700; }
+#konsole li .tipp-kasten { display: block; margin-top: 8px; padding: 6px 10px; border-radius: 8px; background: #e3ecfb; color: #1d2433; font-weight: 400; line-height: 1.6; }
+[data-thema="dunkel"] #konsole li .tipp-kasten { background: #34405c; color: #e6eaf2; }
+#konsole li .tipp-kasten[hidden] { display: none; }
+html.dos #konsole li .tipp-kasten { border-radius: 0; background: #00004a; color: #55ffff; }
