@@ -1201,9 +1201,70 @@ const ruhigeAnsicht = () => document.documentElement.classList.contains("ruhig")
   const feldNummer = Blockly.FieldNumber.prototype as unknown as { showEditor_: (e?: Event, leise?: boolean) => void };
   const original = feldNummer.showEditor_;
   feldNummer.showEditor_ = function (this: Blockly.FieldNumber, e?: Event, leise?: boolean) {
-    if (!matchMedia("(pointer: coarse)").matches) return original.call(this, e, leise);
+    if (!matchMedia("(pointer: coarse)").matches) {
+      original.call(this, e, leise);
+      if (this.getSourceBlock()?.getParent()?.type === "controls_repeat_ext") zeigePlusMinus(this);
+      return;
+    }
     zeigeZahlwahl(this);
   };
+}
+/** Q1 (Fabian 26.11.): am Rechner unter dem Zahlenfeld von „wiederhole“ ein kleines Fenster mit − Zahl + (±1);
+ *  Tippen ins Feld bleibt möglich, das Fenster schließt mit dem Feld. */
+function zeigePlusMinus(feld: Blockly.FieldNumber): void {
+  document.querySelector(".plusminus")?.remove();
+  const box = document.createElement("div");
+  box.className = "plusminus";
+  const zahl = document.createElement("span");
+  zahl.className = "pm-zahl";
+  const eingabe = () => (feld as unknown as { htmlInput_?: HTMLInputElement }).htmlInput_ ?? null;
+  const wert = () => Number(eingabe()?.value || feld.getValue()) || 0;
+  const zeige = () => (zahl.textContent = String(wert()));
+  const knopf = (text: string, schritt: number, name: string) => {
+    const k = document.createElement("button");
+    k.type = "button";
+    k.textContent = text;
+    k.setAttribute("aria-label", name);
+    k.addEventListener("pointerdown", (e) => e.preventDefault()); // das Eingabefeld behält den Fokus
+    k.addEventListener("click", () => {
+      const neu = Math.max(0, Math.min(999, Math.round(wert()) + schritt));
+      const ein = eingabe();
+      if (ein) {
+        ein.value = String(neu);
+        ein.dispatchEvent(new Event("input", { bubbles: true }));
+      }
+      feld.setValue(neu);
+      zeige();
+    });
+    return k;
+  };
+  box.append(knopf("−", -1, "eins weniger"), zahl, knopf("+", 1, "eins mehr"));
+  zeige();
+  document.body.append(box);
+  const r = feld.getSvgRoot()?.getBoundingClientRect();
+  box.style.left = `${Math.max(8, (r?.left ?? 100) - 8)}px`;
+  box.style.top = `${(r?.bottom ?? 100) + 6}px`;
+  const ein = eingabe();
+  ein?.addEventListener("input", zeige);
+  // Esc schließt wie Enter und behält die mit − und + gewählte Zahl (Blockly würde sie sonst zurücksetzen)
+  const esc = (e: KeyboardEvent) => {
+    if (e.key !== "Escape") return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    Blockly.WidgetDiv.hide();
+    schliesse();
+  };
+  ein?.addEventListener("keydown", esc, true);
+  const schliesse = () => {
+    box.remove();
+    ein?.removeEventListener("keydown", esc, true);
+    document.removeEventListener("pointerdown", draussen, true);
+    window.clearInterval(wache);
+  };
+  const draussen = (e: PointerEvent) => !box.contains(e.target as Node) && e.target !== eingabe() && schliesse();
+  // schließt mit dem Eingabefeld (Enter, Escape, Tab oder Klick daneben)
+  const wache = window.setInterval(() => !Blockly.WidgetDiv.isVisible() && schliesse(), 150);
+  window.setTimeout(() => document.addEventListener("pointerdown", draussen, true), 0);
 }
 function zeigeZahlwahl(feld: Blockly.FieldNumber): void {
   document.querySelector(".zahlwahl")?.remove();
