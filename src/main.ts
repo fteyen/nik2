@@ -1238,7 +1238,8 @@ function zeigePlusMinus(feld: Blockly.FieldNumber): void {
     });
     return k;
   };
-  box.append(knopf("−", -1, "eins weniger"), zahl, knopf("+", 1, "eins mehr"));
+  // P1 (Fabian 26.11.): nur − und +, die Zahl steht im Feld
+  box.append(knopf("−", -1, "eins weniger"), knopf("+", 1, "eins mehr"));
   zeige();
   document.body.append(box);
   const r = feld.getSvgRoot()?.getBoundingClientRect();

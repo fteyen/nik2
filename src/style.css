@@ -2752,3 +2752,15 @@ html.dos .plusminus .pm-zahl { color: #ffff55; font-family: inherit; }
 .plusminus { border-radius: 10px; }
 [data-thema="dunkel"] .plusminus button { background: #3a4660; color: #e3e9f4; box-shadow: inset 0 0 0 1px #7886a8; }
 html.dos .plusminus { border-radius: 0; }
+/* P1 (Fabian 26.11.): nur − und +, größer, in der Schleifenfarbe; Fenster kleiner */
+.plusminus { gap: 4px; padding: 5px; }
+.plusminus button, [data-thema="dunkel"] .plusminus button { width: 34px; height: 34px; background: #5ba55b; color: #fff; box-shadow: none; font: 700 22px/1 system-ui, sans-serif; }
+.plusminus button:hover, [data-thema="dunkel"] .plusminus button:hover { background: #5ba55b; filter: brightness(1.3) saturate(1.1); box-shadow: none; }
+html.dos .plusminus button { background: #00aa00; color: #fff; box-shadow: none; filter: none; }
+html.dos .plusminus button:hover { background: #5555ff; filter: none; }
+/* P1 genaue Werte aus dem Entwurf: Fenster 6 px Innenabstand, Zeichen 20 px; DOS schwarz mit Doppelrahmen #55ff55 */
+.plusminus { padding: 6px; }
+.plusminus button, [data-thema="dunkel"] .plusminus button { border-radius: 8px; font-size: 20px; }
+html.dos .plusminus { background: #000033; box-shadow: inset 0 0 0 1px #5555ff; }
+html.dos .plusminus button { border-radius: 0; background: #000; color: #55ff55; box-shadow: inset 0 0 0 1px #55ff55, inset 0 0 0 3px #000, inset 0 0 0 4px #55ff55; }
+html.dos .plusminus button:hover { background: #55ff55; color: #000; box-shadow: none; }
