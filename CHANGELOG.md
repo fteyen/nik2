@@ -2,6 +2,32 @@
 
 Buildnummer: yy.name, die Namen gehen alphabetisch von alex bis zoi und beginnen jedes Jahr neu. Sie steht in der App unter Einstellungen → Info.
 
+## 26.otto
+- Nach einem geschafften Level geht es mit „Nächstes Level“ weiter, am Ende eines Ordners mit „Weiter mit …“; dazu „Zu den Leveln“ und „Nochmal für Gold“ mit dem, was für Gold noch fehlt.
+- Levelauswahl: startet im zuletzt benutzten Ordner, markiert das zuletzt geöffnete Level, Knopf „Nächstes offenes Level“; geschaffte Level tragen einen Stempel ✓, S oder G.
+- „Noch nicht geschafft“ als eine Karte mit „Zum Anfang“; Stopp leuchtet kurz auf, wenn man während des Laufs Blöcke ändern will.
+- Eine Knopfreihe über dem Spielfeld mit Vorrat und Größenmenü, mehr Platz für die Konsole, iPad-Hochformat; die Spur erscheint erst, wenn Niki das Feld erreicht hat.
+- Datenschutz: Einwilligung beim Anlegen, eigene Daten als Textdatei herunterladen, Fenster „Mein Benutzer“.
+
+## 26.nina
+- Ruhigere Konsole: beim Öffnen eine Karte mit Ziel und Gold-Checkliste, am Ende dieselbe Liste abgehakt; Ziele, Silber und Gold nach den Arbeitsheften Jg6/Jg7.
+- Levelauswahl: ein Level, ein Baustein (fünf Filter mit „alle“), Stand alle/offen/geschafft/Silber/Gold, dazu Merken.
+- Ruhige Menüs: Öffnen und Sichern mit den Abschnitten „Auf diesem Rechner“ und „Online“, alle Menüs mit flachen Zeilen; Benutzer zeigt Anmeldung und Fortschritt.
+- Einheitliche Knöpfe mit feinem Rand, ruhiger Niki im Stillstand, ruhige Wegpunkte; Urkunde mit G, S und Haken für den Schwarz-Weiß-Druck.
+- Neue Seiten „Für Lehrkräfte“, „Die Level“ und „Impressum und Datenschutz“, dazu Sitemap und Vorschaubild.
+
+## 26.max
+- Neuer Kontrast-Stil: Aufbau und Größen wie der Dunkelmodus in den DOS-Farben, ganz ohne Animationen und Leuchteffekte.
+- Werkzeug-Knöpfe zeigen die Bilder vom Spielfeld; Wegpunkte und Ziel als ruhige Kachel im eigenen Feld.
+- Weichere Töne und eigene Erfolgs-Töne für Geschafft, Silber, Gold und das Spiel gegen die Zeit.
+- Rang als Ring am Benutzer-Knopf, neuer Rang mit Glanz und eigenem Fenster.
+
+## 26.lea
+- Neuer Ordner „Knobeln“ mit 5 Leveln; wer alle schafft, bekommt den Funkenschweif.
+- Meisterstufe statt Kranz: Lehrling, Geselle und Meister (ab 30 Gold).
+- Konsole als Lasche über dem Spielfeld; aktive Laschen mit grünem Punkt.
+- Eine zusammengefasste Erfolgsmeldung, Bausteine in der Konsole farbig.
+
 ## 26.kai
 - Neuer Ordner „Labyrinth“ mit 10 Leveln von „Kurzer Weg“ bis „Irrgarten“.
 - Gold gibt es nur noch mit Schleife, einfache Level, Beispiele und eigene Level geben kein Gold; Tipps in der Konsole, was für Gold fehlt.

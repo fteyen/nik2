@@ -84,6 +84,70 @@ function richteEin(PDO $pdo): void
         bis BIGINT NOT NULL,
         zuletzt BIGINT NOT NULL
     )$zusatz");
+    $pdo->exec("CREATE TABLE IF NOT EXISTS niki_freigaben (
+        name VARCHAR(40) NOT NULL PRIMARY KEY,
+        wert VARCHAR(40) NOT NULL
+    )$zusatz");
+}
+
+// ---------- Freigaben aus der Werkstatt (gelten für alle Benutzer) ----------
+
+/** Name => [Standard, erlaubte Werte, Titel, Erklärung]. Die App kennt dieselben Namen (src/freigaben.ts). */
+const FREIGABEN = [
+    'zeitspiel' => ['an', ['an', 'aus'], 'Spiel gegen die Zeit', 'Stoppuhr im großen Spielfeld, z. B. aus für Prüfungsstunden.'],
+    'hochladen' => ['an', ['an', 'aus'], 'Eigene Level hochladen', 'Angemeldete dürfen Level online speichern (höchstens 9 je Benutzer).'],
+    'anmeldung' => ['an', ['an', 'aus'], 'Neue Benutzer anlegen', 'Aus: Anmelden geht weiter, nur neue Benutzernamen sind gesperrt.'],
+    'tipps' => ['an', ['an', 'aus'], 'Tipps in der Konsole', 'Ein zufälliger Tipp beim Start.'],
+    'kurzschrift' => ['an', ['an', 'aus'], 'Kurzschrift', 'Aus: nur Blöcke, die Kurzschrift ist ausgeblendet.'],
+    // die Ordner haben je ein eigenes Häkchen (ordnerNamen, Schlüssel „ordner:Name“)
+    'stufen' => ['an', ['an', 'aus'], 'Ränge und Feier', 'Kranz am Avatar, Rang im Menü und der Zahnrad-Regen.'],
+    'urkunde' => ['lehrling', ['immer', 'lehrling', 'geselle', 'meister', 'aus'], 'Urkunde', 'Ab welchem Rang die Urkunde unter Benutzer → Statistik erscheint (Werte intern noch lehrling/geselle/meister).'],
+];
+
+/** Ordner der mitgelieferten Level, die die Werkstatt sperren kann (Beispiele sind immer frei). */
+function ordnerNamen(): array
+{
+    $index = json_decode((string) @file_get_contents(__DIR__ . '/../levels/index.json'), true);
+    $namen = [];
+    foreach (is_array($index['gruppen'] ?? null) ? $index['gruppen'] : [] as $g) {
+        $n = (string) ($g['name'] ?? '');
+        if ($n !== '' && $n !== 'Beispiele') $namen[] = $n;
+    }
+    return $namen;
+}
+
+/** Alle Freigaben, ungültige oder fehlende Einträge mit dem Standard; dazu „gesperrt“: die gesperrten Ordner. */
+function freigaben(): array
+{
+    $gespeichert = [];
+    try {
+        foreach (db()->query('SELECT name, wert FROM niki_freigaben')->fetchAll() as $z) $gespeichert[(string) $z['name']] = (string) $z['wert'];
+    } catch (Throwable) {
+        $gespeichert = [];
+    }
+    $f = [];
+    foreach (FREIGABEN as $name => [$standard, $werte]) {
+        $f[$name] = in_array($gespeichert[$name] ?? '', $werte, true) ? $gespeichert[$name] : $standard;
+    }
+    $f['gesperrt'] = array_values(array_filter(ordnerNamen(), fn ($n) => ($gespeichert['ordner:' . $n] ?? '') === 'aus'));
+    return $f;
+}
+
+/** Speichert die Freigaben; Werte, die dem Standard entsprechen, werden gelöscht. $freieOrdner: Namen der angehakten Ordner. */
+function speichereFreigaben(array $neu, ?array $freieOrdner = null): void
+{
+    $pdo = db();
+    foreach (ordnerNamen() as $n) {
+        $k = 'ordner:' . $n;
+        $pdo->prepare('DELETE FROM niki_freigaben WHERE name = ?')->execute([$k]);
+        if ($freieOrdner !== null && !in_array($n, $freieOrdner, true)) $pdo->prepare('INSERT INTO niki_freigaben (name, wert) VALUES (?, ?)')->execute([$k, 'aus']);
+    }
+    foreach (FREIGABEN as $name => [$standard, $werte]) {
+        $wert = (string) ($neu[$name] ?? $standard);
+        if (!in_array($wert, $werte, true)) continue;
+        $pdo->prepare('DELETE FROM niki_freigaben WHERE name = ?')->execute([$name]);
+        if ($wert !== $standard) $pdo->prepare('INSERT INTO niki_freigaben (name, wert) VALUES (?, ?)')->execute([$name, $wert]);
+    }
 }
 
 function antworte(array $daten, int $status = 200): never
@@ -371,6 +435,27 @@ function zaehleWerkstatt(string $name, int $tage = 400): void
     $pdo->prepare('INSERT INTO niki_sperre (schluessel, fehler, stufe, bis, zuletzt) VALUES (?, ?, 0, ?, ?)')->execute([$k, $n, time() + $tage * 86400, time()]);
 }
 
+/** Aktive Benutzer je Tag (Werkstatt): jeder Benutzer zählt einmal am Tag. Gemerkt wird nur der Tag in seiner eigenen
+ *  Statistik, der Zähler „aktiv:JJJJMMTT“ selbst enthält keine Namen und bleibt 40 Tage stehen. */
+function merkeAktivHeute(array $statistik): array
+{
+    $tag = date('Ymd');
+    if (($statistik['tag'] ?? '') === $tag) return $statistik;
+    zaehleWerkstatt('aktiv:' . $tag, 40);
+    $statistik['tag'] = $tag;
+    return $statistik;
+}
+
+/** Begonnene Level (Werkstatt „Stolperstellen“): Pfad eines mitgelieferten Levels in der eigenen Statistik merken. */
+function merkeBegonnen(array $statistik, string $pfad): array
+{
+    if (!preg_match('~^[A-Za-z0-9_-]+/[A-Za-z0-9_.-]+\.xml$~', $pfad)) return $statistik;
+    $b = is_array($statistik['begonnen'] ?? null) ? $statistik['begonnen'] : [];
+    if (!in_array($pfad, $b, true) && count($b) < 1000) $b[] = $pfad;
+    $statistik['begonnen'] = $b;
+    return $statistik;
+}
+
 function werkstattWert(string $name): int
 {
     $s = db()->prepare('SELECT fehler FROM niki_sperre WHERE schluessel = ?');
@@ -475,7 +560,7 @@ function addiereStatistik(array $alt, mixed $neu): array
             if (!is_string($level) || strlen($level) > 120 || !is_array($z)) continue;
             $e = is_array($lz[$level] ?? null) ? $lz[$level] : [];
             unset($e['s']); // Lesezeichen „Gewicht“ gibt es nicht mehr
-            foreach (['g', 'l'] as $k) if (isset($z[$k]) && is_bool($z[$k])) { if ($z[$k]) $e[$k] = true; else unset($e[$k]); }
+            foreach (['g', 'l', 'b'] as $k) if (isset($z[$k]) && is_bool($z[$k])) { if ($z[$k]) $e[$k] = true; else unset($e[$k]); }
             $p = $z['p'] ?? null;
             if ($p === 'gold' || ($p === 'silber' && ($e['p'] ?? '') !== 'gold')) $e['p'] = $p;
             unset($e['grenze']); // eigene Gold-Grenzen gibt es nicht mehr

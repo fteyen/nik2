@@ -8,3 +8,7 @@ config.php
 
 # Echte Namensliste nur auf dem Server (Vorlage: public/api/namensliste-beispiel.json)
 public/api/namensliste.json
+.vscode/upload-home/
+
+# Tests nur lokal, nie auf GitHub (Fabian 01.12.)
+tests/

@@ -3,10 +3,46 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
-    <title>Niki Neo</title>
+    <title>Niki Neo – Programmieren lernen mit Niki dem Roboter</title>
+    <meta name="description" content="Programmieren lernen mit Blöcken: Steuere Niki den Roboter durch Level, nutze Schleifen und Verzweigungen. Kostenlos im Browser, ohne Werbung und ohne Anmeldung." />
+    <link rel="canonical" href="https://nikineo.de/" />
+    <meta name="robots" content="index, follow" />
+    <meta name="theme-color" content="#1f5fae" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Niki Neo" />
+    <meta property="og:locale" content="de_DE" />
+    <meta property="og:url" content="https://nikineo.de/" />
+    <meta property="og:title" content="Niki Neo – Programmieren lernen mit Niki dem Roboter" />
+    <meta property="og:description" content="Programmieren lernen mit Blöcken: Steuere Niki den Roboter durch Level, nutze Schleifen und Verzweigungen. Kostenlos im Browser, ohne Werbung und ohne Anmeldung." />
+    <meta property="og:image" content="https://nikineo.de/vorschau.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Niki Neo: Programmieren lernen mit Niki dem Roboter" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "Niki Neo",
+        "url": "https://nikineo.de/",
+        "image": "https://nikineo.de/vorschau.png",
+        "description": "Programmieren lernen mit Blöcken: Steuere Niki den Roboter durch Level, nutze Schleifen und Verzweigungen. Kostenlos im Browser, ohne Werbung und ohne Anmeldung.",
+        "applicationCategory": "EducationalApplication",
+        "operatingSystem": "Browser",
+        "inLanguage": "de",
+        "isAccessibleForFree": true,
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
+        "educationalUse": "Informatikunterricht",
+        "audience": { "@type": "EducationalAudience", "educationalRole": "student" },
+        "license": "https://www.gnu.org/licenses/gpl-3.0.html",
+        "isBasedOn": "https://niki.net-schulbuch.de"
+      }
+    </script>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/favicon.svg" />
     <link rel="stylesheet" href="/src/style.css" />
+    <link rel="stylesheet" href="/src/dosFarben.css" />
+    <link rel="stylesheet" href="/src/dos.css" />
   </head>
   <body>
     <header>
@@ -16,9 +52,14 @@
         <div class="menue">
           <button id="oeffnen" aria-haspopup="menu" aria-expanded="false" title="Öffnen" aria-label="Öffnen"><span class="sym" aria-hidden="true">📂</span><span class="btn-text">Öffnen</span> ▾</button>
           <div id="oeffnen-menue" role="menu" hidden>
-            <button id="oeffnen-level" role="menuitem">Level auswählen …</button>
-            <button id="oeffnen-rechner" role="menuitem">Vom Rechner öffnen …</button>
-            <button id="oeffnen-anweisungen" role="menuitem">Anweisungen aus Datei laden …</button>
+            <button id="oeffnen-level" class="level-hervor" role="menuitem"><span class="lh-text"><b>Level von Niki Neo …</b><small>Arbeitsblätter, Labyrinth, Knobeln</small></span></button>
+            <div class="menue-trenner" role="separator"></div>
+            <div class="menue-abschnitt rechner" role="presentation">Auf diesem Rechner</div>
+            <button id="oeffnen-rechner" role="menuitem">Level-Datei öffnen …</button>
+            <button id="oeffnen-anweisungen" role="menuitem">Anweisungen-Datei öffnen …</button>
+            <div class="menue-trenner" role="separator"></div>
+            <div class="menue-abschnitt online" role="presentation">Online</div>
+            <div class="menue-hinweis" role="presentation">ohne Anmeldung nur in diesem Browser</div>
             <button id="oeffnen-meine" role="menuitem">Meine Level …</button>
             <button id="oeffnen-meine-anweisungen" role="menuitem">Meine Anweisungen …</button>
           </div>
@@ -26,10 +67,14 @@
         <div class="menue">
           <button id="sichern" aria-haspopup="menu" aria-expanded="false" title="Sichern" aria-label="Sichern"><span class="sym" aria-hidden="true">💾</span><span class="btn-text">Sichern</span> ▾</button>
           <div id="sichern-menue" role="menu" hidden>
-            <button id="sichern-datei" role="menuitem">Als Datei herunterladen</button>
-            <button id="sichern-anweisungen" role="menuitem">Eigene Anweisungen als Datei herunterladen</button>
+            <div class="menue-abschnitt rechner" role="presentation">Auf diesem Rechner</div>
+            <button id="sichern-datei" role="menuitem">Level als Datei speichern</button>
+            <button id="sichern-anweisungen" role="menuitem">Anweisungen als Datei speichern</button>
+            <div class="menue-trenner" role="separator"></div>
+            <div class="menue-abschnitt online" role="presentation">Online</div>
+            <div class="menue-hinweis" role="presentation">ohne Anmeldung nur in diesem Browser</div>
             <button id="sichern-online" role="menuitem">Level online speichern …</button>
-            <button id="sichern-anweisungen-online" role="menuitem">Eigene Anweisungen online speichern …</button>
+            <button id="sichern-anweisungen-online" role="menuitem">Anweisungen online speichern …</button>
           </div>
         </div>
         <input id="datei" type="file" accept=".xml,text/xml" hidden />
@@ -45,23 +90,28 @@
       <div class="gruppe einstellungen menue">
         <button id="einstellungen" type="button" aria-haspopup="true" aria-expanded="false" title="Einstellungen" aria-label="Einstellungen"><span class="sym" aria-hidden="true">⚙</span><span class="btn-text">Einstellungen</span><span class="pfeil"> ▾</span></button>
         <div id="einstellungen-menue" class="einstellungen-liste" hidden>
+          <div class="menue-gruppe" aria-hidden="true">Aussehen</div>
+          <div class="zeile darstellung-zeile"><span>Darstellung</span>
+            <div id="thema" class="darstellung" role="radiogroup" aria-label="Darstellung">
+              <button type="button" role="radio" aria-checked="true" data-thema="hell"><span class="d-sym" aria-hidden="true">☀</span>Hell</button>
+              <button type="button" role="radio" aria-checked="false" data-thema="dunkel"><span class="d-sym" aria-hidden="true">☾</span>Dunkel</button>
+              <button type="button" role="radio" aria-checked="false" data-thema="kontrast"><span class="d-sym sym-kontrast" aria-hidden="true"></span>Kontrast</button>
+            </div>
+          </div>
+          <button id="figur" class="zeile figur-zeile" type="button"><span>Figur …</span><span id="figur-name">Niki</span></button>
+          <label class="zeile"><span class="zeile-text"><span class="mit-unter">Bewegung reduzieren<small class="kontrast-nur">weniger Animationen</small></span></span><input id="ruhig" class="schalter" type="checkbox" role="switch" /></label>
+          <label class="zeile" id="funken-zeile" hidden><span class="zeile-text"><span class="mit-unter">Funkenschweif<small>Belohnung fürs Knobeln</small></span></span><input id="funken" class="schalter" type="checkbox" role="switch" /></label>
+          <div class="menue-trenner" aria-hidden="true"></div>
           <div class="menue-gruppe" aria-hidden="true">Spielen</div>
-          <label class="zeile tempo" title="Tempo"><span>Tempo</span><span class="tempo-regler"><input id="tempo" type="range" min="0" max="10" value="3" aria-label="Tempo" /><output id="tempo-wert" for="tempo">3</output></span></label>
+          <label class="zeile tempo" title="Tempo"><span>Tempo</span><span class="tempo-regler"><button id="tempo-weniger" class="tempo-knopf" type="button" aria-label="Langsamer">−</button><input id="tempo" type="range" min="0" max="10" value="3" aria-label="Tempo" /><output id="tempo-wert" for="tempo">3</output><button id="tempo-mehr" class="tempo-knopf" type="button" aria-label="Schneller">+</button></span></label>
           <label class="zeile"><span>Töne</span><input id="toene" class="schalter" type="checkbox" role="switch" checked /></label>
           <div class="menue-trenner" aria-hidden="true"></div>
-          <div class="menue-gruppe" aria-hidden="true">Anzeige</div>
+          <div class="menue-gruppe" aria-hidden="true">Programmieren</div>
           <label class="zeile"><span>Steuerung anzeigen</span><input id="steuerung-zeigen" class="schalter" type="checkbox" role="switch" /></label>
           <label class="zeile"><span>Kurzschrift anzeigen</span><input id="kurz-zeigen" class="schalter" type="checkbox" role="switch" /></label>
-          <div class="zeile"><span>Dunkelmodus</span>
-            <button id="thema" class="thema-schalter" type="button" role="switch" aria-checked="false" aria-label="Dunkler Modus" title="Hell / dunkel umschalten">
-              <span class="spur"><span class="schieber"><span class="sonne">☀</span><span class="mond">☾</span></span></span>
-            </button>
-          </div>
-          <label class="zeile"><span class="zeile-text"><span class="mit-unter">Bewegung reduzieren<small>weniger Animationen</small></span></span><input id="ruhig" class="schalter" type="checkbox" role="switch" /></label>
           <div class="menue-trenner" aria-hidden="true"></div>
-          <button id="figur" class="zeile figur-zeile" type="button"><span>Figur</span><span id="figur-name">Niki ›</span></button>
-          <button id="info" class="zeile figur-zeile" type="button"><span>Info</span><span>Über Niki Neo ›</span></button>
-          <button id="impressum-knopf" class="zeile figur-zeile" type="button"><span>Impressum</span><span>Lizenz, Daten ›</span></button>
+          <div class="menue-gruppe" aria-hidden="true">Über Niki Neo</div>
+          <button id="info" class="zeile figur-zeile" type="button"><span>Info und Impressum …</span></button>
         </div>
       </div>
       <div class="gruppe konto menue">
@@ -81,56 +131,68 @@
         <label id="immer-label"><input id="immer" type="checkbox" checked /> immer anzeigen</label>
         <div id="programm"></div>
         <div class="kurzschrift zu" id="kurzschrift">
+          <div class="kurz-laschen">
           <button id="kurz-lasche" class="kurz-lasche" type="button" aria-expanded="false" aria-controls="kurzschrift" aria-label="Kurzschrift ein- oder ausklappen">
             <svg viewBox="0 0 20 16" aria-hidden="true"><rect x="1" y="1" width="18" height="14" rx="3"/><path d="M5 5l3 3-3 3M10 11h5"/></svg>
-            <span>Kurzschrift</span><span class="kurz-pfeil" aria-hidden="true">▴</span>
+            <span>Kurzschrift</span><span class="lasche-punkt" aria-hidden="true"></span><span class="kurz-pfeil" aria-hidden="true">▴</span>
           </button>
+          <button id="kurz-gross" class="kurz-gross" type="button" aria-pressed="false" aria-label="Kurzschrift groß anzeigen" title="Kurzschrift groß anzeigen"><span class="kg-sym" aria-hidden="true">⤢</span> Groß</button>
+          </div>
           <label for="kurz">Kurzschrift</label>
           <div class="kurz-feld">
             <div id="kurz-spiegel" aria-hidden="true"></div>
-            <input id="kurz" type="text" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="z. B. wh 4 [na gv] dr whs(vf?) [gv]" />
+            <textarea id="kurz" rows="1" wrap="off" data-ohne-pruefung spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="z. B. wh 4 [na gv] dr whs(vf?) [gv]"></textarea>
           </div>
-          <button id="kurz-umwandeln" type="button">In Blöcke</button>
+          <button id="kurz-umwandeln" type="button" tabindex="-1">In Blöcke</button>
           <p id="kurz-fehler" role="alert"></p>
         </div>
       </section>
       <section id="weltbereich">
         <div class="spielfeldleiste">
-          <div class="umschalter fenster" role="radiogroup" aria-label="Spielfeldgröße">
-            <label title="Groß – Nur Spielfeld und Steuerung"><input type="radio" name="spielfeld" value="max" aria-label="Spielfeld groß (Vollbild)" /><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="1" y="3" width="18" height="14" rx="2" class="fs-voll"/><path d="M4 8V6h2M16 12v2h-2" class="fs-winkel"/></svg></label>
-            <label title="Mittel – Blöcke und Spielfeld halb und halb"><input type="radio" name="spielfeld" value="normal" checked aria-label="Spielfeld mittel" /><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="1" y="3" width="18" height="14" rx="2" class="fs-rahmen"/><rect x="10" y="3" width="9" height="14" rx="2" class="fs-fuell"/></svg></label>
-            <label title="Klein – Mehr Platz für die Blöcke"><input type="radio" name="spielfeld" value="klein" aria-label="Spielfeld klein" /><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="1" y="3" width="18" height="14" rx="2" class="fs-rahmen"/><rect x="13.5" y="3" width="5.5" height="7" rx="1.5" class="fs-fuell"/></svg></label>
-            <label title="Ausblenden – Nur die Blöcke"><input type="radio" name="spielfeld" value="aus" aria-label="Spielfeld ausblenden" /><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="1" y="3" width="18" height="14" rx="2" class="fs-rahmen"/><path d="M3 5v10" class="fs-strich"/><path d="M8 10h6M12 8l2 2-2 2" class="fs-pfeil"/></svg></label>
-          </div>
-          <button id="stoppuhr" class="stoppuhr" type="button" title="Gegen die Zeit – Countdown, dann alle Zahnräder einsammeln und zum Ziel" aria-label="Spiel gegen die Zeit starten" hidden>
+          <button id="stoppuhr" class="stoppuhr" type="button" title="Gegen die Zeit (Taste T) – Countdown, dann alle Zahnräder einsammeln und zum Ziel" aria-label="Spiel gegen die Zeit starten" hidden>
             <span class="sym" aria-hidden="true">⏮</span><span class="btn-text">Gegen die Zeit</span>
           </button>
-          <span class="vorrat-box" title="Nikis Vorrat">
-            <span class="vorrat-text">Nikis Vorrat</span>
-            <button id="vorrat-weniger" class="pfeil" type="button" aria-label="Startvorrat verringern" title="Startvorrat verringern">▼</button>
-            <span id="vorrat-anzeige" title="So viele Zahnräder hat Niki gerade dabei">0</span>
-            <button id="vorrat-mehr" class="pfeil" type="button" aria-label="Startvorrat erhöhen" title="Startvorrat erhöhen">▲</button>
+          <div class="werkzeuge" role="radiogroup" aria-label="Werkzeug">
+            <label id="werkzeug-figur" title="Niki"><input type="radio" name="werkzeug" value="niki" aria-label="Niki" /><span class="sym" aria-hidden="true">🤖</span><span class="btn-text">Niki</span></label>
+            <label title="Mauer"><input type="radio" name="werkzeug" value="mauer" aria-label="Mauer" /><span class="sym" aria-hidden="true">🧱</span><span class="btn-text">Mauer</span></label>
+            <label title="Zahnrad"><input type="radio" name="werkzeug" value="scheibe" aria-label="Zahnrad" /><span class="sym" aria-hidden="true">⚙️</span><span class="btn-text">Zahnrad</span></label>
+            <label title="Löschen: ein Zahnrad pro Klick oder eine Mauer entfernen, auch durch Ziehen"><input type="radio" name="werkzeug" value="loeschen" aria-label="Löschen" /><span class="sym" aria-hidden="true">🚫</span><span class="btn-text">Löschen</span></label>
+            <label title="Ziel"><input type="radio" name="werkzeug" value="ziel" aria-label="Ziel" /><span class="sym" aria-hidden="true">📍</span><span class="btn-text">Ziel</span></label>
+            <label title="Markieren"><input type="radio" name="werkzeug" value="markieren" aria-label="Markieren" /><span class="sym" aria-hidden="true">🟩</span><span class="btn-text">Markieren</span></label>
+            <label title="Wegpunkt – Niki muss darüberfahren (höchstens 8)"><input type="radio" name="werkzeug" value="wegpunkt" aria-label="Wegpunkt" /><span class="sym" aria-hidden="true">🔴</span><span class="btn-text">Wegpunkt</span></label>
+            <label class="sperre" title="Spielfeld sperren: keine Änderungen an der Welt"><input id="sperre" type="checkbox" aria-label="Spielfeld sperren" /><span class="sym" aria-hidden="true"><svg class="schloss" viewBox="6 6 28 28" aria-hidden="true"><defs><linearGradient id="schlossBuegel" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3b4250"/><stop offset=".35" stop-color="#e3e7ee"/><stop offset="1" stop-color="#8a93a3"/></linearGradient><radialGradient id="schlossOffen" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#f1f4f8"/><stop offset=".6" stop-color="#a9b2c0"/><stop offset="1" stop-color="#4b5260"/></radialGradient><radialGradient id="schlossZu" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#ffb3b3"/><stop offset=".6" stop-color="#e23b3b"/><stop offset="1" stop-color="#9b1515"/></radialGradient></defs><ellipse class="schloss-schatten" cx="20" cy="31.5" rx="8" ry="1.6"/><g class="schloss-offen"><path d="M14 19V12.5a6 6 0 0 1 12 0V14" fill="none" stroke="#4b5260" stroke-width="4.6" stroke-linecap="round"/><path d="M14 19V12.5a6 6 0 0 1 12 0V14" fill="none" stroke="url(#schlossBuegel)" stroke-width="2.6" stroke-linecap="round"/><rect x="11" y="18.5" width="18" height="12.5" rx="3" fill="url(#schlossOffen)" stroke="#4b5260" stroke-width="1.3"/></g><g class="schloss-zu"><path d="M14 19V14.5a6 6 0 0 1 12 0V19" fill="none" stroke="#4b5260" stroke-width="4.6" stroke-linecap="round"/><path d="M14 19V14.5a6 6 0 0 1 12 0V19" fill="none" stroke="url(#schlossBuegel)" stroke-width="2.6" stroke-linecap="round"/><rect x="11" y="18.5" width="18" height="12.5" rx="3" fill="url(#schlossZu)" stroke="#9b1515" stroke-width="1.3"/></g><ellipse cx="15.2" cy="21.2" rx="2.6" ry="1.3" fill="#fff" opacity=".8"/><circle cx="20" cy="23.8" r="1.9" fill="#2f3542"/><path d="M19.2 24.6h1.6l.5 3.4h-2.6z" fill="#2f3542"/></svg></span><span class="btn-text">sperren</span></label>
+            <span id="werkzeug-name" class="werkzeug-name leer">kein Werkzeug</span>
+          </div>
+          <span class="vorrat-box" title="Vorrat">
+            <span class="vorrat-text">Vorrat</span>
+            <button id="vorrat-weniger" class="pfeil" type="button" aria-label="Startvorrat verringern" title="Startvorrat verringern">−</button>
+            <span class="vorrat-mitte"><svg class="vorrat-zahnrad" viewBox="0 0 24 24" aria-hidden="true"><g class="zr-zaehne"><circle cx="12" cy="12" r="7"/><rect x="10.5" y="1.5" width="3" height="5" rx="1"/><rect x="10.5" y="17.5" width="3" height="5" rx="1"/><rect x="1.5" y="10.5" width="5" height="3" rx="1"/><rect x="17.5" y="10.5" width="5" height="3" rx="1"/><g transform="rotate(45 12 12)"><rect x="10.5" y="1.5" width="3" height="5" rx="1"/><rect x="10.5" y="17.5" width="3" height="5" rx="1"/><rect x="1.5" y="10.5" width="5" height="3" rx="1"/><rect x="17.5" y="10.5" width="5" height="3" rx="1"/></g></g><circle class="zr-loch" cx="12" cy="12" r="2.6"/></svg><span id="vorrat-anzeige" title="So viele Zahnräder hat Niki gerade dabei">0</span></span>
+            <button id="vorrat-mehr" class="pfeil" type="button" aria-label="Startvorrat erhöhen" title="Startvorrat erhöhen">+</button>
           </span>
-        </div>
-        <div class="werkzeuge" role="radiogroup" aria-label="Werkzeug">
-          <label id="werkzeug-figur" title="Niki"><input type="radio" name="werkzeug" value="niki" aria-label="Niki" /><span class="sym" aria-hidden="true">🤖</span><span class="btn-text">Niki</span></label>
-          <label title="Mauer"><input type="radio" name="werkzeug" value="mauer" aria-label="Mauer" /><span class="sym" aria-hidden="true">🧱</span><span class="btn-text">Mauer</span></label>
-          <label title="Zahnrad"><input type="radio" name="werkzeug" value="scheibe" aria-label="Zahnrad" /><span class="sym" aria-hidden="true">⚙️</span><span class="btn-text">Zahnrad</span></label>
-          <label title="Löschen: ein Zahnrad pro Klick oder eine Mauer entfernen, auch durch Ziehen"><input type="radio" name="werkzeug" value="loeschen" aria-label="Löschen" /><span class="sym" aria-hidden="true">🚫</span><span class="btn-text">Löschen</span></label>
-          <label title="Ziel"><input type="radio" name="werkzeug" value="ziel" aria-label="Ziel" /><span class="sym" aria-hidden="true">📍</span><span class="btn-text">Ziel</span></label>
-          <label title="Feld markieren"><input type="radio" name="werkzeug" value="markieren" aria-label="Feld markieren" /><span class="sym" aria-hidden="true">🟩</span><span class="btn-text">Feld markieren</span></label>
-          <label title="Wegpunkt – Niki muss darüberfahren (höchstens 8)"><input type="radio" name="werkzeug" value="wegpunkt" aria-label="Wegpunkt" /><span class="sym" aria-hidden="true">🔴</span><span class="btn-text">Wegpunkt</span></label>
-          <label class="sperre" title="Spielfeld sperren: keine Änderungen an der Welt"><input id="sperre" type="checkbox" aria-label="Spielfeld sperren" /><span class="sym" aria-hidden="true">🔒</span><span class="btn-text">sperren</span></label>
-          <span id="werkzeug-name" class="werkzeug-name leer">kein Werkzeug</span>
+          <div class="groesse-wahl">
+            <button id="groesse-knopf" class="groesse-knopf" type="button" aria-haspopup="true" aria-expanded="false" title="Spielfeldgröße" aria-label="Spielfeldgröße"><span class="groesse-bild" aria-hidden="true"></span><span class="chev" aria-hidden="true">▾</span></button>
+            <div id="groesse-menue" class="groesse-menue" hidden>
+              <div class="umschalter fenster" role="radiogroup" aria-label="Spielfeldgröße">
+                <label title="Groß – Nur Spielfeld und Steuerung"><input type="radio" name="spielfeld" value="max" aria-label="Spielfeld groß (Vollbild)" /><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="1" y="3" width="18" height="14" rx="2" class="fs-voll"/><path d="M4 8V6h2M16 12v2h-2" class="fs-winkel"/></svg><span class="groesse-name">Groß</span></label>
+                <label title="Mittel – Blöcke und Spielfeld halb und halb"><input type="radio" name="spielfeld" value="normal" checked aria-label="Spielfeld mittel" /><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="1" y="3" width="18" height="14" rx="2" class="fs-rahmen"/><rect x="10" y="3" width="9" height="14" rx="2" class="fs-fuell"/></svg><span class="groesse-name">Mittel</span></label>
+                <label title="Klein – Mehr Platz für die Blöcke"><input type="radio" name="spielfeld" value="klein" aria-label="Spielfeld klein" /><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="1" y="3" width="18" height="14" rx="2" class="fs-rahmen"/><rect x="13.5" y="3" width="5.5" height="7" rx="1.5" class="fs-fuell"/></svg><span class="groesse-name">Klein</span></label>
+                <label title="Ausblenden – Nur die Blöcke"><input type="radio" name="spielfeld" value="aus" aria-label="Spielfeld ausblenden" /><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="1" y="3" width="18" height="14" rx="2" class="fs-rahmen"/><path d="M3 5v10" class="fs-strich"/><path d="M8 10h6M12 8l2 2-2 2" class="fs-pfeil"/></svg><span class="groesse-name">Ausblenden</span></label>
+              </div>
+            </div>
+          </div>
         </div>
         <div class="welt-huelle">
           <svg id="welt" aria-label="Welt"></svg>
           <div id="steuerkreuz" class="direkt kreuz" role="group" aria-label="Niki direkt steuern" hidden></div>
         </div>
         <ol id="konsole" aria-live="polite" aria-label="Konsole"></ol>
+        <div class="konsole-platz" aria-hidden="true"></div>
         <div id="steuer-unterteil" class="steuer-unterteil zu">
+          <button id="konsole-lasche" class="steuer-lasche konsole-lasche" type="button" aria-expanded="false" aria-controls="konsole" title="Konsole ein- oder ausblenden">
+            <svg viewBox="0 0 20 16" aria-hidden="true"><rect x="1" y="1.5" width="18" height="13" rx="2.5"/><path d="M4.5 5.5h8M4.5 8h11M4.5 10.5h6"/></svg><span>Konsole</span><span class="lasche-punkt" aria-hidden="true"></span><span class="pf">▴</span>
+          </button>
           <button id="steuer-lasche" class="steuer-lasche" type="button" aria-expanded="false" aria-controls="steuer-unterteil" title="Steuerung ein- oder ausklappen">
-            <svg viewBox="0 0 20 16" aria-hidden="true"><rect x="1" y="2.5" width="18" height="11" rx="5"/><path d="M5.5 8h4M7.5 6v4"/><circle cx="13" cy="7" r=".6"/><circle cx="15" cy="9" r=".6"/></svg><span>Steuerung</span><span class="pf">▴</span>
+            <svg viewBox="0 0 20 16" aria-hidden="true"><rect x="1" y="2.5" width="18" height="11" rx="5"/><path d="M5.5 8h4M7.5 6v4"/><circle cx="13" cy="7" r=".6"/><circle cx="15" cy="9" r=".6"/></svg><span>Steuerung</span><span class="lasche-punkt" aria-hidden="true"></span><span class="pf">▴</span>
           </button>
           <div class="steuer-innen"><div id="steuerleiste" class="direkt leiste" role="group" aria-label="Niki direkt steuern" hidden></div></div>
         </div>
@@ -152,6 +214,7 @@
         <p class="info-klein">Version <span id="buildnummer"></span></p>
         <p>Niki Neo ist eine moderne Web-Fassung des Lernprogramms <strong>Niki der Roboter</strong>. Die Welt-Dateien sind mit dem Original austauschbar.</p>
         <p><strong>Niki Neo dient ausschließlich schulischen Zwecken</strong>: dem Informatikunterricht und dem Üben zu Hause. Es ist nicht kommerziell, enthält keine Werbung und erfordert keine Anmeldung.</p>
+        <p>Mehr dazu: <a href="/lehrkraefte/" target="_blank" rel="noopener">Für Lehrkräfte</a> · <a href="/level/" target="_blank" rel="noopener">Die Level</a> · <a href="/impressum/" target="_blank" rel="noopener">Impressum und Datenschutz</a></p>
         <h3 id="tastenkuerzel">Tastenkürzel</h3>
         <table class="tasten">
           <tr><td><kbd>W</kbd></td><td>Niki geht vor</td></tr>
@@ -159,9 +222,14 @@
           <tr><td><kbd>S</kbd></td><td>Niki dreht sich um</td></tr>
           <tr><td><kbd>E</kbd> oder <kbd>Leertaste</kbd></td><td>Zahnrad aufnehmen (im Spiel gegen die Zeit sammelt die Leertaste immer ein)</td></tr>
           <tr><td><kbd>Q</kbd></td><td>Zahnrad ablegen</td></tr>
+          <tr><td><kbd>Strg</kbd>+<kbd>Enter</kbd></td><td>Programm ausführen (auch aus der Kurzschrift)</td></tr>
+          <tr><td><kbd>Esc</kbd></td><td>laufendes Programm stoppen (ein offenes Menü oder Fenster schließt sich zuerst)</td></tr>
+          <tr><td><kbd>Alt</kbd>+<kbd>Z</kbd></td><td>Zum Anfang</td></tr>
+          <tr><td><kbd>T</kbd></td><td>Spiel gegen die Zeit starten oder abbrechen (großes Spielfeld)</td></tr>
           <tr><td><kbd>Alt</kbd>+<kbd>K</kbd></td><td>Kurzschrift ein- und ausblenden</td></tr>
           <tr><td><kbd>Alt</kbd>+<kbd>L</kbd></td><td>Steuerung ein- und ausblenden</td></tr>
-          <tr><td><kbd>Enter</kbd></td><td>Kurzschrift in Blöcke umwandeln, in der Zahlenauswahl übernehmen</td></tr>
+          <tr><td><kbd>Tab</kbd></td><td>in der Kurzschrift den grauen Vorschlag übernehmen</td></tr>
+          <tr><td><kbd>Enter</kbd></td><td>Kurzschrift in Blöcke umwandeln (danach gleich den nächsten Befehl tippen), in der Zahlenauswahl übernehmen</td></tr>
           <tr><td><kbd>Esc</kbd></td><td>Menüs, Zahlenauswahl und Kurzschrift schließen</td></tr>
           <tr><td><kbd>Strg</kbd>+<kbd>Z</kbd> / <kbd>Strg</kbd>+<kbd>Y</kbd></td><td>bei den Blöcken: rückgängig / wiederholen</td></tr>
           <tr><td><kbd>Strg</kbd>+<kbd>C</kbd> / <kbd>Strg</kbd>+<kbd>V</kbd></td><td>Block kopieren / einfügen</td></tr>
@@ -187,14 +255,16 @@
         <h4>Nutzung ohne Anmeldung</h4>
         <p>Niki Neo kann vollständig <strong>ohne Anmeldung</strong> genutzt werden. Dann werden keine persönlichen Daten an unseren Server übertragen. Deine Programme, Level, eigenen Anweisungen, deine Statistik und deine Einstellungen werden nur <strong>in deinem Browser</strong> auf deinem Gerät gespeichert. Du kannst sie jederzeit löschen, indem du die Website-Daten im Browser löschst.</p>
         <h4>Nutzung mit Benutzernamen (freiwillig)</h4>
-        <p>Unter <strong>Einstellungen</strong> kannst du freiwillig einen Benutzernamen anlegen. Dann werden deine Level und deine Statistik auf unserem Server gespeichert, damit du sie auf jedem Gerät wiederfindest. Dafür speichern wir:</p>
+        <p>Unter <strong>Benutzer</strong> kannst du freiwillig einen Benutzernamen anlegen. Dann werden deine Level und deine Statistik auf unserem Server gespeichert, damit du sie auf jedem Gerät wiederfindest. Dafür speichern wir:</p>
         <ul>
           <li>deinen <strong>Vornamen</strong>: für die Begrüßung und als Bestätigung beim Löschen</li>
           <li>deinen <strong>Benutzernamen</strong> (z. B. fab123456): zum Anmelden; er wird automatisch erzeugt und enthält nur die ersten drei Buchstaben deines Vornamens und Ziffern</li>
           <li>deine <strong>Level, Programme und eigenen Anweisungen</strong>: damit du weiterarbeiten kannst</li>
-          <li>deine <strong>Statistik</strong>: geschaffte Level, aktive Zeit, gesetzte Blöcke, eingesammelte Zahnräder, gefahrene Strecke, für deine eigene Übersicht und die Begrüßung</li>
+          <li>deine <strong>Statistik</strong>: geschaffte und begonnene Level, aktive Zeit, gesetzte Blöcke, eingesammelte Zahnräder, gefahrene Strecke, für deine eigene Übersicht und die Begrüßung</li>
           <li>den <strong>Tag deiner letzten Anmeldung</strong>: für die Begrüßung und die automatische Löschung</li>
+          <li>den <strong>Zeitpunkt deiner Einwilligung</strong>: als Nachweis, dass du einverstanden warst</li>
         </ul>
+        <p>Beim Anlegen setzt du dafür ein Häkchen. Ohne dieses Häkchen wird kein Benutzer angelegt. Bist du jünger als 16, frag vorher deine Eltern oder deine Lehrkraft.</p>
         <p>Wir speichern <strong>keinen</strong> Nachnamen, <strong>keine</strong> E-Mail-Adresse, <strong>kein</strong> Passwort und <strong>keine</strong> Klasse. Gib bei „Vorname“ bitte nur deinen Vornamen oder einen Spitznamen ein.</p>
         <p>Rechtsgrundlage: deine Einwilligung (Art. 6 Abs. 1 lit. a DSGVO). Das Anlegen eines Benutzernamens ist freiwillig.</p>
         <h4>Schutz deines Benutzernamens</h4>
@@ -203,7 +273,7 @@
         <h4>Welche Daten werden genau gespeichert?</h4>
         <p><strong>Im Browser auf deinem Gerät</strong> (ohne und mit Anmeldung):</p>
         <ul>
-          <li>deine Einstellungen: Tempo, Töne, Dunkelmodus, Bewegung reduzieren, Figur, Spielfeldgröße, Steuerung, Lage des Steuerkreuzes, Kurzschrift</li>
+          <li>deine Einstellungen: Tempo, Töne, Darstellung, Bewegung reduzieren, Figur, Spielfeldgröße, Steuerung, Lage des Steuerkreuzes, Kurzschrift</li>
           <li>eine zufällige Gerätekennung für die Anmeldesperre</li>
           <li>ohne Anmeldung außerdem: Meine Level, Meine Anweisungen, die zuletzt geöffnete Welt, die Statistik, die Bestzeiten und die Lesezeichen (geschafft, Merken, Gold oder Silber, Gold-Grenzen eigener Level)</li>
         </ul>
@@ -211,13 +281,14 @@
         <ul>
           <li>Vorname, Benutzername und der Tag der letzten Anmeldung</li>
           <li>Meine Level, Meine Anweisungen und die zuletzt geöffnete Welt mit ihrem Stand</li>
-          <li>Statistik (geschaffte Level, aktive Zeit, gesetzte Blöcke, eingesammelte Zahnräder, gefahrene Strecke), Bestzeiten und Lesezeichen</li>
+          <li>Statistik (geschaffte und begonnene Level, aktive Zeit, gesetzte Blöcke, eingesammelte Zahnräder, gefahrene Strecke), Bestzeiten und Lesezeichen</li>
+          <li>der Zeitpunkt deiner Einwilligung und der letzte Tag, an dem du aktiv warst. Daraus zählt der Server ohne Namen, wie viele Benutzer an einem Tag aktiv waren, und zeigt dem Betreiber nur diese Zahlen.</li>
           <li>Fehlversuche beim Anmelden je Internetanschluss, die IP-Adresse nur gehasht, nach einer Stunde gelöscht</li>
         </ul>
         <p class="info-klein">Mehr wird nicht gespeichert: keine Nachnamen, keine E-Mail-Adressen, keine Passwörter, keine Klassen, keine Analyse- oder Werbedaten.</p>
         <h4>Wann werden deine Daten gelöscht?</h4>
         <ul>
-          <li><strong>Selbst löschen:</strong> Einstellungen → „Benutzer löschen“. Zur Bestätigung gibst du deinen Vornamen noch einmal ein. Danach sind <strong>alle</strong> deine Daten sofort und endgültig vom Server gelöscht.</li>
+          <li><strong>Selbst löschen:</strong> Benutzer → dein Name → „Benutzer löschen“. Zur Bestätigung gibst du deinen Vornamen noch einmal ein. Danach sind <strong>alle</strong> deine Daten sofort und endgültig vom Server gelöscht.</li>
           <li><strong>Automatisch:</strong> Wenn du dich <strong>6 Monate lang nicht angemeldet</strong> hast, werden dein Benutzername und alle zugehörigen Daten automatisch gelöscht.</li>
           <li>In den Sicherungskopien des Hosters können gelöschte Daten noch bis zu 14 Tage vorhanden sein und werden danach überschrieben.</li>
         </ul>
@@ -227,7 +298,7 @@
         <h4>Cookies und lokale Speicherung</h4>
         <p>Es gibt <strong>keine Werbe- oder Tracking-Cookies</strong> und keine Analyse-Dienste. Niki Neo lädt nichts von fremden Servern nach, auch die Schrift wird mitgeliefert. Bist du angemeldet, setzt der Server ein Sitzungs-Cookie, das beim Schließen des Browsers verfällt. Im Browser werden sonst nur Daten gespeichert, die für die Funktion nötig sind: deine Level, Anweisungen, Statistik und Einstellungen sowie eine zufällige Gerätekennung für die Anmeldesperre. Legt jemand einen neuen Benutzer an, setzt der Server zusätzlich ein Geräte-Cookie mit einer zufälligen Nummer (ein Jahr gültig), damit auf einem Gerät höchstens ein neuer Benutzer pro Minute und fünf am Tag angelegt werden. Die IP-Adresse wird dafür nicht gespeichert.</p>
         <h4>Deine Rechte</h4>
-        <p>Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung und Widerruf deiner Einwilligung. Die Löschung kannst du jederzeit selbst durchführen. Für alles andere wende dich an den Kontakt im Impressum. Du kannst dich außerdem bei der zuständigen Datenschutz-Aufsichtsbehörde beschweren.</p>
+        <p>Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung und Widerruf deiner Einwilligung. Die <strong>Auskunft</strong> holst du dir selbst: Benutzer → dein Name → „Meine Daten herunterladen“ speichert eine Textdatei mit allem, was der Server zu deinem Benutzernamen gespeichert hat. Die Löschung und damit den Widerruf deiner Einwilligung kannst du jederzeit selbst durchführen. Für alles andere wende dich an den Kontakt im Impressum. Du kannst dich außerdem bei der zuständigen Datenschutz-Aufsichtsbehörde beschweren.</p>
         <h3 id="impressum">Impressum</h3>
         <p>Niki Neo ist ein privates, nicht kommerzielles Schulprojekt für den Informatikunterricht.</p>
         <p>Verantwortlich: Fabian, Kontakt: <span id="info-mail"><button id="info-mail-zeigen" type="button" class="info-mail-knopf">E-Mail-Adresse anzeigen</button></span></p>
@@ -242,9 +313,9 @@
       </div>
       <div id="konto-inhalt" class="konto-inhalt"></div>
     </dialog>
-    <dialog id="levelwahl" aria-label="Level auswählen">
+    <dialog id="levelwahl" aria-label="Level von Niki Neo">
       <div class="levelkopf">
-        <h2>Level auswählen</h2>
+        <h2>Level von Niki Neo</h2>
         <div class="reiter" role="tablist"></div>
         <button class="schliessen" type="button" aria-label="Schließen">✕</button>
       </div>

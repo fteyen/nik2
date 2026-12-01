@@ -90,17 +90,8 @@ export function metallZahnrad(art: "gold" | "silber" | "diamant", groesse: numbe
   return `<svg class="metall-zahnrad" width="${groesse}" height="${groesse}" viewBox="-16 -16 32 32" aria-hidden="true"><defs><radialGradient id="${id}" cx=".32" cy=".28" r=".85"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></radialGradient></defs><path d="${zahnradPfad(10, 15, 12.2)}" fill="url(#${id})" stroke="${r}" stroke-width="1.2" stroke-linejoin="round"/><circle r="4.6" fill="${dunkel ? "#2c3750" : "#fff"}" stroke="${r}" stroke-width="1.2"/></svg>`;
 }
 
-// Diamant: vierzackiger Funkelstern und Facetten (helle Linien zu den Zahnmitten)
+// Diamant: vierzackiger Funkelstern
 const stern = (x: number, y: number, r: number) => `<path d="M${x} ${y - r}Q${x} ${y} ${x + r} ${y}Q${x} ${y} ${x} ${y + r}Q${x} ${y} ${x - r} ${y}Q${x} ${y} ${x} ${y - r}Z" fill="#fff"/>`;
-function facetten(z: number, ro: number, ri: number): string {
-  let s = "";
-  const st = (2 * Math.PI) / z;
-  for (let i = 0; i < z; i++) {
-    const a = i * st - Math.PI / 2 + 0.325 * st;
-    s += `M0 0L${(ro * Math.cos(a)).toFixed(2)} ${(ro * Math.sin(a)).toFixed(2)}`;
-  }
-  return `<path d="${s}" stroke="#fff" stroke-opacity=".45" stroke-width=".6"/><circle r="${ri * 0.82}" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width=".6"/>`;
-}
 
 /** Rang aus der Zahl der Bänder (nur vorgegebene Level): Silberkranz ab 10 Leveln mit Band, Goldkranz ab 15 Gold, Diamantkranz ab 35 Gold. */
 export interface Rang {
@@ -113,10 +104,11 @@ export interface Rang {
 }
 export function rang(gold: number, silber: number): Rang {
   const baender = gold + silber;
-  if (gold >= 35) return { art: "diamant", stufe: 3, name: "Diamantkranz", weiter: null };
-  if (gold >= 15) return { art: "gold", stufe: 2, name: "Goldkranz", weiter: [gold, 35, "Diamantkranz ab 35 Gold"] };
-  if (baender >= 10) return { art: "silber", stufe: 1, name: "Silberkranz", weiter: [gold, 15, "Goldkranz ab 15 Gold"] };
-  return { art: null, stufe: 0, name: "noch kein Kranz", weiter: [baender, 10, "Silberkranz ab 10 Leveln mit Lesezeichen"] };
+  // Rang: Schrauber, Programmierer, Robotik-Profi (Aussehen: Silber-, Gold-, Diamantkranz)
+  if (gold >= 30) return { art: "diamant", stufe: 3, name: "Robotik-Profi", weiter: null };
+  if (gold >= 15) return { art: "gold", stufe: 2, name: "Programmierer", weiter: [gold, 30, "Robotik-Profi ab 30 Gold"] };
+  if (baender >= 10) return { art: "silber", stufe: 1, name: "Schrauber", weiter: [gold, 15, "Programmierer ab 15 Gold"] };
+  return { art: null, stufe: 0, name: "noch kein Rang", weiter: [baender, 10, "Schrauber ab 10 Leveln mit Silber oder Gold"] };
 }
 /** Zahnradkranz (40 × 40) hinter dem Avatar. */
 export function kranz(r: Rang): string {
@@ -127,7 +119,8 @@ export function kranz(r: Rang): string {
   const stops = d
     ? `<stop offset="0" stop-color="#f2fdff"/><stop offset=".3" stop-color="#9fe3ff"/><stop offset=".55" stop-color="#6cc8f0"/><stop offset=".75" stop-color="#d9f6ff"/><stop offset="1" stop-color="#4aa8e0"/>`
     : `<stop offset="0" stop-color="${a}"/><stop offset=".5" stop-color="${b}"/><stop offset="1" stop-color="${a}"/>`;
-  return `<svg class="kranz-svg" viewBox="-20 -20 40 40" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1">${stops}</linearGradient></defs>${d ? '<circle r="20" fill="#bfefff" opacity=".55"/>' : ""}<path d="${zahnradPfad(14, 19.5, 16.4)}" fill="url(#${id})" stroke="${rand}" stroke-width="1"/>${d ? facetten(14, 19.5, 16.4) + stern(-12, -13, 4.5) + stern(13, 9, 3) : ""}</svg>`;
+  // K2 „Ring“ (Fabian 25.10.): ein glatter Ring im Metall-Verlauf mit dunklerem Rand, auch beim Diamant ohne Facetten und Sterne
+  return `<svg class="kranz-svg" viewBox="-20 -20 40 40" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1">${stops}</linearGradient></defs><circle r="17.6" fill="none" stroke="${rand}" stroke-width="5"/><circle r="17.6" fill="none" stroke="url(#${id})" stroke-width="3.6"/></svg>`;
 }
 
 /** Kleines Band (z. B. in Filtern und in der Statistik). */

@@ -1,0 +1,7 @@
+# Niki Neo – https://nikineo.de/
+User-agent: *
+# Server-Schnittstelle und Werkstatt (Statistik für den Betreiber) nicht durchsuchen
+Disallow: /api/
+Allow: /
+
+Sitemap: https://nikineo.de/sitemap.xml

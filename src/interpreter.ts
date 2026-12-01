@@ -38,7 +38,12 @@ function feld(block: Element, name: string): string {
   return kinder(block, "field", name)[0]?.textContent ?? "";
 }
 
+/** Welches Feld eine Abfrage ansieht: vorne, links, rechts oder Nikis eigenes Feld (für das Visier) */
+export type AbfrageFeld = "v" | "l" | "r" | "h";
+
 export class Interpreter {
+  /** wird bei jeder Feld-Abfrage aufgerufen (nicht bei „hat Vorrat“ oder „Ziel erreicht“) */
+  beiAbfrage?: (feld: AbfrageFeld) => void;
   private prozeduren = new Map<string, Element>();
   private start: Element;
 
@@ -107,7 +112,7 @@ export class Interpreter {
       case "nimmauf": {
         const f = w.felder[n.x][n.y];
         if (f.scheiben <= 0) throw new NikiFehler("Hier liegt nichts zum Aufnehmen.");
-        if (n.vorrat >= MAX_VORRAT) throw new NikiFehler("Nikis Vorrat ist voll.");
+        if (n.vorrat >= MAX_VORRAT) throw new NikiFehler("Der Vorrat ist voll.");
         f.scheiben--;
         n.vorrat++;
         yield id;
@@ -172,12 +177,16 @@ export class Interpreter {
     const n = w.niki;
     switch (b.getAttribute("type")) {
       case "vornefrei":
+        this.beiAbfrage?.("v");
         return istFrei(w, n.richtung);
       case "linksfrei":
+        this.beiAbfrage?.("l");
         return istFrei(w, linksVon(n.richtung));
       case "rechtsfrei":
+        this.beiAbfrage?.("r");
         return istFrei(w, rechtsVon(n.richtung));
       case "feldbelegt":
+        this.beiAbfrage?.("h");
         return w.felder[n.x][n.y].scheiben > 0;
       case "hatvorrat":
         return n.vorrat > 0;

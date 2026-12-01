@@ -12,11 +12,18 @@ function betrifftEigeneAnweisung(workspace: Blockly.WorkspaceSvg, e: Blockly.Eve
   return false;
 }
 
+/** Hintergrund der Blockleiste leicht in der Farbe der Kategorie (style.css: --kategorie-farbe, mit sanftem Übergang) */
+function faerbe(kategorie: Blockly.ISelectableToolboxItem | null): void {
+  const farbe = (kategorie as unknown as { getColour?: () => string } | null)?.getColour?.();
+  if (farbe) document.getElementById("programm")?.style.setProperty("--kategorie-farbe", farbe);
+}
+
 class NikiToolbox extends ContinuousToolbox {
   /** Beim Scrollen durch die Blöcke: Wird eine neue Kategorie erreicht, leuchtet sie links kurz auf. */
   override setSelectedItem(neu: Blockly.ISelectableToolboxItem | null): void {
     const vorher = this.getSelectedItem();
     super.setSelectedItem(neu);
+    faerbe(neu);
     if (!neu || neu === vorher) return;
     const div = (neu as unknown as { getDiv?: () => HTMLElement | null }).getDiv?.();
     if (div) {
@@ -27,6 +34,12 @@ class NikiToolbox extends ContinuousToolbox {
     }
     // Vibration nur, wo der Browser sie anbietet (nicht auf iPad/iPhone)
     if (vorher && "vibrate" in navigator) navigator.vibrate(12);
+  }
+
+  /** Beim Scrollen wählt das Plugin die Kategorie hierüber (ohne setSelectedItem): auch dann einfärben. */
+  override selectCategoryByName(name: string): void {
+    super.selectCategoryByName(name);
+    faerbe(this.getSelectedItem());
   }
 
   constructor(workspace: Blockly.WorkspaceSvg) {
@@ -80,46 +93,83 @@ class NikiFlyout extends ContinuousFlyout {
    *  davor ein Farbpunkt. Die Großbuchstaben werden nach ihrer Versalhöhe mittig ausgerichtet. */
   override show(inhalt: Blockly.utils.toolbox.FlyoutDefinition | string): void {
     super.show(inhalt);
-    const breite = this.getWidth();
+    // echte Breite der Fläche (getWidth ist im kleinen Fenster schmaler gerechnet)
+    const flaeche = (this as unknown as { svgBackground_?: SVGPathElement | null }).svgBackground_;
+    const breite = flaeche?.getBBox().width || this.getWidth();
+    // Fabian 04.11.: alle Überschriften gleich groß, so groß, dass das längste Wort passt (höchstens 17 px);
+    // „Eigene Anweisungen“ heißt dafür „EIGENE ANW.“. Zuerst jede Überschrift ausmessen.
+    const passend = new Map<string, number>();
     for (const eintrag of this.getContents()) {
       const label = eintrag.getElement();
+      if (!(label instanceof Blockly.FlyoutButton) || !label.isLabel()) continue;
+      const text = label.getSvgRoot().querySelector<SVGTextElement>(".blocklyFlyoutLabelText");
+      if (!text || !werkzeugkasten.contents.some((k) => k.name === label.getButtonText())) continue;
+      text.textContent = ueberschrift(label.getButtonText());
+      text.style.letterSpacing = "0.4px";
+      text.style.setProperty("font-size", "17px", "important");
+      const platz = breite - 2 * label.getPosition().x - 22; // Punkt mit Abstand muss davor passen
+      passend.set(label.getButtonText(), Math.min(17, (17 * platz) / (text.getBBox().width || 1)));
+    }
+    const gemeinsam = Math.max(8, Math.min(17, ...passend.values()));
+    for (const eintrag of this.getContents()) {
+      const label = eintrag.getElement();
+      // Retro-DOS (Kontrast): Knöpfe ohne Bildzeichen davor (z. B. „📂 Datei laden“ → „Datei laden“)
+      if (label instanceof Blockly.FlyoutButton && !label.isLabel() && document.documentElement.classList.contains("kontrast")) {
+        const t = label.getSvgRoot().querySelector<SVGTextElement>(".blocklyText");
+        if (t) t.textContent = (t.textContent ?? "").replace(/^[^\p{L}\p{N}]+\s*/u, "");
+        continue;
+      }
       if (!(label instanceof Blockly.FlyoutButton) || !label.isLabel()) continue;
       const kategorie = werkzeugkasten.contents.find((k) => k.name === label.getButtonText());
       if (!kategorie) continue;
       const root = label.getSvgRoot();
       const text = root.querySelector<SVGTextElement>(".blocklyFlyoutLabelText");
       if (!text) continue;
-      text.textContent = kategorie.name.toUpperCase();
+      text.textContent = ueberschrift(kategorie.name);
       text.setAttribute("text-anchor", "start");
+      // Retro-DOS (Kontrast): ohne Namen, nur ein Strich aus Textzeichen über die ganze Breite
+      if (document.documentElement.classList.contains("kontrast")) {
+        const nutzbarDos = breite - 2 * label.getPosition().x;
+        text.style.setProperty("font-size", "20px", "important");
+        text.textContent = "=".repeat(Math.max(4, Math.floor((nutzbarDos - 20) / 10)));
+        // in der DOS-Farbe der Kategorie
+        const DOS: Record<string, string> = { "#f0ad4e": "#ffff55", "#5b80a5": "#55ffff", "#5ba55b": "#55ff55", "#995ba5": "#ff55ff" };
+        text.style.setProperty("--dos-trenner", DOS[(kategorie.colour ?? "").toLowerCase()] ?? "#ffffff");
+        text.setAttribute("x", "10");
+        text.setAttribute("y", String(label.height / 2 + 6));
+        text.classList.add("dos-trenner");
+        continue;
+      }
+      text.classList.remove("dos-trenner");
       // Schriftfarbe: dunkler Ton der Kategorie im Hellen, heller Ton im Dunkelmodus (siehe style.css)
       const [hell, dunkel] = TRENNER_FARBEN[kategorie.name] ?? [mische(kategorie.colour, "#000000", 0.3), mische(kategorie.colour, "#ffffff", 0.45)];
       text.style.setProperty("--trenner-hell", hell);
       text.style.setProperty("--trenner-dunkel", dunkel);
       const x = label.getPosition().x;
       const nutzbar = breite - 2 * x; // Breite innerhalb der Blockauswahl
-      let groesse = 11;
+      // gemeinsame Größe für alle; Linien und Lage nach der echten Textbreite
+      const groesse = gemeinsam;
       text.style.setProperty("font-size", `${groesse}px`, "important");
-      let box = text.getBBox();
-      const platz = nutzbar - 60; // Punkt und kurze Linien müssen daneben passen
-      if (box.width > platz) {
-        groesse = Math.max(8, (11 * platz) / box.width);
-        text.style.setProperty("font-size", `${groesse}px`, "important");
-        box = text.getBBox();
-      }
+      const box = text.getBBox();
       const mitte = label.height / 2;
-      const gruppe = 16 + box.width; // Punkt (7) + Abstand (9) + Text
-      const x0 = (nutzbar - gruppe) / 2;
-      text.setAttribute("x", String(x0 + 16));
+      const punkt = 7;
+      const gruppe = punkt + 9 + box.width; // Punkt + Abstand (9) + Text
+      const x0 = Math.max(10, (nutzbar - gruppe) / 2);
+      text.setAttribute("x", String(x0 + punkt + 9));
       text.setAttribute("y", String(mitte + groesse * 0.36)); // Grundlinie = Mitte + halbe Versalhöhe
       const linie = (x1: number, x2: number) =>
         x2 > x1 + 2 &&
         Blockly.utils.dom.createSvgElement("line", { x1, y1: mitte, x2, y2: mitte, stroke: kategorie.colour, class: "nikiTrennlinie" }, root);
       linie(10, x0 - 7);
       linie(x0 + gruppe + 7, nutzbar - 10);
+      // Punkt rund in allen Darstellungen (Fabian 02.11.)
       Blockly.utils.dom.createSvgElement("circle", { cx: x0 + 3.5, cy: mitte, r: 3.5, fill: kategorie.colour, class: "nikiPunkt" }, root);
     }
   }
 }
+
+/** Überschrift einer Kategorie in der Blockauswahl, „Eigene Anweisungen“ abgekürzt, damit alle gleich groß sein können (Fabian 04.11.) */
+const ueberschrift = (name: string) => (name === "Eigene Anweisungen" ? "EIGENE ANW." : name.toUpperCase());
 
 /** Schriftfarbe der Trenner [hell, dunkel] laut Entwurf; sonst aus der Kategoriefarbe gemischt. */
 const TRENNER_FARBEN: Record<string, [string, string]> = {

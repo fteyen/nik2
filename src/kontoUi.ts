@@ -3,15 +3,12 @@ import * as konto from "./konto";
 import { pruefeVorname } from "./namen";
 import { erkenneDatei } from "./worldFile";
 import { symbol } from "./symbole";
-import { kranz, metallZahnrad, miniBand, rang } from "./lesezeichen";
+import { kranz, miniBand, rang } from "./lesezeichen";
 import { feiereKranz } from "./feier";
-
-/** Text eines Menüeintrags ändern, ohne sein Symbol zu verlieren */
-function setzeMenueText(el: HTMLElement, text: string): void {
-  const feld = el.querySelector(".m-sym");
-  el.textContent = text;
-  if (feld) el.prepend(feld);
-}
+import { freigabe } from "./freigaben";
+import { urkundeFrei } from "./urkunde";
+import { zeigeUrkunde } from "./urkundeFenster";
+import { pruefeText } from "./eingabe";
 
 type Art = "info" | "erfolg" | "fehler" | "statistik" | "begruessung" | "tipp";
 
@@ -39,7 +36,7 @@ export interface KontoUmgebung {
   zeigeDatenschutz(): void;
   /** Ist die Welt noch die unveränderte neue Welt vom Start? Dann darf die zuletzt geöffnete sie ersetzen. */
   istUnberuehrt(): boolean;
-  oeffneZuletzt(z: konto.ZuletztWelt): void;
+  oeffneZuletzt(z: konto.ZuletztWelt): void | Promise<void>;
 }
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -105,9 +102,10 @@ export function richteKontoEin(u: KontoUmgebung): void {
     }
     const { gold, silber } = konto.baender();
     const r = rang(gold, silber);
+    const stufen = freigabe().stufen === "an"; // Werkstatt: Ränge und Feier
     huelle.querySelector(".kranz-svg")?.remove();
-    huelle.classList.toggle("mit-kranz", !!r.art);
-    if (r.art) huelle.insertAdjacentHTML("afterbegin", kranz(r));
+    huelle.classList.toggle("mit-kranz", stufen && !!r.art);
+    if (stufen && r.art) huelle.insertAdjacentHTML("afterbegin", kranz(r));
     // Aufstieg feiern, je Rang nur einmal (gemerkt je Benutzer bzw. Gerät); erst wenn die Level-Liste bekannt ist
     if (konto.vorgegebeneBekannt()) {
       const merkName = `niki.kranz.${k?.name ?? "geraet"}`;
@@ -119,7 +117,7 @@ export function richteKontoEin(u: KontoUmgebung): void {
       }
       if (gefeiert < 0) gefeiert = r.stufe; // zum ersten Mal: der heutige Rang gilt als schon gefeiert
       else if (r.stufe > gefeiert) {
-        feiereKranz(huelle, r);
+        if (stufen) feiereKranz(huelle, r);
         gefeiert = r.stufe;
       }
       try {
@@ -139,6 +137,10 @@ export function richteKontoEin(u: KontoUmgebung): void {
     zeigeAvatar();
     zeigeZeilen();
   });
+  document.addEventListener("niki-freigaben", () => {
+    zeigeAvatar();
+    zeigeZeilen();
+  });
 
   // ---------- Zeilen im Benutzer-Menü ----------
   const zeilen = $("konto-zeilen");
@@ -151,26 +153,63 @@ export function richteKontoEin(u: KontoUmgebung): void {
     });
     return k;
   }
+  // M3 (Fabian 02.11.): ANMELDUNG und FORTSCHRITT; „Meine Level“ und „Meine Anweisungen“ stehen nur im Öffnen-Menü
   function zeigeZeilen(): void {
     const k = konto.angemeldet();
-    const teile: Node[] = [];
+    const gruppe = (t: string) => el("div", { klasse: "menue-gruppe" }, t);
+    const teile: Node[] = [gruppe("Anmeldung")];
     if (konto.verfuegbar()) {
       if (k) {
-        teile.push(el("div", { klasse: "zeile konto-name" }, el("span", {}, `Hallo ${k.vorname}`), el("strong", {}, k.name)));
+        // U1 (Fabian 05.11.): der Name öffnet „Mein Benutzer“ mit Daten, Datenschutz und Löschen
+        const name = el("div", { klasse: "zeile konto-name" }, el("span", {}, k.vorname), el("strong", {}, k.name));
+        teile.push(klickbar(name, "Mein Benutzer öffnen", zeigeMeinBenutzer));
         teile.push(zeile("Abmelden", "", () => void abmelden()));
-        teile.push(zeile("Benutzer löschen", "›", zeigeLoeschen, "gefahr"));
       } else {
-        teile.push(zeile("Anmelden", "›", zeigeAnmelden));
-        teile.push(zeile("Benutzer anlegen", "›", zeigeAnlegen));
+        teile.push(zeile("Anmelden …", "", zeigeAnmelden));
+        if (freigabe().anmeldung === "an") teile.push(zeile("Benutzer anlegen …", "", zeigeAnlegen));
       }
     }
     else teile.push(el("p", { klasse: "zeile konto-klein" }, "Anmelden geht nur auf der Website mit Server."));
-    teile.push(zeile("Meine Level", "›", () => void zeigeMeineLevel()));
-    teile.push(zeile("Meine Anweisungen", "›", () => void zeigeMeine("anweisungen")));
-    teile.push(zeile("Meine Statistik", "›", zeigeStatistik));
-    teile.push(...rangZeilen());
+    teile.push(el("div", { klasse: "menue-trenner" }), gruppe("Fortschritt"));
+    // Gold, Silber und Rang führen wie „Statistik und Urkunde …“ zur Statistik (Fabian 02.11.)
+    // „Statistik und Urkunde …“ als eigene Zeile entfällt (U1)
+    for (const z of rangZeilen()) teile.push(klickbar(z, "Statistik und Urkunde öffnen", zeigeStatistik));
     zeilen.replaceChildren(...teile);
     zeigeAvatar();
+  }
+  /** Eine Menüzeile anklickbar machen (Maus und Tastatur), z. B. Name, Gold und Silber, Rang */
+  function klickbar(z: HTMLElement, titel: string, aktion: () => void): HTMLElement {
+    z.classList.add("konto-klick");
+    z.setAttribute("role", "button");
+    z.tabIndex = 0;
+    z.title = titel;
+    const oeffne = (e: Event) => {
+      e.stopPropagation();
+      zeigeMenue(false);
+      aktion();
+    };
+    z.addEventListener("click", oeffne);
+    z.addEventListener("keydown", (e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), oeffne(e)));
+    return z;
+  }
+  /** Fenster „Mein Benutzer“: Benutzername groß, darunter Daten herunterladen, Datenschutz und Löschen */
+  function zeigeMeinBenutzer(): void {
+    const k = konto.angemeldet();
+    if (!k) return;
+    const daten = el("button", { type: "button", klasse: "konto-zweit" }, "Meine Daten herunterladen");
+    daten.addEventListener("click", () => void ladeAuskunft());
+    const schutz = el("button", { type: "button", klasse: "konto-zweit" }, "Datenschutz ansehen");
+    schutz.addEventListener("click", () => u.zeigeDatenschutz());
+    const loeschen = el("button", { type: "button", klasse: "konto-haupt gefahr" }, "Benutzer löschen …");
+    loeschen.addEventListener("click", zeigeLoeschen);
+    zeige(
+      "Mein Benutzer",
+      el("p", {}, `Hallo ${k.vorname}! Dein Benutzername zum Anmelden:`),
+      el("p", { klasse: "konto-gross" }, k.name),
+      daten,
+      schutz,
+      loeschen,
+    );
   }
   konto.wennAbgemeldet(() => {
     u.melde("Du bist nicht mehr angemeldet. Deine Arbeit bleibt hier, melde dich zum Speichern wieder an.", "fehler");
@@ -182,13 +221,14 @@ export function richteKontoEin(u: KontoUmgebung): void {
   let sperrTimer: number | undefined;
   function zeigeAnmelden(): void {
     const feld = el("input", { type: "text", autocomplete: "username", placeholder: "z. B. fab123456", maxLength: 9, klasse: "konto-eingabe" });
+    feld.dataset.ohnePruefung = ""; // Benutzername: nur Buchstaben und Ziffern
     feld.setAttribute("autocapitalize", "off");
     feld.setAttribute("spellcheck", "false");
     const meldung = el("p", { klasse: "konto-meldung" });
     const knopf = el("button", { type: "submit", klasse: "konto-haupt" }, "Anmelden");
     const anlegenLink = el("button", { type: "button", klasse: "konto-link" }, "Noch keinen Benutzer? Hier anlegen");
     anlegenLink.addEventListener("click", zeigeAnlegen);
-    const form = el("form", { klasse: "konto-form" }, el("label", {}, "Dein Benutzername", feld), knopf, meldung, anlegenLink);
+    const form = el("form", { klasse: "konto-form" }, el("label", {}, "Dein Benutzername", feld), knopf, meldung, ...(freigabe().anmeldung === "an" ? [anlegenLink] : []));
     const sperre = () => {
       window.clearInterval(sperrTimer);
       const rest = konto.sperreRest();
@@ -243,10 +283,13 @@ export function richteKontoEin(u: KontoUmgebung): void {
       vorschau.classList.toggle("konto-fehler", !ok);
     });
     const meldung = el("p", { klasse: "konto-meldung" });
-    const knopf = el("button", { type: "submit", klasse: "konto-haupt" }, "Benutzer anlegen");
+    const knopf = el("button", { type: "submit", klasse: "konto-haupt", disabled: true }, "Benutzer anlegen");
+    // Einwilligung (Fabian 05.11.): erst mit Häkchen lässt sich der Benutzer anlegen
+    const haken = el("input", { type: "checkbox" });
+    haken.addEventListener("change", () => (knopf.disabled = !haken.checked));
     const datenschutz = el("button", { type: "button", klasse: "konto-link" }, "Was wird gespeichert?");
     datenschutz.addEventListener("click", () => {
-      dialog.close();
+      // Datenschutz liegt über dem Fenster; nach dem Schließen ist „Benutzer anlegen“ wieder da (Fabian 05.11.)
       u.zeigeDatenschutz();
     });
     const form = el(
@@ -255,13 +298,14 @@ export function richteKontoEin(u: KontoUmgebung): void {
       el("label", {}, "Dein Vorname", feld),
       el("p", { klasse: "konto-klein" }, "Gib nur deinen Vornamen oder einen Spitznamen ein, keine weiteren Angaben. Gespeichert werden dann deine Level, eigenen Anweisungen und deine Statistik."),
       vorschau,
+      einwilligungsZeile(haken),
       knopf,
       meldung,
       datenschutz,
     );
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
-      if (!feld.value.trim()) return;
+      if (!feld.value.trim() || !haken.checked) return;
       if (pruefeVorname(feld.value) === null) {
         meldung.textContent = "Bitte nur Buchstaben verwenden (mindestens 2, höchstens 30).";
         return;
@@ -293,6 +337,7 @@ export function richteKontoEin(u: KontoUmgebung): void {
 
   /** Nach Anmelden oder Anlegen: Daten vom Gerät übernehmen, Anweisungen tauschen, begrüßen. */
   function nachAnmeldung(k: konto.Konto, vorher?: number): void {
+    if (!k.einwilligung) return frageEinwilligung(() => nachAnmeldung(k, vorher));
     const fertig = () => {
       dialog.close();
       u.tauscheAnweisungen();
@@ -342,6 +387,7 @@ export function richteKontoEin(u: KontoUmgebung): void {
     const k = konto.angemeldet();
     if (!k) return;
     const feld = el("input", { type: "text", placeholder: "Vorname", maxLength: 40, klasse: "konto-eingabe" });
+    feld.dataset.ohnePruefung = ""; // nur zum Vergleich mit dem gespeicherten Vornamen
     const meldung = el("p", { klasse: "konto-meldung" });
     const knopf = el("button", { type: "submit", klasse: "konto-haupt gefahr" }, "Alles endgültig löschen");
     const form = el(
@@ -399,8 +445,47 @@ export function richteKontoEin(u: KontoUmgebung): void {
       reihe("Gefahrene Strecke (1 Feld = 1 m)", km),
       baenderReihe(),
       ...(fakt ? [el("p", { klasse: "konto-fakt" }, fakt)] : []),
+      ...urkundeTeil(),
       zuruecksetzenKnopf(),
     );
+  }
+
+  /** Urkunde zum Ausdrucken (ab dem Rang aus der Werkstatt, Standard Schrauber); ohne Anmeldung mit selbst eingetipptem Vornamen */
+  function urkundeTeil(): HTMLElement[] {
+    const { frei, hinweis } = urkundeFrei();
+    if (freigabe().urkunde === "aus") return [];
+    const knopf = el("button", { type: "button", klasse: "konto-haupt urkunde-knopf" }, "Urkunde drucken");
+    if (!frei) {
+      knopf.disabled = true;
+      return [el("div", { klasse: "urkunde-teil" }, knopf, el("p", { klasse: "konto-klein" }, hinweis))];
+    }
+    const k = konto.angemeldet();
+    const feld = el("input", { type: "text", maxLength: 30, autocomplete: "off", placeholder: "Vorname" });
+    const meldung = el("p", { klasse: "konto-klein" });
+    knopf.addEventListener("click", async () => {
+      let vorname = k ? k.vorname : pruefeVorname(feld.value);
+      if (!vorname) {
+        meldung.textContent = "Bitte gib deinen Vornamen ein (nur Buchstaben).";
+        feld.focus();
+        return;
+      }
+      // ohne Anmeldung: dieselbe Eingabeprüfung wie beim Anlegen (auf dem Server)
+      if (!k && konto.verfuegbar()) {
+        knopf.disabled = true;
+        const p = await konto.vornamePruefen(vorname);
+        knopf.disabled = false;
+        if (!p || !p.ok) {
+          meldung.textContent = p ? p.fehler : "Der Server ist nicht erreichbar. Bitte versuche es gleich noch einmal.";
+          feld.focus();
+          return;
+        }
+        vorname = p.vorname;
+      }
+      zeigeMenue(false);
+      dialog.close(); // das Statistik-Fenster läge sonst über der Urkunde
+      void zeigeUrkunde(vorname, __BUILDNUMMER__);
+    });
+    return [el("div", { klasse: "urkunde-teil" }, ...(k ? [] : [el("label", {}, "Vorname für die Urkunde", feld)]), knopf, meldung)];
   }
 
   /** „Gold 4 · Silber 7“ mit kleinen Bändern */
@@ -414,27 +499,27 @@ export function richteKontoEin(u: KontoUmgebung): void {
   /** Gold, Silber, Rang und Fortschritt zum nächsten Rang (im Benutzer-Menü unter „Meine Statistik“) */
   function rangZeilen(): HTMLElement[] {
     const { gold, silber } = konto.baender();
-    const dunkel = document.documentElement.dataset.thema === "dunkel";
     const r = rang(gold, silber);
-    const zahl = (art: "gold" | "silber", name: string, n: number) => {
-      const z = el("div", { klasse: "zeile rang-zeile" });
-      z.innerHTML = `${metallZahnrad(art, 20, dunkel)}<span>${name}</span><b>${n}</b>`;
-      return z;
-    };
-    const rz = el("div", { klasse: "zeile rang-zeile rang-name" }, el("b", {}, r.name));
+    // M3: Gold und Silber in einer Zeile
+    const baender = el("div", { klasse: "zeile rang-zeile baender-zeile" });
+    baender.innerHTML = `<span>Gold <b>${gold}</b> · Silber <b>${silber}</b></span>`;
+    if (freigabe().stufen === "aus") return [baender];
+    const rz = el("div", { klasse: "zeile rang-zeile rang-name" }, el("b", {}, r.stufe ? `Rang: ${r.name}` : r.name));
     if (r.weiter) {
       const [jetzt, ziel, hinweis] = r.weiter;
       const leiste = el("div", { klasse: "rang-leiste" });
       const fuell = el("div", { klasse: "rang-fuellung" });
       fuell.style.width = `${Math.min(100, (jetzt / ziel) * 100)}%`;
       fuell.style.background = r.art === null ? "#a3adbb" : "#d39a12";
+      const voll = Math.min(10, Math.round((jetzt / ziel) * 10));
+      leiste.dataset.dos = `[${"#".repeat(voll)}${".".repeat(10 - voll)}]  ${jetzt}/${ziel}`; // Retro-DOS: Textbalken
       leiste.append(fuell);
       rz.append(leiste, el("small", {}, hinweis));
     }
-    return [zahl("gold", "Gold", gold), zahl("silber", "Silber", silber), rz];
+    return [baender, rz];
   }
   function baenderReihe(): HTMLDivElement {
-    return el("div", { klasse: "statistik-reihe" }, el("span", {}, "Lesezeichen vom Spiel"), el("strong", {}, baenderText()));
+    return el("div", { klasse: "statistik-reihe" }, el("span", {}, "Silber und Gold"), el("strong", {}, baenderText()));
   }
   /** Wie „Zum Anfang“: erster Klick fragt nach (rot, pulsierend), erst der zweite setzt zurück. */
   function zuruecksetzenKnopf(): HTMLButtonElement {
@@ -470,7 +555,6 @@ export function richteKontoEin(u: KontoUmgebung): void {
     level: { titel: "Meine Level", leer: "Noch keine eigenen Level. Speichere eines über das Menü „Sichern“." },
     anweisungen: { titel: "Meine Anweisungen", leer: "Noch keine gespeicherten Anweisungen. Speichere sie über das Menü „Sichern“." },
   } as const;
-  const zeigeMeineLevel = () => zeigeMeine("level");
   async function zeigeMeine(art: konto.Sammlung): Promise<void> {
     const k = konto.angemeldet();
     const liste = el("ul", { klasse: "meine-level" });
@@ -558,9 +642,13 @@ export function richteKontoEin(u: KontoUmgebung): void {
     );
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
-      const levelName = feld.value.trim();
-      if (!levelName) return;
       knopf.disabled = true;
+      const levelName = (await pruefeText(feld.value)).trim();
+      feld.value = levelName;
+      if (!levelName) {
+        knopf.disabled = false;
+        return;
+      }
       try {
         const r = await konto.sammlungSpeichern(art, levelName, anw ? u.anweisungenXml() : u.aktuellerStand().text, ueberschreiben);
         knopf.disabled = false;
@@ -593,13 +681,10 @@ export function richteKontoEin(u: KontoUmgebung): void {
       const n = u.anzahlAnweisungen();
       const anw = $<HTMLButtonElement>("sichern-anweisungen");
       anw.disabled = !n;
-      setzeMenueText(anw, n > 1 ? `${n} eigene Anweisungen als Datei herunterladen` : "Eigene Anweisung als Datei herunterladen");
       anw.title = n ? "" : "Es gibt noch keine eigene Anweisung.";
-      setzeMenueText($("sichern-online"), konto.angemeldet() ? "Level online speichern …" : "Level online speichern … (ohne Anmeldung auf diesem Gerät)");
       const anwOnline = $<HTMLButtonElement>("sichern-anweisungen-online");
       anwOnline.disabled = !n;
       anwOnline.title = n ? "" : "Es gibt noch keine eigene Anweisung.";
-      setzeMenueText(anwOnline, konto.angemeldet() ? "Eigene Anweisungen online speichern …" : "Eigene Anweisungen online speichern … (ohne Anmeldung auf diesem Gerät)");
     }
     sichernMenue.hidden = !offen;
     sichernKnopf.setAttribute("aria-expanded", String(offen));
@@ -611,6 +696,10 @@ export function richteKontoEin(u: KontoUmgebung): void {
     zeigeSichernMenue(auf);
   });
   document.addEventListener("menue-auf", (e) => (e as CustomEvent).detail !== "sichern" && zeigeSichernMenue(false));
+  // O1: der Hinweis unter „Online“ nur ohne Anmeldung (in beiden Menüs)
+  document.addEventListener("menue-auf", () => {
+    for (const h of document.querySelectorAll<HTMLElement>(".menue-hinweis")) h.hidden = !!konto.angemeldet();
+  });
   document.addEventListener("click", () => zeigeSichernMenue(false));
   document.addEventListener("keydown", (e) => e.key === "Escape" && zeigeSichernMenue(false));
   $("sichern-datei").addEventListener("click", () => u.herunterladen());
@@ -618,11 +707,70 @@ export function richteKontoEin(u: KontoUmgebung): void {
   $("sichern-anweisungen-online").addEventListener("click", () => zeigeSichern("anweisungen"));
   $("sichern-online").addEventListener("click", () => zeigeSichern("level"));
 
+  /** Häkchen mit Text und Link zum Datenschutz (beim Anlegen und beim Nachholen) */
+  function einwilligungsZeile(haken: HTMLInputElement): HTMLElement {
+    const link = el("button", { type: "button", klasse: "konto-link" }, "Datenschutz");
+    link.addEventListener("click", () => {
+      // Datenschutz liegt über dem Fenster; nach dem Schließen ist „Benutzer anlegen“ wieder da (Fabian 05.11.)
+      u.zeigeDatenschutz();
+    });
+    return el(
+      "div",
+      { klasse: "konto-einwilligung" },
+      el("label", {}, haken, " Ich bin einverstanden, dass mein Vorname, meine Level, eigenen Anweisungen und meine Statistik auf dem Server von Niki Neo gespeichert werden. "),
+      link,
+      el("p", { klasse: "konto-klein" }, "Bist du jünger als 16, frag vorher deine Eltern oder deine Lehrkraft."),
+    );
+  }
+  /** Benutzer von vor dem 05.11.2026: Einwilligung einmal bestätigen, sonst abmelden */
+  function frageEinwilligung(weiter: () => void): void {
+    const haken = el("input", { type: "checkbox" });
+    const ja = el("button", { type: "button", klasse: "konto-haupt", disabled: true }, "Weiter");
+    const nein = el("button", { type: "button", klasse: "konto-zweit" }, "Nicht einverstanden, abmelden");
+    haken.addEventListener("change", () => (ja.disabled = !haken.checked));
+    ja.addEventListener("click", async () => {
+      ja.disabled = nein.disabled = true;
+      try {
+        await konto.einwilligen();
+        weiter();
+      } catch (fehler) {
+        u.melde(fehlerText(fehler), "fehler");
+        ja.disabled = nein.disabled = false;
+      }
+    });
+    nein.addEventListener("click", () => {
+      dialog.close();
+      void abmelden();
+    });
+    zeige(
+      "Einverstanden?",
+      el("p", {}, "Bitte bestätige einmal, dass deine Daten auf dem Server gespeichert werden dürfen. Möchtest du das nicht, kannst du dich abmelden oder deinen Benutzer löschen."),
+      einwilligungsZeile(haken),
+      ja,
+      nein,
+    );
+  }
+  /** DSGVO-Auskunft als txt herunterladen */
+  async function ladeAuskunft(): Promise<void> {
+    try {
+      const { datei, text } = await konto.auskunft();
+      const a = el("a", { href: URL.createObjectURL(new Blob([text], { type: "text/plain;charset=utf-8" })), download: datei });
+      document.body.append(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      u.melde(`Deine Daten sind als „${datei}“ heruntergeladen.`, "erfolg");
+    } catch (fehler) {
+      u.melde(fehlerText(fehler), "fehler");
+    }
+  }
+
   // Beim Start: Server prüfen, ggf. noch angemeldet (Sitzung)
   zeigeZeilen();
   void konto.pruefeServer().then((k) => {
     zeigeZeilen();
     if (k) {
+      if (!k.einwilligung) frageEinwilligung(() => dialog.close());
       u.tauscheAnweisungen();
       u.melde(`Angemeldet als ${k.name}.`, "info");
       if (k.zuletzt && u.istUnberuehrt()) u.oeffneZuletzt(k.zuletzt);

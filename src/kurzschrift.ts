@@ -1,11 +1,11 @@
 // Kurzschreibweise vom Arbeitsblatt, z. B. „wh 4 [na gv] dr whs(vf?) [gv]“, in beide Richtungen:
 // Blockly-XML → Kurzschrift (Anzeige) und Kurzschrift → Blockly-XML (Eingabe).
 //
-//   gv dl dr na la                 gehe vor, drehe links/rechts, nimm auf, lege ab
+//   gv dl dr na lg                 gehe vor, drehe links/rechts, nimm auf, lege ab (das alte „la“ wird weiter gelesen)
 //   wh 3 [ … ]                     Zählschleife
 //   whs (Bedingung) [ … ]          solange … wiederhole
 //   falls (Bedingung) [mache] [ … ] [sonst [ … ]]
-//   anweisung Name [ … ]           eigene Anweisung definieren; Aufruf einfach mit Name
+//   befehl Name [ … ]              eigene Anweisung definieren; Aufruf einfach mit Name (früher „anweisung“)
 //   Bedingungen: vf? lf? rf? fb? hv? ze?, nicht …, … und …, … oder …, Klammern
 
 import { anweisungsName, MAX_WIEDERHOLUNGEN } from "./namen";
@@ -21,7 +21,7 @@ export class KurzschriftFehler extends Error {
 
 // ohne Prototyp: „constructor“ oder „__proto__“ dürfen keine eingebauten Eigenschaften treffen
 const tabelle = (o: Record<string, string>): Record<string, string> => Object.assign(Object.create(null) as Record<string, string>, o);
-const ANWEISUNGEN: Record<string, string> = tabelle({ gv: "vorwaerts", dl: "drehelinks", dr: "dreherechts", na: "nimmauf", la: "legeab" });
+const ANWEISUNGEN: Record<string, string> = tabelle({ gv: "vorwaerts", dl: "drehelinks", dr: "dreherechts", na: "nimmauf", lg: "legeab" });
 const ABFRAGEN: Record<string, string> = tabelle({
   vf: "vornefrei",
   lf: "linksfrei",
@@ -31,8 +31,11 @@ const ABFRAGEN: Record<string, string> = tabelle({
   ze: "zielerreicht",
 });
 const KUERZEL_VON = tabelle(Object.fromEntries(Object.entries(ANWEISUNGEN).map(([k, v]) => [v, k])));
+// „lege ab“ hieß früher „la“ (Fabian 24.10.2026: jetzt „lg“); beim Einlesen gilt beides, angezeigt wird „lg“
+ANWEISUNGEN.la = "legeab";
 const ABFRAGE_VON = tabelle(Object.fromEntries(Object.entries(ABFRAGEN).map(([k, v]) => [v, k])));
-const SCHLUESSELWOERTER = new Set(["wh", "whs", "falls", "mache", "sonst", "nicht", "und", "oder", "anweisung"]);
+// „befehl“ wie auf dem Arbeitsblatt „Nikis Befehle auf einen Blick“; das frühere „anweisung“ wird weiter gelesen
+const SCHLUESSELWOERTER = new Set(["wh", "whs", "falls", "mache", "sonst", "nicht", "und", "oder", "befehl", "anweisung"]);
 
 // ---------- Blöcke → Kurzschrift ----------
 
@@ -136,7 +139,7 @@ function kurzschriftRoh(programmXml: string): string {
   const teile: string[] = [];
   for (const b of bloecke) {
     if (b.getAttribute("type") === "procedures_defnoreturn" && !deaktiviert(b)) {
-      teile.push(`anweisung ${feld(b, "NAME").replace(/\s+/g, "_")} ${rumpfText(b, "STACK")}`);
+      teile.push(`befehl ${feld(b, "NAME").replace(/\s+/g, "_")} ${rumpfText(b, "STACK")}`);
     }
   }
   const start = bloecke.find((b) => b.getAttribute("type") === "programm");
@@ -176,7 +179,7 @@ class Leser {
     private bekannt: Set<string> = new Set(),
   ) {}
 
-  /** Neue Namen: nur Buchstaben, höchstens 10 (Leerzeichen und Unterstriche fallen weg). */
+  /** Neue Namen: nur Buchstaben, höchstens 15 (Leerzeichen und Unterstriche fallen weg). */
   private name(text: string): string {
     return this.bekannt.has(text.toLowerCase()) ? text.replace(/_/g, " ") : anweisungsName(text) || text.replace(/_/g, " ");
   }
@@ -245,7 +248,7 @@ class Leser {
       }
       return `<block type="if"><value name="if0">${bed}</value>${dann ? `<statement name="do0">${dann}</statement>` : ""}</block>`;
     }
-    if (k === "anweisung") {
+    if (k === "befehl" || k === "anweisung") {
       const name = this.nimm();
       if (!/^[A-Za-zÄÖÜäöüß_]+$/.test(name.text) || SCHLUESSELWOERTER.has(name.text.toLowerCase()) || ANWEISUNGEN[name.text.toLowerCase()]) {
         throw new KurzschriftFehler("Nach „anweisung“ muss ein Name stehen.", name.pos);
@@ -304,6 +307,17 @@ class Leser {
     }
     throw new KurzschriftFehler(`„${w.text}“ ist keine Bedingung (erlaubt: vf? lf? rf? fb? hv? ze?).`, w.pos);
   }
+}
+
+/** Art eines Worts für die Farben im Kurzschrift-Feld (wie die Kategorien der Blöcke). */
+export function wortArt(wort: string): "anweisung" | "abfrage" | "schleife" | "verzweigung" | "logik" | "eigene" {
+  const k = wort.toLowerCase().replace(/\?$/, "");
+  if (ANWEISUNGEN[k]) return "anweisung";
+  if (ABFRAGEN[k]) return "abfrage";
+  if (k === "wh" || k === "whs") return "schleife";
+  if (k === "falls" || k === "sonst" || k === "mache") return "verzweigung";
+  if (k === "nicht" || k === "und" || k === "oder") return "logik";
+  return "eigene"; // befehl, anweisung und die Namen eigener Anweisungen
 }
 
 /** Wandelt Kurzschrift in Blockly-XML um; wirft KurzschriftFehler mit Position bei Fehlern. */

@@ -12,7 +12,9 @@ function titel(datei) {
     .replace(/\.xml$/i, "")
     .replace(/^A_(\d+)_/, "A$1 ")
     .replace(/^niki(\d+)$/i, "Niki $1")
-    .replace(/[_-]+/g, " ");
+    .replace(/[_-]+/g, " ")
+    .replace(/\bGaenge\b/, "Gänge")
+    .replace(/\bVorratsammeln\b/, "Vorrat sammeln");
 }
 
 /** Feste Namen und Reihenfolge für die Beispiele; alle anderen Dateien folgen alphabetisch. */

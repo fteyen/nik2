@@ -3,7 +3,7 @@
 // Die Liste unpassender Wörter liegt nur auf dem Server; die App kennt sie nicht.
 
 /** Namen eigener Anweisungen: höchstens so viele Buchstaben. */
-export const MAX_ANWEISUNGSNAME = 10;
+export const MAX_ANWEISUNGSNAME = 15; // Arbeitsheft: z. B. „gangErkunden“ (Fabian 24.10.2026: 15 statt 10)
 /** Höchstzahl bei „wiederhole n mal“. */
 export const MAX_WIEDERHOLUNGEN = 99;
 
@@ -42,7 +42,7 @@ export function namensanfang(vorname: string): string {
   return umschreiben(vorname.trim()).replace(/[^a-z]/g, "").slice(0, 3).padEnd(3, "x");
 }
 
-/** Name einer eigenen Anweisung bei neuer Eingabe: nur Buchstaben (auch ä ö ü ß), höchstens 10.
+/** Name einer eigenen Anweisung bei neuer Eingabe: nur Buchstaben (auch ä ö ü ß), höchstens 15.
  *  Leerzeichen, Unterstriche und Satzzeichen werden entfernt, nicht abgelehnt. */
 export function anweisungsName(eingabe: string): string {
   return eingabe.replace(/[^A-Za-zÄÖÜäöüß]/g, "").slice(0, MAX_ANWEISUNGSNAME);

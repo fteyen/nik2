@@ -1,7 +1,9 @@
 // Zeichnet die Welt als SVG im Stil „Klassisch klar“, leicht modernisiert: weißer Grund,
 // Farben des Originals, weicher und plastischer gezeichnet.
+import { Funkenschweif } from "./funken";
 import { GROESSE, nachbar, type Welt } from "./world";
-import { led, schein, scheinMauer, scheinUnterNiki, scheinZahnrad, type WegpunktZustand } from "./wegpunkte";
+import { DOS_DEFS, dosFahne, dosFigur, dosMauer, dosWegpunkt, dosZahl, dosZahnrad } from "./dosPixel";
+import { kachel, led, schein, scheinMauer, scheinUnterNiki, scheinZahnrad, setzeLedFarbe, type WegpunktZustand } from "./wegpunkte";
 
 const ZELLE = 40;
 const RAND = 20;
@@ -25,6 +27,8 @@ function svgTeil(markup: string): SVGElement {
 /** Farben je Modus; Boden, Raster und Rahmen kommen aus CSS-Variablen (style.css). */
 const HELL = {
   dunkel: false,
+  /** Lichteffekte (Glanz, Glühen, Scheinwerfer); im DOS-Stil aus */
+  leuchten: false,
   koerper: ["#3a7bf0", "#1a52c4"],
   muenze: ["#5b97ff", "#1d58c9"],
   muenzRand: "#173f86",
@@ -41,6 +45,7 @@ const HELL = {
 };
 const DUNKEL: typeof HELL = {
   dunkel: true,
+  leuchten: true,
   koerper: ["#5a95ff", "#2a63e0"],
   muenze: ["#8fbcff", "#2f6ff0"],
   muenzRand: "#a9ccff",
@@ -55,7 +60,52 @@ const DUNKEL: typeof HELL = {
   startpfeil: "#9cc2ff",
   schatten: "#0b1020",
 };
+/** Kontrast (Retro-DOS „Schwarze Eingabe“): wie dunkel, aber volle Farben ohne Verläufe */
+const KONTRAST: typeof HELL = {
+  ...DUNKEL,
+  koerper: ["#ffffff", "#ffffff"],
+  muenze: ["#55ffff", "#55ffff"],
+  muenzRand: "#55ffff",
+  nabe: "#000000",
+  hinterrad: "#55ffff",
+  fuge: "#ff5555",
+  ziegel: ["#ff5555"],
+  mauerRand: "#ff5555",
+  ziel: "#000000",
+  zielErreicht: "#003300",
+  markiert: "#333333",
+  startpfeil: "#aaaaaa",
+  schatten: "#000000",
+};
+/** Kontrast seit 25.10.2026: Formen wie dunkel, Farben aus der DOS-Palette, ohne Leuchten */
+const DOS: typeof HELL = {
+  ...DUNKEL,
+  leuchten: false,
+  koerper: ["#5555ff", "#5555ff"],
+  muenze: ["#55ffff", "#55ffff"],
+  muenzRand: "#ffffff",
+  nabe: "#00aaaa",
+  hinterrad: "#00aaaa",
+  fuge: "#ff5555",
+  ziegel: ["#aa0000"],
+  mauerRand: "#ff5555",
+  ziel: "#550000",
+  zielErreicht: "#005500",
+  markiert: "#00aa00",
+  startpfeil: "#aaaaaa",
+  schatten: "#000000",
+};
 let farben = HELL;
+/** Darstellung „Kontrast“ (Retro-DOS): Spielfeld als einfache Pixelgrafik in den DOS-Farben */
+const retro = () => farben === KONTRAST;
+/** Retro-DOS-Wegpunkt (D2): Pixel-Raute; unter Niki nur die Ecken des Felds, liegt ein Zahnrad darauf, kleiner in der Ecke. */
+function dosWp(a: number, b: number, unterNiki: boolean, belegt = false): string {
+  if (unterNiki) {
+    const ecken = (f: string) => `<path d="M${a + 2} ${b + 10}V${b + 2}H${a + 10}M${a + 30} ${b + 2}H${a + 38}V${b + 10}M${a + 38} ${b + 30}V${b + 38}H${a + 30}M${a + 10} ${b + 38}H${a + 2}V${b + 30}" fill="none" stroke="${f}" stroke-width="3"/>`;
+    return `<g class="rt">${ecken("#ff55ff")}</g><g class="off">${ecken("#777777")}</g><g class="gr">${ecken("#55ff55")}</g>`;
+  }
+  return belegt ? `<g transform="translate(${a - 6} ${b - 6}) scale(.5)">${dosWegpunkt(0, 0)}</g>` : dosWegpunkt(a, b);
+}
 /** Spielfeldfarben für hell oder dunkel (z. B. für die Pixel-Symbole der Werkzeuge). */
 export function palette(dunkel: boolean): typeof HELL {
   return dunkel ? DUNKEL : HELL;
@@ -63,13 +113,15 @@ export function palette(dunkel: boolean): typeof HELL {
 
 function defs(): string {
   const f = farben;
-  return `${koerperVerlauf()}
+  return `${retro() ? DOS_DEFS : ""}${koerperVerlauf()}
+<filter id="funkenGlut" filterUnits="userSpaceOnUse" x="0" y="0" width="${BREITE}" height="${BREITE}"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
 <radialGradient id="gMuenze" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="${f.muenze[0]}"/><stop offset="1" stop-color="${f.muenze[1]}"/></radialGradient>
-${[[0, 0, 1, 0], [0, 0, 0, 1], [1, 0, 0, 0], [0, 1, 0, 0]].map(([x1, y1, x2, y2], r) => `<linearGradient id="mauerLicht${r}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"><stop offset="0" stop-color="#fff1a8" stop-opacity=".8"/><stop offset=".35" stop-color="#ffe680" stop-opacity=".3"/><stop offset="1" stop-color="#ffe680" stop-opacity="0"/></linearGradient>`).join("")}
+${[[0, 0, 1, 0], [0, 0, 0, 1], [1, 0, 0, 0], [0, 1, 0, 0]].map(([x1, y1, x2, y2], r) => `<linearGradient id="mauerLicht${r}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"><stop offset="0" stop-color="#fff1a8" stop-opacity=".55"/><stop offset=".2" stop-color="#ffe680" stop-opacity="0"/></linearGradient>`).join("")}
 <radialGradient id="gMuenzeGold" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="${GOLD[f.dunkel ? 1 : 0].hi}"/><stop offset="1" stop-color="${GOLD[f.dunkel ? 1 : 0].lo}"/></radialGradient>
-<radialGradient id="gNadel" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ff6b6b"/><stop offset="1" stop-color="#c41e1e"/></radialGradient>
+<radialGradient id="gNadel" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="${f === DOS ? "#ff5555" : "#ff6b6b"}"/><stop offset="1" stop-color="${f === DOS ? "#ff5555" : "#c41e1e"}"/></radialGradient>
 <radialGradient id="gNadelGruen" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#7be08b"/><stop offset="1" stop-color="#1f8f3a"/></radialGradient>
 <radialGradient id="gLicht" cx="0" cy=".5" r="1" fx="0" fy=".5"><stop offset="0" stop-color="#fff3b0" stop-opacity=".55"/><stop offset=".6" stop-color="#ffe680" stop-opacity=".18"/><stop offset="1" stop-color="#ffe680" stop-opacity="0"/></radialGradient>
+${[[0, 0, 1, 0], [0, 0, 0, 1], [1, 0, 0, 0], [0, 1, 0, 0]].map(([x1, y1, x2, y2], r) => `<linearGradient id="zahnradLicht${r}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"><stop offset="0" stop-color="#fff1a8" stop-opacity=".7"/><stop offset=".22" stop-color="#fff1a8" stop-opacity=".45"/><stop offset=".42" stop-color="#ffe680" stop-opacity="0"/></linearGradient>`).join("")}
 <filter id="leuchten" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
 <filter id="schatten" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="${f.schatten}" flood-opacity="${f.dunkel ? ".45" : ".18"}"/></filter>`;
 }
@@ -88,6 +140,13 @@ let figurNr = 0;
 
 /** Zeichnung der gewählten Figur (Blick nach Osten); verlauf: ID des Körperverlaufs. */
 export function figurMarkup(nr = figurNr, verlauf = "gKoerper"): string {
+  if (retro()) {
+    return `<path class="scheinwerfer" d="M18 -6 L92 -38 Q104 0 92 38 L18 6 Z" fill="url(#gLicht)"/>
+<g class="niki-blinken"><g class="niki-atmen"><g class="niki-koerper" shape-rendering="crispEdges">${dosFigur(nr)}</g>
+  <g class="niki-augen"></g><g class="niki-schlaf"></g><g class="niki-lachen"></g>
+  <g class="niki-schaden"><path d="M-10 -8l5 5-3 3 5 5" fill="none" stroke="#000" stroke-width="2"/></g>
+</g></g>`;
+  }
   const f = FIGUREN[nr] ?? FIGUREN[0];
   const l = f.linie;
   const rund = f.form === "rund";
@@ -173,6 +232,7 @@ function nuance(x: number, y: number, i: number): number {
 function mauer(x: number, y: number): string {
   const a = X(x);
   const b = X(y);
+  if (retro()) return dosMauer(a, b);
   let s = `<rect x="${a + 1}" y="${b + 1}" width="38" height="38" rx="4" fill="${farben.fuge}"/>`;
   let stein = 0;
   for (let reihe = 0; reihe < 4; reihe++) {
@@ -217,6 +277,7 @@ function zahnradPfad(z: number, ro: number, ri: number): string {
  *  Hauptrad bis zu drei hellere Räder, je leicht versetzt und gedreht. Die Drehung hängt fest an der
  *  Feldposition. Maße wie in der Vorlage (60er-Zelle), auf unsere Zellgröße umgerechnet. */
 function muenze(x: number, y: number, n: number, ohneZahl = false, gold = false): string {
+  if (retro()) return dosZahnrad(X(x), X(y), n, ohneZahl, gold);
   const g = GOLD[farben.dunkel ? 1 : 0];
   const rand = gold ? g.linie : farben.muenzRand;
   const cx = X(x) + 20;
@@ -231,7 +292,7 @@ function muenze(x: number, y: number, n: number, ohneZahl = false, gold = false)
   }
   const dauer = (6 + Math.random() * 6).toFixed(1);
   const versatz = (-Math.random() * 12).toFixed(1);
-  const glanz = farben.dunkel ? `<circle cx="${cx}" cy="${cy}" r="15" fill="#5aa0ff" opacity=".45" filter="url(#leuchten)"/>` : "";
+  const glanz = farben.leuchten ? `<circle cx="${cx}" cy="${cy}" r="15" fill="#5aa0ff" opacity=".45" filter="url(#leuchten)"/>` : "";
   return `${glanz}<ellipse cx="${cx}" cy="${cy + 3}" rx="12" ry="10" fill="#0f2f6e" opacity=".12"/>
     <g transform="translate(${cx} ${cy}) scale(${k}) translate(${1.5 * hinten} ${1.5 * hinten})">
       ${stapel}
@@ -249,14 +310,10 @@ function zahnradNabe(n: number, nabe = farben.nabe): string {
 
 /** Steht Niki auf Zahnrädern, liegt deren Nabe mit der Zahl über ihm, aufrecht und am Stapel ausgerichtet. */
 function zahlObenauf(x: number, y: number, n: number, nabe?: string): string {
+  if (retro()) return dosZahl(X(x), X(y), n);
   const k = ZELLE / 60;
   const hinten = Math.min(n - 1, 3);
   return `<g transform="translate(${X(x) + 20} ${X(y) + 20}) scale(${k}) translate(${1.5 * hinten} ${1.5 * hinten})">${zahnradNabe(n, nabe)}</g>`;
-}
-
-/** Die Systemeinstellung „Bewegung reduzieren“ wird bewusst nicht abgefragt: Animationen laufen immer. */
-function ruhigeBewegung(): boolean {
-  return false;
 }
 
 /** Konvexe Hülle (monotone Kette) einer Punktmenge. */
@@ -304,6 +361,7 @@ function drehpfeil(x: number, y: number): string {
 
 /** Markiertes Feld: vollflächig hellgrün, benachbarte Markierungen ergeben einen durchgehenden Weg. */
 function markierung(x: number, y: number): string {
+  if (retro()) return `<rect x="${X(x)}" y="${X(y)}" width="${ZELLE}" height="${ZELLE}" fill="url(#raster-d2)"/>`;
   return `<rect x="${X(x)}" y="${X(y)}" width="${ZELLE}" height="${ZELLE}" fill="${farben.markiert}"/>`;
 }
 
@@ -314,16 +372,21 @@ function startpfeil(x: number, y: number, richtung: number): string {
 }
 
 function zielFlaeche(x: number, y: number, erreicht = false, ankommen = false, falsch = false): string {
-  const fill = erreicht ? farben.zielErreicht : farben.ziel;
+  if (retro()) return erreicht ? `<rect x="${X(x)}" y="${X(y)}" width="40" height="40" fill="#003d1a"/>` + dosFahne(X(x), X(y)) : dosFahne(X(x), X(y));
   const klasse = erreicht && ankommen ? "ziel-erreicht" : falsch ? "ziel-falsch" : "";
-  return `<rect x="${X(x) + 3}" y="${X(y) + 3}" width="34" height="34" rx="4" fill="${fill}"${klasse ? ` class="${klasse}"` : ""}/>`;
+  const k = klasse ? ` class="${klasse}"` : "";
+  // Hell und Dunkel (Stil S2, Fabian 25.10.): dieselbe Kachel wie beim Wegpunkt, rot offen, grün erreicht, ohne Hof
+  if (farben !== DOS) return kachel(X(x), X(y), erreicht ? "#2fbf55" : "#e23b3b", klasse);
+  const fill = erreicht ? farben.zielErreicht : farben.ziel;
+  return `<rect x="${X(x) + 3}" y="${X(y) + 3}" width="34" height="34" rx="4" fill="${fill}"${k}/>`;
 }
 
 /** Stecknadel; steht etwas auf dem Ziel (Niki, Zahnrad), steckt sie in voller Größe schräg oben rechts (Z1), sonst in der Mitte. */
 function nadel(x: number, y: number, seitlich: boolean, erreicht = false, ankommen = false, falsch = false): string {
+  if (retro()) return "";
   const lage = seitlich ? `translate(${X(x) + 32} ${X(y) - 9}) rotate(20 0 21)` : `translate(${X(x) + 20} ${X(y) + 13})`;
   // Die innere Gruppe wackelt (um die Nadelspitze), die äußere bestimmt Lage und Größe.
-  const gluehen = farben.dunkel ? `<circle class="ziel-gluehen" cy="3" r="17" fill="#ff5a5a" opacity=".5" filter="url(#leuchten)"/>` : "";
+  const gluehen = farben.leuchten && farben === DOS ? `<circle class="ziel-gluehen" cy="3" r="17" fill="#ff5a5a" opacity=".5" filter="url(#leuchten)"/>` : "";
   return `<g transform="${lage}">${gluehen}
     ${seitlich ? "" : '<ellipse cx="1" cy="21" rx="6" ry="2" fill="#000" opacity=".15"/>'}
     <g class="nadel-wackeln${ankommen ? " nadel-ankommen" : falsch ? " nadel-falsch" : ""}">
@@ -340,6 +403,11 @@ function ziel(x: number, y: number): string {
 function gitter(): string {
   let s = "";
   const ende = RAND + GROESSE * ZELLE;
+  if (retro()) {
+    for (let i = 1; i < GROESSE; i++) s += `<line x1="${X(i)}" y1="${RAND}" x2="${X(i)}" y2="${ende}"/><line x1="${RAND}" y1="${X(i)}" x2="${ende}" y2="${X(i)}"/>`;
+    for (let i = 0; i <= GROESSE; i++) for (let j = 0; j <= GROESSE; j++) s += `<rect x="${X(i) - 1.5}" y="${X(j) - 1.5}" width="3" height="3" class="dos-punkt"/>`;
+    return `<g class="gitter dos-gitter">${s}</g>`;
+  }
   for (let i = 0; i <= GROESSE; i++) {
     s += `<line x1="${X(i)}" y1="${RAND}" x2="${X(i)}" y2="${ende}"/><line x1="${RAND}" y1="${X(i)}" x2="${ende}" y2="${X(i)}"/>`;
   }
@@ -401,6 +469,41 @@ export function weltBild(w: Welt): SVGSVGElement {
   return svg;
 }
 
+/** Werkzeug-Knopf F2 (Hell/Dunkel): dasselbe Bild wie auf dem Feld, herangezoomt; Niki mit ganzem Feld.
+ *  Die Verläufe (Zahnrad, Nadel, Figur) kommen aus den defs des Spielfelds. Leer bei unbekanntem Werkzeug. */
+export function werkzeugBild(werkzeug: string): string {
+  const a = X(0);
+  const inhalt: Record<string, () => string> = {
+    niki: () => `<g transform="translate(${a + ZELLE / 2} ${a + ZELLE / 2})">${figurMarkup()}</g>`,
+    mauer: () => mauer(0, 0),
+    scheibe: () => muenze(0, 0, 1, true),
+    ziel: () => zielFlaeche(0, 0) + nadel(0, 0, false),
+    markieren: () => markierung(0, 0),
+    wegpunkt: () => led(a, a, false, farben.dunkel),
+  };
+  if (werkzeug === "loeschen") return radierer(farben.dunkel);
+  if (!inhalt[werkzeug]) return "";
+  // 15 % je Seite enger, damit das Bild den Knopf füllt; Niki braucht das ganze Feld
+  const r = werkzeug === "niki" ? 0 : 6;
+  return `<svg class="weltbild werkzeug-bild" viewBox="${a + r} ${a + r} ${ZELLE - 2 * r} ${ZELLE - 2 * r}" aria-hidden="true">${inhalt[werkzeug]()}</svg>`;
+}
+
+/** Löschen-Werkzeug L1: Radiergummi rot-weiß, schräg, mit Krümeln. */
+function radierer(dunkel: boolean): string {
+  const linie = dunkel ? "#151b28" : "#4b5260";
+  const kruemel = dunkel ? "#a4aec3" : "#9aa3b2";
+  return `<svg class="werkzeug-bild" viewBox="6 6 28 28" aria-hidden="true"><defs>
+    <linearGradient id="radiererWeiss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#c9d0dc"/></linearGradient>
+    <linearGradient id="radiererRot" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb3b3"/><stop offset=".55" stop-color="#e23b3b"/><stop offset="1" stop-color="#9b1515"/></linearGradient></defs>
+    <ellipse cx="20" cy="31.5" rx="9" ry="1.6" fill="#000" opacity="${dunkel ? 0.3 : 0.15}"/>
+    <g transform="rotate(-35 20 21)">
+      <rect x="9" y="15.5" width="22" height="11" rx="2.6" fill="url(#radiererWeiss)" stroke="${linie}" stroke-width="1.3"/>
+      <path d="M17 15.5H28.4a2.6 2.6 0 0 1 2.6 2.6V23.9a2.6 2.6 0 0 1-2.6 2.6H17Z" fill="url(#radiererRot)" stroke="#9b1515" stroke-width="1.3"/>
+      <rect x="19" y="17" width="9" height="2" rx="1" fill="#fff" opacity=".75"/>
+    </g>
+    <rect x="11" y="29" width="1.6" height="1.6" rx=".4" fill="${kruemel}"/><rect x="14.2" y="30.2" width="1.3" height="1.3" rx=".4" fill="${kruemel}"/><rect x="8.6" y="30.6" width="1.2" height="1.2" rx=".4" fill="${kruemel}"/></svg>`;
+}
+
 /** Zeichnet die Welt. Niki bleibt dasselbe Element, damit Fahren und Drehen weich animiert werden. */
 export class WeltAnsicht {
   private felder: SVGElement;
@@ -423,6 +526,10 @@ export class WeltAnsicht {
   private vorschau: SVGElement;
   private markierungen: SVGElement;
   private spur: SVGElement;
+  /** Funkenschweif (Belohnung für alle Knobel-Level) */
+  readonly funken: Funkenschweif;
+  private funkenEbene: SVGGElement;
+  private letzterOrt = "";
   private blase: SVGElement;
   private blasenTimer: number | undefined;
   private letzteRichtung = 0;
@@ -431,6 +538,9 @@ export class WeltAnsicht {
   private wpSchein: SVGElement;
   private wpZustand: WegpunktZustand = { gruen: new Set(), aus: false, alle: false };
   private wpSchluessel = "";
+  /** Aufploppen bzw. Erlöschen nur einmal zeigen, nicht bei jedem Neuzeichnen (sonst blinken erreichte Wegpunkte bei jeder Bewegung) */
+  private wpNeuGezeigt = "";
+  private wpAusGezeigt = false;
   /** false, solange Niki noch auf dem Ziel steht, auf dem er begonnen hat (dann bleibt es rot) */
   zielAktiv = true;
   /** gerade auf dem Ziel angekommen: Nadel wackelt, Fläche leuchtet (nur bei diesem einen Zeichnen) */
@@ -461,14 +571,19 @@ export class WeltAnsicht {
     this.figur.classList.add("niki-figur");
     this.niki = el("g", { class: "niki" });
     this.niki.append(this.figur);
-    this.starteHalogen();
+    this.funkenEbene = el("g", { class: "funken", filter: "url(#funkenGlut)" }) as SVGGElement;
+    this.funken = new Funkenschweif(this.funkenEbene, () => {
+      // Lage während der Fahrt aus der laufenden CSS-Bewegung
+      const m = new DOMMatrixReadOnly(getComputedStyle(this.niki).transform);
+      return { x: m.e, y: m.f, winkel: (Math.atan2(m.b, m.a) * 180) / Math.PI };
+    });
     // Jeder Niki blinzelt in einem etwas anderen Takt.
     this.niki.style.setProperty("--blinzel-versatz", `${-Math.random() * 4}s`);
     const rahmen = `<rect x="${RAND - 5}" y="${RAND - 5}" width="${GROESSE * ZELLE + 10}" height="${GROESSE * ZELLE + 10}" rx="10" class="rahmen"/>
       <rect x="${RAND - 1.5}" y="${RAND - 1.5}" width="${GROESSE * ZELLE + 3}" height="${GROESSE * ZELLE + 3}" rx="6" class="rahmen-innen"/>`;
     this.defsEl = el("defs");
     this.defsEl.innerHTML = defs();
-    svg.replaceChildren(this.defsEl, svgTeil(`<rect x="${RAND - 6}" y="${RAND - 6}" width="${GROESSE * ZELLE + 12}" height="${GROESSE * ZELLE + 12}" rx="12" class="boden" filter="url(#schatten)"/>`), this.markierungen, svgTeil(gitter()), this.spur, this.wpLeds, this.felder, this.wpSchein, svgTeil(rahmen), this.hover, this.vorschau, this.niki, this.zahlen, this.effekte, this.nadeln, this.blase);
+    svg.replaceChildren(this.defsEl, svgTeil(`<rect x="${RAND - 6}" y="${RAND - 6}" width="${GROESSE * ZELLE + 12}" height="${GROESSE * ZELLE + 12}" rx="12" class="boden" filter="url(#schatten)"/>`), this.markierungen, svgTeil(gitter()), this.spur, this.wpLeds, this.felder, this.wpSchein, svgTeil(rahmen), this.hover, this.vorschau, this.funkenEbene, this.niki, this.zahlen, this.effekte, this.nadeln, this.blase);
   }
 
   /** Neuer Zustand der Wegpunkte (grün, aus, alle); zeichnet sie neu. */
@@ -481,8 +596,8 @@ export class WeltAnsicht {
       for (const g of this.svg.querySelectorAll(".wp.neu")) g.classList.remove("neu");
     }, 700);
   }
-  /** Kurzer Effekt an einer LED samt Schein (flack, zuck) oder Hervorhebung (hover). */
-  wegpunktEffekt(feld: string, klasse: "flack" | "zuck" | "hover", an = true, ms = 0): void {
+  /** Kurzer Effekt an einer LED samt Schein (zuck beim Antippen) oder Hervorhebung (hover). */
+  wegpunktEffekt(feld: string, klasse: "zuck" | "hover", an = true, ms = 0): void {
     const teile = this.svg.querySelectorAll(`.wp[data-feld="${feld}"]`);
     for (const g of teile) {
       if (klasse === "hover") {
@@ -506,9 +621,6 @@ export class WeltAnsicht {
       g.classList.add("fehlt-blink");
       window.setTimeout(() => g.classList.remove("fehlt-blink"), 1300);
     }
-  }
-  wegpunkteAn(): string[] {
-    return this.wpZustand.aus ? [] : [...this.svg.querySelectorAll<SVGGElement>(".wegpunkte .wp")].map((g) => g.dataset.feld ?? "");
   }
   private zeichneWegpunkte(w: Welt): void {
     const z = this.wpZustand;
@@ -537,11 +649,11 @@ export class WeltAnsicht {
     for (const [x, y] of liste) {
       const k = `${x},${y}`;
       const f = w.felder[x][y];
-      const neu = z.neu === k || (z.ausNeu && z.aus) ? " neu" : "";
+      const neu = (z.neu === k && this.wpNeuGezeigt !== k) || (z.ausNeu && z.aus && !this.wpAusGezeigt) ? " neu" : "";
       // Steht Niki darauf, leuchtet statt der LED ein Schein unter ihm (aus: gar nichts)
       if (k === nikiFeld) {
-        if (!z.aus) leds += `<g class="wp unter-niki ${zustand(k)}${neu}" data-feld="${k}" style="${takt}">${scheinUnterNiki(X(x) + ZELLE / 2, X(y) + ZELLE / 2)}</g>`;
-      } else leds += `<g class="wp ${zustand(k)}${neu}" data-feld="${k}" style="${takt}">${led(X(x), X(y), f.scheiben > 0, dunkel)}</g>`;
+        if (!z.aus) leds += `<g class="wp unter-niki ${zustand(k)}${neu}" data-feld="${k}" style="${takt}">${retro() ? dosWp(X(x), X(y), true) : scheinUnterNiki(X(x) + ZELLE / 2, X(y) + ZELLE / 2)}</g>`;
+      } else leds += `<g class="wp ${zustand(k)}${neu}" data-feld="${k}" style="${takt}">${retro() ? dosWp(X(x), X(y), false, f.scheiben > 0) : led(X(x), X(y), f.scheiben > 0, dunkel)}</g>`;
       const ziele: string[] = [];
       for (let dx = -1; dx <= 1; dx++)
         for (let dy = -1; dy <= 1; dy++) {
@@ -554,6 +666,8 @@ export class WeltAnsicht {
       const sch = schein(X(x) + ZELLE / 2, X(y) + ZELLE / 2, ziele, dunkel);
       if (sch) licht += `<g class="wp ${zustand(k)}" data-feld="${k}" style="${takt}">${sch}</g>`;
     }
+    this.wpNeuGezeigt = z.gruen.size ? (z.neu ?? this.wpNeuGezeigt) : "";
+    this.wpAusGezeigt = z.aus && !!z.ausNeu;
     this.wpLeds.innerHTML = leds;
     this.wpSchein.innerHTML = licht;
     this.wpLeds.classList.toggle("alle", z.alle && !z.aus);
@@ -589,7 +703,7 @@ export class WeltAnsicht {
         const hier = w.niki.x === x && w.niki.y === y;
         if (f.ziel) s += teil("ziel", x, y, zielFlaeche(x, y, hier && amZiel, this.zielAnkunft, hier && this.zielFalsch));
         const unterNiki = w.niki.x === x && w.niki.y === y;
-        if (f.scheiben > 0) s += teil("scheibe", x, y, muenze(x, y, f.scheiben, unterNiki && ruhigeBewegung(), unterNiki && BLAUE_FIGUREN.includes(figurNr)));
+        if (f.scheiben > 0) s += teil("scheibe", x, y, muenze(x, y, f.scheiben, unterNiki, unterNiki && BLAUE_FIGUREN.includes(figurNr)));
       }
     }
     this.felder.innerHTML = s;
@@ -605,7 +719,8 @@ export class WeltAnsicht {
       }
     }
     this.nadeln.innerHTML = n;
-    if (farben.dunkel) {
+    // Retro-DOS: kein Scheinwerferlicht, also auch kein Lichtschein auf Mauern und Zahnrädern
+    if (farben.leuchten && !retro()) {
       this.strahleAn(w);
       this.werfeSchatten(w);
     }
@@ -618,22 +733,21 @@ export class WeltAnsicht {
     this.letzteRichtung = richtung;
     this.niki.style.transitionDuration = `${dauer}ms`;
     this.niki.style.transform = `translate(${X(x) + ZELLE / 2}px, ${X(y) + ZELLE / 2}px) rotate(${this.winkel}deg)`;
+    // Funkenschweif nur beim Fahren (nicht beim Drehen und nicht beim Springen)
+    const ort = `${x},${y}`;
+    if (this.letzterOrt && ort !== this.letzterOrt && dauer > 0) this.funken.fahre(dauer);
+    this.letzterOrt = ort;
 
-    // Auf Zahnrädern blendet die Figur langsam aus und wieder ein, sodass das Zahnrad darunter zu sehen ist.
-    // Während der Fahrt oder Drehung ruht das, im Stillstand beginnt es von vorn. Bei reduzierter Bewegung
-    // bleibt die Figur stattdessen durchsichtig und die Zahl liegt obenauf.
     const unten = w.felder[x][y].scheiben;
-    const ruhig = ruhigeBewegung();
     const gold = BLAUE_FIGUREN.includes(figurNr);
     window.clearTimeout(this.aufZahnradTimer);
-    this.niki.classList.remove("blinkt");
+    // R3 (Fabian 02.11.): auf Zahnrädern ist die Figur im Stillstand immer ruhig halb durchsichtig mit der Zahl obenauf, kein Aus- und Einblenden
     const setze = () => {
-      this.niki.classList.toggle("auf-zahnrad", unten > 0 && ruhig);
-      this.niki.classList.toggle("blinkt", unten > 0 && !ruhig);
-      this.zahlen.innerHTML = unten > 0 && ruhig ? zahlObenauf(x, y, unten, gold ? GOLD[farben.dunkel ? 1 : 0].nabe : undefined) : "";
+      this.niki.classList.toggle("auf-zahnrad", unten > 0);
+      this.zahlen.innerHTML = unten > 0 ? zahlObenauf(x, y, unten, gold ? GOLD[farben.dunkel ? 1 : 0].nabe : undefined) : "";
     };
     if (unten > 0 && dauer > 0) {
-      if (ruhig && !this.niki.classList.contains("auf-zahnrad")) this.zahlen.innerHTML = "";
+      if (!this.niki.classList.contains("auf-zahnrad")) this.zahlen.innerHTML = "";
       this.aufZahnradTimer = window.setTimeout(setze, dauer);
     } else setze();
   }
@@ -709,7 +823,7 @@ export class WeltAnsicht {
         if (!f.mauer) s = f.markiert ? weg("") : markierung(x, y);
         break;
       case "wegpunkt":
-        if (!f.mauer && !f.ziel) s = f.wegpunkt ? weg("") : `<g class="wp rot">${led(X(x), X(y), f.scheiben > 0, farben.dunkel)}</g>`;
+        if (!f.mauer && !f.ziel) s = f.wegpunkt ? weg("") : `<g class="wp rot">${retro() ? dosWp(X(x), X(y), false, f.scheiben > 0) : led(X(x), X(y), f.scheiben > 0, farben.dunkel)}</g>`;
         break;
       case "niki":
         if (!f.mauer && !aufNiki) {
@@ -725,7 +839,7 @@ export class WeltAnsicht {
     this.vorschau.innerHTML = s ? `<g transform="translate(${mx} ${my}) scale(1.08) translate(${-mx} ${-my})">${s}</g>` : "";
   }
 
-  /** Maus berührt Niki: er kichert (lacht und wackelt) und zeigt den Tipp zum Drehen. */
+  /** Maus berührt Niki: er lacht (nur das Gesicht ändert sich) und zeigt den Tipp zum Drehen. */
   nikiBeruehrt(an: boolean, w: Welt, mitTipp: boolean, tipp = "Klick mich, dann drehe ich mich!"): void {
     this.blase.querySelector("text")!.textContent = tipp;
     this.figur.classList.toggle("gekitzelt", an);
@@ -746,31 +860,60 @@ export class WeltAnsicht {
    *  Niki das Stück fährt (egal in welche Richtung), desto größer und kräftiger die Punkte. */
   private spurZaehler = new Map<string, number>();
 
-  spurSchritt(von: [number, number], nach: [number, number]): void {
+  /** S1 (Fabian 25.11.): das Spurstück erscheint erst, wenn Niki das nächste Feld betreten hat (nach verzoegerung ms),
+   *  und blendet dann in 0,3 s ein (CSS .spur .neu; im DOS-Stil und mit „Bewegung reduzieren“ ohne Effekt). */
+  private spurWartet = new Map<number, string>();
+  private spurNeu = "";
+  spurSchritt(von: [number, number], nach: [number, number], verzoegerung = 0): void {
     const [a, b] = [von.join(","), nach.join(",")].sort();
     const schluessel = `${a}|${b}`;
-    this.spurZaehler.set(schluessel, (this.spurZaehler.get(schluessel) ?? 0) + 1);
+    if (verzoegerung <= 0) return this.spurSetzen(schluessel);
+    const t = window.setTimeout(() => {
+      this.spurWartet.delete(t);
+      this.spurSetzen(schluessel);
+    }, verzoegerung);
+    this.spurWartet.set(t, schluessel);
+  }
+  private spurSetzen(schluessel: string): void {
+    const n = this.spurZaehler.get(schluessel) ?? 0;
+    this.spurZaehler.set(schluessel, n + 1);
+    this.spurNeu = n === 0 ? schluessel : "";
     this.zeichneSpur();
+    this.spurNeu = "";
+  }
+  /** noch wartende Spurstücke sofort setzen (vor dem Sichern) oder verwerfen */
+  private spurWartendeAbschliessen(setzen: boolean): void {
+    for (const [t, schluessel] of this.spurWartet) {
+      window.clearTimeout(t);
+      if (setzen) this.spurZaehler.set(schluessel, (this.spurZaehler.get(schluessel) ?? 0) + 1);
+    }
+    this.spurWartet.clear();
   }
 
   private zeichneSpur(): void {
     let s = "";
     for (const [schluessel, n] of this.spurZaehler) {
       const [[ax, ay], [bx, by]] = schluessel.split("|").map((t) => t.split(",").map((z) => X(Number(z)) + ZELLE / 2));
-      const stufe = Math.min(n, 3) - 1; // höchstens 3 Stufen, egal wie oft Niki den Weg fährt
-      const breite = 3 + 2.4 * stufe;
-      const abstand = 7 + 2 * stufe;
-      const deckkraft = Math.min(1, 0.45 + 0.2 * stufe);
-      s += `<path d="M${ax} ${ay} L${bx} ${by}" style="stroke-width:${breite};stroke-dasharray:0.1 ${abstand};opacity:${deckkraft}"/>`;
+      void n; // F1: die Spur sieht immer gleich aus, egal wie oft Niki den Weg fährt (Zähler nur fürs Sichern)
+      if (retro()) {
+        for (let k = 0; k < 4; k++) s += `<rect x="${ax + ((bx - ax) * k) / 4 - 2}" y="${ay + ((by - ay) * k) / 4 - 2}" width="4" height="4" class="dos-spur"/>`;
+        continue;
+      }
+      s += `<path d="M${ax} ${ay} L${bx} ${by}"${schluessel === this.spurNeu ? ' class="neu"' : ""}/>`;
     }
     this.spur.innerHTML = s;
   }
 
   spurSichern(): string {
+    if (this.spurWartet.size) {
+      this.spurWartendeAbschliessen(true);
+      this.zeichneSpur();
+    }
     return JSON.stringify([...this.spurZaehler]);
   }
 
   spurWiederherstellen(gesichert: string): void {
+    this.spurWartendeAbschliessen(false);
     this.spurZaehler = new Map(JSON.parse(gesichert));
     this.zeichneSpur();
   }
@@ -787,6 +930,7 @@ export class WeltAnsicht {
   }
 
   loescheSpur(): void {
+    this.spurWartendeAbschliessen(false);
     this.spurZaehler.clear();
     this.spur.replaceChildren();
   }
@@ -794,14 +938,18 @@ export class WeltAnsicht {
   /** Andere Figur wählen (nur Darstellung). */
   setzeFigur(nr: number): void {
     figurNr = FIGUREN[nr] ? nr : 0;
+    this.funken.setzeFigur(FIGUREN[figurNr].name, FIGUREN[figurNr].c0, farben.dunkel);
     this.defsEl.innerHTML = defs();
     this.figur.innerHTML = figurMarkup();
     if (this.letzteWelt) this.zeichne(this.letzteWelt);
   }
 
-  /** Hell oder dunkel; zeichnet die Welt sofort neu. */
-  setzeThema(dunkel: boolean): void {
-    farben = dunkel ? DUNKEL : HELL;
+  /** Hell, dunkel oder Kontrast; zeichnet die Welt sofort neu. */
+  setzeThema(dunkel: boolean, kontrast = false): void {
+    farben = kontrast ? DOS : dunkel ? DUNKEL : HELL;
+    setzeLedFarbe(kontrast);
+    this.figur.innerHTML = figurMarkup();
+    this.funken.setzeFigur(FIGUREN[figurNr].name, FIGUREN[figurNr].c0, dunkel);
     this.defsEl.innerHTML = defs();
     this.svg.classList.toggle("dunkel", dunkel);
     if (this.letzteWelt) this.zeichne(this.letzteWelt);
@@ -847,7 +995,13 @@ export class WeltAnsicht {
         schatten.push(`<polygon points="${huelle([...punkte, ...weit]).map((p) => p.map((z) => z.toFixed(1)).join(",")).join(" ")}" fill="#000"/>`);
       }
     }
-    maske.innerHTML = `<rect x="-60" y="-200" width="400" height="400" fill="#fff"/>${schatten.join("")}`;
+    // Licht nur auf der Spielfläche, nicht über den roten Rand hinaus (Fabian 25.10.): die Fläche in Nikis Lage
+    const links = -(nx * ZELLE + ZELLE / 2);
+    const oben = -(ny * ZELLE + ZELLE / 2);
+    const rechts = links + GROESSE * ZELLE;
+    const unten = oben + GROESSE * ZELLE;
+    const flaeche = [lokal(links, oben), lokal(rechts, oben), lokal(rechts, unten), lokal(links, unten)].map((p) => p.map((z) => z.toFixed(1)).join(",")).join(" ");
+    maske.innerHTML = `<polygon points="${flaeche}" fill="#fff"/>${schatten.join("")}`;
   }
 
   /** Im Dunkeln: Mauern und Münzen in den zwei Feldern vor Niki liegen im Scheinwerferlicht. */
@@ -858,8 +1012,22 @@ export class WeltAnsicht {
       if (!feld) break;
       const zahnrad = this.felder.querySelector(`[data-teil="scheibe-${feld[0]}-${feld[1]}"]`);
       if (zahnrad) {
-        // Nur das vordere Zahnrad liegt im Licht; dahinter bekommt kaum noch etwas ab.
-        zahnrad.classList.add("lit");
+        // Nur das vordere Zahnrad liegt im Licht, im zweiten Feld nur leicht; dahinter bekommt kaum noch etwas ab.
+        // G1 (Fabian 25.10.): wie bei den Mauern nur eine schmale Lichtkante auf der Niki zugewandten Seite, auf die
+        // Zahnradform beschnitten (Maske aus einem weißen Klon des Zahnrads; reines SVG, wirkt auch in Safari)
+        const g = zahnrad as SVGGElement;
+        const box = g.getBBox();
+        const id = `zahnradMaske${feld[0]}-${feld[1]}`;
+        const klon = g.cloneNode(true) as SVGGElement;
+        klon.querySelectorAll("text, ellipse, .glanz, [filter]").forEach((e) => e.remove());
+        klon.querySelectorAll("*").forEach((e) => {
+          if (e.getAttribute("fill") !== "none") e.setAttribute("fill", "#fff");
+          if (e.hasAttribute("stroke")) e.setAttribute("stroke", "#fff");
+        });
+        g.append(
+          svgTeil(`<mask id="${id}" maskUnits="userSpaceOnUse" x="${box.x - 2}" y="${box.y - 2}" width="${box.width + 4}" height="${box.height + 4}">${klon.innerHTML}</mask>
+            <rect x="${box.x}" y="${box.y}" width="${box.width}" height="${box.height}" fill="url(#zahnradLicht${w.niki.richtung})" mask="url(#${id})" opacity="${i === 0 ? 1 : 0.6}" class="mauer-licht"/>`),
+        );
         break;
       }
       if (w.felder[feld[0]][feld[1]].mauer) {
@@ -938,7 +1106,9 @@ export class WeltAnsicht {
 
   /** Ungültiger Klick im Editor: rotes Aufblitzen und Wackeln des Feldes. */
   ungueltig(x: number, y: number): void {
-    const r = el("rect", { x: X(x) + 2, y: X(y) + 2, width: ZELLE - 4, height: ZELLE - 4, rx: 5, class: "ungueltig" });
+    const r = retro()
+      ? svgTeil(`<g class="dos-ungueltig" shape-rendering="crispEdges"><rect x="${X(x)}" y="${X(y)}" width="${ZELLE}" height="${ZELLE}" fill="url(#raster-rot)"/><rect x="${X(x) + 1.5}" y="${X(y) + 1.5}" width="${ZELLE - 3}" height="${ZELLE - 3}" fill="none" stroke="#ff5555" stroke-width="3"/></g>`)
+      : el("rect", { x: X(x) + 2, y: X(y) + 2, width: ZELLE - 4, height: ZELLE - 4, rx: 5, class: "ungueltig" });
     this.effekte.append(r);
     window.setTimeout(() => r.remove(), 600);
   }
@@ -946,24 +1116,6 @@ export class WeltAnsicht {
   /** Niki wurde im Editor versetzt: er landet federnd auf dem neuen Feld. */
   nikiGesetzt(): void {
     this.einmal(this.figur, "landen", false);
-  }
-
-  /** Halogen-Stimmung: selten und zufällig ein kurzes Flackern oder eine leichte Änderung der Helligkeit. */
-  private starteHalogen(): void {
-    const naechstes = () => {
-      window.setTimeout(() => {
-        if (farben.dunkel && !this.figur.classList.contains("schlaeft")) {
-          if (Math.random() < 0.45) {
-            this.figur.classList.remove("flackert");
-            void this.figur.getBoundingClientRect();
-            this.figur.classList.add("flackert");
-            window.setTimeout(() => this.figur.classList.remove("flackert"), 800);
-          } else this.niki.style.setProperty("--licht", (0.72 + Math.random() * 0.28).toFixed(2));
-        }
-        naechstes();
-      }, 7000 + Math.random() * 16000);
-    };
-    naechstes();
   }
 
   /** Scheinwerfer leuchtet kurz (Einsammeln) oder lang und stark (Ziel) heller auf; sichtbar nur im Dunkelmodus. */
@@ -992,6 +1144,27 @@ export class WeltAnsicht {
   }
 
   /** Niki fährt gegen eine Mauer oder den Rand: kurzer Stoß nach vorn, Zurückprallen und Wackeln. */
+  /** Visier V3 „Abtasten“: das abgefragte Feld blau umrandet, eine Linie fährt von Niki weg darüber.
+   *  (fx, fy) Feld, (ux, uy) Richtung von Niki weg; dauer: Stehzeit in ms. Zeigt nicht die Antwort. */
+  visier(fx: number, fy: number, ux: number, uy: number, dauer: number): void {
+    if (fx < 0 || fy < 0 || fx >= GROESSE || fy >= GROESSE) return;
+    const ruhig = document.documentElement.classList.contains("ruhig");
+    const cx = X(fx) + ZELLE / 2;
+    const cy = X(fy) + ZELLE / 2;
+    const hz = ZELLE / 2 - 2;
+    const g = el("g", { class: "visier" });
+    g.append(el("rect", { x: cx - hz, y: cy - hz, width: 2 * hz, height: 2 * hz, rx: 4, class: "visier-feld" }));
+    if (!ruhig) {
+      // Linie quer zur Blickrichtung, von der Niki-Seite zur anderen Seite des Felds
+      const linie = el("line", { x1: cx - ux * hz - uy * hz, y1: cy - uy * hz - ux * hz, x2: cx - ux * hz + uy * hz, y2: cy - uy * hz + ux * hz, class: "visier-linie" });
+      g.append(linie);
+      linie.animate([{ transform: "translate(0, 0)", opacity: 1 }, { transform: `translate(${2 * hz * ux}px, ${2 * hz * uy}px)`, opacity: 1, offset: 0.95 }, { transform: `translate(${2 * hz * ux}px, ${2 * hz * uy}px)`, opacity: 0 }], { duration: 600, delay: 80, easing: "ease-in-out", fill: "both" });
+    }
+    this.effekte.append(g);
+    const stehen = Math.max(300, dauer);
+    g.animate([{ opacity: 0 }, { opacity: 1, offset: 150 / (stehen + 250) }, { opacity: 1, offset: stehen / (stehen + 250) }, { opacity: 0 }], { duration: stehen + 250, fill: "both" }).onfinish = () => g.remove();
+  }
+
   anstossen(): void {
     this.einmal(this.figur, "anstossen", false);
   }
@@ -1000,6 +1173,17 @@ export class WeltAnsicht {
   freuen(x: number, y: number): void {
     const cx = X(x) + ZELLE / 2;
     const cy = X(y) + ZELLE / 2;
+    if (retro()) {
+      // Retro-DOS: ein Textmodus-Kasten statt Konfetti, ohne Bewegung
+      const mitte = BREITE / 2;
+      const kasten = svgTeil(`<g class="dos-gewinn"><rect x="${mitte - 150}" y="${mitte - 70}" width="300" height="110" fill="#000" stroke="#55ff55" stroke-width="3"/>
+        <rect x="${mitte - 143}" y="${mitte - 63}" width="286" height="96" fill="none" stroke="#55ff55" stroke-width="2"/>
+        <text x="${mitte}" y="${mitte - 22}" class="dos-gewinn-titel">GESCHAFFT!</text>
+        <text x="${mitte}" y="${mitte + 14}" class="dos-gewinn-zeile">[ OK ]  Niki ist am Ziel</text></g>`);
+      this.effekte.append(kasten);
+      window.setTimeout(() => kasten.remove(), 3200);
+      return;
+    }
     this.einmal(this.figur, "freuen", false);
     this.leuchte("lang");
     // Abschlussbild: großes „Geschafft!“ und Konfetti über der Welt

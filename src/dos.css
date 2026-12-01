@@ -1,0 +1,292 @@
+/* Darstellung „Kontrast“ seit 25.10.2026 (html.dos): Aufbau, Größen und Abstände wie der Dunkelmodus, Farben aus der
+   DOS-Palette. Die Farbregeln des Dunkelmodus stehen umgerechnet in dosFarben.css (npm run dosfarben); hier nur, was
+   darüber hinausgeht. Kein Leuchten, keine Bewegung (html.dos setzt zusätzlich html.ruhig). */
+
+:root.dos[data-thema="dunkel"] {
+  --hintergrund: #000033;
+  --text: #ffffff;
+  --feld: #000000;
+  --gitter: #aaaaaa; /* K2 (Fabian 25.10.): dünne hellgraue Gitterlinien */
+  --rand: #00aaaa;
+  --knopf: #0000aa;
+  --knopf-rand: #5555ff;
+  --knopf-aktiv: #0000aa;
+  --ring-l2: #ffff55;
+  --rahmen-fein: #5555ff;
+}
+html.dos body { background: var(--hintergrund); color: var(--text); }
+html.dos :focus-visible { outline-color: #ffff55 !important; }
+
+/* Kopfleiste: Knöpfe wie im Dunkelmodus, mit DOS-Farben gefüllt */
+html.dos header :is(#neu, #oeffnen, #sichern) { --kf: #0000aa !important; border-color: #5555ff !important; }
+html.dos header :is(#ausfuehren, #schritt) { --kf: #00aa00 !important; color: #000 !important; }
+html.dos header :is(#ausfuehren, #schritt) :is(.kopf-sym, .sym, .btn-text) { color: #000 !important; }
+html.dos header #stopp { --kf: #aa0000 !important; }
+html.dos header :is(#anfang, #bleiben) { --kf: #aa5500 !important; }
+html.dos header :is(#einstellungen, #konto-knopf) { --kf: #00004a !important; color: #fff !important; border-color: #5555ff !important; }
+html.dos header :is(#einstellungen, #konto-knopf) .kopf-sym { color: #fff; }
+html.dos header .gruppe.datei, html.dos header .gruppe.steuerung, html.dos header .figur-insel { background: none; }
+
+/* Menüs und Fenster: Doppelrahmen innen (ändert keine Maße), harter Schatten, eckig */
+html.dos :is(#oeffnen-menue, #sichern-menue, .einstellungen-liste, .druck-menue, dialog) {
+  background: #00004a; color: #fff; border-color: transparent !important; border-radius: 0 !important;
+  outline: 4px double #aaaaaa; outline-offset: -4px; box-shadow: 8px 8px 0 #000 !important; }
+html.dos dialog::backdrop { background: rgba(0, 0, 51, 0.6); }
+/* Fenstertitel mittig auf dem oberen Rahmen, gelb in VT323; die Überschrift im Fenster entfällt dafür */
+html.dos :is(#oeffnen-menue, #sichern-menue, #einstellungen-menue, #konto-menue)::before {
+  position: absolute; top: -12px; left: 50%; transform: translateX(-50%); padding: 0 8px; background: #00004a; color: #ffff55;
+  font: 24px/24px "VT323", ui-monospace, monospace; text-transform: uppercase; white-space: nowrap; pointer-events: none; }
+html.dos #oeffnen-menue::before { content: "Öffnen"; }
+html.dos #sichern-menue::before { content: "Sichern"; }
+html.dos #einstellungen-menue::before { content: "Einstellungen"; }
+html.dos #konto-menue::before { content: "Benutzer"; }
+html.dos dialog .levelkopf h2, html.dos #konto > h2, html.dos dialog > h2 {
+  position: absolute; top: -2px; left: 50%; transform: translateX(-50%); z-index: 2; margin: 0; padding: 0 8px; background: #00004a; color: #ffff55;
+  font: 24px/24px "VT323", ui-monospace, monospace !important; text-transform: uppercase; white-space: nowrap; }
+/* VT323 nur für Gruppennamen im Menü und Zwischenüberschriften; Zeilenhöhe wie im Dunkelmodus */
+html.dos .menue-gruppe { font-family: "VT323", ui-monospace, monospace; font-size: 15px; font-weight: 400; line-height: 12px; }
+html.dos .info-inhalt h3 { font-family: "VT323", ui-monospace, monospace; font-weight: 400; color: #55ffff; }
+
+/* Blöcke: Form wie im Dunkelmodus, DOS-Farben mit dunklerem Rand, schwarze Schrift (Farben je Block aus main.ts) */
+html.dos .blocklyDraggable > .blocklyPath, html.dos .blocklyDraggable > .blocklyPathDark, html.dos .blocklyDraggable > .blocklyPathLight {
+  fill: var(--dos, #ffffff) !important; stroke: var(--dos-rand, #aaaaaa) !important; }
+html.dos .blocklyDraggable .blocklyText { fill: #000 !important; }
+html.dos .blocklyDraggable .blocklyEditableText > rect { fill: #fff !important; fill-opacity: 1 !important; stroke: #000 !important; }
+html.dos .blocklyDraggable .blocklyEditableText .blocklyText { fill: #000 !important; }
+
+/* Spielfeld: Rahmen außen #00aaaa, innen #55ffff, eckig, ohne weichen Schatten; kein Scheinwerfer, kein Blinken */
+html.dos #welt .rahmen { stroke: #00aaaa; rx: 0; ry: 0; }
+html.dos #welt .rahmen-innen { stroke: #55ffff; rx: 0; ry: 0; }
+html.dos #welt .boden { rx: 0; ry: 0; filter: none; }
+html.dos #welt [filter="url(#schatten)"] { filter: none; }
+html.dos #welt .scheinwerfer, html.dos .weltbild .scheinwerfer, html.dos #welt .glanz { display: none !important; }
+html.dos #welt *, html.dos .werkzeuge * { animation: none !important; }
+
+/* Werkzeuge: Feldbilder (F2) auf Feldgrund, gewähltes Werkzeug mit gelbem Rahmen innen */
+html.dos .werkzeuge label:not(.sperre), html.dos .werkzeuge .sperre, html.dos .werkzeuge .sperre:has(input:checked) { background: var(--feld) !important; }
+html.dos .werkzeuge label:has(input[name="werkzeug"]:checked) { border-color: #ffff55 !important; box-shadow: inset 0 0 0 2px #ffff55 !important; background: var(--feld) !important; }
+html.dos .werkzeuge .sperre:has(input:checked) { border-color: #ff5555 !important; box-shadow: inset 0 0 0 2px #ff5555 !important; }
+
+/* Großes Spielfeld V1 (Fabian 25.10.): DOS-Farben, Maße wie im Dunkelmodus */
+html.dos #bau { background: #000033 !important; }
+html.dos #bau :is(.bau-ausgabe, .bau-dock, .leiste) { background: #00004a !important; border-color: #5555ff !important; border-radius: 0 !important; box-shadow: none !important; }
+html.dos #bau .bau-ausgabe h2 { color: #aaaaaa; opacity: 1; }
+html.dos #bau #konsole li { background: #000033 !important; border-radius: 0 !important; border-left-color: #aaaaaa !important; color: #fff !important; }
+html.dos #bau #konsole li.begruessung { border-left-color: #ffff55 !important; color: #ffff55 !important; }
+html.dos #bau #konsole li.tipp { border-left-color: #55ffff !important; color: #55ffff !important; }
+html.dos #bau #konsole li.fehler { border-left-color: #ff5555 !important; color: #ff5555 !important; }
+html.dos #bau #konsole li.erfolg { border-left-color: #55ff55 !important; color: #55ff55 !important; }
+html.dos #bau #konsole li.statistik { border-left-color: #55ffff !important; color: #55ffff !important; }
+html.dos #konsole .etikett { border-radius: 0; color: #000 !important; }
+html.dos #konsole .etikett-schleife { background: #55ff55; }
+html.dos #konsole .etikett-abfrage { background: #55ffff; }
+html.dos #konsole .etikett-eigene { background: #ff55ff; }
+html.dos #konsole .etikett-anweisung { background: #ffff55; }
+/* Steuerknöpfe S3 „Neutral“ (ersetzt die gelben aus V1) */
+:root.dos[data-thema="dunkel"] { --direkt: #00004a; --direkt-kante: #5555ff; --direkt-text: #ffffff; }
+html.dos .direkt-knopf { border-radius: 0; color: var(--direkt-text); }
+
+/* Laschen L2 (Fabian 25.10.): geschlossen blau mit grauem Rand wie die Datei-Knöpfe, offen türkis mit schwarzer Schrift;
+   Punkt ohne Leuchten. Maße unverändert. (Selektoren mit body:… schlagen die Regeln aus dosFarben.css.) */
+html.dos body :is(.steuer-lasche, .kurz-lasche, .kurz-gross) {
+  background: #0000aa !important; border-color: #aaaaaa !important; border-radius: 0 !important; box-shadow: none !important;
+  color: #fff !important; -webkit-text-fill-color: #fff; }
+html.dos body :is(.konsole-lasche[aria-expanded="true"], .steuer-unterteil:not(.zu) #steuer-lasche, .steuer-unterteil.an #steuer-lasche, .kurzschrift:not(.zu) .kurz-lasche, .kurz-gross[aria-pressed="true"]) {
+  background: #00aaaa !important; border-color: #55ffff !important; color: #000 !important; -webkit-text-fill-color: #000; }
+html.dos body :is(.steuer-lasche, .kurz-lasche, .kurz-gross) :is(span, svg, .pf, .kurz-pfeil) { color: inherit !important; -webkit-text-fill-color: inherit; }
+html.dos body .lasche-punkt { background: #000033 !important; opacity: 1 !important; box-shadow: none !important; animation: none !important; }
+html.dos body [aria-expanded="true"] > .lasche-punkt { background: #55ff55 !important; box-shadow: 0 0 0 1.5px #000 !important; }
+
+/* Geschafft und Spiel gegen die Zeit (Fabian 25.10.): Aufbau und Größen wie im Dunkelmodus, DOS-Farben */
+html.dos #welt .geschafft { fill: #ffff55 !important; stroke: #000033 !important; }
+html.dos .zeit-countdown { color: #ffff55 !important; text-shadow: none !important; background: transparent !important; border-radius: 0 !important; }
+html.dos .zeit-uhr { background: #00004a !important; color: #ffff55 !important; border-radius: 0 !important; box-shadow: inset 0 0 0 1px #5555ff !important; }
+html.dos .stoppuhr { --kf: #ffff55 !important; background: #ffff55 !important; border-color: #aa5500 !important; color: #000 !important; }
+html.dos .stoppuhr :is(.sym, .btn-text, svg, .kopf-sym) { color: #000 !important; }
+html.dos .stoppuhr.laeuft { --kf: #aa0000 !important; background: #aa0000 !important; border-color: #ff5555 !important; color: #fff !important; }
+html.dos .stoppuhr.laeuft :is(.sym, .btn-text, svg, .kopf-sym) { color: #fff !important; }
+html.dos .zeit-fenster { background: #00004a !important; border-radius: 0 !important; box-shadow: 8px 8px 0 #000 !important; outline: 4px double #aaaaaa; outline-offset: -4px; animation: none !important; }
+html.dos .zeit-fenster.zf-neu { border-color: #ffff55 !important; outline-color: #ffff55; }
+html.dos .zf-kopf { color: #55ff55 !important; }
+html.dos .zf-zeit { background: #000033 !important; color: #fff !important; border-radius: 0 !important; }
+html.dos .zf-band { background: #ffff55 !important; color: #000 !important; border-radius: 0 !important; }
+html.dos .zf-ok { background: #00aa00 !important; border-color: #55ff55 !important; color: #000 !important; border-radius: 0 !important; }
+/* Großes Spielfeld A1 im DOS-Stil */
+html.dos #bau .bau-anfang { --kf: #aa5500; box-shadow: none; }
+html.dos #bau .bau-anfang.nachfragen { --kf: #aa0000; }
+html.dos #bau .bau-verlassen { --kf: #aa0000; box-shadow: none; }
+/* Keine Leuchteffekte auf dem Spielfeld (Fabian 25.10.): Aufblitzen der Wegpunkte und Funkenschweif aus */
+html.dos #welt :is(.blitz, .funken, .wp .glanz) { display: none !important; }
+html.dos #welt .feld-hover { filter: none !important; }
+html.dos #bau #welt { box-shadow: none; border-radius: 0; }
+html.dos #bau .stoppuhr { --kf: #ffff55 !important; box-shadow: none; }
+html.dos #bau .stoppuhr.laeuft { --kf: #aa0000 !important; }
+
+/* Scrollleisten B1 „Grau“ (Fabian 25.10.): Größe und Form wie im Dunkelmodus, Farben aus der DOS-Palette */
+html.dos { scrollbar-color: #aaaaaa #00004a; }
+html.dos ::-webkit-scrollbar { width: 15px; height: 15px; }
+html.dos ::-webkit-scrollbar-track, html.dos ::-webkit-scrollbar-corner { background: #00004a; }
+html.dos ::-webkit-scrollbar-thumb { background: #aaaaaa; border: 4px solid transparent; border-radius: 8px; background-clip: padding-box; min-height: 30px; }
+html.dos ::-webkit-scrollbar-thumb:hover { background: #fff; background-clip: padding-box; }
+html.dos ::-webkit-scrollbar-button:single-button { display: block; width: 15px; height: 15px; background: #00004a center/7px 7px no-repeat; }
+html.dos ::-webkit-scrollbar-button:single-button:vertical:decrement { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Cpath d='M4 1.5L7.5 6.5H.5z' fill='%23aaaaaa'/%3E%3C/svg%3E"); }
+html.dos ::-webkit-scrollbar-button:single-button:vertical:increment { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Cpath d='M4 6.5L7.5 1.5H.5z' fill='%23aaaaaa'/%3E%3C/svg%3E"); }
+html.dos ::-webkit-scrollbar-button:single-button:horizontal:decrement { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Cpath d='M1.5 4L6.5 .5V7.5z' fill='%23aaaaaa'/%3E%3C/svg%3E"); }
+html.dos ::-webkit-scrollbar-button:single-button:horizontal:increment { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Cpath d='M6.5 4L1.5 .5V7.5z' fill='%23aaaaaa'/%3E%3C/svg%3E"); }
+html.dos .blocklyScrollbarHandle { fill: #aaaaaa; }
+html.dos .blocklyScrollbarBackground { fill: #00004a; }
+
+/* Grundregel (Fabian 25.10.): im DOS-Stil überhaupt keine Animationen, Übergänge und Leuchteffekte (Bänder, Ziel-Nicken,
+   Wegpunkt-Blinken, Funken, Glow). Feste Zustände bleiben; Bewegungen in JS sind über html.ruhig aus (setzeThema),
+   das Neueinpassen nach dem Aufklappen der Steuerung hat einen Zeitgeber und braucht kein transitionend. */
+html.dos *, html.dos *::before, html.dos *::after { animation: none !important; text-shadow: none !important; filter: none !important; }
+/* Übergänge aus, außer Nikis Fahren selbst (sonst springt er von Feld zu Feld) */
+html.dos *:not(.niki), html.dos *::before, html.dos *::after { transition: none !important; }
+html.dos .steuer-lasche.konsole-lasche.hinweis::after { box-shadow: none !important; background: rgba(255, 255, 85, 0.25); outline: 2px solid #ffff55; outline-offset: -2px; }
+
+/* Belohnungen D2 „Sternchen-Zeile“ (Fabian 25.10.): Geschafft-Zeile mit Farbbalken links, Marke *** GOLD *** / *** SILBER *** */
+html.dos #konsole li:is(.dos-gold, .dos-silber, .dos-geschafft) { background: #00004a !important; border-left-width: 6px !important; color: #fff !important; }
+html.dos #konsole li.dos-gold { border-left-color: #ffff55 !important; }
+html.dos #konsole li.dos-silber { border-left-color: #aaaaaa !important; }
+html.dos #konsole li.dos-geschafft { border-left-color: #55ff55 !important; color: #55ff55 !important; }
+html.dos #konsole li.dos-gold .dos-marke { color: #ffff55; }
+html.dos #konsole li.dos-silber .dos-marke { color: #aaaaaa; }
+
+/* Rang-Fenster N1 im DOS-Stil: wie die M2-Menüs, nur ASCII, ohne Bewegung */
+html.dos .rang-fenster { background: #0000aa !important; color: #fff; outline: none !important; border: 4px double #fff !important; border-radius: 0 !important; box-shadow: 8px 8px 0 #555 !important; overflow: visible; padding-top: 26px; }
+html.dos .rang-fenster .rf-kopf { position: absolute; top: -14px; left: 50%; transform: translateX(-50%); padding: 0 8px; background: #0000aa; color: #ffff55; font: 24px/24px "VT323", ui-monospace, monospace; white-space: nowrap; }
+html.dos .rang-fenster .rf-dos-rang { font: 26px/1.2 "VT323", ui-monospace, monospace; margin-bottom: 8px; white-space: nowrap; }
+html.dos .rang-fenster .rf-frei { color: #fff; }
+html.dos .rang-fenster .rf-weiter { color: #aaaaaa; opacity: 1; }
+html.dos .rang-fenster .rf-ok { background: #00aaaa !important; color: #000 !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; font: 22px "VT323", ui-monospace, monospace; }
+html.dos :is(#rang-fenster, .rang-fenster) { border-color: #fff !important; background: #0000aa !important; }
+
+/* C1 „Klare Rahmen“ (Fabian 25.10.): blaue Trennlinien zwischen Blockleiste, Programm, Spielfeld und Konsole.
+   Als innere Schatten bzw. Umriss nach innen, damit sich keine Größen verschieben */
+html.dos .blocklyToolboxDiv, html.dos .blocklyToolbox { box-shadow: inset -1px 0 0 #5555ff !important; }
+html.dos .blocklyFlyoutBackground { stroke: #5555ff; stroke-width: 1px; }
+html.dos #weltbereich { box-shadow: inset 1px 0 0 #5555ff; }
+html.dos #konsole { outline: 1px solid #5555ff; outline-offset: -1px; }
+html.dos .blocklyToolboxCategory.blocklyToolboxSelected, html.dos .blocklyTreeRow.blocklyTreeSelected, html.dos .blocklyToolboxSelected { background-color: #0000aa !important; box-shadow: inset 0 0 0 2px #fff; }
+
+/* DOS: beim Darüberfahren kein Rand, kein Schein und kein Filter (Grundregel); gewählte und gedrückte Zustände behalten ihren Rahmen */
+@media (hover: hover) {
+  html.dos body :is(#__dos, button, .umschalter label, .werkzeuge label, header label, #immer-label, .levelkarte, .mit-symbol, .einstellungen-liste .zeile, .baustein-schild.filter, .f-lz):hover:not(:has(input:checked)):not([aria-pressed="true"]):not(.__d1):not(.__d2):not(.__d3) {
+    box-shadow: none !important; filter: none !important; }
+}
+@media (hover: hover) {
+  html.dos body :is(#einstellungen, #konto-knopf, #kurz-umwandeln):hover:not(.__d1):not(.__d2):not(.__d3):not(.__d4) {
+    --kf: #5555ff !important; background: #5555ff !important; border-color: #5555ff !important; color: #fff !important; box-shadow: none !important; outline: none !important; filter: none !important; }
+  html.dos body :is(#einstellungen, #konto-knopf):hover .kopf-sym { color: #fff !important; }
+}
+/* DOS: farbige Kopfleisten-Knöpfe beim Darüberfahren in der hellen DOS-Farbe, flach ohne Filter (Fabian 25.10.) */
+@media (hover: hover) {
+  html.dos header :is(#neu, #oeffnen, #sichern):hover:not([aria-expanded="true"]):not(.__d1):not(.__d2):not(.__d3) { --kf: #5555ff !important; background: #5555ff !important; border-color: #5555ff !important; }
+  html.dos header :is(#ausfuehren, #schritt):hover:not(.__d1):not(.__d2):not(.__d3) { --kf: #55ff55 !important; background: #55ff55 !important; border-color: #55ff55 !important; }
+  html.dos header #stopp:hover:not(.__d1):not(.__d2):not(.__d3) { --kf: #ff5555 !important; background: #ff5555 !important; border-color: #ff5555 !important; }
+  html.dos header :is(#anfang, #bleiben):hover:not(.nachfragen):not(.__d1):not(.__d2):not(.__d3) { --kf: #ffff55 !important; background: #ffff55 !important; border-color: #ffff55 !important; color: #000 !important; }
+  html.dos header :is(#anfang, #bleiben):hover:not(.nachfragen) :is(.kopf-sym, .sym, .btn-text) { color: #000 !important; }
+}
+@media (hover: hover) {
+  html.dos body :is(#__dos, .umschalter.fenster label):hover:not(:has(input:checked)):not(.__d1):not(.__d2):not(.__d3):not(.__d4) { background: #5555ff !important; --fs-symbol: #fff; color: #fff; }
+}
+/* DOS: alle Knöpfe am Spielfeld reagieren beim Darüberfahren flach, ohne Filter und Schein (Fabian 25.10.) */
+@media (hover: hover) {
+  html.dos body :is(#__dos, .werkzeuge label):hover:not(:has(input:checked)):not(.__d1):not(.__d2):not(.__d3):not(.__d4) { background: #0000aa !important; border-color: #5555ff !important; }
+  html.dos body :is(#__dos, .vorrat-box .pfeil, .direkt-knopf, .stoppuhr, .bau-anfang, .bau-verlassen, .steuer-lasche, .kurz-lasche, .kurz-gross, .tempo-knopf):hover:not(:disabled):not(.__d1):not(.__d2):not(.__d3):not(.__d4) {
+    --direkt: #5555ff; background: #5555ff !important; border-color: #5555ff !important; color: #fff !important; -webkit-text-fill-color: #fff; }
+  html.dos body :is(#__dos, .direkt-knopf, .vorrat-box .pfeil, .stoppuhr, .steuer-lasche, .kurz-lasche, .kurz-gross):hover:not(:disabled) :is(span, svg, .sym, .btn-text, .pf, .kurz-pfeil) { color: #fff !important; -webkit-text-fill-color: #fff; }
+}
+
+/* R1 „Weißer Rand“ (Fabian 25.10.): Blöcke beim Darüberfahren mit dünnem weißem Rand, flach; nur der ausgewählte Block auf der
+   Programmfläche ist gelb umrandet (Blockly markiert auch überfahrene Blöcke in der Blockauswahl als ausgewählt) */
+@media (hover: hover) {
+  html.dos .blocklyDraggable:hover:not(:has(.blocklyDraggable:hover)) > :is(.blocklyPath, .blocklyPathDark, .blocklyPathLight) { stroke: #ffffff !important; stroke-width: 3px !important; }
+}
+html.dos .blocklyFlyout .blocklySelected > .blocklyPath { stroke: var(--dos-rand, #aaaaaa) !important; }
+@media (hover: hover) {
+  html.dos .blocklyFlyout .blocklyDraggable.blocklySelected:hover:not(:has(.blocklyDraggable:hover)) > .blocklyPath { stroke: #ffffff !important; stroke-width: 3px !important; }
+}
+html.dos svg.blocklySvg .blocklySelected > .blocklyPath, html.dos svg.blocklySvg .blocklySelected:hover > .blocklyPath { stroke: #ffff55 !important; stroke-width: 3px !important; }
+/* Großes Spielfeld: „Zum Anfang“ und „Verlassen“ beim Darüberfahren wie die Kopfleiste (helle DOS-Farbe, flach) */
+@media (hover: hover) {
+  html.dos body #bau #bau-anfang:hover:not(.nachfragen):not(.__d1):not(.__d2):not(.__d3):not(.__d4) { --kf: #ffff55 !important; background: #ffff55 !important; border-color: #ffff55 !important; color: #000 !important; -webkit-text-fill-color: #000; }
+  html.dos body #bau #bau-anfang:hover:not(.nachfragen) :is(.kopf-sym, .sym, .btn-text, svg) { color: #000 !important; -webkit-text-fill-color: #000; }
+  html.dos body #bau #bau-verlassen:hover:not(.__d1):not(.__d2):not(.__d3):not(.__d4) { --kf: #ff5555 !important; background: #ff5555 !important; border-color: #ff5555 !important; color: #fff !important; }
+}
+/* DOS: Knöpfe in Fenstern beim Darüberfahren flach #5555ff mit weißer Schrift */
+@media (hover: hover) {
+  html.dos body :is(dialog, .zeit-fenster, .rang-fenster) :is(#__dos, button):hover:not(:disabled):not(.levelkarte):not(.figurkarte):not(.baustein-schild):not(.f-lz):not(.__d1):not(.__d2) {
+    background: #5555ff !important; border-color: #5555ff !important; color: #fff !important; box-shadow: none !important; filter: none !important; }
+}
+/* Urkunde: Knöpfe über dem Blatt in DOS-Farben, beim Darüberfahren flach #5555ff */
+html.dos .urkunde-ebene .u-leiste button { background: #0000aa !important; border-color: #5555ff !important; color: #fff !important; border-radius: 0 !important; }
+html.dos .urkunde-ebene .u-leiste button.zweit { background: #00004a !important; }
+@media (hover: hover) { html.dos body .urkunde-ebene .u-leiste :is(#__dos, button):hover { background: #5555ff !important; } }
+/* DOS: Level- und Figurkarten sowie Filter in „Level auswählen“ beim Darüberfahren mit hellblauem Rand, flach (Fabian 25.10.) */
+@media (hover: hover) {
+  html.dos body :is(#levelwahl, #figurwahl) :is(#__dos, .levelkarte, .figurkarte):hover:not(:disabled):not(.__d1):not(.__d2):not(.__d3):not(.__d4) { background: #0000aa !important; border-color: #5555ff !important; }
+  html.dos body #levelwahl :is(#__dos, .baustein-schild.filter, .f-lz):hover:not([aria-pressed="true"]):not(.__d1):not(.__d2):not(.__d3):not(.__d4) { background: #0000aa !important; border-color: #5555ff !important; }
+  html.dos body #levelwahl :is(#__dos, .baustein-schild.filter, .f-lz)[aria-pressed="true"]:hover:not(.__d1):not(.__d2):not(.__d3):not(.__d4) { border-color: #5555ff !important; }
+}
+/* DOS: der gerade ausgeführte Block wird invertiert (dunkle DOS-Farbe, weiße Schrift) statt mit dem Prägefilter von Blockly,
+   den die Grundregel abschaltet (Fabian 25.10.) */
+html.dos svg.blocklySvg .blocklyHighlighted > :is(.blocklyPath, .blocklyPathDark, .blocklyPathLight) { fill: var(--dos-rand, #aaaaaa) !important; stroke: #ffffff !important; stroke-width: 2px !important; }
+html.dos svg.blocklySvg .blocklyHighlighted > .blocklyText, html.dos svg.blocklySvg .blocklyHighlighted > :not(.blocklyDraggable):not(.blocklyEditableText) .blocklyText { fill: #fff !important; }
+/* E3 im DOS-Stil (Fabian 25.10.): alle Knöpfe eckig, ohne Schatten und Filter; neutrale Knöpfe beim Darüberfahren flach #5555ff mit weißer Schrift,
+   farbige wie bisher in der hellen DOS-Farbe */
+html.dos body :is(#__dos, header button, .umschalter label, .werkzeuge label, .vorrat-box .pfeil, .steuer-lasche, .kurz-lasche, .direkt-knopf, #kurz-umwandeln, #oeffnen-menue button, #sichern-menue button):not(.__d1):not(.__d2):not(.__d3):not(.__d4) {
+  border-radius: 0 !important; box-shadow: none !important; filter: none !important; }
+@media (hover: hover) {
+  html.dos body :is(#__dos, .umschalter label, .werkzeuge label, .vorrat-box .pfeil, .steuer-lasche, .kurz-lasche, .direkt-knopf, #oeffnen-menue button, #sichern-menue button):hover:not(:has(input:checked)):not(:disabled):not(.__d1):not(.__d2):not(.__d3):not(.__d4):not(.__d5) {
+    --direkt: #5555ff; background: #5555ff !important; border-color: #5555ff !important; color: #fff !important; -webkit-text-fill-color: #fff; }
+  html.dos body :is(#__dos, .umschalter label, .werkzeuge label, .vorrat-box .pfeil, .steuer-lasche, .kurz-lasche, .direkt-knopf, #oeffnen-menue button, #sichern-menue button):hover:not(:has(input:checked)):not(:disabled) :is(span, svg, .sym, .pf, .kurz-pfeil, .btn-text) { color: #fff !important; -webkit-text-fill-color: #fff; }
+}
+/* Urkunde im DOS-Stil: Blatt mit hartem Schatten wie die Fenster */
+html.dos .urkunde-ebene .blatt { box-shadow: 8px 8px 0 #000 !important; }
+@media print { html.dos .urkunde-ebene .blatt { box-shadow: none !important; } }
+/* O1 im DOS-Stil: Abschnitts-Überschriften als Textzeilen ohne Symbol, Trennlinie 1 px #5555ff */
+html.dos :is(#oeffnen-menue, #sichern-menue) .ma-sym { display: none; }
+html.dos :is(#oeffnen-menue, #sichern-menue) .menue-abschnitt { color: #55ffff; font-family: "VT323", ui-monospace, monospace; font-size: 16px; font-weight: 400; letter-spacing: 0.04em; }
+html.dos :is(#oeffnen-menue, #sichern-menue) .menue-abschnitt.online { color: #ffff55; }
+html.dos :is(#oeffnen-menue, #sichern-menue) .menue-hinweis { color: #aaaaaa; padding-left: 12px; }
+html.dos :is(#oeffnen-menue, #sichern-menue, .einstellungen-liste) .menue-trenner { background: #5555ff !important; height: 1px; }
+/* M3 im DOS-Stil: gleiche Ordnung und Maße, keine Symbole (Gold- und Silber-Zahnräder entfallen ohnehin) */
+html.dos #konto-menue .menue-gruppe { color: #55ffff; }
+/* L2 im DOS-Stil: ohne Symbol, Hintergrund #0000aa, 1 px Rand #55ffff, gleiche Maße */
+html.dos #oeffnen-level .m-sym { display: none; }
+html.dos body #oeffnen-menue #oeffnen-level.level-hervor:not(.__l1):not(.__l2):not(.__l3):not(.__l4):not(.__l5) { background: #0000aa !important; box-shadow: inset 0 0 0 1px #55ffff !important; border-radius: 0 !important; }
+@media (hover: hover) { html.dos body #oeffnen-menue #oeffnen-level.level-hervor:hover:not(.__l1):not(.__l2):not(.__l3):not(.__l4):not(.__l5) { background: #5555ff !important; } }
+/* D1 (Fabian 02.11.): gesperrte Knobel-Level ganz verdeckt, darüber ein Pixel-Schloss; klein statt 🔒 im Reiter und in den Hinweisen */
+html.dos .schloss-bunt, html.dos .karte-schloss { display: none !important; }
+html.dos .schloss-dos { display: inline; }
+html.dos .levelkarte.verhuellt .levelbild { background: #000033; box-shadow: inset 0 0 0 1px #5555ff; }
+html.dos .levelkarte.verhuellt .levelbild > *:not(.karte-schloss-dos) { visibility: hidden; }
+html.dos .levelkarte.verhuellt .levelbild > svg.karte-schloss-dos { display: block; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 64px !important; height: auto !important; max-width: none; visibility: visible; opacity: 1 !important; pointer-events: none; }
+/* N1 (Fabian 02.11.): Kategorie-Überschriften in der Blockauswahl wie in Hell und Dunkel (Schrift, Größe, Abstand, runder Punkt), nur in Weiß */
+html.dos .nikiKategorie .blocklyFlyoutLabelText { fill: #ffffff !important; }
+/* N2: Kategorien links mit eckigen Farbfeldern statt Kreisen, gleiche Größe */
+html.dos .categoryBubble { border-radius: 0 !important; }
+/* N5: Mitte, Zoom und Papierkorb in Hellgrau #aaaaaa als eigene Zeichnung statt Bild, ohne Filter */
+html.dos :is(.blocklyZoom, .blocklyTrash) image { display: none !important; }
+html.dos .dos-symbol { display: inline; }
+html.dos :is(.blocklyZoom, .blocklyTrash) { opacity: 1 !important; filter: none !important; }
+/* N6: im Level-Fenster eckig: Filterknöpfe, Kürzel-Etiketten auf den Karten, Levelkarten; Farbpunkte als Quadrate */
+html.dos #levelwahl :is(.baustein-schild, .f-lz, .levelkarte, .karte-bausteine > *) { border-radius: 0 !important; }
+html.dos #levelwahl .baustein-schild.filter::before { border-radius: 0 !important; }
+/* N7: Konsolenzeilen eckig, damit der Farbbalken links gerade ist */
+html.dos #konsole li { border-radius: 0 !important; }
+@media (hover: hover) { html.dos #konto-menue .konto-klick:hover { background: #5555ff !important; color: #fff !important; } }
+html.dos #konto-menue .konto-klick { border-radius: 0; }
+/* G1 im DOS-Stil: Textzeile in VT323, eckig, ohne Schloss-Zeichen */
+html.dos .sperr-hinweis { background: #0000aa !important; color: #fff !important; border-radius: 0; box-shadow: inset 0 0 0 1px #aaaaaa !important; font: 20px/1 "VT323", ui-monospace, monospace; padding: 6px 12px; }
+html.dos .sperr-hinweis .sh-text { display: none; }
+html.dos .sperr-hinweis .sh-dos { display: inline; }
+
+/* B2 Gold-Checkliste in DOS: [ ] [√] [X] als Text, ohne Effekte */
+html.dos #konsole li .kaestchen { width: auto; height: auto; border: 0; border-radius: 0; font: inherit; color: #aaaaaa; }
+html.dos #konsole li .kaestchen::before { content: "[ ]"; color: #aaaaaa; }
+html.dos #konsole li .haken-ja .kaestchen::before { content: "[√]"; color: #55ff55; }
+html.dos #konsole li .haken-nein .kaestchen::before { content: "[X]"; color: #ff5555; }
+html.dos #konsole li .rot { color: #ff5555; }
+html.dos #konsole li .zeile.klein { opacity: 1; }
