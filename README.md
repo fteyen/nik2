@@ -1,6 +1,12 @@
 # Niki Neo
 
-Lernprogramm „Niki der Roboter“ als Web-App, angelehnt an das Original [niki.net-schulbuch.de](https://niki.net-schulbuch.de). Programme werden mit Blöcken (Blockly) gebaut. Welt-Dateien des Originals (`.xml`, Blockly-Programm plus JSON-Welt) lassen sich öffnen und im selben Format wieder sichern. Änderungen je Build stehen in [CHANGELOG.md](CHANGELOG.md).
+![Niki Neo im Dunkelmodus: Programm aus Blöcken, Labyrinth mit Spur und Gold](docs/niki-neo-dunkel.png)
+
+**Jetzt ausprobieren: [nikineo.de](https://nikineo.de)**
+
+Niki Neo ist der Roboter Niki aus dem Informatikunterricht als Web-App: Schülerinnen und Schüler bauen Programme aus Blöcken und sehen sofort, wie Niki sie ausführt. Über 60 Level aus den Arbeitsblättern, Labyrinthe und Knobel-Aufgaben führen von ersten Anweisungen bis zu Schleifen, Verzweigungen und eigenen Anweisungen, mit Silber fürs Schaffen und Gold für kurze Lösungen. Die App läuft im Browser am Rechner und auf dem iPad, ohne Anmeldung und ohne Werbung.
+
+Sie ist angelehnt an das Original [niki.net-schulbuch.de](https://niki.net-schulbuch.de); dessen Welt-Dateien lassen sich öffnen und im selben Format wieder sichern. Änderungen je Version stehen in [CHANGELOG.md](CHANGELOG.md).
 
 ## Verbesserungen gegenüber dem Original
 
@@ -33,7 +39,6 @@ Auf Geräten mit Finger-Bedienung (`pointer: coarse`) stellt sich die Oberfläch
 ```
 npm install
 npm run dev     # Entwicklungsserver auf http://localhost:5173
-npm test        # Tests
 npm run build      # statische Dateien in dist/ (Buildnummer bleibt)
 npm run build:neu  # wie build, zählt aber die Buildnummer (buildnummer.txt, Schema yy.name) hoch
 ```
