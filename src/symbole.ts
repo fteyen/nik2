@@ -68,14 +68,15 @@ const KOPF: Record<string, { d: string; s?: string }> = {
  start:{s:'M-6 -8.5v17l14-8.5z',d:'M-6 -8.5v17l14-8.5z'},
  pause:{s:'M-6.5 -8h3.5v16h-3.5zM3 -8h3.5v16h-3.5z',d:'M-6.5 -8h3.5v16h-3.5zM3 -8h3.5v16h-3.5z'},
  schritt:{s:'M-8 -7.5v15l10.5-7.5z',d:'M-8 -7.5v15l10.5-7.5zM7 -7.5v15'},
- stopp:{s:'M-6.5 -7h13a.5.5 0 0 1 .5.5v13a.5.5 0 0 1-.5.5h-13a.5.5 0 0 1-.5-.5v-13a.5.5 0 0 1 .5-.5z',d:'M-6.5 -7h13a.5.5 0 0 1 .5.5v13a.5.5 0 0 1-.5.5h-13a.5.5 0 0 1-.5-.5v-13a.5.5 0 0 1 .5-.5z'},
+ // P2 (Fabian 02.12.): Stopp heißt „Ändern“, Symbol Stift
+ stopp:{d:'M-8 8l1.2-4.6l10.3-10.3a1.6 1.6 0 0 1 2.3 0l1.1 1.1a1.6 1.6 0 0 1 0 2.3l-10.3 10.3zM1.5 -4.8l3.4 3.4'},
  anfang:{s:'M8 -7.5v15l-10.5-7.5z',d:'M-7 -7.5v15M8 -7.5v15l-10.5-7.5z'},
  zurueck:{d:'M-8 -3h10a5.5 5.5 0 0 1 0 11h-5M-4 -7.5l-4 4.5l4 4.5'},
  bleiben:{d:'M0 -9.5a5 5 0 0 1 5 5c0 4-5 10-5 10s-5-6-5-10a5 5 0 0 1 5-5zM0 9.5h.01M0 -4.5h.01'},
  regler:{d:'M-9 -5h6M3 -5h6M-9 5h11M8 5h1M0 -5a3 3 0 1 1-6 0a3 3 0 1 1 6 0M8 5a3 3 0 1 1-6 0a3 3 0 1 1 6 0'},
 };
 /** Altes Zeichen der Kopfleiste → Symbol des Satzes H1 */
-export const KOPF_ZEICHEN: Record<string, string> = { "✚": "neu", "📂": "oeffnen", "💾": "sichern", "▶": "start", "❚❚": "pause", "⏯": "schritt", "■": "stopp", "⏮": "anfang", "↶": "zurueck", "✕": "bleiben", "⚙": "regler" };
+export const KOPF_ZEICHEN: Record<string, string> = { "✚": "neu", "📂": "oeffnen", "💾": "sichern", "▶": "start", "❚❚": "pause", "⏯": "schritt", "■": "stopp", "✎": "stopp", "⏮": "anfang", "↶": "zurueck", "✕": "bleiben", "⚙": "regler" };
 export function kopfSymbol(name: string, groesse = 20): string {
   const I = KOPF[name];
   if (!I) return "";
