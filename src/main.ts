@@ -3371,6 +3371,8 @@ $("stopp").addEventListener("click", () => {
   const liefEtwas = timer !== undefined || lauf !== null;
   stoppe();
   if (liefEtwas) wegpunkteAus(false);
+  // „Ändern“ (Fabian 02.12.): Niki springt gleich an den Anfang, Anfang bietet 5 s „Rückgängig“; die Konsole bleibt stehen
+  if (!istAmAnfang() || ansicht.spurSichern() !== "[]") setzeZurueckMitRueckgaengig(true);
 });
 // Selbst „Zum Anfang“ drücken: beim ersten Klick nachfragen, beim zweiten zurücksetzen; danach bietet
 // wird der Knopf selbst 5 Sekunden lang zu „Rückgängig“ (wie bei „Neue Welt“) und holt den Zustand
@@ -3419,9 +3421,13 @@ anfangKnopf.addEventListener("click", () => {
     return;
   }
   // R1 (Fabian 02.12.): kein „Sicher?“ mehr – Anfang setzt sofort zurück, danach 5 s „Rückgängig“
+  setzeZurueckMitRueckgaengig();
+});
+/** Zurück an den Anfang; der Knopf Anfang bietet danach 5 s „Rückgängig“ (auch nach „Ändern“, Fabian 02.12.) */
+function setzeZurueckMitRueckgaengig(konsoleBehalten = false): void {
   beendeNachfrage();
   const gesichert = { welt: kopiereWelt(welt), spur: ansicht.spurSichern() };
-  zumAnfang();
+  zumAnfang(0, konsoleBehalten);
   vorDemZuruecksetzen = gesichert;
   let rest = 5;
   anfangKnopf.classList.add("rueckgaengig");
@@ -3432,7 +3438,7 @@ anfangKnopf.addEventListener("click", () => {
     if (rest <= 0) beendeZurueck();
     else beschrifte(anfangKnopf, "↶", `Rückg. (${rest})`, true);
   }, 1000);
-});
+}
 function holeZurueck(): void {
   const alt = vorDemZuruecksetzen;
   beendeZurueck();
