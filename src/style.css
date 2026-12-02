@@ -2832,3 +2832,7 @@ html body header #anfang.am-anfang:not(.__a):not(.__b):not(.__c):not(.__d) { opa
   html.dos body header #anfang.nach-stopp:hover:not(.__a):not(.__b):not(.__c):not(.__d):not(.__e) { --kf: #00aa00 !important; background: #00aa00 !important; border-color: #00aa00 !important; color: #000 !important; }
   html.dos body header #anfang.nach-stopp:hover :is(.kopf-sym, .sym, .btn-text) { color: #000 !important; }
 }
+/* Während des Laufs heißt der Knopf ebenfalls „Anfang“ und ist immer gelb (Fabian 02.12.), auch beim Darüberfahren */
+html:not(.dos) body.programm-laeuft header #stopp:not(.stopp-fest):not(.__a):not(.__b):not(.__c):not(.__d):not(.__e):not(.__f) { --kf: #e0a800; background: #e0a800 !important; border-color: #e0a800 !important; color: #232c40 !important; filter: none !important; }
+html:not(.dos) body.programm-laeuft header #stopp:not(.stopp-fest) :is(.kopf-sym, .sym, .btn-text, svg) { color: #232c40 !important; }
+@media (hover: hover) { html:not(.dos) body.programm-laeuft header #stopp:hover:not(.stopp-fest):not(.__a):not(.__b):not(.__c):not(.__d):not(.__e):not(.__f) { background: #e0a800 !important; filter: brightness(1.12) !important; } }

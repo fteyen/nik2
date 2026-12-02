@@ -192,7 +192,7 @@ function grundAusgegraut(ziel: EventTarget | null): { el: HTMLElement; text: str
   const el = (ziel as Element | null)?.closest?.<HTMLElement>("button, label") ?? null;
   if (!el) return null;
   const name = (el.dataset.tipp ?? el.title ?? el.innerText).split(" – ")[0].trim() || "Dieser Knopf";
-  if (el.id === "stopp" && !document.body.classList.contains("programm-laeuft")) return { el, text: "Ändern – Geht erst, wenn ein Programm läuft." };
+  if (el.id === "stopp" && !document.body.classList.contains("programm-laeuft")) return { el, text: "Anfang – Geht erst, wenn ein Programm läuft." };
   if (el.id === "anfang" && el.classList.contains("am-anfang")) return { el, text: "Anfang – Niki steht schon am Anfang." };
   if (el.closest(".werkzeuge.gesperrt") && !el.classList.contains("sperre") && !el.querySelector("#sperre, input[type=checkbox]"))
     return { el, text: `${name} – Das Spielfeld ist gesperrt. Zum Bearbeiten das Schloss lösen.` };
@@ -1994,7 +1994,7 @@ document.addEventListener("keydown", (e) => {
 // Wer bei laufendem Programm an die Blöcke will, bekommt EINE Zeile je Programmlauf in der Konsole (Fabian 02.11.).
 // A1 (Fabian 25.11.): kein Mitzählen mehr; bei jedem Versuch hellen „Stopp“ und die Zeile zweimal kurz auf
 // (DOS und „Bewegung reduzieren“: 1 s fest hervorgehoben, kein Blinken). Ein neuer Versuch startet das neu.
-const GESPERRT_TEXT = "Blöcke gesperrt, solange das Programm läuft. Zum Ändern auf „✎ Ändern“ drücken.";
+const GESPERRT_TEXT = "Blöcke gesperrt, solange das Programm läuft. Zum Ändern auf „Anfang“ drücken.";
 let laufNummer = 0;
 let gesperrtZeile: { li: HTMLLIElement; lauf: number } | null = null;
 let stoppHinweisTimer: number | undefined;
@@ -2029,7 +2029,7 @@ for (const ort of ["programm", "kurzschrift"]) {
 const sperrHinweis = document.createElement("div");
 sperrHinweis.className = "sperr-hinweis";
 sperrHinweis.setAttribute("aria-hidden", "true");
-sperrHinweis.innerHTML = '<span class="sh-text">🔒 Programm läuft · zum Ändern auf ✎ Ändern</span><span class="sh-dos">[GESPERRT] PROGRAMM LÄUFT · ERST ÄNDERN</span>';
+sperrHinweis.innerHTML = '<span class="sh-text">🔒 Programm läuft · zum Ändern auf „Anfang“</span><span class="sh-dos">[GESPERRT] PROGRAMM LÄUFT · ERST ANFANG</span>';
 $("programm").append(sperrHinweis);
 function setzeSperrHinweis(): void {
   // mittig zwischen Blockauswahl und rechtem Rand der Programmfläche
@@ -2957,7 +2957,7 @@ const ausfuehrenKnopf = $<HTMLButtonElement>("ausfuehren");
 /** S1 (Fabian 02.12.): Ausführen, Schritt und Anfang/Stopp sind gleich breit (Fabian 02.12.), so breit wie das längste Wort,
  *  das auf ihnen stehen kann („Ausführen“, „Pause“, „Weiter“, „Sicher?“, „Rückg. (5)“, „Anfang (5)“ …). So verschiebt sich nichts.
  *  Gemessen an einer unsichtbaren Kopie des Knopfs, nach jeder Größenänderung neu. */
-const KOPF_WOERTER: [string, string, string][] = [["▶", "Ausführen", ""], ["❚❚", "Pause", ""], ["▶", "Weiter", ""], ["⏭", "Schritt", ""], ["✎", "Ändern", ""], ["⏮", "Anfang", ""], ["⏮", "Anfang (5)", "countdown"], ["↶", "Rückg. (5)", "rueckgaengig"]];
+const KOPF_WOERTER: [string, string, string][] = [["▶", "Ausführen", ""], ["❚❚", "Pause", ""], ["▶", "Weiter", ""], ["⏭", "Schritt", ""], ["⏮", "Anfang", ""], ["⏮", "Anfang (5)", "countdown"], ["↶", "Rückg. (5)", "rueckgaengig"]];
 function merkeKopfBreiten(): void {
   const kopf = document.querySelector<HTMLElement>("header");
   const anfang = document.getElementById("anfang");

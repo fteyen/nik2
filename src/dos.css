@@ -298,3 +298,6 @@ html.dos body header :is(.steuerung #ausfuehren.pausieren, #neu.rueckgaengig, #a
 html.dos body header :is(.steuerung #ausfuehren.pausieren, #neu.rueckgaengig, #anfang.rueckgaengig, #anfang.countdown, #bleiben) :is(.sym, .kopf-sym, .btn-text) { color: #000 !important; -webkit-text-fill-color: #000; }
 html.dos body.programm-laeuft header #stopp:not(.__d1):not(.__d2):not(.__d3):not(.__d4) { --kf: #aa0000 !important; background: #aa0000 !important; border-color: #aa0000 !important; color: #fff !important; }
 html.dos body.programm-laeuft header #stopp:not(.__d1):not(.__d2):not(.__d3):not(.__d4) :is(.sym, .kopf-sym, .btn-text) { color: #fff !important; -webkit-text-fill-color: #fff; }
+/* DOS: während des Laufs „Anfang“ in Gelb #ffff55 mit schwarzer Schrift (Fabian 02.12.) */
+html.dos body.programm-laeuft header #stopp:not(.stopp-fest):not(.__d1):not(.__d2):not(.__d3):not(.__d4):not(.__d5) { --kf: #ffff55 !important; background: #ffff55 !important; border-color: #ffff55 !important; color: #000 !important; }
+html.dos body.programm-laeuft header #stopp:not(.stopp-fest):not(.__d1):not(.__d2):not(.__d3):not(.__d4):not(.__d5) :is(.sym, .kopf-sym, .btn-text) { color: #000 !important; -webkit-text-fill-color: #000; }
