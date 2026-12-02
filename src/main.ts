@@ -1699,7 +1699,8 @@ function starteRuecksetzCountdown(sekunden = 5, konsoleBehalten = false): void {
   beendeRuecksetzCountdown();
   let rest = sekunden;
   anfangKnopf.classList.add("countdown");
-  bleibenKnopf.hidden = false;
+  // „Hier bleiben“ wird nicht mehr gezeigt (Fabian 02.12.); wer ins Programm, die Kurzschrift oder das Spielfeld tippt, bricht den Countdown ab
+  bleibenKnopf.hidden = true;
   beschrifte(anfangKnopf, "⏮", `Anfang (${rest})`, true);
   ruecksetzTimer = window.setInterval(() => {
     rest--;
@@ -1709,6 +1710,11 @@ function starteRuecksetzCountdown(sekunden = 5, konsoleBehalten = false): void {
 }
 
 // „Hier bleiben“ bricht das automatische Zurücksetzen ab; Niki und die Welt bleiben, wie sie sind.
+for (const ort of ["programm", "kurzschrift", "welt"]) {
+  document.getElementById(ort)?.addEventListener("pointerdown", () => {
+    if (ruecksetzTimer !== undefined) beendeRuecksetzCountdown();
+  }, true);
+}
 bleibenKnopf.addEventListener("click", () => {
   beendeRuecksetzCountdown();
 });
