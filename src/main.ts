@@ -193,6 +193,7 @@ function grundAusgegraut(ziel: EventTarget | null): { el: HTMLElement; text: str
   if (!el) return null;
   const name = (el.dataset.tipp ?? el.title ?? el.innerText).split(" – ")[0].trim() || "Dieser Knopf";
   if (el.id === "stopp" && !document.body.classList.contains("programm-laeuft")) return { el, text: "Stopp – Geht erst, wenn ein Programm läuft." };
+  if (el.id === "anfang" && el.classList.contains("am-anfang")) return { el, text: "Anfang – Niki steht schon am Anfang." };
   if (el.closest(".werkzeuge.gesperrt") && !el.classList.contains("sperre") && !el.querySelector("#sperre, input[type=checkbox]"))
     return { el, text: `${name} – Das Spielfeld ist gesperrt. Zum Bearbeiten das Schloss lösen.` };
   if (!(el as HTMLButtonElement).disabled && el.getAttribute("aria-disabled") !== "true") return null;
@@ -1498,6 +1499,7 @@ const vorratAnzeige = $<HTMLSpanElement>("vorrat-anzeige");
 function zeichne(animiert = false): void {
   ansicht.zeichne(welt, animiert ? Math.min(300, pause() * 0.8) : 0);
   zeigeVorrat();
+  window.setTimeout(zeigeAnfangZustand, 0);
 }
 
 /** Eigene Anweisungen kommen nicht mehr automatisch mit; man lädt sie über „Meine Anweisungen“ oder eine Datei. */
@@ -1688,6 +1690,7 @@ const anfangKnopf = $<HTMLButtonElement>("anfang");
 let ruecksetzTimer: number | undefined;
 const bleibenKnopf = $<HTMLButtonElement>("bleiben");
 function beendeRuecksetzCountdown(): void {
+  window.setTimeout(zeigeAnfangZustand, 0);
   window.clearInterval(ruecksetzTimer);
   ruecksetzTimer = undefined;
   bleibenKnopf.hidden = true;
@@ -1739,6 +1742,7 @@ function zumAnfang(dauer = 0, konsoleBehalten = false): void {
   ansicht.zielAktiv = !welt.felder[welt.niki.x][welt.niki.y].ziel;
   ansicht.zeichne(welt, dauer);
   zeigeVorrat();
+  window.setTimeout(zeigeAnfangZustand, 0);
 }
 
 // ---------- Wegpunkte: rot am Anfang, grün beim Betreten, alle grün = Aufleuchten; aus nach Mauerstoß oder Stopp ----------
@@ -2985,6 +2989,7 @@ window.setTimeout(merkeKopfBreiten, 800);
 function zeigeLaufzustand(): void {
   const laeuft = timer !== undefined;
   if (!laeuft && !lauf) window.setTimeout(merkeKopfBreiten, 0);
+  window.setTimeout(zeigeAnfangZustand, 0);
   if (laeuft) beschrifte(ausfuehrenKnopf, "❚❚", "Pause");
   else beschrifte(ausfuehrenKnopf, "▶", lauf ? "Weiter" : "Ausführen");
   ausfuehrenKnopf.classList.toggle("pausieren", laeuft);
@@ -3370,13 +3375,22 @@ function istAmAnfang(): boolean {
   if (n.x !== s.x || n.y !== s.y || n.richtung !== s.richtung || n.vorrat !== s.vorrat) return false;
   return welt.felder.every((spalte, x) => spalte.every((f, y) => f.scheiben === entwurf.felder[x][y].scheiben));
 }
+/** Anfang ausgegraut (Fabian 02.12.), solange Niki schon am Start steht und nichts zurückzusetzen ist */
+function zeigeAnfangZustand(): void {
+  const k = document.getElementById("anfang");
+  if (!k) return;
+  const still = !lauf && timer === undefined && ruecksetzTimer === undefined && !vorDemZuruecksetzen && nachfrageTimer === undefined;
+  k.classList.toggle("am-anfang", still && istAmAnfang() && ansicht.spurSichern() === "[]");
+}
 function beendeNachfrage(): void {
+  window.setTimeout(zeigeAnfangZustand, 0);
   window.clearTimeout(nachfrageTimer);
   nachfrageTimer = undefined;
   anfangKnopf.classList.remove("nachfragen");
   if (ruecksetzTimer === undefined && !vorDemZuruecksetzen) beschrifte(anfangKnopf, "⏮", "Anfang");
 }
 function beendeZurueck(): void {
+  window.setTimeout(zeigeAnfangZustand, 0);
   window.clearInterval(zurueckTimer);
   if (!vorDemZuruecksetzen) return;
   vorDemZuruecksetzen = null;
@@ -3384,6 +3398,7 @@ function beendeZurueck(): void {
   if (ruecksetzTimer === undefined) beschrifte(anfangKnopf, "⏮", "Anfang");
 }
 anfangKnopf.addEventListener("click", () => {
+  if (anfangKnopf.classList.contains("am-anfang")) return; // Niki steht schon am Anfang
   if (vorDemZuruecksetzen) {
     holeZurueck();
     return;

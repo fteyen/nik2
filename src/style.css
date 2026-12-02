@@ -2817,3 +2817,11 @@ html:not(.dos) body header .steuerung #ausfuehren.pausieren :is(.sym, .kopf-sym,
 html:not(.dos) body header :is(#neu.rueckgaengig, #anfang.rueckgaengig, #anfang.countdown, #bleiben):not(.__a):not(.__b) { --kf: #e0a800; background: #e0a800 !important; border-color: #e0a800 !important; color: #232c40 !important; }
 html:not(.dos) body header :is(#neu.rueckgaengig, #anfang.rueckgaengig, #anfang.countdown, #bleiben) :is(.sym, .kopf-sym, .btn-text, svg) { color: #232c40 !important; }
 html:not(.dos) body #bau .bau-anfang.rueckgaengig { --kf: #e0a800; color: #232c40 !important; }
+/* Anfang ausgegraut, solange Niki am Start steht (Fabian 02.12.): blass, beim Darüberfahren weder gelb noch heller */
+html body header #anfang.am-anfang:not(.__a):not(.__b):not(.__c):not(.__d) { opacity: 0.5; cursor: default; }
+@media (hover: hover) {
+  html:not(.dos) body header #anfang.am-anfang:hover:not(.__a):not(.__b):not(.__c):not(.__d):not(.__e) { --kf: #237a3b; background: #237a3b !important; border-color: #237a3b !important; color: #fff !important; filter: none !important; }
+  html:not(.dos) body header #anfang.am-anfang:hover :is(.kopf-sym, .sym, .btn-text, svg) { color: #fff !important; }
+  html.dos body header #anfang.am-anfang:hover:not(.__a):not(.__b):not(.__c):not(.__d):not(.__e) { --kf: #00aa00 !important; background: #00aa00 !important; border-color: #00aa00 !important; color: #000 !important; }
+  html.dos body header #anfang.am-anfang:hover :is(.kopf-sym, .sym, .btn-text) { color: #000 !important; }
+}
