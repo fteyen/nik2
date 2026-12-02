@@ -2764,3 +2764,7 @@ html.dos .plusminus button:hover { background: #5555ff; filter: none; }
 html.dos .plusminus { background: #000033; box-shadow: inset 0 0 0 1px #5555ff; }
 html.dos .plusminus button { border-radius: 0; background: #000; color: #55ff55; box-shadow: inset 0 0 0 1px #55ff55, inset 0 0 0 3px #000, inset 0 0 0 4px #55ff55; }
 html.dos .plusminus button:hover { background: #55ff55; color: #000; box-shadow: none; }
+/* Einstellungen → Darstellung: die große Zeile wird nicht hervorgehoben, nur die drei Knöpfe (Fabian 02.12.) */
+html:not(.__x) body #einstellungen-menue .darstellung-zeile.darstellung-zeile:not(.__y):not(.__z):is(:hover, :focus-within) { background: transparent !important; box-shadow: none !important; outline: none !important; filter: none !important; }
+html:not(.__x) body #einstellungen-menue .darstellung-zeile.darstellung-zeile:not(.__y):not(.__z):is(:hover, :focus-within) > span { color: inherit !important; }
+html.dos body .einstellungen-liste .darstellung-zeile:is(:hover, :focus-within) > span { color: #fff !important; }
