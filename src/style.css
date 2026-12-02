@@ -2825,3 +2825,10 @@ html body header #anfang.am-anfang:not(.__a):not(.__b):not(.__c):not(.__d) { opa
   html.dos body header #anfang.am-anfang:hover:not(.__a):not(.__b):not(.__c):not(.__d):not(.__e) { --kf: #00aa00 !important; background: #00aa00 !important; border-color: #00aa00 !important; color: #000 !important; }
   html.dos body header #anfang.am-anfang:hover :is(.kopf-sym, .sym, .btn-text) { color: #000 !important; }
 }
+/* Direkt nach Stopp: Anfang an derselben Stelle wird beim Darüberfahren nicht gelb, bis die Maus ihn verlassen hat */
+@media (hover: hover) {
+  html:not(.dos) body header #anfang.nach-stopp:hover:not(.__a):not(.__b):not(.__c):not(.__d):not(.__e) { --kf: #237a3b; background: #237a3b !important; border-color: #237a3b !important; color: #fff !important; filter: none !important; }
+  html:not(.dos) body header #anfang.nach-stopp:hover :is(.kopf-sym, .sym, .btn-text, svg) { color: #fff !important; }
+  html.dos body header #anfang.nach-stopp:hover:not(.__a):not(.__b):not(.__c):not(.__d):not(.__e) { --kf: #00aa00 !important; background: #00aa00 !important; border-color: #00aa00 !important; color: #000 !important; }
+  html.dos body header #anfang.nach-stopp:hover :is(.kopf-sym, .sym, .btn-text) { color: #000 !important; }
+}

@@ -3359,6 +3359,15 @@ $("schritt").addEventListener("click", () => {
   zeigeLaufzustand();
 });
 $("stopp").addEventListener("click", () => {
+  // Nach Stopp liegt Anfang an derselben Stelle: weitere schnelle Klicks dürfen nicht „Sicher?“ und Zurücksetzen auslösen
+  // (Fabian 02.12.). Anfang wirkt erst wieder, wenn die Maus den Knopf verlassen hat oder 1,5 s vergangen sind.
+  const anfang = document.getElementById("anfang");
+  if (anfang) {
+    anfang.classList.add("nach-stopp");
+    const frei = () => anfang.classList.remove("nach-stopp");
+    anfang.addEventListener("pointerleave", frei, { once: true });
+    window.setTimeout(frei, 1500);
+  }
   const liefEtwas = timer !== undefined || lauf !== null;
   stoppe();
   if (liefEtwas) wegpunkteAus(false);
@@ -3399,6 +3408,7 @@ function beendeZurueck(): void {
 }
 anfangKnopf.addEventListener("click", () => {
   if (anfangKnopf.classList.contains("am-anfang")) return; // Niki steht schon am Anfang
+  if (anfangKnopf.classList.contains("nach-stopp")) return; // gerade erst Stopp gedrückt (Doppelklick)
   if (vorDemZuruecksetzen) {
     holeZurueck();
     return;
