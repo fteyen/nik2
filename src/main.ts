@@ -157,7 +157,11 @@ function tippZiel(e: Event): HTMLElement | null {
     el.dataset.tipp = el.title;
     el.removeAttribute("title");
   }
-  return el?.dataset.tipp ? el : null;
+  if (!el?.dataset.tipp) return null;
+  // Steht der Text schon sichtbar auf dem Element (z. B. „Tempo“ in den Einstellungen), kein zusätzlicher Tooltip (Fabian 02.12.)
+  const sichtbar = el.innerText.replace(/\s+/g, " ").trim().toLowerCase();
+  if (sichtbar && sichtbar.includes(el.dataset.tipp.trim().toLowerCase())) return null;
+  return el;
 }
 function zeigeTipp(el: HTMLElement): void {
   // „Name – kurzer Satz“ wird zweizeilig: Name fett, Satz darunter

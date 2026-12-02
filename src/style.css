@@ -2775,3 +2775,5 @@ html:not(.dos) header :is(#stopp, #anfang):not(.nachfragen):not(.rueckgaengig):n
   html:not(.dos) body header #anfang:hover:not(:disabled):not(.nachfragen):not(.rueckgaengig):not(.countdown) { --kf: #e0a800; background: #e0a800 !important; color: #232c40 !important; filter: none !important; }
   html:not(.dos) body header #anfang:hover:not(:disabled):not(.nachfragen):not(.rueckgaengig):not(.countdown) :is(.kopf-sym, .sym, .btn-text, svg) { color: #232c40 !important; }
 }
+/* Tooltips liegen über offenen Menüs (die Kopfleiste bildet eine eigene Ebene), Fabian 02.12. */
+body > .tooltipp { z-index: 1000; }
