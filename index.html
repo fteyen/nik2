@@ -51,7 +51,7 @@
         <button id="neu" title="Neue Welt" aria-label="Neue Welt"><span class="sym" aria-hidden="true">✚</span><span class="btn-text">Neue Welt</span></button>
         <div class="menue">
           <button id="oeffnen" aria-haspopup="menu" aria-expanded="false" title="Öffnen" aria-label="Öffnen"><span class="sym" aria-hidden="true">📂</span><span class="btn-text">Öffnen</span> ▾</button>
-          <div id="oeffnen-menue" role="menu" hidden>
+          <div id="oeffnen-menue" data-nosnippet role="menu" hidden>
             <button id="oeffnen-level" class="level-hervor" role="menuitem"><span class="lh-text"><b>Level von Niki Neo …</b><small>Arbeitsblätter, Labyrinth, Knobeln</small></span></button>
             <div class="menue-trenner" role="separator"></div>
             <div class="menue-abschnitt rechner" role="presentation">Auf diesem Rechner</div>
@@ -66,7 +66,7 @@
         </div>
         <div class="menue">
           <button id="sichern" aria-haspopup="menu" aria-expanded="false" title="Sichern" aria-label="Sichern"><span class="sym" aria-hidden="true">💾</span><span class="btn-text">Sichern</span> ▾</button>
-          <div id="sichern-menue" role="menu" hidden>
+          <div id="sichern-menue" data-nosnippet role="menu" hidden>
             <div class="menue-abschnitt rechner" role="presentation">Auf diesem Rechner</div>
             <button id="sichern-datei" role="menuitem">Level als Datei speichern</button>
             <button id="sichern-anweisungen" role="menuitem">Anweisungen als Datei speichern</button>
@@ -89,7 +89,7 @@
       <div class="figur-insel">
       <div class="gruppe einstellungen menue">
         <button id="einstellungen" type="button" aria-haspopup="true" aria-expanded="false" title="Einstellungen" aria-label="Einstellungen"><span class="sym" aria-hidden="true">⚙</span><span class="btn-text">Einstellungen</span><span class="pfeil"> ▾</span></button>
-        <div id="einstellungen-menue" class="einstellungen-liste" hidden>
+        <div id="einstellungen-menue" data-nosnippet class="einstellungen-liste" hidden>
           <div class="menue-gruppe" aria-hidden="true">Aussehen</div>
           <div class="zeile darstellung-zeile"><span>Darstellung</span>
             <div id="thema" class="darstellung" role="radiogroup" aria-label="Darstellung">
@@ -118,7 +118,7 @@
         <button id="konto-knopf" class="konto-knopf" type="button" aria-haspopup="true" aria-expanded="false" title="Benutzer" aria-label="Benutzer">
           <span id="avatar" class="avatar" aria-hidden="true"></span><span id="konto-knopf-text" class="btn-text">Anmelden</span><span class="pfeil"> ▾</span>
         </button>
-        <div id="konto-menue" class="einstellungen-liste" hidden>
+        <div id="konto-menue" data-nosnippet class="einstellungen-liste" hidden>
           <div id="konto-zeilen" class="konto-zeilen"></div>
         </div>
       </div>
@@ -185,7 +185,7 @@
           <svg id="welt" aria-label="Welt"></svg>
           <div id="steuerkreuz" class="direkt kreuz" role="group" aria-label="Niki direkt steuern" hidden></div>
         </div>
-        <ol id="konsole" aria-live="polite" aria-label="Konsole"></ol>
+        <ol id="konsole" data-nosnippet aria-live="polite" aria-label="Konsole"></ol>
         <div class="konsole-platz" aria-hidden="true"></div>
         <div id="steuer-unterteil" class="steuer-unterteil zu">
           <button id="konsole-lasche" class="steuer-lasche konsole-lasche" type="button" aria-expanded="false" aria-controls="konsole" title="Konsole ein- oder ausblenden">
@@ -198,14 +198,14 @@
         </div>
       </section>
     </main>
-    <dialog id="figurwahl" aria-label="Figur auswählen">
+    <dialog id="figurwahl" data-nosnippet aria-label="Figur auswählen">
       <div class="levelkopf">
         <h2>Figur auswählen</h2>
         <button class="schliessen" type="button" aria-label="Schließen">✕</button>
       </div>
       <div class="figurraster"></div>
     </dialog>
-    <dialog id="infoseite" aria-label="Über Niki Neo">
+    <dialog id="infoseite" data-nosnippet aria-label="Über Niki Neo">
       <div class="levelkopf">
         <h2>Über Niki Neo</h2>
         <button class="schliessen" type="button" aria-label="Schließen">✕</button>
@@ -306,14 +306,14 @@
         <p>Lizenz: <a href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank" rel="noopener">GNU General Public License, Version 3 (GPL-3.0)</a>. Niki Neo darf unter dieser Lizenz genutzt, verändert und weitergegeben werden. Die Arbeitsblätter und ihre Welten fallen nicht unter diese Lizenz, die Rechte liegen bei den oben genannten Verfasserinnen und Verfassern.</p>
       </div>
     </dialog>
-    <dialog id="konto" aria-labelledby="konto-titel">
+    <dialog id="konto" data-nosnippet aria-labelledby="konto-titel">
       <div class="levelkopf">
         <h2 id="konto-titel">Benutzer</h2>
         <button class="schliessen" type="button" aria-label="Schließen">✕</button>
       </div>
       <div id="konto-inhalt" class="konto-inhalt"></div>
     </dialog>
-    <dialog id="levelwahl" aria-label="Level von Niki Neo">
+    <dialog id="levelwahl" data-nosnippet aria-label="Level von Niki Neo">
       <div class="levelkopf">
         <h2>Level von Niki Neo</h2>
         <div class="reiter" role="tablist"></div>
