@@ -2944,19 +2944,35 @@ function pause(): number {
 
 /** Ausführen-Knopf: „Ausführen“, während des Laufs „Pause“, angehalten „Weiter“. */
 const ausfuehrenKnopf = $<HTMLButtonElement>("ausfuehren");
-/** S1 (Fabian 02.12.): im Ruhezustand die Breiten von „Ausführen“ und „Anfang“ merken; „Pause“, „Weiter“ und „Stopp“
- *  nehmen dieselbe Breite, so verschiebt sich in der Kopfleiste nichts. Nach jeder Größenänderung neu gemessen. */
+/** S1 (Fabian 02.12.): Ausführen, Schritt und Anfang/Stopp sind gleich breit (Fabian 02.12.), so breit wie das längste Wort,
+ *  das auf ihnen stehen kann („Ausführen“, „Pause“, „Weiter“, „Sicher?“, „Rückg. (5)“, „Anfang (5)“ …). So verschiebt sich nichts.
+ *  Gemessen an einer unsichtbaren Kopie des Knopfs, nach jeder Größenänderung neu. */
+const KOPF_WOERTER: [string, string, string][] = [["▶", "Ausführen", ""], ["❚❚", "Pause", ""], ["▶", "Weiter", ""], ["⏭", "Schritt", ""], ["■", "Stopp", ""], ["⏮", "Anfang", ""], ["⏮", "Anfang (5)", "countdown"], ["⏮", "Sicher?", "nachfragen"], ["↶", "Rückg. (5)", "rueckgaengig"]];
 function merkeKopfBreiten(): void {
-  if (timer !== undefined || lauf) return;
   const kopf = document.querySelector<HTMLElement>("header");
   const anfang = document.getElementById("anfang");
   if (!kopf || !anfang) return;
-  kopf.style.removeProperty("--breite-ausfuehren");
-  kopf.style.removeProperty("--breite-anfang");
-  const a = ausfuehrenKnopf.getBoundingClientRect().width;
-  const b = anfang.getBoundingClientRect().width;
-  if (a) kopf.style.setProperty("--breite-ausfuehren", `${Math.ceil(a)}px`);
-  if (b) kopf.style.setProperty("--breite-anfang", `${Math.ceil(b)}px`);
+  if (kopf.classList.contains("kompakt") || kopf.classList.contains("mini") || matchMedia("(pointer: coarse)").matches) return void kopf.style.removeProperty("--breite-knopf");
+  const probe = anfang.cloneNode(true) as HTMLElement;
+  probe.removeAttribute("hidden"); // gleiche Regeln wie der echte Knopf (id bleibt kurz doppelt, die Kopie wird gleich wieder entfernt)
+  probe.classList.remove("countdown", "nachfragen", "rueckgaengig");
+  probe.style.cssText = "position:absolute;visibility:hidden;left:-9999px;width:auto;min-width:0;display:inline-flex";
+  anfang.parentElement?.append(probe);
+  let breite = 0;
+  for (const [sym, wort, klasse] of KOPF_WOERTER) {
+    probe.classList.remove("countdown", "nachfragen", "rueckgaengig");
+    if (klasse) probe.classList.add(klasse); // in diesen Zuständen ist die Schrift anders
+    const s = probe.querySelector<HTMLElement>(".sym");
+    const t = probe.querySelector<HTMLElement>(".btn-text");
+    if (s) s.textContent = sym;
+    if (t) {
+      t.textContent = wort;
+      t.style.display = "inline";
+    }
+    breite = Math.max(breite, probe.getBoundingClientRect().width);
+  }
+  probe.remove();
+  if (breite) kopf.style.setProperty("--breite-knopf", `${Math.ceil(breite)}px`);
 }
 window.addEventListener("resize", () => window.setTimeout(merkeKopfBreiten, 400));
 window.setTimeout(merkeKopfBreiten, 800);

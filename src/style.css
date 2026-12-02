@@ -2805,8 +2805,8 @@ body.programm-laeuft header #anfang:not(.countdown):not(.nachfragen) { display: 
 /* Ausführen behält seine Breite auch als „Pause“ oder „Weiter“, damit Stopp/Anfang daneben nicht springen */
 
 /* S1: Breiten aus dem Ruhezustand (misst main.ts), damit beim Wechsel Ausführen/Pause und Anfang/Stopp nichts springt */
-header #ausfuehren { min-width: var(--breite-ausfuehren, auto); justify-content: center; }
-header :is(#stopp, #anfang) { min-width: var(--breite-anfang, auto); justify-content: center; }
+header :is(#ausfuehren, #schritt, #stopp, #anfang) { min-width: var(--breite-knopf, auto); width: var(--breite-knopf, auto); justify-content: center; }
+header :is(#ausfuehren, #schritt, #stopp, #anfang) .btn-text { white-space: nowrap; }
 /* Stopp beim Lauf: auch der Rand rot (die Grün-Regel für Stopp/Anfang war stärker, daher ein feiner grüner Rand) */
 html:not(.dos) body.programm-laeuft header #stopp:not(.__a):not(.__b):not(.__c):not(.__d) { --kf: #c0392b; border-color: #c0392b !important; }
 /* Gelb einheitlich (Fabian 02.12.): Pause hat dasselbe Gelb wie Anfang beim Darüberfahren, #e0a800 mit dunkler Schrift */
