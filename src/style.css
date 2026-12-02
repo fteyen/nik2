@@ -2786,7 +2786,12 @@ html.dos body.programm-laeuft header #stopp :is(.kopf-sym, .sym, .btn-text) { co
 @media (hover: hover) {
   html:not(.dos) body header :is(#neu, #oeffnen, #sichern, #ausfuehren, #schritt):hover:not(:disabled):not([aria-expanded="true"]):not(.nachfragen):not(.rueckgaengig) {
     background: var(--kf) !important; border-color: var(--kf) !important; filter: brightness(1.3) saturate(1.1) !important; box-shadow: none !important; }
-  body:not(.programm-laeuft) header #stopp:hover:not(.stopp-fest) { opacity: 1; }
+  /* ausgegraut: beim Darüberfahren nicht rot, bleibt blass (Fabian 02.12.) */
 }
 /* G1 (Fabian 02.12.): Ausführen in kräftigerem Grün als Schritt, Stopp und Zum Anfang; Größe unverändert */
 html:not(.dos) body header #ausfuehren:not(.pausieren) { --kf: #2e9e4a; }
+/* Stopp ausgegraut (kein Programm läuft): beim Darüberfahren weder rot noch heller (Fabian 02.12.) */
+@media (hover: hover) {
+  html:not(.dos) body:not(.programm-laeuft) header #stopp:hover:not(.stopp-fest):not(.__a):not(.__b):not(.__c):not(.__d) { --kf: #237a3b; background: #237a3b !important; border-color: #237a3b !important; filter: none !important; opacity: 0.5; cursor: default; }
+  html.dos body:not(.programm-laeuft) header #stopp:hover:not(.stopp-fest):not(.__a):not(.__b):not(.__c):not(.__d) { --kf: #00aa00 !important; background: #00aa00 !important; border-color: #00aa00 !important; color: #000 !important; opacity: 0.5; cursor: default; }
+}
