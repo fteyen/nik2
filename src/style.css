@@ -2809,3 +2809,11 @@ header #ausfuehren { min-width: var(--breite-ausfuehren, auto); justify-content:
 header :is(#stopp, #anfang) { min-width: var(--breite-anfang, auto); justify-content: center; }
 /* Stopp beim Lauf: auch der Rand rot (die Grün-Regel für Stopp/Anfang war stärker, daher ein feiner grüner Rand) */
 html:not(.dos) body.programm-laeuft header #stopp:not(.__a):not(.__b):not(.__c):not(.__d) { --kf: #c0392b; border-color: #c0392b !important; }
+/* Gelb einheitlich (Fabian 02.12.): Pause hat dasselbe Gelb wie Anfang beim Darüberfahren, #e0a800 mit dunkler Schrift */
+html:not(.dos) body header .steuerung #ausfuehren.pausieren:not(.__a):not(.__b) { --kf: #e0a800; background: #e0a800 !important; border-color: #e0a800 !important; color: #232c40 !important; }
+html:not(.dos) body header .steuerung #ausfuehren.pausieren :is(.sym, .kopf-sym, .btn-text, svg) { color: #232c40 !important; }
+/* Ein Gelb für alle „Achtung“-Zustände (Fabian 02.12.): Pause, Anfang beim Darüberfahren, Rückgängig, Countdown und „Hier bleiben“ –
+   #e0a800 mit dunkler Schrift; im DOS-Stil #ffff55 mit schwarzer Schrift */
+html:not(.dos) body header :is(#neu.rueckgaengig, #anfang.rueckgaengig, #anfang.countdown, #bleiben):not(.__a):not(.__b) { --kf: #e0a800; background: #e0a800 !important; border-color: #e0a800 !important; color: #232c40 !important; }
+html:not(.dos) body header :is(#neu.rueckgaengig, #anfang.rueckgaengig, #anfang.countdown, #bleiben) :is(.sym, .kopf-sym, .btn-text, svg) { color: #232c40 !important; }
+html:not(.dos) body #bau .bau-anfang.rueckgaengig { --kf: #e0a800; color: #232c40 !important; }

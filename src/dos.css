@@ -293,3 +293,8 @@ html.dos #konsole li .zeile.klein { opacity: 1; }
 /* Ausführen, Schritt, Stopp und Zum Anfang alle grün (#00aa00, schwarze Schrift); beim Darüberfahren Stopp #ff5555, Zum Anfang #ffff55 (Fabian 02.12.) */
 html.dos header :is(#stopp, #anfang):not(.nachfragen):not(.rueckgaengig):not(.countdown) { --kf: #00aa00 !important; color: #000 !important; }
 html.dos header :is(#stopp, #anfang):not(.nachfragen):not(.rueckgaengig):not(.countdown) :is(.kopf-sym, .sym, .btn-text) { color: #000 !important; }
+/* DOS: ein Gelb für Pause, Rückgängig, Countdown und „Hier bleiben“ (#ffff55, schwarze Schrift); Stopp beim Lauf rot mit rotem Rand */
+html.dos body header :is(.steuerung #ausfuehren.pausieren, #neu.rueckgaengig, #anfang.rueckgaengig, #anfang.countdown, #bleiben):not(.__d1):not(.__d2):not(.__d3):not(.__d4) { --kf: #ffff55 !important; background: #ffff55 !important; border-color: #ffff55 !important; color: #000 !important; }
+html.dos body header :is(.steuerung #ausfuehren.pausieren, #neu.rueckgaengig, #anfang.rueckgaengig, #anfang.countdown, #bleiben) :is(.sym, .kopf-sym, .btn-text) { color: #000 !important; -webkit-text-fill-color: #000; }
+html.dos body.programm-laeuft header #stopp:not(.__d1):not(.__d2):not(.__d3):not(.__d4) { --kf: #aa0000 !important; background: #aa0000 !important; border-color: #aa0000 !important; color: #fff !important; }
+html.dos body.programm-laeuft header #stopp:not(.__d1):not(.__d2):not(.__d3):not(.__d4) :is(.sym, .kopf-sym, .btn-text) { color: #fff !important; -webkit-text-fill-color: #fff; }
