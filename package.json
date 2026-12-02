@@ -10,7 +10,7 @@
     "test": "vitest run",
     "levels": "node scripts/levelindex.mjs",
     "build:neu": "tsc --noEmit && node scripts/buildnummer.mjs && vite build",
-    "upload": "node scripts/upload.mjs",
+    "upload": "node scripts/upload.mjs && node scripts/indexnow.mjs",
     "dosfarben": "node scripts/dosfarben.mjs"
   },
   "dependencies": {
