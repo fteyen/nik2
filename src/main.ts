@@ -163,9 +163,9 @@ function tippZiel(e: Event): HTMLElement | null {
   if (sichtbar && sichtbar.includes(el.dataset.tipp.trim().toLowerCase())) return null;
   return el;
 }
-function zeigeTipp(el: HTMLElement): void {
+function zeigeTipp(el: HTMLElement, text = el.dataset.tipp ?? ""): void {
   // „Name – kurzer Satz“ wird zweizeilig: Name fett, Satz darunter
-  const [name, ...satz] = (el.dataset.tipp ?? "").split(" – ");
+  const [name, ...satz] = text.split(" – ");
   if (satz.length) {
     const kopf = document.createElement("strong");
     kopf.textContent = name;
@@ -187,10 +187,31 @@ function versteckeTipp(): void {
   window.clearTimeout(tippTimer);
   tipp.classList.remove("sichtbar");
 }
+/** D2 (Fabian 02.12.): ausgegraute Knöpfe bleiben beim Darüberfahren still und erklären nach 0,4 s, warum sie nicht gehen. */
+function grundAusgegraut(ziel: EventTarget | null): { el: HTMLElement; text: string } | null {
+  const el = (ziel as Element | null)?.closest?.<HTMLElement>("button, label") ?? null;
+  if (!el) return null;
+  const name = (el.dataset.tipp ?? el.title ?? el.innerText).split(" – ")[0].trim() || "Dieser Knopf";
+  if (el.id === "stopp" && !document.body.classList.contains("programm-laeuft")) return { el, text: "Stopp – Geht erst, wenn ein Programm läuft." };
+  if (el.closest(".werkzeuge.gesperrt") && !el.classList.contains("sperre") && !el.querySelector("#sperre, input[type=checkbox]"))
+    return { el, text: `${name} – Das Spielfeld ist gesperrt. Zum Bearbeiten das Schloss lösen.` };
+  if (!(el as HTMLButtonElement).disabled && el.getAttribute("aria-disabled") !== "true") return null;
+  if (el.classList.contains("direkt-knopf")) return { el, text: `${name} – Geht nicht, solange ein Programm läuft.` };
+  if (el.id === "vorrat-weniger" || el.id === "vorrat-mehr") return { el, text: "Vorrat – Das Spielfeld ist gesperrt. Zum Ändern das Schloss lösen." };
+  if (el.id === "tempo-weniger") return { el, text: "Tempo – Langsamer geht es nicht." };
+  if (el.id === "tempo-mehr") return { el, text: "Tempo – Schneller geht es nicht." };
+  if (el.getAttribute("aria-disabled") === "true") return null; // z. B. verhüllte Levelkarten haben schon ihren eigenen Hinweis
+  return { el, text: `${name} – Geht gerade nicht.` };
+}
 document.addEventListener("pointerover", (e) => {
   if ((e as PointerEvent).pointerType !== "mouse" || matchMedia("(pointer: coarse)").matches) return;
-  const el = tippZiel(e);
   window.clearTimeout(tippTimer);
+  const aus = grundAusgegraut(e.target);
+  if (aus) {
+    tippTimer = window.setTimeout(() => zeigeTipp(aus.el, aus.text), 400);
+    return;
+  }
+  const el = tippZiel(e);
   if (el) tippTimer = window.setTimeout(() => zeigeTipp(el), 250);
   else versteckeTipp();
 });

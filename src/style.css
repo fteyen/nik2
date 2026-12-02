@@ -2795,3 +2795,6 @@ html:not(.dos) body header #ausfuehren:not(.pausieren) { --kf: #2e9e4a; }
   html:not(.dos) body:not(.programm-laeuft) header #stopp:hover:not(.stopp-fest):not(.__a):not(.__b):not(.__c):not(.__d) { --kf: #237a3b; background: #237a3b !important; border-color: #237a3b !important; filter: none !important; opacity: 0.5; cursor: default; }
   html.dos body:not(.programm-laeuft) header #stopp:hover:not(.stopp-fest):not(.__a):not(.__b):not(.__c):not(.__d) { --kf: #00aa00 !important; background: #00aa00 !important; border-color: #00aa00 !important; color: #000 !important; opacity: 0.5; cursor: default; }
 }
+/* D2 (Fabian 02.12.): ausgegraute Knöpfe reagieren beim Darüberfahren nicht (keine Farbe, kein Rand, normaler Zeiger) */
+html body :is(button:disabled, [aria-disabled="true"]):hover { filter: none !important; box-shadow: none !important; transform: none !important; cursor: default !important; }
+html body .werkzeuge.gesperrt label:not(:has(#sperre)):hover { filter: none !important; cursor: default !important; }
