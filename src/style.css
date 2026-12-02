@@ -2768,3 +2768,10 @@ html.dos .plusminus button:hover { background: #55ff55; color: #000; box-shadow:
 html:not(.__x) body #einstellungen-menue .darstellung-zeile.darstellung-zeile:not(.__y):not(.__z):is(:hover, :focus-within) { background: transparent !important; box-shadow: none !important; outline: none !important; filter: none !important; }
 html:not(.__x) body #einstellungen-menue .darstellung-zeile.darstellung-zeile:not(.__y):not(.__z):is(:hover, :focus-within) > span { color: inherit !important; }
 html.dos body .einstellungen-liste .darstellung-zeile:is(:hover, :focus-within) > span { color: #fff !important; }
+/* Ausführen, Schritt, Stopp und Zum Anfang alle grün; beim Darüberfahren wird Stopp rot und Zum Anfang gelb (Fabian 02.12.) */
+html:not(.dos) header :is(#stopp, #anfang):not(.nachfragen):not(.rueckgaengig):not(.countdown) { --kf: #237a3b; }
+@media (hover: hover) {
+  html:not(.dos) body header #stopp:hover:not(:disabled) { --kf: #c0392b; background: #c0392b !important; filter: none !important; }
+  html:not(.dos) body header #anfang:hover:not(:disabled):not(.nachfragen):not(.rueckgaengig):not(.countdown) { --kf: #e0a800; background: #e0a800 !important; color: #232c40 !important; filter: none !important; }
+  html:not(.dos) body header #anfang:hover:not(:disabled):not(.nachfragen):not(.rueckgaengig):not(.countdown) :is(.kopf-sym, .sym, .btn-text, svg) { color: #232c40 !important; }
+}

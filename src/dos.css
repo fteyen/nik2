@@ -290,3 +290,6 @@ html.dos #konsole li .haken-ja .kaestchen::before { content: "[√]"; color: #55
 html.dos #konsole li .haken-nein .kaestchen::before { content: "[X]"; color: #ff5555; }
 html.dos #konsole li .rot { color: #ff5555; }
 html.dos #konsole li .zeile.klein { opacity: 1; }
+/* Ausführen, Schritt, Stopp und Zum Anfang alle grün (#00aa00, schwarze Schrift); beim Darüberfahren Stopp #ff5555, Zum Anfang #ffff55 (Fabian 02.12.) */
+html.dos header :is(#stopp, #anfang):not(.nachfragen):not(.rueckgaengig):not(.countdown) { --kf: #00aa00 !important; color: #000 !important; }
+html.dos header :is(#stopp, #anfang):not(.nachfragen):not(.rueckgaengig):not(.countdown) :is(.kopf-sym, .sym, .btn-text) { color: #000 !important; }
