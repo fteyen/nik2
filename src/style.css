@@ -2777,3 +2777,14 @@ html:not(.dos) header :is(#stopp, #anfang):not(.nachfragen):not(.rueckgaengig):n
 }
 /* Tooltips liegen über offenen Menüs (die Kopfleiste bildet eine eigene Ebene), Fabian 02.12. */
 body > .tooltipp { z-index: 1000; }
+/* H3 (Fabian 02.12.): die Farbe zeigt den Zustand – Stopp ist rot, solange ein Programm läuft oder pausiert, sonst blass */
+html:not(.dos) body.programm-laeuft header #stopp { --kf: #c0392b; background: #c0392b !important; }
+body:not(.programm-laeuft) header #stopp:not(.stopp-fest) { opacity: 0.5; }
+html.dos body.programm-laeuft header #stopp { --kf: #aa0000 !important; background: #aa0000 !important; color: #fff !important; }
+html.dos body.programm-laeuft header #stopp :is(.kopf-sym, .sym, .btn-text) { color: #fff !important; }
+/* H4: farbige Kopfknöpfe werden beim Darüberfahren heller (Stopp rot, Zum Anfang gelb bleiben als Achtung-Farben) */
+@media (hover: hover) {
+  html:not(.dos) body header :is(#neu, #oeffnen, #sichern, #ausfuehren, #schritt):hover:not(:disabled):not([aria-expanded="true"]):not(.nachfragen):not(.rueckgaengig) {
+    background: var(--kf) !important; border-color: var(--kf) !important; filter: brightness(1.3) saturate(1.1) !important; box-shadow: none !important; }
+  body:not(.programm-laeuft) header #stopp:hover:not(.stopp-fest) { opacity: 1; }
+}
