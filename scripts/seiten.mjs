@@ -92,7 +92,7 @@ function seite({ pfad, titel, beschreibung, inhalt, skript = "" }) {
 <meta property="og:url" content="${url}" />
 <meta property="og:title" content="${esc(titel)} – Niki Neo" />
 <meta property="og:description" content="${esc(beschreibung)}" />
-<meta property="og:image" content="${ADRESSE}vorschau.png" />
+<meta property="og:image" content="${ADRESSE}vorschau-dunkel.png" />
 <meta name="twitter:card" content="summary_large_image" />
 <style>${STIL}</style>
 </head>
