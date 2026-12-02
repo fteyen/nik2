@@ -319,7 +319,7 @@ function betreteBau(): void {
   const bau = document.createElement("div");
   bau.id = "bau";
   bau.innerHTML = `<div class="bau-dock" id="bau-dock" role="toolbar" aria-label="Werkzeuge"></div>
-    <div class="bau-oben-rechts" id="bau-rechts"><button id="bau-anfang" class="bau-anfang" type="button" title="Zum Anfang – Welt zurücksetzen" aria-label="Zum Anfang"><span class="sym" data-sym="anfang">${kopfSymbol("anfang", 20)}</span><span class="btn-text">Zum Anfang</span></button><button id="bau-verlassen" class="bau-verlassen" type="button" title="Verlassen – Zurück zu Blöcken und Spielfeld" aria-label="Großes Spielfeld verlassen">✕</button></div>
+    <div class="bau-oben-rechts" id="bau-rechts"><button id="bau-anfang" class="bau-anfang" type="button" title="Anfang – Welt zurücksetzen" aria-label="Anfang"><span class="sym" data-sym="anfang">${kopfSymbol("anfang", 20)}</span><span class="btn-text">Anfang</span></button><button id="bau-verlassen" class="bau-verlassen" type="button" title="Verlassen – Zurück zu Blöcken und Spielfeld" aria-label="Großes Spielfeld verlassen">✕</button></div>
     <div class="bau-steuer" id="bau-steuer"></div>
     <div class="bau-feld" id="bau-feld"></div>
     <section class="bau-ausgabe" id="bau-ausgabe" aria-label="Ausgabe"><h2>Ausgabe</h2></section>`;
@@ -368,7 +368,7 @@ function betreteBau(): void {
     const zurueck = $("anfang").classList.contains("rueckgaengig");
     k.classList.toggle("nachfragen", fragt);
     k.classList.toggle("rueckgaengig", zurueck);
-    k.title = fragt ? "Wirklich zum Anfang? Noch einmal drücken" : zurueck ? "Rückgängig – Zustand vor dem Zurücksetzen" : "Zum Anfang – Welt zurücksetzen";
+    k.title = fragt ? "Wirklich zum Anfang? Noch einmal drücken" : zurueck ? "Rückgängig – Zustand vor dem Zurücksetzen" : "Anfang – Welt zurücksetzen";
     const sym = k.querySelector(".sym")!;
     sym.innerHTML = fragt ? '<span class="frage" aria-hidden="true">?</span>' : kopfSymbol(zurueck ? "zurueck" : "anfang", 20);
   };
@@ -1692,7 +1692,7 @@ function beendeRuecksetzCountdown(): void {
   ruecksetzTimer = undefined;
   bleibenKnopf.hidden = true;
   anfangKnopf.classList.remove("countdown");
-  beschrifte(anfangKnopf, "⏮", "Zum Anfang");
+  beschrifte(anfangKnopf, "⏮", "Anfang");
 }
 function starteRuecksetzCountdown(sekunden = 5, konsoleBehalten = false): void {
   beendeZurueck();
@@ -2228,7 +2228,7 @@ function meldeSchritt(typ: string | undefined): void {
     // nach „Geschafft“ nicht noch einmal (erst wieder nach „Zum Anfang“)
     const offen = offeneAufgaben();
     if (zeitspiel?.anprall) melde("Ziel erreicht, aber Niki ist in diesem Rennen gegen eine Mauer gefahren. Starte das Spiel gegen die Zeit noch einmal.", "fehler");
-    else if (angestossen) melde("Ziel erreicht, aber Niki ist vorher gegen eine Mauer gefahren. Mit „Zum Anfang“ noch einmal.", "fehler");
+    else if (angestossen) melde("Ziel erreicht, aber Niki ist vorher gegen eine Mauer gefahren. Mit „Anfang“ noch einmal.", "fehler");
     else if (offen.length) {
       melde(`Zu früh am Ziel: ${offen.join(", ")}.`, "fehler");
       ansicht.zeigeFehlendes();
@@ -2783,7 +2783,7 @@ async function weiterKnoepfe(li: HTMLLIElement): Promise<void> {
 /** gibt true zurück, wenn die Ergebnis-Karte kam (dann keine eigene Statistik-Zeile) */
 function meldeEnde(mitBausteinen = true): boolean {
   if (aufgabeGeloest() && geloestGemeldet) {
-    melde("Das Ziel hast du schon erreicht. Mit „Zum Anfang“ geht es noch einmal von vorn.");
+    melde("Das Ziel hast du schon erreicht. Mit „Anfang“ geht es noch einmal von vorn.");
     return false;
   }
   if (aufgabeGeloest()) {
@@ -2830,7 +2830,7 @@ function meldeEnde(mitBausteinen = true): boolean {
   const hatteScheiben = entwurf.felder.flat().some((f) => f.scheiben > 0);
   const offen: string[] = [];
   if (zeitspiel?.anprall && !angestossen) offen.push("Niki ist in diesem Rennen gegen eine Mauer gefahren (Spiel gegen die Zeit noch einmal starten)");
-  if (angestossen) offen.push("Niki ist gegen eine Mauer gefahren (mit „Zum Anfang“ noch einmal versuchen)");
+  if (angestossen) offen.push("Niki ist gegen eine Mauer gefahren (mit „Anfang“ noch einmal versuchen)");
   const rest = restScheiben();
   if (aktuellerPfad && jedesFeldEins.has(aktuellerPfad)) {
     const { leer, doppelt } = raumBelegung();
@@ -2874,7 +2874,7 @@ function meldeNichtGeschafft(offen: string[]): void {
     k.addEventListener("click", klick);
     return k;
   };
-  reihe.append(knopf("Zum Anfang", "primaer", () => zumAnfang()));
+  reihe.append(knopf("Anfang", "primaer", () => zumAnfang()));
   const tipp = levelInfo?.tipp;
   if (tipp) {
     const kasten = document.createElement("span");
@@ -2944,8 +2944,25 @@ function pause(): number {
 
 /** Ausführen-Knopf: „Ausführen“, während des Laufs „Pause“, angehalten „Weiter“. */
 const ausfuehrenKnopf = $<HTMLButtonElement>("ausfuehren");
+/** S1 (Fabian 02.12.): im Ruhezustand die Breiten von „Ausführen“ und „Anfang“ merken; „Pause“, „Weiter“ und „Stopp“
+ *  nehmen dieselbe Breite, so verschiebt sich in der Kopfleiste nichts. Nach jeder Größenänderung neu gemessen. */
+function merkeKopfBreiten(): void {
+  if (timer !== undefined || lauf) return;
+  const kopf = document.querySelector<HTMLElement>("header");
+  const anfang = document.getElementById("anfang");
+  if (!kopf || !anfang) return;
+  kopf.style.removeProperty("--breite-ausfuehren");
+  kopf.style.removeProperty("--breite-anfang");
+  const a = ausfuehrenKnopf.getBoundingClientRect().width;
+  const b = anfang.getBoundingClientRect().width;
+  if (a) kopf.style.setProperty("--breite-ausfuehren", `${Math.ceil(a)}px`);
+  if (b) kopf.style.setProperty("--breite-anfang", `${Math.ceil(b)}px`);
+}
+window.addEventListener("resize", () => window.setTimeout(merkeKopfBreiten, 400));
+window.setTimeout(merkeKopfBreiten, 800);
 function zeigeLaufzustand(): void {
   const laeuft = timer !== undefined;
+  if (!laeuft && !lauf) window.setTimeout(merkeKopfBreiten, 0);
   if (laeuft) beschrifte(ausfuehrenKnopf, "❚❚", "Pause");
   else beschrifte(ausfuehrenKnopf, "▶", lauf ? "Weiter" : "Ausführen");
   ausfuehrenKnopf.classList.toggle("pausieren", laeuft);
@@ -3335,14 +3352,14 @@ function beendeNachfrage(): void {
   window.clearTimeout(nachfrageTimer);
   nachfrageTimer = undefined;
   anfangKnopf.classList.remove("nachfragen");
-  if (ruecksetzTimer === undefined && !vorDemZuruecksetzen) beschrifte(anfangKnopf, "⏮", "Zum Anfang");
+  if (ruecksetzTimer === undefined && !vorDemZuruecksetzen) beschrifte(anfangKnopf, "⏮", "Anfang");
 }
 function beendeZurueck(): void {
   window.clearInterval(zurueckTimer);
   if (!vorDemZuruecksetzen) return;
   vorDemZuruecksetzen = null;
   anfangKnopf.classList.remove("rueckgaengig");
-  if (ruecksetzTimer === undefined) beschrifte(anfangKnopf, "⏮", "Zum Anfang");
+  if (ruecksetzTimer === undefined) beschrifte(anfangKnopf, "⏮", "Anfang");
 }
 anfangKnopf.addEventListener("click", () => {
   if (vorDemZuruecksetzen) {

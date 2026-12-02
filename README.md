@@ -10,7 +10,7 @@ Sie ist angelehnt an das Original [niki.net-schulbuch.de](https://niki.net-schul
 
 ## Verbesserungen gegenüber dem Original
 
-- **Bedienung:** Blockauswahl mit allen Kategorien untereinander, „immer anzeigen“, Ein- und Ausklappen von Blöcken, Ausführen mit Pause, Schritt, Tempo und „Zum Anfang“ mit Rückfrage und Rückgängig.
+- **Bedienung:** Blockauswahl mit allen Kategorien untereinander, „immer anzeigen“, Ein- und Ausklappen von Blöcken, Ausführen mit Pause, Schritt, Tempo und „Anfang“ mit Rückfrage und Rückgängig.
 - **Kurzschrift:** Programme als Text (z. B. `wh 4 [na gv]`) schreiben und in Blöcke umwandeln; der laufende Befehl und der Befehl am Cursor werden hervorgehoben.
 - **Welt-Editor:** Mauern, Zahnräder und Markierungen durch Ziehen setzen und löschen, Vorschau beim Darüberfahren, Spielfeld sperren (bei den Arbeitsblatt-Leveln automatisch), nur ein Ziel.
 - **Direkte Steuerung:** Niki mit Knöpfen, Steuerkreuz (iPad) oder Tastatur (W, A, S, D, E, Q) bewegen.

@@ -2798,3 +2798,12 @@ html:not(.dos) body header #ausfuehren:not(.pausieren) { --kf: #2e9e4a; }
 /* D2 (Fabian 02.12.): ausgegraute Knöpfe reagieren beim Darüberfahren nicht (keine Farbe, kein Rand, normaler Zeiger) */
 html body :is(button:disabled, [aria-disabled="true"]):hover { filter: none !important; box-shadow: none !important; transform: none !important; cursor: default !important; }
 html body .werkzeuge.gesperrt label:not(:has(#sperre)):hover { filter: none !important; cursor: default !important; }
+/* S1 (Fabian 02.12.): Stopp und Anfang teilen sich einen Platz – in Ruhe „Anfang“, solange ein Programm läuft oder pausiert „Stopp“; gleiche feste Breite */
+body:not(.programm-laeuft) header #stopp:not(.stopp-fest) { display: none !important; }
+body.programm-laeuft header #anfang:not(.countdown):not(.nachfragen) { display: none !important; }
+
+/* Ausführen behält seine Breite auch als „Pause“ oder „Weiter“, damit Stopp/Anfang daneben nicht springen */
+
+/* S1: Breiten aus dem Ruhezustand (misst main.ts), damit beim Wechsel Ausführen/Pause und Anfang/Stopp nichts springt */
+header #ausfuehren { min-width: var(--breite-ausfuehren, auto); justify-content: center; }
+header :is(#stopp, #anfang) { min-width: var(--breite-anfang, auto); justify-content: center; }
