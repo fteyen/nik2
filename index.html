@@ -47,8 +47,40 @@
     <link rel="stylesheet" href="/src/style.css" />
     <link rel="stylesheet" href="/src/dosFarben.css" />
     <link rel="stylesheet" href="/src/dos.css" />
+    <!-- E3/L1 (Fabian 03.12.): Seite erst zeigen, wenn alles geladen ist; vorher ein Zahnrad an der Stelle des Spielfelds -->
+    <script>
+      (function () {
+        var h = document.documentElement, t = null, r = null;
+        try { t = localStorage.getItem("niki.thema"); r = localStorage.getItem("niki.ruhig"); } catch (e) {}
+        if (t !== "hell" && t !== "dunkel" && t !== "kontrast") t = matchMedia("(prefers-contrast: more)").matches ? "kontrast" : matchMedia("(prefers-color-scheme: dark)").matches ? "dunkel" : "hell";
+        h.classList.add("laedt", "lade-" + t);
+        setTimeout(function () { h.classList.add("lade-zeigen"); }, 300);
+        if (t === "kontrast" || r === "an" || matchMedia("(prefers-reduced-motion: reduce)").matches) h.classList.add("lade-ruhig");
+      })();
+    </script>
+    <style>
+      html.lade-hell { background: #ffffff; } html.lade-dunkel { background: #232c40; } html.lade-kontrast { background: #000033; }
+      html.lade-ende body > * { transition: opacity 0.3s ease; }
+      html.lade-ruhig body > * { transition: none !important; }
+      html.laedt body > :not(#lade-platz) { opacity: 0; animation: lade-notfall 0.3s 6s forwards; }
+      @keyframes lade-notfall { to { opacity: 1; } }
+      #lade-platz { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); display: none; flex-direction: column; align-items: center; gap: 12px;
+        font: 600 15px/1.3 system-ui, sans-serif; color: #5a6478; pointer-events: none; z-index: 5; }
+      @media (min-width: 900px) and (orientation: landscape) { #lade-platz { left: 75%; } }
+      html.laedt #lade-platz { display: flex; opacity: 0; transition: opacity 0.2s; }
+      html.laedt.lade-zeigen #lade-platz { opacity: 1; }
+      html.lade-ruhig #lade-platz { transition: none !important; }
+      #lade-platz svg { width: 56px; height: 56px; fill: #3f74e0; animation: lade-drehen 2.4s linear infinite; }
+      @keyframes lade-drehen { to { transform: rotate(360deg); } }
+      html.lade-dunkel #lade-platz { color: #a7b1c4; } html.lade-dunkel #lade-platz svg { fill: #8fb6ff; }
+      html.lade-kontrast #lade-platz { color: #ffff55; font-family: ui-monospace, monospace; }
+      html.lade-ruhig #lade-platz svg, html.lade-ruhig #lade-platz .lade-text { display: none; }
+      html.lade-ruhig #lade-platz .lade-ruhig-text { display: block; }
+      #lade-platz .lade-ruhig-text { display: none; }
+    </style>
   </head>
   <body>
+    <div id="lade-platz" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M10.5 1.5h3v3.2a7.5 7.5 0 0 1 2.3 1l2.3-2.3 2.1 2.1-2.3 2.3a7.5 7.5 0 0 1 1 2.3h3.2v3h-3.2a7.5 7.5 0 0 1-1 2.3l2.3 2.3-2.1 2.1-2.3-2.3a7.5 7.5 0 0 1-2.3 1v3.2h-3v-3.2a7.5 7.5 0 0 1-2.3-1l-2.3 2.3-2.1-2.1 2.3-2.3a7.5 7.5 0 0 1-1-2.3H1.5v-3h3.2a7.5 7.5 0 0 1 1-2.3L3.4 5.7l2.1-2.1 2.3 2.3a7.5 7.5 0 0 1 2.3-1zM12 9.2a2.8 2.8 0 1 0 0 5.6 2.8 2.8 0 0 0 0-5.6z"/></svg><span class="lade-text">Niki Neo lädt …</span><span class="lade-ruhig-text">Bitte warten …</span></div>
     <header>
       <h1 class="marke"><img src="/favicon.svg" alt="" width="30" height="30" /><span>Niki</span> <span class="neo">Neo</span></h1>
       <div class="gruppe datei">

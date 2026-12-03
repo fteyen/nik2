@@ -4204,7 +4204,17 @@ function passeLeisteAnRahmen(): void {
 
 // Spielfeld-Knöpfe erst zeigen, wenn Bilder, Schrift und Breiten fertig sind; vorher springen sie eine Sekunde (Fabian 03.12.)
 {
-  const fertig = () => document.documentElement.classList.add("leiste-bereit");
+  // E3/L1 (Fabian 03.12.): dann blendet die ganze Seite ein, das Lade-Zahnrad verschwindet
+  const fertig = () => {
+    const h = document.documentElement;
+    if (h.classList.contains("leiste-bereit")) return;
+    h.classList.add("leiste-bereit", "lade-ende");
+    h.classList.remove("laedt");
+    window.setTimeout(() => {
+      document.getElementById("lade-platz")?.remove();
+      h.classList.remove("lade-ende");
+    }, 400);
+  };
   window.setTimeout(fertig, 2500);
   void (document.fonts?.ready ?? Promise.resolve()).then(() => {
     zeichneWerkzeugSymbole();
