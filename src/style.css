@@ -2836,3 +2836,13 @@ html body header #anfang.am-anfang:not(.__a):not(.__b):not(.__c):not(.__d) { opa
 html:not(.dos) body.programm-laeuft header #stopp:not(.stopp-fest):not(.__a):not(.__b):not(.__c):not(.__d):not(.__e):not(.__f) { --kf: #e0a800; background: #e0a800 !important; border-color: #e0a800 !important; color: #232c40 !important; filter: none !important; }
 html:not(.dos) body.programm-laeuft header #stopp:not(.stopp-fest) :is(.kopf-sym, .sym, .btn-text, svg) { color: #232c40 !important; }
 @media (hover: hover) { html:not(.dos) body.programm-laeuft header #stopp:hover:not(.stopp-fest):not(.__a):not(.__b):not(.__c):not(.__d):not(.__e):not(.__f) { background: #e0a800 !important; filter: brightness(1.12) !important; } }
+/* V2 (Fabian 03.12.): „Level von Niki Neo“ als Kachel mit türkiser Leiste links und Pfeil, damit es nach Knopf und nicht nach Überschrift aussieht */
+html body #oeffnen-menue #oeffnen-level.level-hervor:not(.__l1):not(.__l2):not(.__l3):not(.__l4):not(.__l5) { background: color-mix(in srgb, var(--lh) 12%, transparent) !important; box-shadow: inset 4px 0 0 var(--lh) !important;
+  border-radius: 0 8px 8px 0 !important; margin: 2px 8px 4px 0 !important; width: calc(100% - 8px) !important; padding: 10px 12px 10px 16px !important; }
+#oeffnen-menue #oeffnen-level .lh-text b { font-size: 15px; }
+#oeffnen-menue #oeffnen-level::after { content: "→"; margin-left: auto; padding-left: 10px; font: 700 18px/1 system-ui, sans-serif; color: var(--lh); }
+@media (hover: hover) {
+  html body #oeffnen-menue #oeffnen-level.level-hervor:hover:not(.__l1):not(.__l2):not(.__l3):not(.__l4):not(.__l5) { background: color-mix(in srgb, var(--lh) 24%, transparent) !important; box-shadow: inset 4px 0 0 var(--lh) !important; }
+}
+html.dos body #oeffnen-menue #oeffnen-level.level-hervor:not(.__l1):not(.__l2):not(.__l3):not(.__l4):not(.__l5) { border-radius: 0 !important; background: #00004a !important; box-shadow: inset 4px 0 0 #55ffff !important; }
+html.dos #oeffnen-menue #oeffnen-level::after { color: #55ffff; font-family: inherit; }

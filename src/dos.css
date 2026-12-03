@@ -301,3 +301,6 @@ html.dos body.programm-laeuft header #stopp:not(.__d1):not(.__d2):not(.__d3):not
 /* DOS: während des Laufs „Anfang“ in Gelb #ffff55 mit schwarzer Schrift (Fabian 02.12.) */
 html.dos body.programm-laeuft header #stopp:not(.stopp-fest):not(.__d1):not(.__d2):not(.__d3):not(.__d4):not(.__d5) { --kf: #ffff55 !important; background: #ffff55 !important; border-color: #ffff55 !important; color: #000 !important; }
 html.dos body.programm-laeuft header #stopp:not(.stopp-fest):not(.__d1):not(.__d2):not(.__d3):not(.__d4):not(.__d5) :is(.sym, .kopf-sym, .btn-text) { color: #000 !important; -webkit-text-fill-color: #000; }
+/* V2 (Fabian 03.12.): auch im DOS-Stil Kachel mit Leiste links statt Rahmen */
+html.dos body #oeffnen-menue #oeffnen-level.level-hervor:not(.__l1):not(.__l2):not(.__l3):not(.__l4):not(.__l5):not(.__l6) { background: #00004a !important; box-shadow: inset 4px 0 0 #55ffff !important; border-radius: 0 !important; }
+@media (hover: hover) { html.dos body #oeffnen-menue #oeffnen-level.level-hervor:hover:not(.__l1):not(.__l2):not(.__l3):not(.__l4):not(.__l5):not(.__l6) { background: #5555ff !important; } }
