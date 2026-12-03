@@ -48,16 +48,7 @@
     <link rel="stylesheet" href="/src/dosFarben.css" />
     <link rel="stylesheet" href="/src/dos.css" />
     <!-- E3/L1 (Fabian 03.12.): Seite erst zeigen, wenn alles geladen ist; vorher ein Zahnrad an der Stelle des Spielfelds -->
-    <script>
-      (function () {
-        var h = document.documentElement, t = null, r = null;
-        try { t = localStorage.getItem("niki.thema"); r = localStorage.getItem("niki.ruhig"); } catch (e) {}
-        if (t !== "hell" && t !== "dunkel" && t !== "kontrast") t = matchMedia("(prefers-contrast: more)").matches ? "kontrast" : matchMedia("(prefers-color-scheme: dark)").matches ? "dunkel" : "hell";
-        h.classList.add("laedt", "lade-" + t);
-        setTimeout(function () { h.classList.add("lade-zeigen"); }, 300);
-        if (t === "kontrast" || r === "an" || matchMedia("(prefers-reduced-motion: reduce)").matches) h.classList.add("lade-ruhig");
-      })();
-    </script>
+    <script src="/lade.js"></script>
     <style>
       html.lade-hell { background: #ffffff; } html.lade-dunkel { background: #232c40; } html.lade-kontrast { background: #000033; }
       html.lade-ende body > * { transition: opacity 0.3s ease; }
