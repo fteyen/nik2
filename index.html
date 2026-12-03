@@ -68,10 +68,13 @@
       html.lade-ruhig #lade-platz svg, html.lade-ruhig #lade-platz .lade-text { display: none; }
       html.lade-ruhig #lade-platz .lade-ruhig-text { display: block; }
       #lade-platz .lade-ruhig-text { display: none; }
+      .ohne-js { position: fixed; z-index: 1000; top: 50%; left: 50%; transform: translate(-50%, -50%); max-width: calc(100% - 32px); padding: 16px 20px; border-radius: 8px;
+        background: #fff; color: #232c40; font: 600 16px/1.4 system-ui, sans-serif; text-align: center; box-shadow: 0 12px 32px rgba(20, 40, 80, 0.3), 0 2px 6px rgba(20, 40, 80, 0.3); }
     </style>
   </head>
   <body>
     <div id="lade-platz" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M10.5 1.5h3v3.2a7.5 7.5 0 0 1 2.3 1l2.3-2.3 2.1 2.1-2.3 2.3a7.5 7.5 0 0 1 1 2.3h3.2v3h-3.2a7.5 7.5 0 0 1-1 2.3l2.3 2.3-2.1 2.1-2.3-2.3a7.5 7.5 0 0 1-2.3 1v3.2h-3v-3.2a7.5 7.5 0 0 1-2.3-1l-2.3 2.3-2.1-2.1 2.3-2.3a7.5 7.5 0 0 1-1-2.3H1.5v-3h3.2a7.5 7.5 0 0 1 1-2.3L3.4 5.7l2.1-2.1 2.3 2.3a7.5 7.5 0 0 1 2.3-1zM12 9.2a2.8 2.8 0 1 0 0 5.6 2.8 2.8 0 0 0 0-5.6z"/></svg><span class="lade-text">Niki Neo lädt …</span><span class="lade-ruhig-text">Bitte warten …</span></div>
+    <noscript><div class="ohne-js">Niki Neo braucht JavaScript. Bitte im Browser einschalten.</div></noscript>
     <header>
       <h1 class="marke"><img src="/favicon.svg" alt="" width="30" height="30" /><span>Niki</span> <span class="neo">Neo</span></h1>
       <div class="gruppe datei">
