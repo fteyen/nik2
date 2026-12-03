@@ -157,12 +157,12 @@ export function richteKontoEin(u: KontoUmgebung): void {
   function zeigeZeilen(): void {
     const k = konto.angemeldet();
     const gruppe = (t: string) => el("div", { klasse: "menue-gruppe" }, t);
-    const teile: Node[] = [gruppe("Anmeldung")];
+    // M6 (Fabian 03.12.): „Angemeldet als“ mit Name und Benutzername, dann „Mein Benutzer …“ und Abmelden als eigene Zeilen
+    const teile: Node[] = [gruppe(k && konto.verfuegbar() ? "Angemeldet als" : "Anmeldung")];
     if (konto.verfuegbar()) {
       if (k) {
-        // U1 (Fabian 05.11.): der Name öffnet „Mein Benutzer“ mit Daten, Datenschutz und Löschen
-        const name = el("div", { klasse: "zeile konto-name" }, el("span", {}, k.vorname), el("strong", {}, k.name));
-        teile.push(klickbar(name, "Mein Benutzer öffnen", zeigeMeinBenutzer));
+        teile.push(el("div", { klasse: "zeile konto-name m6-name" }, el("b", {}, k.vorname), el("small", {}, k.name)));
+        teile.push(zeile("Mein Benutzer …", "", zeigeMeinBenutzer));
         teile.push(zeile("Abmelden", "", () => void abmelden()));
       } else {
         teile.push(zeile("Anmelden …", "", zeigeAnmelden));
@@ -171,26 +171,10 @@ export function richteKontoEin(u: KontoUmgebung): void {
     }
     else teile.push(el("p", { klasse: "zeile konto-klein" }, "Anmelden geht nur auf der Website mit Server."));
     teile.push(el("div", { klasse: "menue-trenner" }), gruppe("Fortschritt"));
-    // Gold, Silber und Rang führen wie „Statistik und Urkunde …“ zur Statistik (Fabian 02.11.)
-    // „Statistik und Urkunde …“ als eigene Zeile entfällt (U1)
-    for (const z of rangZeilen()) teile.push(klickbar(z, "Statistik und Urkunde öffnen", zeigeStatistik));
+    // M6: Rang und Gold/Silber in einer Zeile, danach „Statistik und Urkunde …“ als eigene Zeile
+    teile.push(...rangZeilen(), zeile("Statistik und Urkunde …", "", zeigeStatistik));
     zeilen.replaceChildren(...teile);
     zeigeAvatar();
-  }
-  /** Eine Menüzeile anklickbar machen (Maus und Tastatur), z. B. Name, Gold und Silber, Rang */
-  function klickbar(z: HTMLElement, titel: string, aktion: () => void): HTMLElement {
-    z.classList.add("konto-klick");
-    z.setAttribute("role", "button");
-    z.tabIndex = 0;
-    z.title = titel;
-    const oeffne = (e: Event) => {
-      e.stopPropagation();
-      zeigeMenue(false);
-      aktion();
-    };
-    z.addEventListener("click", oeffne);
-    z.addEventListener("keydown", (e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), oeffne(e)));
-    return z;
   }
   /** Fenster „Mein Benutzer“: Benutzername groß, darunter Daten herunterladen, Datenschutz und Löschen */
   function zeigeMeinBenutzer(): void {
@@ -504,7 +488,9 @@ export function richteKontoEin(u: KontoUmgebung): void {
     const baender = el("div", { klasse: "zeile rang-zeile baender-zeile" });
     baender.innerHTML = `<span>Gold <b>${gold}</b> · Silber <b>${silber}</b></span>`;
     if (freigabe().stufen === "aus") return [baender];
-    const rz = el("div", { klasse: "zeile rang-zeile rang-name" }, el("b", {}, r.stufe ? `Rang: ${r.name}` : r.name));
+    const kopf = el("div", { klasse: "m6-rang-kopf" }, el("b", {}, r.stufe ? `Rang: ${r.name}` : r.name));
+    kopf.insertAdjacentHTML("beforeend", `<span class="m6-baender">Gold <b>${gold}</b> · Silber <b>${silber}</b></span>`);
+    const rz = el("div", { klasse: "zeile rang-zeile rang-name m6-rang" }, kopf);
     if (r.weiter) {
       const [jetzt, ziel, hinweis] = r.weiter;
       const leiste = el("div", { klasse: "rang-leiste" });
@@ -516,7 +502,7 @@ export function richteKontoEin(u: KontoUmgebung): void {
       leiste.append(fuell);
       rz.append(leiste, el("small", {}, hinweis));
     }
-    return [baender, rz];
+    return [rz];
   }
   function baenderReihe(): HTMLDivElement {
     return el("div", { klasse: "statistik-reihe" }, el("span", {}, "Silber und Gold"), el("strong", {}, baenderText()));

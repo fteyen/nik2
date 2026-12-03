@@ -2856,3 +2856,13 @@ html:not(.dos)[data-thema="dunkel"] body .einstellungen-liste .menue-gruppe { co
 .einstellungen-liste .menue-gruppe .ma-sym { display: inline-flex; }
 .einstellungen-liste .menue-gruppe .ma-sym .sym-svg .sym-f { fill: none; }
 html.dos .einstellungen-liste .menue-gruppe .ma-sym { margin-right: 8px; }
+/* M6 (Fabian 03.12.): Benutzer-Menü – Name fett, Benutzername klein rechts; Rang und Gold/Silber in einer Zeile */
+#konto-menue .m6-name { display: flex; align-items: center; gap: 8px; }
+#konto-menue .m6-name small { margin-left: auto; font: 400 13px/1.2 ui-monospace, monospace; letter-spacing: 0.05em; opacity: 0.75; }
+#konto-menue .m6-rang { display: block; }
+#konto-menue .m6-rang-kopf { display: flex; align-items: baseline; gap: 8px; width: 100%; }
+#konto-menue .m6-rang-kopf > b { margin-left: 0; }
+#konto-menue .m6-rang-kopf .m6-baender { margin-left: auto; font-size: 13px; white-space: nowrap; }
+#konto-menue .m6-rang-kopf .m6-baender b { margin-left: 0; }
+#konto-menue .m6-rang .rang-leiste { margin-top: 6px; }
+#konto-menue .m6-rang small { display: block; margin-top: 4px; }
