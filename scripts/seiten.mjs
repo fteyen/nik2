@@ -136,7 +136,7 @@ function lehrkraefte() {
 <p class="merkmale"><span>ohne Installation</span><span>ohne Werbung</span><span>ohne Anmeldung</span></p>
 <p class="knoepfe"><a class="starten" href="/">Niki Neo starten</a><a class="zweit" href="/handout-niki-neo.pdf">Handout als PDF</a></p>
 </div>
-<figure><img src="/bilder/niki-neo-ansicht.jpg" width="1600" height="955" alt="Niki Neo am Rechner mit Blockauswahl, Programmfläche, Spielfeld und Konsole" /><figcaption>Blockauswahl, Programmfläche, Spielfeld und Konsole</figcaption></figure>
+<figure><img src="/bilder/niki-neo-ansicht.jpg" width="1600" height="955" alt="Niki Neo am Rechner im Dunkelmodus mit Blockauswahl, Programmfläche, Spielfeld und Konsole" /><figcaption>Blockauswahl, Programmfläche, Spielfeld und Konsole</figcaption></figure>
 </div>
 
 ${abschnitt(1, "Was ist neu", "Niki Neo im Vergleich zum Original")}
