@@ -207,6 +207,9 @@ function grundAusgegraut(ziel: EventTarget | null): { el: HTMLElement; text: str
 document.addEventListener("pointerover", (e) => {
   if ((e as PointerEvent).pointerType !== "mouse" || matchMedia("(pointer: coarse)").matches) return;
   window.clearTimeout(tippTimer);
+  // auch bei ausgegrauten Knöpfen title zuerst in data-tipp umziehen, sonst kommt zusätzlich der gelbe Browser-Tooltip (Fabian 03.12.)
+  const mitTitel = (e.target as Element | null)?.closest?.<HTMLElement>("[title]");
+  if (mitTitel) { mitTitel.dataset.tipp = mitTitel.title; mitTitel.removeAttribute("title"); }
   const aus = grundAusgegraut(e.target);
   if (aus) {
     tippTimer = window.setTimeout(() => zeigeTipp(aus.el, aus.text), 400);
@@ -4197,4 +4200,15 @@ function passeLeisteAnRahmen(): void {
   if (huelle) new ResizeObserver(() => { window.setTimeout(passeLeisteAnRahmen, 30); window.setTimeout(passeLeisteAnRahmen, 300); }).observe(huelle);
   window.setTimeout(passeLeisteAnRahmen, 500);
   window.addEventListener("resize", () => window.setTimeout(passeLeisteAnRahmen, 60));
+}
+
+// Spielfeld-Knöpfe erst zeigen, wenn Bilder, Schrift und Breiten fertig sind; vorher springen sie eine Sekunde (Fabian 03.12.)
+{
+  const fertig = () => document.documentElement.classList.add("leiste-bereit");
+  window.setTimeout(fertig, 2500);
+  void (document.fonts?.ready ?? Promise.resolve()).then(() => {
+    zeichneWerkzeugSymbole();
+    passeLeistenAn();
+    requestAnimationFrame(() => requestAnimationFrame(fertig));
+  });
 }

@@ -204,7 +204,7 @@ export function richteKontoEin(u: KontoUmgebung): void {
   // ---------- Anmelden ----------
   let sperrTimer: number | undefined;
   function zeigeAnmelden(): void {
-    const feld = el("input", { type: "text", autocomplete: "username", placeholder: "z. B. fab123456", maxLength: 9, klasse: "konto-eingabe" });
+    const feld = el("input", { type: "text", autocomplete: "username", placeholder: "z. B. nik123456", maxLength: 9, klasse: "konto-eingabe" });
     feld.dataset.ohnePruefung = ""; // Benutzername: nur Buchstaben und Ziffern
     feld.setAttribute("autocapitalize", "off");
     feld.setAttribute("spellcheck", "false");

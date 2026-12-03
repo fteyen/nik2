@@ -2866,3 +2866,7 @@ html.dos .einstellungen-liste .menue-gruppe .ma-sym { margin-right: 8px; }
 #konto-menue .m6-rang-kopf .m6-baender b { margin-left: 0; }
 #konto-menue .m6-rang .rang-leiste { margin-top: 6px; }
 #konto-menue .m6-rang small { display: block; margin-top: 4px; }
+/* Laden (Fabian 03.12.): Spielfeld-Knöpfe unsichtbar, bis sie fertig gezeichnet und eingepasst sind; der Platz bleibt reserviert */
+html:not(.leiste-bereit) #weltbereich > .spielfeldleiste { visibility: hidden; }
+/* Tooltip ohne kleinen Pfeil (Fabian 03.12.) */
+.tooltipp::before { content: none !important; display: none !important; }
