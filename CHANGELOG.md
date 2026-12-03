@@ -2,6 +2,13 @@
 
 Buildnummer: yy.name, die Namen gehen alphabetisch von alex bis zoi und beginnen jedes Jahr neu. Sie steht in der App unter Einstellungen → Info.
 
+## 26.paul
+- Knöpfe Ausführen, Schritt und Anfang gleich groß und grün; „Anfang“ beendet einen laufenden Lauf und setzt Niki sofort zurück, fünf Sekunden lang rückgängig; ein Gelb für Pause und Rückgängig.
+- Ausgegraute Knöpfe sagen beim Darüberfahren, warum sie gerade nicht gehen; Tooltips erscheinen auch über offenen Fenstern.
+- Konsole auf dem iPad öffnet sich nur noch unten aus der Lasche und meldet sich, wenn sie von selbst etwas zeigt.
+- Menüs vereinheitlicht: Öffnen und Sichern mit „Online“ oben und „Level von Niki Neo“ als Kachel, gleiche Wörter und Zeilenhöhen, Einstellungen mit Symbolen; Benutzer-Menü mit „Angemeldet als“, „Mein Benutzer …“ und „Statistik und Urkunde …“.
+- Neue Screenshots im Dunkelmodus, neues Vorschaubild und Handout.
+
 ## 26.otto
 - Nach einem geschafften Level geht es mit „Nächstes Level“ weiter, am Ende eines Ordners mit „Weiter mit …“; dazu „Zu den Leveln“ und „Nochmal für Gold“ mit dem, was für Gold noch fehlt.
 - Levelauswahl: startet im zuletzt benutzten Ordner, markiert das zuletzt geöffnete Level, Knopf „Nächstes offenes Level“; geschaffte Level tragen einen Stempel ✓, S oder G.
