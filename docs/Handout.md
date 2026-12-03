@@ -28,7 +28,7 @@ Unter dem Programm steht es zugleich als **Kurzschrift** in der Schreibweise der
 
 ### Gute Lösungen statt irgendeiner Lösung
 
-Silber gibt es für das Erreichen des Ziels, **Gold nur für eine kurze Lösung mit mindestens einer Schleife**, wo das Arbeitsblatt es vorsieht, auch mit Zählschleife oder eigener Anweisung. Die Konsole sagt, was für Gold noch fehlt. Das lenkt den Blick auf Kontrollstrukturen und darauf, ein Programm zu verbessern.
+Silber gibt es für das Erreichen des Ziels, **Gold für eine kurze Lösung mit den Bausteinen, die das Arbeitsheft vorsieht**, etwa einer Schleife oder einer eigenen Anweisung. Die Konsole sagt, was für Gold noch fehlt. Das lenkt den Blick auf Kontrollstrukturen und darauf, ein Programm zu verbessern.
 
 ### Fehler selbst finden
 
