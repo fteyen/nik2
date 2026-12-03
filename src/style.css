@@ -2846,3 +2846,13 @@ html body #oeffnen-menue #oeffnen-level.level-hervor:not(.__l1):not(.__l2):not(.
 }
 html.dos body #oeffnen-menue #oeffnen-level.level-hervor:not(.__l1):not(.__l2):not(.__l3):not(.__l4):not(.__l5) { border-radius: 0 !important; background: #00004a !important; box-shadow: inset 4px 0 0 #55ffff !important; }
 html.dos #oeffnen-menue #oeffnen-level::after { color: #55ffff; font-family: inherit; }
+/* M4 (Fabian 03.12.): Steuerung und Kurzschrift nur noch über ihre Laschen */
+#einstellungen-menue .nur-programmieren { display: none !important; }
+/* M5 (Fabian 03.12.): alle Menüzeilen gleich hoch (40 px, iPad 48 px), Überschriften überall gleich (Einstellungen grau) */
+html body :is(#oeffnen-menue, #sichern-menue) button:not(.__m1):not(.__m2):not(.__m3), html body :is(.einstellungen-liste) .zeile:not(.darstellung-zeile):not(.__m1):not(.__m2):not(.__m3) { min-height: 40px; }
+@media (pointer: coarse) { html body :is(#oeffnen-menue, #sichern-menue) button:not(.__m1):not(.__m2):not(.__m3), html body :is(.einstellungen-liste) .zeile:not(.darstellung-zeile):not(.__m1):not(.__m2):not(.__m3) { min-height: 48px; } }
+html:not(.dos) body .einstellungen-liste .menue-gruppe { display: flex; align-items: center; gap: 8px; padding: 8px 10px 2px; font: 700 12px/1.2 system-ui, sans-serif; text-transform: uppercase; letter-spacing: 0.07em; color: #6b7487; }
+html:not(.dos)[data-thema="dunkel"] body .einstellungen-liste .menue-gruppe { color: #a7b1c4; }
+.einstellungen-liste .menue-gruppe .ma-sym { display: inline-flex; }
+.einstellungen-liste .menue-gruppe .ma-sym .sym-svg .sym-f { fill: none; }
+html.dos .einstellungen-liste .menue-gruppe .ma-sym { margin-right: 8px; }

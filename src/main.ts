@@ -1107,6 +1107,14 @@ for (const knopf of document.querySelectorAll<HTMLButtonElement>("header button"
 $("oeffnen-level").insertAdjacentHTML("afterbegin", `<span class="m-sym" aria-hidden="true">${symbol("globusLevel", 19)}</span>`);
 // O1: Abschnitte „Auf diesem Rechner“ (Laptop) und „Online“ (Wolke) in Öffnen und Sichern
 for (const kopf of document.querySelectorAll(".menue-abschnitt")) kopf.insertAdjacentHTML("afterbegin", `<span class="ma-sym" aria-hidden="true">${symbol(kopf.classList.contains("online") ? "wolke" : "rechner", 16)}</span>`);
+// M5 (Fabian 03.12.): auch die Gruppen in den Einstellungen tragen ein kleines Symbol wie die Abschnitte in Öffnen und Sichern
+{
+  const zeichen: Record<string, string> = { Aussehen: "mond", Spielen: "gamepad", "Über Niki Neo": "info" };
+  for (const g of document.querySelectorAll<HTMLElement>("#einstellungen-menue .menue-gruppe")) {
+    const n = zeichen[g.textContent?.trim() ?? ""];
+    if (n) g.insertAdjacentHTML("afterbegin", `<span class="ma-sym" aria-hidden="true">${symbol(n, 16)}</span>`);
+  }
+}
 const einstellZeile = (sel: string) => document.querySelector(`#einstellungen-menue ${sel}`);
 // Am Tempo-Regler steht die Zahl ganz hinten
 {

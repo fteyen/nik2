@@ -63,21 +63,21 @@
             <button id="oeffnen-meine-anweisungen" role="menuitem">Meine Anweisungen …</button>
             <div class="menue-trenner" role="separator"></div>
             <div class="menue-abschnitt rechner" role="presentation">Auf diesem Rechner</div>
-            <button id="oeffnen-rechner" role="menuitem">Level-Datei öffnen …</button>
-            <button id="oeffnen-anweisungen" role="menuitem">Anweisungen-Datei öffnen …</button>
+            <button id="oeffnen-rechner" role="menuitem">Level …</button>
+            <button id="oeffnen-anweisungen" role="menuitem">Anweisungen …</button>
           </div>
         </div>
         <div class="menue">
           <button id="sichern" aria-haspopup="menu" aria-expanded="false" title="Sichern" aria-label="Sichern"><span class="sym" aria-hidden="true">💾</span><span class="btn-text">Sichern</span> ▾</button>
           <div id="sichern-menue" data-nosnippet role="menu" hidden>
-            <div class="menue-abschnitt rechner" role="presentation">Auf diesem Rechner</div>
-            <button id="sichern-datei" role="menuitem">Level als Datei speichern</button>
-            <button id="sichern-anweisungen" role="menuitem">Anweisungen als Datei speichern</button>
-            <div class="menue-trenner" role="separator"></div>
+            <!-- M1/M2 (Fabian 03.12.): wie Öffnen – Online oben, dann Auf diesem Rechner; gleiche Wörter -->
             <div class="menue-abschnitt online" role="presentation">Online</div>
-            <div class="menue-hinweis" role="presentation">ohne Anmeldung nur in diesem Browser</div>
-            <button id="sichern-online" role="menuitem">Level online speichern …</button>
-            <button id="sichern-anweisungen-online" role="menuitem">Anweisungen online speichern …</button>
+            <button id="sichern-online" role="menuitem">Meine Level …</button>
+            <button id="sichern-anweisungen-online" role="menuitem">Meine Anweisungen …</button>
+            <div class="menue-trenner" role="separator"></div>
+            <div class="menue-abschnitt rechner" role="presentation">Auf diesem Rechner</div>
+            <button id="sichern-datei" role="menuitem">Level</button>
+            <button id="sichern-anweisungen" role="menuitem">Anweisungen</button>
           </div>
         </div>
         <input id="datei" type="file" accept=".xml,text/xml" hidden />
@@ -108,10 +108,10 @@
           <div class="menue-gruppe" aria-hidden="true">Spielen</div>
           <label class="zeile tempo" title="Tempo"><span>Tempo</span><span class="tempo-regler"><button id="tempo-weniger" class="tempo-knopf" type="button" aria-label="Langsamer">−</button><input id="tempo" type="range" min="0" max="10" value="3" aria-label="Tempo" /><output id="tempo-wert" for="tempo">3</output><button id="tempo-mehr" class="tempo-knopf" type="button" aria-label="Schneller">+</button></span></label>
           <label class="zeile"><span>Töne</span><input id="toene" class="schalter" type="checkbox" role="switch" checked /></label>
-          <div class="menue-trenner" aria-hidden="true"></div>
-          <div class="menue-gruppe" aria-hidden="true">Programmieren</div>
-          <label class="zeile"><span>Steuerung anzeigen</span><input id="steuerung-zeigen" class="schalter" type="checkbox" role="switch" /></label>
-          <label class="zeile"><span>Kurzschrift anzeigen</span><input id="kurz-zeigen" class="schalter" type="checkbox" role="switch" /></label>
+          <div class="menue-trenner nur-programmieren" aria-hidden="true" hidden></div>
+          <div class="menue-gruppe nur-programmieren" aria-hidden="true" hidden>Programmieren</div>
+          <label class="zeile nur-programmieren" hidden><span>Steuerung anzeigen</span><input id="steuerung-zeigen" class="schalter" type="checkbox" role="switch" /></label>
+          <label class="zeile nur-programmieren" hidden><span>Kurzschrift anzeigen</span><input id="kurz-zeigen" class="schalter" type="checkbox" role="switch" /></label>
           <div class="menue-trenner" aria-hidden="true"></div>
           <div class="menue-gruppe" aria-hidden="true">Über Niki Neo</div>
           <button id="info" class="zeile figur-zeile" type="button"><span>Info und Impressum …</span></button>
