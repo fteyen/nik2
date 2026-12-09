@@ -64,6 +64,10 @@ function seite(string $titel, string $inhalt, string $rechts = ''): never
         . '.zahlen{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}.zahl{background:var(--fl2);border-radius:8px;padding:8px 10px}'
         . '.zahl b{display:block;font-size:22px}.zahl span{font-size:13px;color:var(--tx2)}'
         . '.zwei{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}.zwei section{margin:0}'
+        . '.streifen{display:flex;height:26px;border-radius:6px;overflow:hidden;background:var(--fl2);margin:4px 0 6px}.streifen i{display:block;height:100%}'
+        . '.legende{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--tx2)}.legende span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;background:var(--f);box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}'
+        . '.streifen-name{font-size:13px;font-weight:600;color:var(--tx2);margin-top:10px}h2+.streifen-name{margin-top:0}'
+        . '.liste{display:grid;grid-template-columns:1fr auto;gap:6px 16px}.liste b{text-align:right}'
         // Lernstand
         . '.legende{display:flex;gap:14px;font-size:13px;color:var(--tx2);margin-bottom:6px}.legende i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px}'
         . '.balken{display:grid;grid-template-columns:90px 1fr 46px;align-items:center;gap:8px;margin:5px 0;font-size:14px}'
@@ -312,32 +316,51 @@ $gaeste30 = array_sum(array_column($tage, 2));
 // Anmelde-Quote (Fabian 09.12.): Anteil angemeldeter an allen Besuchern der letzten 30 Tage
 $angem30 = array_sum(array_column($tage, 1));
 $quote = $angem30 + $gaeste30 ? round($angem30 / ($angem30 + $gaeste30) * 100) . ' %' : '–';
-// Gerät und Darstellung (Fabian 09.12.): Anteile der Sitzungen in den letzten 30 Tagen
-$anteile = function (string $art, array $werte) use ($tage): array {
+// V1 (Fabian 09.12.): Gerät, Darstellung und Rang als Streifen; Benutzer, Gespeichertes und Schutz als kurze Listen
+$zaehle = function (string $art, array $werte) use ($tage): array {
     $n = [];
     foreach ($werte as $w) { $n[$w] = 0; foreach ($tage as [$t]) $n[$w] += werkstattWert($art . ':' . $w . ':' . date('Ymd', $t)); }
-    $summe = array_sum($n);
-    return array_map(fn ($x) => $summe ? round($x / $summe * 100) . ' %' : '–', $n);
+    return $n;
 };
-$art = $anteile('art', ['pc', 'tablet']);
-$thema = $anteile('thema', ['hell', 'dunkel', 'kontrast']);
-$html .= '<div class="zwei"><section><h2>Gerät ' . $neu . '<span class="klein rechts">Anteil der Sitzungen, letzte 30 Tage</span></h2><div class="zahlen">'
-    . $kachel($art['pc'], 'PC') . $kachel($art['tablet'], 'Tablet') . '</div></section>'
-    . '<section><h2>Darstellung ' . $neu . '<span class="klein rechts">Anteil der Sitzungen, letzte 30 Tage</span></h2><div class="zahlen">'
-    . $kachel($thema['hell'], 'Hell') . $kachel($thema['dunkel'], 'Dunkel') . $kachel($thema['kontrast'], 'Kontrast') . '</div></section></div>';
+/** Streifen: [Name => [Anzahl, Farbe]], Legende mit Prozent oder Anzahl */
+$streifen = function (array $teile, bool $prozent) use ($e, $de): string {
+    $summe = array_sum(array_column($teile, 0));
+    $balken = $legende = '';
+    foreach ($teile as $name => [$n, $farbe]) {
+        $p = $summe ? $n / $summe * 100 : 0;
+        if ($p > 0) $balken .= '<i style="width:' . round($p, 2) . '%;background:' . $farbe . '" title="' . $e($name . ': ' . $de($n)) . '"></i>';
+        $legende .= '<span style="--f:' . $farbe . '">' . $e($name) . ' ' . ($prozent ? ($summe ? round($p) . ' %' : '–') : $de($n)) . '</span>';
+    }
+    return '<div class="streifen">' . $balken . '</div><div class="legende">' . $legende . '</div>';
+};
+$art = $zaehle('art', ['pc', 'tablet']);
+$thema = $zaehle('thema', ['hell', 'dunkel', 'kontrast']);
+$liste = function (array $zeilen) use ($e): string {
+    $h = '<div class="liste">';
+    foreach ($zeilen as [$text, $wert]) $h .= '<span>' . $e($text) . '</span><b>' . $e($wert) . '</b>';
+    return $h . '</div>';
+};
 
-$html .= '<div class="zwei"><section><h2>Benutzer</h2><div class="zahlen">'
-    . $kachel($de($benutzer), 'Benutzer') . $kachel($de($neu7), 'neu in 7 Tagen') . $kachel($de($neu30), 'neu in 30 Tagen')
-    . $kachel($de($aktiv7), 'aktiv in 7 Tagen') . $kachel($de($aktiv30), 'aktiv in 30 Tagen') . $kachel($de($baldWeg), 'werden bald gelöscht') . $kachel($de($gaeste7), 'Gäste in 7 Tagen') . $kachel($de($gaeste30), 'Gäste in 30 Tagen') . $kachel($quote, 'angemeldet (30 Tage)') . '</div></section>'
-    . '<section><h2>Rang</h2><div class="zahlen">';
-foreach ($kraenze as $n => $k) $html .= $kachel($de($k), $n);
-$html .= '</div></section></div>';
+$html .= '<div class="zwei"><section><h2>Gerät und Darstellung ' . $neu . '<span class="klein rechts">Anteil der Sitzungen, letzte 30 Tage</span></h2>'
+    . '<div class="streifen-name">Gerät</div>' . $streifen(['PC' => [$art['pc'], '#2f6fd6'], 'Tablet' => [$art['tablet'], '#7fb0f5']], true)
+    . '<div class="streifen-name">Darstellung</div>' . $streifen(['Hell' => [$thema['hell'], '#d7dde8'], 'Dunkel' => [$thema['dunkel'], '#34405c'], 'Kontrast' => [$thema['kontrast'], '#0000aa']], true)
+    . '</section><section><h2>Rang</h2>'
+    . $streifen(['Schrauber' => [$kraenze['Schrauber'], '#a3adbb'], 'Programmierer' => [$kraenze['Programmierer'], '#d39a12'], 'Robotik-Profi' => [$kraenze['Robotik-Profi'], '#2e9e4a']], false)
+    . '</section></div>';
 
-$html .= '<div class="zwei"><section><h2>Gespeichertes</h2><div class="zahlen">'
-    . $kachel($de($eigeneLevel), 'eigene Level') . $kachel($de($eigeneAnw), 'gespeicherte Anweisungen')
-    . $kachel($groesse ? $de($groesse / 1048576, 2) . ' MB' : '–', 'Größe der Datenbank') . '</div></section>'
-    . '<section><h2>Schutz</h2><div class="zahlen">'
-    . $kachel($de($sperrenJetzt), 'Anmeldesperren gerade aktiv') . $kachel($de($abgewiesen), 'Neuanmeldungen heute abgewiesen')
-    . $kachel($de($ersetzt), 'Namen ersetzt (gesamt)') . '</div></section></div>';
+$html .= '<div class="zwei"><section><h2>Benutzer</h2>' . $liste([
+    ['Benutzer', $de($benutzer)],
+    ['neu in 7 / 30 Tagen', $de($neu7) . ' / ' . $de($neu30)],
+    ['aktiv in 7 / 30 Tagen', $de($aktiv7) . ' / ' . $de($aktiv30)],
+    ['Gäste in 7 / 30 Tagen', $de($gaeste7) . ' / ' . $de($gaeste30)],
+    ['angemeldet (30 Tage)', $quote],
+    ['werden bald gelöscht', $de($baldWeg)],
+]) . '</section><section><h2>Gespeichertes und Schutz</h2>' . $liste([
+    ['eigene Level / gespeicherte Anweisungen', $de($eigeneLevel) . ' / ' . $de($eigeneAnw)],
+    ['Größe der Datenbank', $groesse ? $de($groesse / 1048576, 2) . ' MB' : '–'],
+    ['Anmeldesperren gerade aktiv', $de($sperrenJetzt)],
+    ['Neuanmeldungen heute abgewiesen', $de($abgewiesen)],
+    ['Namen ersetzt (gesamt)', $de($ersetzt)],
+]) . '</section></div>';
 
 seite('Werkstatt', $html, '<span>Stand ' . $e(date('d.m.Y H:i')) . '</span><a class="knopf zweit" href="' . $e($selbst . '&ab=1') . '">Abmelden</a>');
