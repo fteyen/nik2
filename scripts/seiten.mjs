@@ -77,6 +77,19 @@ footer div { max-width: 860px; margin: 0 auto; padding: 16px; font-size: 15px; c
 function seite({ pfad, titel, beschreibung, inhalt, skript = "" }) {
   const nav = SEITEN.map((s) => `<a href="/${s.pfad}"${s.pfad === pfad ? ' aria-current="page"' : ""}>${esc(s.titel)}</a>`).join("");
   const url = ADRESSE + pfad;
+  // Strukturierte Daten (Fabian 09.12.): jede Seite gehört zur Website und handelt von der Web-App; Lehrkräfte-Seite für Lehrkräfte
+  const daten = {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    name: `${titel} – Niki Neo`,
+    url,
+    description: beschreibung,
+    inLanguage: "de",
+    isPartOf: { "@type": "WebSite", name: "Niki Neo", url: ADRESSE },
+    about: { "@type": "WebApplication", name: "Niki Neo", url: ADRESSE, applicationCategory: "EducationalApplication", isAccessibleForFree: true },
+    ...(pfad === "lehrkraefte/" ? { audience: { "@type": "EducationalAudience", educationalRole: "teacher" } } : {}),
+  };
+  const ld = `<script type="application/ld+json">${JSON.stringify(daten).replace(/</g, "\u003c")}</script>`;
   return `<!doctype html>
 <html lang="de">
 <head>
@@ -94,6 +107,7 @@ function seite({ pfad, titel, beschreibung, inhalt, skript = "" }) {
 <meta property="og:description" content="${esc(beschreibung)}" />
 <meta property="og:image" content="${ADRESSE}vorschau-dunkel.png" />
 <meta name="twitter:card" content="summary_large_image" />
+${ld}
 <style>${STIL}</style>
 </head>
 <body>
