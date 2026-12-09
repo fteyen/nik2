@@ -11,6 +11,16 @@ $pdo = db();
 switch ($aktion) {
     case 'ich': {
         $b = angemeldet();
+        // Gäste (Fabian 09.12., Variante 1): nur ein Tageszähler „+1 Gast“, ohne IP, ohne Cookie, ohne Kennung.
+        // Die App schickt gast=true höchstens einmal je Browser-Sitzung.
+        if (($a['gast'] ?? false) === true && werkstattWert('sitzung:' . date('Ymd')) < 100000) {
+            $tag = date('Ymd');
+            zaehleWerkstatt('sitzung:' . $tag, 40);
+            if (!$b) zaehleWerkstatt('gast:' . $tag, 40);
+            // Gerät und Darstellung (Fabian 09.12.): nur grobe Anteile, feste Werte, ohne Kennung
+            if (in_array($a['art'] ?? '', ['tablet', 'pc'], true)) zaehleWerkstatt('art:' . $a['art'] . ':' . $tag, 40);
+            if (in_array($a['thema'] ?? '', ['hell', 'dunkel', 'kontrast'], true)) zaehleWerkstatt('thema:' . $a['thema'] . ':' . $tag, 40);
+        }
         if (!$b) antworte(['ok' => true, 'angemeldet' => false]);
         antworte(['ok' => true, 'angemeldet' => true] + daten($b));
     }

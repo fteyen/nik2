@@ -127,7 +127,20 @@ function abgemeldetVomServer(): void {
 /** Beim Start: Gibt es den Server, und ist noch jemand angemeldet (Sitzung im Browser)? */
 export async function pruefeServer(): Promise<Konto | null> {
   try {
-    const a = await rufe("ich");
+    // Werkstatt (Fabian 09.12.): Gäste je Tag, Gerät und Darstellung – ohne Kennung, nur einmal je Browser-Sitzung;
+    // der Merker bleibt im Browser, gezählt werden nur Tagessummen
+    let sitzung = false;
+    try {
+      sitzung = sessionStorage.getItem("niki.gast") !== "1";
+      sessionStorage.setItem("niki.gast", "1");
+    } catch {
+      sitzung = false;
+    }
+    const h = document.documentElement;
+    const zaehlen = sitzung
+      ? { gast: true, art: matchMedia("(pointer: coarse)").matches ? "tablet" : "pc", thema: h.classList.contains("dos") || h.classList.contains("kontrast") ? "kontrast" : h.dataset.thema === "dunkel" ? "dunkel" : "hell" }
+      : {};
+    const a = await rufe("ich", zaehlen);
     serverVerfuegbar = a.ok === true;
     if (a.angemeldet) konto = alsKonto(a);
   } catch {

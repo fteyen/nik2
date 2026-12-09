@@ -202,7 +202,7 @@ $stolper = array_slice($stolper, 0, 5, true);
 $tage = [];
 for ($i = 29; $i >= 0; $i--) {
     $t = strtotime("-$i days", strtotime('today'));
-    $tage[] = [$t, werkstattWert('aktiv:' . date('Ymd', $t))];
+    $tage[] = [$t, werkstattWert('aktiv:' . date('Ymd', $t)), werkstattWert('gast:' . date('Ymd', $t))];
 }
 
 // Größe der Datenbank (nur die Tabellen von Niki Neo)
@@ -301,9 +301,34 @@ foreach ($tage as [$t, $n]) $saeulen .= '<i style="height:' . round($n / $max * 
 $html .= '<section><h2>Aktive Benutzer je Tag ' . $neu . '<span class="klein rechts">letzte 30 Tage</span></h2><div class="spalten">' . $saeulen . '</div>'
     . '<p class="klein achse"><span>' . $e(date('d.m.', $tage[0][0])) . '</span><span>höchstens ' . $de($max === 1 && !array_sum(array_column($tage, 1)) ? 0 : $max) . ' am Tag</span><span>heute</span></p></section>';
 
+// Gäste je Tag (Fabian 09.12.): Besuche ohne Anmeldung, einmal je Browser-Sitzung, ohne Kennung
+$maxG = max(1, ...array_column($tage, 2));
+$saeulenG = '';
+foreach ($tage as [$t, $n, $g]) $saeulenG .= '<i style="height:' . round($g / $maxG * 100) . '%" title="' . $e(date('d.m.', $t) . ': ' . $g . ' Gäste, ' . $n . ' angemeldet') . '"></i>';
+$html .= '<section><h2>Gäste je Tag ' . $neu . '<span class="klein rechts">ohne Anmeldung, einmal je Browser-Sitzung, letzte 30 Tage</span></h2><div class="spalten">' . $saeulenG . '</div>'
+    . '<p class="klein achse"><span>' . $e(date('d.m.', $tage[0][0])) . '</span><span>höchstens ' . $de(array_sum(array_column($tage, 2)) ? $maxG : 0) . ' am Tag</span><span>heute</span></p></section>';
+$gaeste7 = array_sum(array_column(array_slice($tage, -7), 2));
+$gaeste30 = array_sum(array_column($tage, 2));
+// Anmelde-Quote (Fabian 09.12.): Anteil angemeldeter an allen Besuchern der letzten 30 Tage
+$angem30 = array_sum(array_column($tage, 1));
+$quote = $angem30 + $gaeste30 ? round($angem30 / ($angem30 + $gaeste30) * 100) . ' %' : '–';
+// Gerät und Darstellung (Fabian 09.12.): Anteile der Sitzungen in den letzten 30 Tagen
+$anteile = function (string $art, array $werte) use ($tage): array {
+    $n = [];
+    foreach ($werte as $w) { $n[$w] = 0; foreach ($tage as [$t]) $n[$w] += werkstattWert($art . ':' . $w . ':' . date('Ymd', $t)); }
+    $summe = array_sum($n);
+    return array_map(fn ($x) => $summe ? round($x / $summe * 100) . ' %' : '–', $n);
+};
+$art = $anteile('art', ['pc', 'tablet']);
+$thema = $anteile('thema', ['hell', 'dunkel', 'kontrast']);
+$html .= '<div class="zwei"><section><h2>Gerät ' . $neu . '<span class="klein rechts">Anteil der Sitzungen, letzte 30 Tage</span></h2><div class="zahlen">'
+    . $kachel($art['pc'], 'PC') . $kachel($art['tablet'], 'Tablet') . '</div></section>'
+    . '<section><h2>Darstellung ' . $neu . '<span class="klein rechts">Anteil der Sitzungen, letzte 30 Tage</span></h2><div class="zahlen">'
+    . $kachel($thema['hell'], 'Hell') . $kachel($thema['dunkel'], 'Dunkel') . $kachel($thema['kontrast'], 'Kontrast') . '</div></section></div>';
+
 $html .= '<div class="zwei"><section><h2>Benutzer</h2><div class="zahlen">'
     . $kachel($de($benutzer), 'Benutzer') . $kachel($de($neu7), 'neu in 7 Tagen') . $kachel($de($neu30), 'neu in 30 Tagen')
-    . $kachel($de($aktiv7), 'aktiv in 7 Tagen') . $kachel($de($aktiv30), 'aktiv in 30 Tagen') . $kachel($de($baldWeg), 'werden bald gelöscht') . '</div></section>'
+    . $kachel($de($aktiv7), 'aktiv in 7 Tagen') . $kachel($de($aktiv30), 'aktiv in 30 Tagen') . $kachel($de($baldWeg), 'werden bald gelöscht') . $kachel($de($gaeste7), 'Gäste in 7 Tagen') . $kachel($de($gaeste30), 'Gäste in 30 Tagen') . $kachel($quote, 'angemeldet (30 Tage)') . '</div></section>'
     . '<section><h2>Rang</h2><div class="zahlen">';
 foreach ($kraenze as $n => $k) $html .= $kachel($de($k), $n);
 $html .= '</div></section></div>';
