@@ -2896,13 +2896,20 @@ function meldeNichtGeschafft(offen: string[]): void {
     return k;
   };
   reihe.append(knopf("Anfang", "primaer", () => zumAnfang()));
+  // Z2 (Fabian 10.12.): Tipp nur auf Wunsch und erst ab dem dritten Fehlversuch im offenen Level; „Tipps“ aus der Werkstatt schaltet ihn ab
+  if (fehlLevel !== aktuellesLevel) {
+    fehlLevel = aktuellesLevel;
+    fehlversuche = 0;
+  }
+  fehlversuche++;
   const tipp = levelInfo?.tipp;
-  if (tipp) {
+  if (tipp && fehlversuche >= 3 && freigabe().tipps !== "aus") {
     const kasten = document.createElement("span");
     kasten.className = "zeile tipp-kasten";
     kasten.append(...mitEtiketten(`Tipp: ${tipp}`));
+    kasten.hidden = true;
     li.append(kasten);
-    const schalter = knopf("Tipp ausblenden", "neben", () => {
+    const schalter = knopf("Tipp zeigen", "neben", () => {
       kasten.hidden = !kasten.hidden;
       schalter.textContent = kasten.hidden ? "Tipp zeigen" : "Tipp ausblenden";
     });
@@ -3820,11 +3827,16 @@ const TIPPS = matchMedia("(pointer: coarse)").matches && !matchMedia("(any-point
 /** Lädt eine Welt-Datei im Original-Format samt Programm. */
 /** pfad: Pfad des mitgelieferten Levels (für Sperre und Level-Infos); fehlt bei Dateien vom Rechner. */
 let aktuellesLevel = "";
+/** Fehlversuche im gerade offenen Level (Z2), nur im Speicher */
+let fehlversuche = 0;
+let fehlLevel = "";
 function oeffneWelt(text: string, name: string, pfad = ""): void {
   beendeZeitspiel();
   waehleWerkzeugAb(); // neues Level: kein Werkzeug ausgewählt
   aktuellesLevel = pfad || name;
   aktuellerPfad = pfad;
+  fehlversuche = 0; // Z2: Versuche zählen je geöffnetem Level neu
+  fehlLevel = aktuellesLevel;
   if (pfad) void merkeLevel(pfad); // L2: Level und Ordner für die Auswahl merken
   unberuehrt = false;
   window.setTimeout(merkeZuletzt, 0);
