@@ -550,7 +550,7 @@ function autoKonsole(sekunden: number | null, verzoegerung = 3000): void {
     setzeKonsole(true, false);
     autoKonsoleAuf = true;
     document.body.classList.add("konsole-auto");
-    konsoleLasche.classList.add("automatik"); // F3: Rand, solange die Konsole von selbst offen ist
+    // F3-Rand entfällt (Fabian 10.12., R2): Blinken und Pfeil reichen
     pfeilBlinkt();
     if (sekunden === null) return;
     // F4: in den letzten 3 s blinkt die Lasche einmal pro Sekunde

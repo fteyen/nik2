@@ -2714,9 +2714,6 @@ html.dos #levelwahl .karte-stempel.stempel-max { padding: 0 8px; border-radius: 
 @media (pointer: coarse) {
   .steuer-lasche.konsole-lasche.ankuendigen { animation: laschenTakt 1s ease-in-out var(--ankuendigen, 3); }
   .steuer-lasche.konsole-lasche.ablauf-ende { animation: laschenTakt 1s ease-in-out 3; }
-  .steuer-lasche.konsole-lasche.automatik { box-shadow: inset 0 0 0 2px #2f6fb3 !important; }
-  [data-thema="dunkel"] .steuer-lasche.konsole-lasche.automatik { box-shadow: inset 0 0 0 2px #8fb6ff !important; }
-  html.dos .steuer-lasche.konsole-lasche.automatik { box-shadow: inset 0 0 0 2px #55ffff !important; }
   .steuer-lasche.konsole-lasche.pfeil-blinkt .pf { animation: pfeilHell 0.8s ease-in-out; }
   html.dos .steuer-lasche.konsole-lasche:is(.ankuendigen, .ablauf-ende, .pfeil-blinkt), html.dos .steuer-lasche.konsole-lasche.pfeil-blinkt .pf,
   html.ruhig .steuer-lasche.konsole-lasche:is(.ankuendigen, .ablauf-ende, .pfeil-blinkt), html.ruhig .steuer-lasche.konsole-lasche.pfeil-blinkt .pf { animation: none; }
@@ -2730,9 +2727,6 @@ html.dos #levelwahl .karte-stempel.stempel-max { padding: 0 8px; border-radius: 
   html:not(.dos):not(.ruhig) .steuer-lasche.konsole-lasche.meldung-blinkt { animation: laschenMeldung 0.8s ease-in-out !important; }
 }
 @media (pointer: coarse) {
-  html body #steuer-unterteil #konsole-lasche.automatik { box-shadow: inset 0 0 0 2px #2f6fb3 !important; }
-  html[data-thema="dunkel"] body #steuer-unterteil #konsole-lasche.automatik { box-shadow: inset 0 0 0 2px #8fb6ff !important; }
-  html.dos body #steuer-unterteil #konsole-lasche.automatik { box-shadow: inset 0 0 0 2px #55ffff !important; }
 }
 /* Q1 (Fabian 26.11.): − Zahl + unter dem Zahlenfeld von „wiederhole“ (nur am Rechner) */
 .plusminus { position: fixed; z-index: 120; display: flex; align-items: center; gap: 6px; padding: 6px; border-radius: 8px; background: #fff;
