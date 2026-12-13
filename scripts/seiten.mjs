@@ -145,7 +145,7 @@ function lehrkraefte() {
     inhalt: `<div class="held">
 <div>
 <p class="vorzeile">Für den Informatikunterricht</p>
-<h1>Niki Neo: die wichtigsten Neuerungen</h1>
+<h1>Niki der Roboter als Web-App: die wichtigsten Neuerungen von Niki Neo</h1>
 <p class="einleitung">Niki Neo ist eine Neuentwicklung des Lernprogramms „Niki der Roboter“ als Web-App. Die Welt, die Blöcke und ihre Farben bleiben vertraut, die Welt-Dateien des Originals lassen sich öffnen und im selben Format wieder sichern. Vorhandene Arbeitsblätter bleiben nutzbar.</p>
 <p class="merkmale"><span>ohne Installation</span><span>ohne Werbung</span><span>ohne Anmeldung</span></p>
 <p class="knoepfe"><a class="starten" href="/">Niki Neo starten</a><a class="zweit" href="/handout-niki-neo.pdf">Handout als PDF</a></p>
