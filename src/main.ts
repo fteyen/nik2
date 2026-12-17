@@ -3122,7 +3122,7 @@ function klickImABLevel(x: number, y: number): void {
       }
     }
     // S1 (Fabian 17.12.): beim ersten Fund fliegt der Stein zu Niki, danach sagt Niki nur, dass er ihn schon hat
-    if (!neu) return ansicht.sage(`Den hast du schon gefunden. ★ (${gefunden.length} von 4)`, welt, 3000);
+    if (!neu) return ansicht.schimmere(x, y, ruhigeAnsicht()); // R2: nur ein kurzer goldener Schimmer, ohne Text
     ansicht.geheimFlug(x, y, welt, ruhigeAnsicht(), () => {
       ansicht.kitzle(1200);
       ansicht.sage(`Du hast den geheimen Stein gefunden! ★ (${gefunden.length + 1} von 4)`, welt, 4000);

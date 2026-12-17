@@ -312,6 +312,11 @@ body.max-spielfeld #weltbereich > .spielfeldleiste, body.max-spielfeld .werkzeug
 /* S1: Loch in der Mauer, ein neuer Stein schiebt sich von rechts hinein */
 #welt .geheim-loch { fill: #2a1c14; transform-box: fill-box; transform-origin: 100% 50%; animation: geheim-loch 2.2s ease-in-out forwards; }
 @keyframes geheim-loch { 0% { opacity: 0; } 10%, 55% { opacity: 0.9; transform: scaleX(1); } 100% { opacity: 0.9; transform: scaleX(0); } }
+/* R2: schon gefundener Stein schimmert einmal golden */
+#welt .geheim-schimmer { fill: #ffd84d; opacity: 0; animation: geheim-schimmer 1s ease-in-out; pointer-events: none; }
+@keyframes geheim-schimmer { 40% { opacity: 0.6; } }
+#welt .geheim-schimmer.fest { animation: none; opacity: 0.55; }
+html.dos #welt .geheim-schimmer.fest, html.kontrast #welt .geheim-schimmer.fest { fill: #ffff55; }
 /* U2: Stern auf dem geheimen Mauerstein */
 #welt .geheim-stern { font: 700 26px sans-serif; fill: #ffd84d; stroke: #8a5a00; stroke-width: 1.2; text-anchor: middle; paint-order: stroke; }
 @keyframes riss-auf { from { opacity: 0; } }

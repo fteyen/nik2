@@ -915,6 +915,12 @@ export class WeltAnsicht {
     requestAnimationFrame(schritt);
     window.setTimeout(() => loch.remove(), 2200);
   }
+  /** R2 (Fabian 17.12.): der schon gefundene geheime Stein schimmert einmal kurz golden; ruhig/DOS: kurz festes Gelb */
+  schimmere(x: number, y: number, ruhig: boolean): void {
+    const r = el("rect", { x: X(x) + 1, y: X(y) + 1, width: ZELLE - 2, height: ZELLE - 2, rx: 3, class: ruhig || retro() ? "geheim-schimmer fest" : "geheim-schimmer" });
+    this.effekte.append(r);
+    window.setTimeout(() => r.remove(), ruhig || retro() ? 800 : 1000);
+  }
   /** Maus berührt Niki: er lacht (nur das Gesicht ändert sich) und zeigt den Tipp zum Drehen. */
   nikiBeruehrt(an: boolean, w: Welt, mitTipp: boolean, tipp = "Klick mich, dann drehe ich mich!"): void {
     this.blase.querySelector("text")!.textContent = tipp;
