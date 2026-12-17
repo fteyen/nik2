@@ -532,6 +532,9 @@ export class WeltAnsicht {
   private letzterOrt = "";
   private blase: SVGElement;
   private blasenTimer: number | undefined;
+  /** N3: mehrzeilige Sprechblase, in der Niki einen Satz sagt */
+  private rede = el("g", { class: "sprechblase rede" });
+  private redeTimer: number | undefined;
   private letzteRichtung = 0;
   // Wegpunkte: LEDs unter den Zahnrädern, ihr Schein über Mauern und Zahnrädern
   private wpLeds: SVGElement;
@@ -583,7 +586,7 @@ export class WeltAnsicht {
       <rect x="${RAND - 1.5}" y="${RAND - 1.5}" width="${GROESSE * ZELLE + 3}" height="${GROESSE * ZELLE + 3}" rx="6" class="rahmen-innen"/>`;
     this.defsEl = el("defs");
     this.defsEl.innerHTML = defs();
-    svg.replaceChildren(this.defsEl, svgTeil(`<rect x="${RAND - 6}" y="${RAND - 6}" width="${GROESSE * ZELLE + 12}" height="${GROESSE * ZELLE + 12}" rx="12" class="boden" filter="url(#schatten)"/>`), this.markierungen, svgTeil(gitter()), this.spur, this.wpLeds, this.felder, this.wpSchein, svgTeil(rahmen), this.hover, this.vorschau, this.funkenEbene, this.niki, this.zahlen, this.effekte, this.nadeln, this.blase);
+    svg.replaceChildren(this.defsEl, svgTeil(`<rect x="${RAND - 6}" y="${RAND - 6}" width="${GROESSE * ZELLE + 12}" height="${GROESSE * ZELLE + 12}" rx="12" class="boden" filter="url(#schatten)"/>`), this.markierungen, svgTeil(gitter()), this.spur, this.wpLeds, this.felder, this.wpSchein, svgTeil(rahmen), this.hover, this.vorschau, this.funkenEbene, this.niki, this.zahlen, this.effekte, this.nadeln, this.blase, this.rede);
   }
 
   /** Neuer Zustand der Wegpunkte (grün, aus, alle); zeichnet sie neu. */
@@ -837,6 +840,32 @@ export class WeltAnsicht {
     const mx = X(x) + ZELLE / 2;
     const my = X(y) + ZELLE / 2;
     this.vorschau.innerHTML = s ? `<g transform="translate(${mx} ${my}) scale(1.08) translate(${-mx} ${-my})">${s}</g>` : "";
+  }
+
+  /** N3 (Fabian 17.12.): Niki sagt einen Satz (in gesperrten AB-Leveln das Ziel), mehrzeilig über ihm, nach ms wieder weg. */
+  sage(text: string, w: Welt, ms = 6000): void {
+    const zeilen: string[] = [];
+    for (const wort of text.split(/\s+/).filter(Boolean)) {
+      const letzte = zeilen[zeilen.length - 1];
+      if (letzte !== undefined && `${letzte} ${wort}`.length <= 30) zeilen[zeilen.length - 1] = `${letzte} ${wort}`;
+      else zeilen.push(wort);
+    }
+    const breite = Math.max(...zeilen.map((z) => z.length)) * 7.4 + 26;
+    const hoehe = zeilen.length * 17 + 10;
+    const nx = X(w.niki.x) + ZELLE / 2;
+    const cx = Math.min(Math.max(nx, breite / 2 + 4), BREITE - breite / 2 - 4);
+    const oben = X(w.niki.y) - 9 - hoehe >= 2;
+    const y0 = oben ? X(w.niki.y) - 9 - hoehe : X(w.niki.y) + ZELLE + 9;
+    const sx = Math.min(Math.max(nx, cx - breite / 2 + 14), cx + breite / 2 - 14);
+    const spitze = oben ? `M${sx - 6} ${y0 + hoehe - 1} L${sx} ${y0 + hoehe + 6} L${sx + 6} ${y0 + hoehe - 1} Z` : `M${sx - 6} ${y0 + 1} L${sx} ${y0 - 6} L${sx + 6} ${y0 + 1} Z`;
+    this.rede.replaceChildren(
+      el("rect", { x: cx - breite / 2, y: y0, width: breite, height: hoehe, rx: 12, class: "blase-flaeche" }),
+      el("path", { d: spitze, class: "blase-flaeche" }),
+      ...zeilen.map((z, i) => el("text", { x: cx, y: y0 + 18 + i * 17, class: "blase-text" }, z)),
+    );
+    this.rede.classList.add("sichtbar");
+    window.clearTimeout(this.redeTimer);
+    this.redeTimer = window.setTimeout(() => this.rede.classList.remove("sichtbar"), ms);
   }
 
   /** Maus berührt Niki: er lacht (nur das Gesicht ändert sich) und zeigt den Tipp zum Drehen. */

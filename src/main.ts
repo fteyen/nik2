@@ -3088,9 +3088,20 @@ function bearbeite(x: number, y: number, ersatz?: string): void {
   zeigeStoppuhr();
 }
 let sperrMeldung: HTMLLIElement | null = null;
+/** N3: das Ziel des Levels in einem Satz (bis zum ersten Punkt oder Doppelpunkt), ohne Etiketten-Zeichen */
+function zielSatz(): string {
+  const ziel = (levelInfo?.ziel ?? "").replace(/\[\[|\]\]|\*\*|!!/g, "").trim();
+  const satz = ziel.split(/(?<=[.!?])\s|:\s/)[0]?.trim() ?? "";
+  return satz ? (/[.!?]$/.test(satz) ? satz : `${satz}.`) : "Programmier mich mit Blöcken!";
+}
 function bearbeiteFeld(x: number, y: number, ersatz?: string): void {
   unberuehrt = false;
   merkeZuletzt();
+  // F1/N3 (Fabian 17.12.): in den gesperrten AB-Leveln kein Wackeln, kein Ton, keine Meldung; ein Klick auf Niki zeigt das Ziel als Sprechblase
+  if (sperreFeld.checked && /^AB\d/.test(aktuellerPfad)) {
+    if (x === welt.niki.x && y === welt.niki.y) ansicht.sage(zielSatz(), welt);
+    return;
+  }
   if (sperreFeld.checked) {
     ungueltig(x, y);
     // nur einmal in der Konsole (Fabian 03.11.): steht sie schon oben, kommt keine neue dazu (auch nicht beim Ziehen);
@@ -3221,7 +3232,7 @@ function setzeBeruehrt(an: boolean): void {
   if (an === nikiBeruehrt) return;
   nikiBeruehrt = an;
   const nikiWerkzeug = (document.querySelector('input[name="werkzeug"]:checked') as HTMLInputElement | null)?.value === "niki";
-  const mitTipp = an && !tippGezeigt;
+  const mitTipp = an && !tippGezeigt && !sperreFeld.checked; // gesperrt: kein „Klick mich“, Niki dreht sich dann nicht
   if (mitTipp) tippGezeigt = true;
   ansicht.nikiBeruehrt(an, welt, mitTipp, nikiWerkzeug ? "Klick mich, dann drehe ich mich!" : "Wähle „Niki“ und klick mich!");
 }
