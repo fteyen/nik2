@@ -346,6 +346,7 @@ $html .= '<div class="zwei"><section><h2>Gerät und Darstellung ' . $neu . '<spa
     . '<div class="streifen-name">Figur <span class="klein">(nur wer selbst gewählt hat)</span></div>' . $streifen(['Niki' => [$figur['0'], '#3a7bf0'], 'Nova' => [$figur['1'], '#2cc4c0'], 'Flitz' => [$figur['2'], '#ff6a55'], 'Mimi' => [$figur['3'], '#ffab4d'], 'Lilly' => [$figur['4'], '#b48cf0'], 'Rosi' => [$figur['5'], '#ff8cc0']], true)
     . '</section><section><h2>Rang</h2>'
     . $streifen(['Schrauber' => [$kraenze['Schrauber'], '#a3adbb'], 'Programmierer' => [$kraenze['Programmierer'], '#d39a12'], 'Robotik-Profi' => [$kraenze['Robotik-Profi'], '#2e9e4a']], false)
+    . '<div class="streifen-name">Geheime Steine gefunden <span class="klein">(letzte 30 Tage)</span></div>' . $liste([['AB2', $de($sterne['AB2'])], ['AB3', $de($sterne['AB3'])], ['AB4', $de($sterne['AB4'])], ['AB5', $de($sterne['AB5'])], ['zusammen', $de(array_sum($sterne))]])
     . '</section></div>';
 
 $html .= '<div class="zwei"><section><h2>Benutzer</h2>' . $liste([
@@ -355,7 +356,6 @@ $html .= '<div class="zwei"><section><h2>Benutzer</h2>' . $liste([
     ['Gäste in 7 / 30 Tagen', $de($gaeste7) . ' / ' . $de($gaeste30)],
     ['angemeldet (30 Tage)', $quote],
     ['werden bald gelöscht', $de($baldWeg)],
-    ['geheime Steine gefunden (30 Tage)', $de(array_sum($sterne)) . ' (AB2 ' . $de($sterne['AB2']) . ' · AB3 ' . $de($sterne['AB3']) . ' · AB4 ' . $de($sterne['AB4']) . ' · AB5 ' . $de($sterne['AB5']) . ')'],
 ]) . '</section><section><h2>Gespeichertes und Schutz</h2>' . $liste([
     ['eigene Level / gespeicherte Anweisungen', $de($eigeneLevel) . ' / ' . $de($eigeneAnw)],
     ['Größe der Datenbank', $groesse ? $de($groesse / 1048576, 2) . ' MB' : '–'],
