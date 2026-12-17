@@ -3149,6 +3149,8 @@ function klickImABLevel(x: number, y: number): void {
   if (f.scheiben > 0) return ansicht.sage("Das kann ich mit „nimm auf“ holen.", welt, 3000);
 }
 /** N3: das Ziel des Levels in einem Satz (bis zum ersten Punkt oder Doppelpunkt), ohne Etiketten-Zeichen */
+/** vorgegebene Level, die gesperrt geöffnet werden: AB-Ordner, Labyrinth, Knobeln (Fabian 17.12.) */
+const VORGEGEBEN = /^(AB\d|Labyrinth|Knobeln)\//;
 function zielSatz(): string {
   const ziel = (levelInfo?.ziel ?? "").replace(/\[\[|\]\]|\*\*|!!/g, "").trim();
   const satz = ziel.split(/(?<=[.!?])\s|:\s/)[0]?.trim() ?? "";
@@ -3158,7 +3160,7 @@ function bearbeiteFeld(x: number, y: number, ersatz?: string): void {
   unberuehrt = false;
   merkeZuletzt();
   // F1/N3 (Fabian 17.12.): in den gesperrten AB-Leveln kein Wackeln, kein Ton, keine Meldung; ein Klick auf Niki zeigt das Ziel als Sprechblase
-  if (sperreFeld.checked && /^AB\d/.test(aktuellerPfad)) return klickImABLevel(x, y);
+  if (sperreFeld.checked && VORGEGEBEN.test(aktuellerPfad)) return klickImABLevel(x, y);
   // geheimer Stein außerhalb der AB-Ordner: gesperrt oder ohne gewähltes Werkzeug
   const ohneWerkzeug = !ersatz && !document.querySelector('input[name="werkzeug"]:checked');
   if ((sperreFeld.checked || ohneWerkzeug) && GEHEIM[aktuellerPfad] === `${x},${y}` && entwurf.felder[x][y].mauer) return geheimKlick(x, y);
@@ -3923,7 +3925,7 @@ function oeffneWelt(text: string, name: string, pfad = ""): void {
   if (pfad) void merkeLevel(pfad); // L2: Level und Ordner für die Auswahl merken
   unberuehrt = false;
   window.setTimeout(merkeZuletzt, 0);
-  setzeSperre(/^AB\d/.test(pfad)); // AB-Level sind gesperrt, eigene Welten und Beispiele nicht
+  setzeSperre(VORGEGEBEN.test(pfad)); // AB-Level, Labyrinth und Knobeln sind gesperrt (Fabian 17.12.), eigene Welten und Beispiele nicht
   levelInfo = null;
   const infoGeladen = pfad ? ladeLevelInfo(pfad).then((info) => (levelInfo = info)) : Promise.resolve(null);
   try {
