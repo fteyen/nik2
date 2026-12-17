@@ -68,3 +68,16 @@ export function registriereKlappKnopf(): void {
     };
   }
 }
+
+/** Fabian 17.12.: „Block zusammenfalten“ im Rechtsklick-Menü nur bei Bausteinen mit Inhalt (Schleifen, Verzweigungen,
+ *  eigene Anweisungen); einfache Anweisungen und Abfragen haben nichts zum Zusammenfalten. Schon gefaltete lassen sich weiter aufklappen. */
+export function begrenzeZusammenfalten(): void {
+  const eintrag = Blockly.ContextMenuRegistry.registry.getItem("blockCollapseExpand");
+  if (!eintrag || !eintrag.preconditionFn) return;
+  const vorher = eintrag.preconditionFn;
+  eintrag.preconditionFn = (scope, ...rest) => {
+    const block = scope.block;
+    if (block && !block.isCollapsed() && !MIT_INHALT.includes(block.type)) return "hidden";
+    return vorher(scope, ...rest);
+  };
+}

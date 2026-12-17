@@ -11,7 +11,7 @@ import { bandKopf, beschreibung, rang } from "./lesezeichen";
 import * as De from "blockly/msg/de";
 import { definiereBloecke, passeBlockTexteAn, werkzeugkasten } from "./blocks";
 import { Interpreter, NikiFehler, type AbfrageFeld, type Schritt } from "./interpreter";
-import { registriereKlappKnopf } from "./klappen";
+import { begrenzeZusammenfalten, registriereKlappKnopf } from "./klappen";
 import { tonKnistern, tonWegpunkt, tonWegpunkteAlle, tonWegpunkteAus } from "./toene";
 import { MAX_WEGPUNKTE, type WegpunktZustand } from "./wegpunkte";
 import { entsperreToene, tonErfolg, tonKetten, setzeToene, tonUngueltig, tonAnstossen, tonHallo, tonAufnehmen, tonEntfernen, tonSetzen } from "./toene";
@@ -32,6 +32,7 @@ Blockly.setLocale(De as unknown as Record<string, string>);
 definiereBloecke();
 passeBlockTexteAn();
 registriereKlappKnopf();
+begrenzeZusammenfalten();
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
