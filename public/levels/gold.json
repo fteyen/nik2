@@ -49,7 +49,7 @@
     "Knobeln/4_Serpentinen.xml": 12,
     "Knobeln/5_Holzwege.xml": 12,
     "AB4/A_3_Spirale.xml": 35,
-    "AB4/A_4_Lagerhalle.xml": 29,
+    "AB4/A_4_Lagerhalle.xml": 28,
     "AB4/A_5_Muell.xml": 17,
     "AB4/A_6_Tunnel.xml": 14,
     "AB4/A_7_Schnitzeljagd.xml": 17,
@@ -116,6 +116,10 @@
       "ende": "start",
       "hinweisBesuchen": "Niki war noch nicht hinter dem Ende der Mauerreihe",
       "hinweisEnde": "Niki steht nicht wieder auf seinem Startfeld"
+    },
+    "AB4/A_7_Schnitzeljagd.xml": {
+      "ende": "12,6",
+      "hinweisEnde": "Niki ist nicht am Ende der Spur stehen geblieben"
     }
   },
   "mitWiederholschleife": [
