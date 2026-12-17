@@ -332,7 +332,7 @@ $streifen = function (array $teile, bool $prozent) use ($e, $de): string {
 };
 $art = $zaehle('art', ['pc', 'tablet']);
 $thema = $zaehle('thema', ['hell', 'dunkel', 'kontrast']);
-$sterne = $zaehle('stern', ['AB2', 'AB3', 'AB4', 'AB5']);
+$sterne = $zaehle('stern', ['AB2', 'AB3', 'AB4', 'AB5', 'Labyrinth', 'Knobeln']);
 $figur = $zaehle('figur', ['0', '1', '2', '3', '4', '5']);
 $liste = function (array $zeilen) use ($e): string {
     $h = '<div class="liste">';
@@ -346,7 +346,7 @@ $html .= '<div class="zwei"><section><h2>Gerät und Darstellung ' . $neu . '<spa
     . '<div class="streifen-name">Figur <span class="klein">(nur wer selbst gewählt hat)</span></div>' . $streifen(['Niki' => [$figur['0'], '#3a7bf0'], 'Nova' => [$figur['1'], '#2cc4c0'], 'Flitz' => [$figur['2'], '#ff6a55'], 'Mimi' => [$figur['3'], '#ffab4d'], 'Lilly' => [$figur['4'], '#b48cf0'], 'Rosi' => [$figur['5'], '#ff8cc0']], true)
     . '</section><section><h2>Rang</h2>'
     . $streifen(['Schrauber' => [$kraenze['Schrauber'], '#a3adbb'], 'Programmierer' => [$kraenze['Programmierer'], '#d39a12'], 'Robotik-Profi' => [$kraenze['Robotik-Profi'], '#2e9e4a']], false)
-    . '<div class="streifen-name">Geheime Steine gefunden <span class="klein">(letzte 30 Tage)</span></div>' . $liste([['AB2', $de($sterne['AB2'])], ['AB3', $de($sterne['AB3'])], ['AB4', $de($sterne['AB4'])], ['AB5', $de($sterne['AB5'])], ['zusammen', $de(array_sum($sterne))]])
+    . '<div class="streifen-name">Geheime Steine gefunden <span class="klein">(letzte 30 Tage)</span></div>' . $liste([['AB2', $de($sterne['AB2'])], ['AB3', $de($sterne['AB3'])], ['AB4', $de($sterne['AB4'])], ['AB5', $de($sterne['AB5'])], ['Labyrinth', $de($sterne['Labyrinth'])], ['Knobeln', $de($sterne['Knobeln'])], ['zusammen', $de(array_sum($sterne))]])
     . '</section></div>';
 
 $html .= '<div class="zwei"><section><h2>Benutzer</h2>' . $liste([

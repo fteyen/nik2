@@ -30,7 +30,7 @@ switch ($aktion) {
     case 'stern': {
         // geheimer Stein gefunden (Fabian 17.12.): nur ein Tageszähler je AB-Ordner, ohne Kennung
         $o = (string) ($a['ordner'] ?? '');
-        if (in_array($o, ['AB2', 'AB3', 'AB4', 'AB5'], true) && werkstattWert('stern:' . $o . ':' . date('Ymd')) < 10000) zaehleWerkstatt('stern:' . $o . ':' . date('Ymd'), 40);
+        if (in_array($o, ['AB2', 'AB3', 'AB4', 'AB5', 'Labyrinth', 'Knobeln'], true) && werkstattWert('stern:' . $o . ':' . date('Ymd')) < 10000) zaehleWerkstatt('stern:' . $o . ':' . date('Ymd'), 40);
         antworte(['ok' => true]);
     }
 

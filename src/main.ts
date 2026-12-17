@@ -3089,8 +3089,37 @@ function bearbeite(x: number, y: number, ersatz?: string): void {
 }
 let sperrMeldung: HTMLLIElement | null = null;
 /** U2 (Fabian 17.12.): je AB-Ordner ein geheimer Mauerstein; gefunden gibt es einen Stern, keine Punkte */
-const GEHEIM: Record<string, string> = { "AB2/niki20.xml": "6,8", "AB3/A_8_Labyrinth.xml": "6,7", "AB4/A_1_Labyrinth.xml": "5,10", "AB5/Kletterpark.xml": "10,9" };
+const GEHEIM: Record<string, string> = {
+  "AB2/niki20.xml": "6,8", "AB3/A_8_Labyrinth.xml": "6,7", "AB4/A_1_Labyrinth.xml": "5,10", "AB5/Kletterpark.xml": "10,9",
+  // Fabian 17.12.: zehn weitere in Labyrinth und Knobeln
+  "Labyrinth/2_Ausweichen.xml": "8,10", "Labyrinth/4_Stufen.xml": "9,3", "Labyrinth/6_Spirale.xml": "8,8", "Labyrinth/8_Links-Rechts.xml": "8,5", "Labyrinth/10_Irrgarten.xml": "8,7",
+  "Knobeln/1_Nischen.xml": "6,13", "Knobeln/2_Schneckenhaus.xml": "8,7", "Knobeln/3_Strudel.xml": "9,5", "Knobeln/4_Serpentinen.xml": "7,12", "Knobeln/5_Holzwege.xml": "7,10",
+};
 let nikiKlicks: number[] = [];
+/** U2/S1/R2: Klick auf den geheimen Stein des Levels (AB-Ordner, Labyrinth, Knobeln) */
+function geheimKlick(x: number, y: number): void {
+  let gefunden: string[] = [];
+  try {
+    gefunden = JSON.parse(localStorage.getItem("niki.geheim") ?? "[]");
+  } catch {
+    gefunden = [];
+  }
+  const neu = !gefunden.includes(aktuellerPfad);
+  if (neu) {
+    try {
+      localStorage.setItem("niki.geheim", JSON.stringify([...gefunden, aktuellerPfad]));
+      void konto.rufe("stern", { ordner: aktuellerPfad.split("/")[0] }).catch(() => undefined); // Werkstatt zählt die Funde, ohne Kennung
+    } catch {
+      /* ohne Speicher nur der Stern */
+    }
+  }
+  // S1 (Fabian 17.12.): beim ersten Fund fliegt der Stein zu Niki, danach sagt Niki nur, dass er ihn schon hat
+  if (!neu) return ansicht.schimmere(x, y, ruhigeAnsicht()); // R2: nur ein kurzer goldener Schimmer, ohne Text
+  ansicht.geheimFlug(x, y, welt, ruhigeAnsicht(), () => {
+    ansicht.kitzle(1200);
+    ansicht.sage(`Du hast den geheimen Stein gefunden! ★ (${gefunden.filter((p) => p in GEHEIM).length + 1} von ${Object.keys(GEHEIM).length})`, welt, 4000);
+  });
+}
 /** Klicks im gesperrten AB-Level (Fabian 17.12.): Niki erklärt, was angeklickt wurde; leere Felder und Mauern bleiben still (F1, L1) */
 function klickImABLevel(x: number, y: number): void {
   const f = welt.felder[x][y];
@@ -3106,28 +3135,7 @@ function klickImABLevel(x: number, y: number): void {
     return ansicht.sage(zielSatz(), welt);
   }
   if (f.mauer) {
-    if (GEHEIM[aktuellerPfad] !== `${x},${y}`) return;
-    let gefunden: string[] = [];
-    try {
-      gefunden = JSON.parse(localStorage.getItem("niki.geheim") ?? "[]");
-    } catch {
-      gefunden = [];
-    }
-    const neu = !gefunden.includes(aktuellerPfad);
-    if (neu) {
-      try {
-        localStorage.setItem("niki.geheim", JSON.stringify([...gefunden, aktuellerPfad]));
-        void konto.rufe("stern", { ordner: aktuellerPfad.split("/")[0] }).catch(() => undefined); // Werkstatt zählt die Funde, ohne Kennung
-      } catch {
-        /* ohne Speicher nur der Stern */
-      }
-    }
-    // S1 (Fabian 17.12.): beim ersten Fund fliegt der Stein zu Niki, danach sagt Niki nur, dass er ihn schon hat
-    if (!neu) return ansicht.schimmere(x, y, ruhigeAnsicht()); // R2: nur ein kurzer goldener Schimmer, ohne Text
-    ansicht.geheimFlug(x, y, welt, ruhigeAnsicht(), () => {
-      ansicht.kitzle(1200);
-      ansicht.sage(`Du hast den geheimen Stein gefunden! ★ (${gefunden.length + 1} von 4)`, welt, 4000);
-    });
+    if (GEHEIM[aktuellerPfad] === `${x},${y}`) geheimKlick(x, y);
     return;
   }
   if (f.ziel) {
@@ -3151,6 +3159,9 @@ function bearbeiteFeld(x: number, y: number, ersatz?: string): void {
   merkeZuletzt();
   // F1/N3 (Fabian 17.12.): in den gesperrten AB-Leveln kein Wackeln, kein Ton, keine Meldung; ein Klick auf Niki zeigt das Ziel als Sprechblase
   if (sperreFeld.checked && /^AB\d/.test(aktuellerPfad)) return klickImABLevel(x, y);
+  // geheimer Stein außerhalb der AB-Ordner: gesperrt oder ohne gewähltes Werkzeug
+  const ohneWerkzeug = !ersatz && !document.querySelector('input[name="werkzeug"]:checked');
+  if ((sperreFeld.checked || ohneWerkzeug) && GEHEIM[aktuellerPfad] === `${x},${y}` && entwurf.felder[x][y].mauer) return geheimKlick(x, y);
   if (sperreFeld.checked) {
     ungueltig(x, y);
     // nur einmal in der Konsole (Fabian 03.11.): steht sie schon oben, kommt keine neue dazu (auch nicht beim Ziehen);
