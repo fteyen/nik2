@@ -3117,6 +3117,7 @@ function klickImABLevel(x: number, y: number): void {
     if (neu) {
       try {
         localStorage.setItem("niki.geheim", JSON.stringify([...gefunden, aktuellerPfad]));
+        void konto.rufe("stern", { ordner: aktuellerPfad.split("/")[0] }).catch(() => undefined); // Werkstatt zählt die Funde, ohne Kennung
       } catch {
         /* ohne Speicher nur der Stern */
       }

@@ -332,6 +332,7 @@ $streifen = function (array $teile, bool $prozent) use ($e, $de): string {
 };
 $art = $zaehle('art', ['pc', 'tablet']);
 $thema = $zaehle('thema', ['hell', 'dunkel', 'kontrast']);
+$sterne = $zaehle('stern', ['AB2', 'AB3', 'AB4', 'AB5']);
 $figur = $zaehle('figur', ['0', '1', '2', '3', '4', '5']);
 $liste = function (array $zeilen) use ($e): string {
     $h = '<div class="liste">';
@@ -354,6 +355,7 @@ $html .= '<div class="zwei"><section><h2>Benutzer</h2>' . $liste([
     ['Gäste in 7 / 30 Tagen', $de($gaeste7) . ' / ' . $de($gaeste30)],
     ['angemeldet (30 Tage)', $quote],
     ['werden bald gelöscht', $de($baldWeg)],
+    ['geheime Steine gefunden (30 Tage)', $de(array_sum($sterne)) . ' (AB2 ' . $de($sterne['AB2']) . ' · AB3 ' . $de($sterne['AB3']) . ' · AB4 ' . $de($sterne['AB4']) . ' · AB5 ' . $de($sterne['AB5']) . ')'],
 ]) . '</section><section><h2>Gespeichertes und Schutz</h2>' . $liste([
     ['eigene Level / gespeicherte Anweisungen', $de($eigeneLevel) . ' / ' . $de($eigeneAnw)],
     ['Größe der Datenbank', $groesse ? $de($groesse / 1048576, 2) . ' MB' : '–'],

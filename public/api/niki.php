@@ -27,6 +27,13 @@ switch ($aktion) {
         antworte(['ok' => true, 'angemeldet' => true] + daten($b));
     }
 
+    case 'stern': {
+        // geheimer Stein gefunden (Fabian 17.12.): nur ein Tageszähler je AB-Ordner, ohne Kennung
+        $o = (string) ($a['ordner'] ?? '');
+        if (in_array($o, ['AB2', 'AB3', 'AB4', 'AB5'], true) && werkstattWert('stern:' . $o . ':' . date('Ymd')) < 10000) zaehleWerkstatt('stern:' . $o . ':' . date('Ymd'), 40);
+        antworte(['ok' => true]);
+    }
+
     case 'text_pruefen': {
         // Eingabeprüfung für beliebige Textfelder (Namen von Leveln, Anweisungen …), nichts wird gespeichert
         $t = mb_substr(trim(ohneUnsichtbare((string) ($a['text'] ?? ''))), 0, 200, 'UTF-8');
