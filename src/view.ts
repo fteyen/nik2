@@ -888,13 +888,33 @@ export class WeltAnsicht {
     this.figur.classList.add("gekitzelt");
     window.setTimeout(() => this.figur.classList.remove("gekitzelt"), ms);
   }
-  /** U2: ein Stern auf dem geheimen Mauerstein, blendet nach einigen Sekunden aus */
-  stern(x: number, y: number): void {
-    const s = el("text", { x: X(x) + ZELLE / 2, y: X(y) + ZELLE / 2 + 9, class: "geheim-stern" }, "★");
-    this.effekte.append(s);
-    window.setTimeout(() => s.remove(), 3500);
+  /** S1 (Fabian 17.12.): Der geheime Stein fliegt als goldener Stern im Bogen zu Niki; in der Mauer bleibt kurz ein Loch,
+   *  dann schiebt sich ein neuer Stein hinein. Nur Bild: die Mauer bleibt für das Programm bestehen. ruhig: ohne Flug. */
+  geheimFlug(x: number, y: number, w: Welt, ruhig: boolean, fertig: () => void): void {
+    if (ruhig || retro()) return fertig();
+    const loch = el("rect", { x: X(x) + 2, y: X(y) + 2, width: ZELLE - 4, height: ZELLE - 4, rx: 3, class: "geheim-loch" });
+    const stern = el("text", { x: 0, y: 9, class: "geheim-stern" }, "★");
+    const flieger = el("g");
+    flieger.append(stern);
+    this.effekte.append(loch, flieger);
+    const [ax, ay] = [X(x) + ZELLE / 2, X(y) + ZELLE / 2];
+    const [bx, by] = [X(w.niki.x) + ZELLE / 2, X(w.niki.y) + ZELLE / 2];
+    const hoch = Math.min(ay, by) - 70;
+    const start = performance.now();
+    const dauer = 900;
+    const schritt = (jetzt: number) => {
+      const t = Math.min(1, (jetzt - start) / dauer);
+      const u = 1 - t;
+      const px = u * u * ax + 2 * u * t * ((ax + bx) / 2) + t * t * bx;
+      const py = u * u * ay + 2 * u * t * hoch + t * t * by;
+      flieger.setAttribute("transform", `translate(${px} ${py}) scale(${1 + 0.4 * Math.sin(Math.PI * t)})`);
+      if (t < 1) return void requestAnimationFrame(schritt);
+      flieger.remove();
+      fertig();
+    };
+    requestAnimationFrame(schritt);
+    window.setTimeout(() => loch.remove(), 2200);
   }
-
   /** Maus berührt Niki: er lacht (nur das Gesicht ändert sich) und zeigt den Tipp zum Drehen. */
   nikiBeruehrt(an: boolean, w: Welt, mitTipp: boolean, tipp = "Klick mich, dann drehe ich mich!"): void {
     this.blase.querySelector("text")!.textContent = tipp;

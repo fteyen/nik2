@@ -3107,7 +3107,6 @@ function klickImABLevel(x: number, y: number): void {
   }
   if (f.mauer) {
     if (GEHEIM[aktuellerPfad] !== `${x},${y}`) return;
-    ansicht.stern(x, y);
     let gefunden: string[] = [];
     try {
       gefunden = JSON.parse(localStorage.getItem("niki.geheim") ?? "[]");
@@ -3122,7 +3121,13 @@ function klickImABLevel(x: number, y: number): void {
         /* ohne Speicher nur der Stern */
       }
     }
-    return ansicht.sage(neu ? `Du hast den geheimen Stein gefunden! ★ (${gefunden.length + 1} von 4)` : "Den geheimen Stein kennst du schon. ★", welt, 4000);
+    // S1 (Fabian 17.12.): beim ersten Fund fliegt der Stein zu Niki, danach sagt Niki nur, dass er ihn schon hat
+    if (!neu) return ansicht.sage(`Den hast du schon gefunden. ★ (${gefunden.length} von 4)`, welt, 3000);
+    ansicht.geheimFlug(x, y, welt, ruhigeAnsicht(), () => {
+      ansicht.kitzle(1200);
+      ansicht.sage(`Du hast den geheimen Stein gefunden! ★ (${gefunden.length + 1} von 4)`, welt, 4000);
+    });
+    return;
   }
   if (f.ziel) {
     ansicht.flattere(x, y);
