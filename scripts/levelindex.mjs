@@ -14,6 +14,8 @@ function titel(datei) {
     .replace(/^niki(\d+)$/i, "Niki $1")
     .replace(/[_-]+/g, " ")
     .replace(/\bGaenge\b/, "Gänge")
+    .replace(/\bMuell\b/, "Müll")
+    .replace(/Fundstuecke/, "Fundstücke")
     .replace(/\bVorratsammeln\b/, "Vorrat sammeln");
 }
 

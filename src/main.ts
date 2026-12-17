@@ -3753,9 +3753,13 @@ $("oeffnen-anweisungen").addEventListener("click", () => anweisungenDatei.click(
 function levelName(datei: string): string {
   return datei
     .replace(/.xml$/i, "")
-    .replace(/^A_(d+)_/, "A$1 ")
-    .replace(/^niki(d+)$/i, "Niki $1")
+    .replace(/^A_(\d+)_/, "A$1 ")
+    .replace(/^niki(\d+)$/i, "Niki $1")
     .replace(/Loesung/g, "Lösung")
+    .replace(/Muell/g, "Müll")
+    .replace(/Gaenge/g, "Gänge")
+    .replace(/Fundstuecke/g, "Fundstücke")
+    .replace(/Vorratsammeln/g, "Vorrat sammeln")
     .replace(/[_-]+/g, " ")
     .replace(/^Lange Schatzkammer$/, "Lange Schatzkammer");
 }
@@ -3883,9 +3887,11 @@ function oeffneWelt(text: string, name: string, pfad = ""): void {
     window.setTimeout(() => zeigeLesezeichen(), 0);
     // K2 (Fabian 02.11.): eine Start-Karte mit Gruß, Ziel und Gold-Grenze (wartet auf Level-Infos und Gold-Grenzen)
     const level = aktuellesLevel;
-    void Promise.all([infoGeladen, goldGeladen]).then(([info]) => {
+    void Promise.all([infoGeladen, goldGeladen, ladeGruppen().catch(() => [])]).then(([info, , gruppen]) => {
       if (aktuellesLevel !== level) return; // inzwischen ein anderes Level geöffnet
-      begruesse(`„${levelName(name)}“ geöffnet.`, startZeilen(info));
+      // Name wie in der Levelauswahl (index.json, mit Umlauten), sonst aus dem Dateinamen
+      const titel = gruppen.flatMap((g) => g.levels).find((l) => l.pfad === level)?.titel;
+      begruesse(`„${titel ?? levelName(name)}“ geöffnet.`, startZeilen(info));
       if (istIpad()) autoKonsole(10);
       else if (info) weiseAufKonsoleHin();
     });
