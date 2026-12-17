@@ -2,6 +2,12 @@
 
 Buildnummer: yy.name, die Namen gehen alphabetisch von alex bis zoi und beginnen jedes Jahr neu. Sie steht in der App unter Einstellungen → Info.
 
+## 26.quin
+- Vier neue Level in AB4 nach den Hupfeld-Aufgaben: A4 Lagerhalle, A5 Müll, A6 Tunnel und A7 Schnitzeljagd, mit Ziel, Tipp und Gold-Grenze.
+- AB-Level, Labyrinth und Knobeln öffnen gesperrt ohne Warnton; ein Klick auf Niki nennt das Ziel, Zahnrad, Ziel und Wegpunkt erklären sich, und in 14 Leveln ist ein geheimer Stein versteckt.
+- Tipp auf Wunsch ab dem dritten Fehlversuch; Levelnamen in der Konsole mit Umlauten; „zusammenfalten“ nur noch bei Bausteinen mit Inhalt.
+- Besser zu finden unter „Niki Roboter“; Werkstatt mit Besuchern je Tag, Gerät, Darstellung, Figur und gefundenen Steinen.
+
 ## 26.paul
 - Knöpfe Ausführen, Schritt und Anfang gleich groß und grün; „Anfang“ beendet einen laufenden Lauf und setzt Niki sofort zurück, fünf Sekunden lang rückgängig; ein Gelb für Pause und Rückgängig.
 - Ausgegraute Knöpfe sagen beim Darüberfahren, warum sie gerade nicht gehen; Tooltips erscheinen auch über offenen Fenstern.
