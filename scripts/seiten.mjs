@@ -208,7 +208,7 @@ function level() {
     Beispiele: ["Beispiele", "Kleine Welten zum Ausprobieren. Die ersten zwei sind zum Programmieren, die anderen zum Spiel gegen die Zeit. Sie geben weder Silber noch Gold."],
     AB2: ["Arbeitsheft „Programmieren mit Niki“", "Die 33 Welten aus dem Arbeitsheft: vom ersten Programm über Zählschleife und Wiederholschleife bis zur bedingten Anweisung, zur Schachtelung und zu „und/oder“. Niki 22 bis 27 kommen auch im Arbeitsheft für Klasse 7 vor."],
     AB3: ["Gänge, Lager und Labyrinth", "Ein Programm für mehrere Welten: Gänge mit Zahnrädern und Stapeln (Kap. 8), Lager leer räumen und Gänge erkunden mit eigenen Anweisungen (Kap. 10)."],
-    AB4: ["Übungen", "Das Labyrinth, ein Raum zum Leerräumen und die Spirale (Kap. 10)."],
+    AB4: ["Übungen", "Das Labyrinth, ein Raum zum Leerräumen und die Spirale (Kap. 10), dazu vier Aufgaben nach Hupfeld-Software: Lagerhalle, Müll, Tunnel und Schnitzeljagd."],
     AB5: ["Eigene Befehle", "Längere Wege mit Hindernissen und Wegpunkten. Gold gibt es hier nur mit einer eigenen Anweisung."],
     Labyrinth: ["Labyrinth", "Zehn Labyrinthe in Stufen: erst Anweisungen, dann die Schleife, dann „wenn“ und zum Schluss die Linke-Hand-Regel."],
   };

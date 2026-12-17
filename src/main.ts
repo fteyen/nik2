@@ -2166,7 +2166,9 @@ griff.addEventListener("pointerdown", (ev) => {
 function restScheiben(): number {
   return welt.felder.reduce((summe, sp, x) => sp.reduce((n, f, y) => n + (bleibtLiegen(x, y) ? 0 : f.scheiben), summe), 0);
 }
-const bleibtLiegen = (x: number, y: number) => !!aktuellerPfad && !!liegenLassen[aktuellerPfad]?.includes(`${x},${y}`);
+const bleibtLiegen = (x: number, y: number) => !!aktuellerPfad && (!!liegenLassen[aktuellerPfad]?.includes(`${x},${y}`) || `${x},${y}` in (sollBelegung[aktuellerPfad] ?? {}));
+/** Lagerhalle (AB4 A4): Felder, auf denen am Ende genau so viele Zahnräder liegen müssen; zählt die falsch belegten */
+const falschBelegt = () => Object.entries((aktuellerPfad && sollBelegung[aktuellerPfad]) || {}).filter(([xy, n]) => { const [x, y] = xy.split(",").map(Number); return welt.felder[x]?.[y]?.scheiben !== n; }).length;
 /** Liegen die Zahnräder auf den Feldern aus „liegenLassen“ noch wie am Anfang? */
 function liegenGeblieben(): boolean {
   return (aktuellerPfad ? liegenLassen[aktuellerPfad] ?? [] : []).every((xy) => {
@@ -2179,6 +2181,7 @@ function offeneAufgaben(): string[] {
   const offen: string[] = [];
   const rest = entwurf.felder.flat().some((f) => f.scheiben > 0) ? restScheiben() : 0;
   if (rest > 0) offen.push(rest === 1 ? "1 Zahnrad liegt noch" : `${rest} Zahnräder liegen noch`);
+  if (falschBelegt()) offen.push("die Regale sind noch nicht richtig belegt");
   const wp = fehlendeWegpunkte();
   if (wp) offen.push(wp === 1 ? "1 Wegpunkt fehlt" : `${wp} Wegpunkte fehlen`);
   return offen;
@@ -2293,6 +2296,8 @@ let mitSchachtelung = new Set<string>();
 let mitUndOder = new Set<string>();
 /** Felder „x,y“, deren Zahnräder liegen bleiben müssen (AB2 niki30: hinter dem Ziel) */
 let liegenLassen: Record<string, string[]> = {};
+/** Felder „x,y“ mit der Anzahl Zahnräder, die dort am Ende liegen müssen (AB4 A4 Lagerhalle: Regale) */
+let sollBelegung: Record<string, Record<string, number>> = {};
 /** Unsichtbare Prüfung (AB2 niki22, niki24 ohne Zielflagge; niki19–21 einmal an der Mauer entlang): Felder „x,y“, über die Niki fahren muss, und das Feld, auf dem er am Ende steht („start“ = Startfeld) */
 type Pruefung = { besuchen?: string[]; ende: string; hinweisBesuchen?: string; hinweisEnde: string };
 let pruefung: Record<string, Pruefung> = {};
@@ -2313,7 +2318,7 @@ const brauchtAnweisung = (level: string) => !!aktuellerPfad && mitEigenerAnweisu
 const brauchtSchleife = (level: string) => !(aktuellerPfad && ohneSchleife.has(level));
 const goldGeladen = fetch(`${import.meta.env.BASE_URL}levels/gold.json?v=${__BUILDZEIT__}`)
   .then((a) => (a.ok ? a.json() : { grenzen: {} }))
-  .then((d: { grenzen?: Record<string, number>; ohneSchleife?: string[]; mitEigenerAnweisung?: string[]; mitZaehlschleife?: Record<string, number>; mitWiederholschleife?: string[]; mitVerzweigung?: string[]; silberMitWiederholschleife?: string[]; mitSchachtelung?: string[]; mitUndOder?: string[]; liegenLassen?: Record<string, string[]>; pruefung?: Record<string, Pruefung>; vorratLeer?: string[]; wegpunkteBelegt?: string[]; jedesFeldEins?: string[]; silberMitSchleife?: string[] }) => {
+  .then((d: { grenzen?: Record<string, number>; ohneSchleife?: string[]; mitEigenerAnweisung?: string[]; mitZaehlschleife?: Record<string, number>; mitWiederholschleife?: string[]; mitVerzweigung?: string[]; silberMitWiederholschleife?: string[]; mitSchachtelung?: string[]; mitUndOder?: string[]; liegenLassen?: Record<string, string[]>; sollBelegung?: Record<string, Record<string, number>>; pruefung?: Record<string, Pruefung>; vorratLeer?: string[]; wegpunkteBelegt?: string[]; jedesFeldEins?: string[]; silberMitSchleife?: string[] }) => {
     goldTabelle = d.grenzen ?? {};
     ohneSchleife = new Set(d.ohneSchleife ?? []);
     mitEigenerAnweisung = new Set(d.mitEigenerAnweisung ?? []);
@@ -2324,6 +2329,7 @@ const goldGeladen = fetch(`${import.meta.env.BASE_URL}levels/gold.json?v=${__BUI
     mitSchachtelung = new Set(d.mitSchachtelung ?? []);
     mitUndOder = new Set(d.mitUndOder ?? []);
     liegenLassen = d.liegenLassen ?? {};
+    sollBelegung = d.sollBelegung ?? {};
     pruefung = d.pruefung ?? {};
     vorratLeer = new Set(d.vorratLeer ?? []);
     jedesFeldEins = new Set(d.jedesFeldEins ?? []);
@@ -2864,6 +2870,8 @@ function meldeEnde(mitBausteinen = true): boolean {
   }
   if (aktuellerPfad && vorratLeer.has(aktuellerPfad) && welt.niki.vorrat > 0) offen.push(welt.niki.vorrat === 1 ? "1 Zahnrad ist noch im Vorrat" : `${welt.niki.vorrat} Zahnräder sind noch im Vorrat`);
   if (!liegenGeblieben()) offen.push("die Zahnräder hinter dem Ziel sollen liegen bleiben");
+  const falsch = falschBelegt();
+  if (falsch) offen.push(falsch === 1 ? "1 Regalfach ist noch nicht richtig belegt" : `${falsch} Regalfächer sind noch nicht richtig belegt`);
   if (hatteScheiben && rest > 0) offen.push(rest === 1 ? "1 Zahnrad liegt noch" : `${rest} Zahnräder liegen noch`);
   if (gibtZiel && !welt.felder[welt.niki.x][welt.niki.y].ziel) offen.push("Niki steht nicht auf dem Ziel");
   else if (gibtZiel && !ansicht.zielAktiv) offen.push("Niki ist noch nicht losgefahren");
@@ -2959,7 +2967,7 @@ function aufgabeGeloest(): boolean {
   const p = pruefungJetzt();
   if (p) return pruefungBesuchtOk(p) && pruefungEndeOk(p) && restScheiben() === 0 && fehlendeWegpunkte() === 0;
   if (!gibtZiel && !hatteScheiben && !hatWegpunkte) return false;
-  const allesAufgenommen = restScheiben() === 0 && liegenGeblieben();
+  const allesAufgenommen = restScheiben() === 0 && liegenGeblieben() && falschBelegt() === 0;
   // Ist das Startfeld das Ziel (niki19–21), zählt es erst, wenn Niki losgefahren und wiedergekommen ist
   const amZiel = !gibtZiel || (welt.felder[welt.niki.x][welt.niki.y].ziel && ansicht.zielAktiv);
   return allesAufgenommen && amZiel && fehlendeWegpunkte() === 0;

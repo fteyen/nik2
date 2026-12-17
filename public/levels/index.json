@@ -213,6 +213,22 @@
         {
           "titel": "A3 Spirale",
           "pfad": "AB4/A_3_Spirale.xml"
+        },
+        {
+          "titel": "A4 Lagerhalle",
+          "pfad": "AB4/A_4_Lagerhalle.xml"
+        },
+        {
+          "titel": "A5 Müll",
+          "pfad": "AB4/A_5_Muell.xml"
+        },
+        {
+          "titel": "A6 Tunnel",
+          "pfad": "AB4/A_6_Tunnel.xml"
+        },
+        {
+          "titel": "A7 Schnitzeljagd",
+          "pfad": "AB4/A_7_Schnitzeljagd.xml"
         }
       ]
     },

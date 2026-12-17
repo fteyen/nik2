@@ -1,5 +1,5 @@
 {
-  "hinweis": "Gold-Lesezeichen: höchstens so viele Blöcke (ohne den Block „Programm“, die Zahl in „wiederhole“ zählt nicht, eigene Anweisungen zählen mit) und immer mindestens eine Schleife (wiederhole oder solange). Schlüssel = Pfad wie in index.json. Vorgegebene Level ohne Eintrag geben nur Silber (auch die einfachen Level AB2 niki1–12 und Labyrinth 1–2, dort gibt es kein Gold); Beispiele und eigene Level geben weder Silber noch Gold. Die Level-Dateien bleiben unverändert. pruefung: unsichtbar geprüft (AB2 niki22, 24 ohne Zielflagge; niki19–21: einmal an der Mauer entlang, die Ecken des Weges): Niki fährt über die Felder „besuchen“ und steht am Ende auf „ende“ („start“ = Startfeld). Jede Grenze prüft tests/gold.test.ts mit einer Beispiel-Lösung. mitEigenerAnweisung: Level, in denen es Gold nur mit einer eigenen Anweisung gibt (AB5, AB3 A5/A6/A7, AB4 A3 Spirale, wie im Arbeitsheft). mitZaehlschleife: Gold nur mit mindestens so vielen Zählschleifen „wiederhole … mal“ (AB2 niki13–21, Kap. 3 wie im Arbeitsheft; AB4 A3 Spirale, Kap. 10). mitWiederholschleife: Gold nur mit „solange … wiederhole“ (AB2 niki22–33, Kap. 5–9, AB3 A1–A7; die Schleife braucht eine Abfrage). silberMitWiederholschleife: auch Silber nur damit, ohne nur „geschafft“ (AB2 niki22–33). mitVerzweigung: Gold nur mit „wenn … dann“ (AB2 niki26–27, AB3 A7). mitSchachtelung: Gold nur mit einer Schleife in einer Schleife (Jg6 Kap. 8: niki29, niki30, AB3 A1–A4). mitUndOder: Gold nur mit „und“ oder „oder“ (Jg6 Kap. 9: niki31, niki33). liegenLassen: Felder „x,y“, deren Zahnräder liegen bleiben müssen; alle übrigen werden eingesammelt (AB2 niki30: hinter dem Ziel). wegpunkteBelegt: Level, die geschafft sind, wenn auf jedem Wegpunkt ein Zahnrad liegt (AB3 A_7: am Ende jedes Ganges). vorratLeer: geschafft, sobald der Vorrat 0 ist (zurzeit kein Level). jedesFeldEins: geschafft, wenn auf jedem vom Start erreichbaren Feld genau ein Zahnrad liegt (AB4 A_3 Spirale). silberMitSchleife: Ordner, in denen es Silber nur mit Schleife gibt, ohne Schleife nur „geschafft“ (AB3). Gold-Grenzen nahe an der Beispiel-Lösung, nicht genau darauf. Jede Grenze liegt mit Spielraum über der Beispiel-Lösung (plus 20 %, aufgerundet, mindestens 1 Block mehr).",
+  "hinweis": "Gold-Lesezeichen: höchstens so viele Blöcke (ohne den Block „Programm“, die Zahl in „wiederhole“ zählt nicht, eigene Anweisungen zählen mit) und immer mindestens eine Schleife (wiederhole oder solange). Schlüssel = Pfad wie in index.json. Vorgegebene Level ohne Eintrag geben nur Silber (auch die einfachen Level AB2 niki1–12 und Labyrinth 1–2, dort gibt es kein Gold); Beispiele und eigene Level geben weder Silber noch Gold. Die Level-Dateien bleiben unverändert. pruefung: unsichtbar geprüft (AB2 niki22, 24 ohne Zielflagge; niki19–21: einmal an der Mauer entlang, die Ecken des Weges): Niki fährt über die Felder „besuchen“ und steht am Ende auf „ende“ („start“ = Startfeld). Jede Grenze prüft tests/gold.test.ts mit einer Beispiel-Lösung. mitEigenerAnweisung: Level, in denen es Gold nur mit einer eigenen Anweisung gibt (AB5, AB3 A5/A6/A7, AB4 A3 Spirale, wie im Arbeitsheft). mitZaehlschleife: Gold nur mit mindestens so vielen Zählschleifen „wiederhole … mal“ (AB2 niki13–21, Kap. 3 wie im Arbeitsheft; AB4 A3 Spirale, Kap. 10). mitWiederholschleife: Gold nur mit „solange … wiederhole“ (AB2 niki22–33, Kap. 5–9, AB3 A1–A7; die Schleife braucht eine Abfrage). silberMitWiederholschleife: auch Silber nur damit, ohne nur „geschafft“ (AB2 niki22–33). mitVerzweigung: Gold nur mit „wenn … dann“ (AB2 niki26–27, AB3 A7). mitSchachtelung: Gold nur mit einer Schleife in einer Schleife (Jg6 Kap. 8: niki29, niki30, AB3 A1–A4). mitUndOder: Gold nur mit „und“ oder „oder“ (Jg6 Kap. 9: niki31, niki33). sollBelegung: Felder „x,y“ mit der Zahl Zahnräder, die dort am Ende liegen müssen; alle übrigen Felder sind leer (AB4 A4 Lagerhalle: hohe Paletten rechts, kleine links). liegenLassen: Felder „x,y“, deren Zahnräder liegen bleiben müssen; alle übrigen werden eingesammelt (AB2 niki30: hinter dem Ziel). wegpunkteBelegt: Level, die geschafft sind, wenn auf jedem Wegpunkt ein Zahnrad liegt (AB3 A_7: am Ende jedes Ganges). vorratLeer: geschafft, sobald der Vorrat 0 ist (zurzeit kein Level). jedesFeldEins: geschafft, wenn auf jedem vom Start erreichbaren Feld genau ein Zahnrad liegt (AB4 A_3 Spirale). silberMitSchleife: Ordner, in denen es Silber nur mit Schleife gibt, ohne Schleife nur „geschafft“ (AB3). Gold-Grenzen nahe an der Beispiel-Lösung, nicht genau darauf. Jede Grenze liegt mit Spielraum über der Beispiel-Lösung (plus 20 %, aufgerundet, mindestens 1 Block mehr).",
   "grenzen": {
     "AB2/niki13.xml": 3,
     "AB2/niki14.xml": 6,
@@ -49,6 +49,10 @@
     "Knobeln/4_Serpentinen.xml": 12,
     "Knobeln/5_Holzwege.xml": 12,
     "AB4/A_3_Spirale.xml": 35,
+    "AB4/A_4_Lagerhalle.xml": 29,
+    "AB4/A_5_Muell.xml": 17,
+    "AB4/A_6_Tunnel.xml": 14,
+    "AB4/A_7_Schnitzeljagd.xml": 17,
     "AB3/A_7_Gaenge.xml": 26,
     "AB2/niki28.xml": 4
   },
@@ -134,7 +138,11 @@
     "AB3/A_5_Vorrat_kl.xml",
     "AB3/A_6_Vorrat_gr.xml",
     "AB3/A_6_Vorrat_var.xml",
-    "AB3/A_7_Gaenge.xml"
+    "AB3/A_7_Gaenge.xml",
+    "AB4/A_4_Lagerhalle.xml",
+    "AB4/A_5_Muell.xml",
+    "AB4/A_6_Tunnel.xml",
+    "AB4/A_7_Schnitzeljagd.xml"
   ],
   "silberMitWiederholschleife": [
     "AB2/niki22.xml",
@@ -153,12 +161,27 @@
   "mitVerzweigung": [
     "AB2/niki26.xml",
     "AB2/niki27.xml",
-    "AB3/A_7_Gaenge.xml"
+    "AB3/A_7_Gaenge.xml",
+    "AB4/A_4_Lagerhalle.xml",
+    "AB4/A_5_Muell.xml",
+    "AB4/A_6_Tunnel.xml",
+    "AB4/A_7_Schnitzeljagd.xml"
   ],
   "liegenLassen": {
     "AB2/niki30.xml": [
       "10,7"
     ]
+  },
+  "sollBelegung": {
+    "AB4/A_4_Lagerhalle.xml": {
+      "3,8": 2,
+      "4,6": 1,
+      "5,8": 2,
+      "6,6": 1,
+      "7,6": 1,
+      "8,8": 2,
+      "9,8": 2
+    }
   },
   "mitEigenerAnweisung": [
     "AB3/A_5_Vorrat_kl.xml",
@@ -187,7 +210,8 @@
     "AB3/A_1_Gang.xml",
     "AB3/A_2_Gang.xml",
     "AB3/A_3_Gang.xml",
-    "AB3/A_4_Gang.xml"
+    "AB3/A_4_Gang.xml",
+    "AB4/A_5_Muell.xml"
   ],
   "mitUndOder": [
     "AB2/niki31.xml",
