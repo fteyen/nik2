@@ -3088,6 +3088,52 @@ function bearbeite(x: number, y: number, ersatz?: string): void {
   zeigeStoppuhr();
 }
 let sperrMeldung: HTMLLIElement | null = null;
+/** U2 (Fabian 17.12.): je AB-Ordner ein geheimer Mauerstein; gefunden gibt es einen Stern, keine Punkte */
+const GEHEIM: Record<string, string> = { "AB2/niki20.xml": "6,8", "AB3/A_8_Labyrinth.xml": "6,7", "AB4/A_1_Labyrinth.xml": "5,10", "AB5/Kletterpark.xml": "10,9" };
+let nikiKlicks: number[] = [];
+/** Klicks im gesperrten AB-Level (Fabian 17.12.): Niki erklärt, was angeklickt wurde; leere Felder und Mauern bleiben still (F1, L1) */
+function klickImABLevel(x: number, y: number): void {
+  const f = welt.felder[x][y];
+  if (x === welt.niki.x && y === welt.niki.y) {
+    // U1: dreimal schnell auf Niki kitzelt ihn, sonst sagt er das Ziel (N3)
+    const jetzt = Date.now();
+    nikiKlicks = [...nikiKlicks.filter((t) => jetzt - t < 1200), jetzt];
+    if (nikiKlicks.length >= 3) {
+      nikiKlicks = [];
+      ansicht.kitzle();
+      return ansicht.sage("Hihi! Hör auf, ich muss arbeiten!", welt, 3000);
+    }
+    return ansicht.sage(zielSatz(), welt);
+  }
+  if (f.mauer) {
+    if (GEHEIM[aktuellerPfad] !== `${x},${y}`) return;
+    ansicht.stern(x, y);
+    let gefunden: string[] = [];
+    try {
+      gefunden = JSON.parse(localStorage.getItem("niki.geheim") ?? "[]");
+    } catch {
+      gefunden = [];
+    }
+    const neu = !gefunden.includes(aktuellerPfad);
+    if (neu) {
+      try {
+        localStorage.setItem("niki.geheim", JSON.stringify([...gefunden, aktuellerPfad]));
+      } catch {
+        /* ohne Speicher nur der Stern */
+      }
+    }
+    return ansicht.sage(neu ? `Du hast den geheimen Stein gefunden! ★ (${gefunden.length + 1} von 4)` : "Den geheimen Stein kennst du schon. ★", welt, 4000);
+  }
+  if (f.ziel) {
+    ansicht.flattere(x, y);
+    return ansicht.sage("Da will ich hin!", welt, 3000);
+  }
+  if (f.wegpunkt) {
+    ansicht.wegpunktEffekt(`${x},${y}`, "zuck", true, 700);
+    return ansicht.sage("Da muss ich drüberfahren.", welt, 3000);
+  }
+  if (f.scheiben > 0) return ansicht.sage("Das kann ich mit „nimm auf“ holen.", welt, 3000);
+}
 /** N3: das Ziel des Levels in einem Satz (bis zum ersten Punkt oder Doppelpunkt), ohne Etiketten-Zeichen */
 function zielSatz(): string {
   const ziel = (levelInfo?.ziel ?? "").replace(/\[\[|\]\]|\*\*|!!/g, "").trim();
@@ -3098,10 +3144,7 @@ function bearbeiteFeld(x: number, y: number, ersatz?: string): void {
   unberuehrt = false;
   merkeZuletzt();
   // F1/N3 (Fabian 17.12.): in den gesperrten AB-Leveln kein Wackeln, kein Ton, keine Meldung; ein Klick auf Niki zeigt das Ziel als Sprechblase
-  if (sperreFeld.checked && /^AB\d/.test(aktuellerPfad)) {
-    if (x === welt.niki.x && y === welt.niki.y) ansicht.sage(zielSatz(), welt);
-    return;
-  }
+  if (sperreFeld.checked && /^AB\d/.test(aktuellerPfad)) return klickImABLevel(x, y);
   if (sperreFeld.checked) {
     ungueltig(x, y);
     // nur einmal in der Konsole (Fabian 03.11.): steht sie schon oben, kommt keine neue dazu (auch nicht beim Ziehen);

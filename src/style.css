@@ -306,6 +306,11 @@ body.max-spielfeld #weltbereich > .spielfeldleiste, body.max-spielfeld .werkzeug
   92% { transform: rotate(2deg); }
 }
 #welt .riss { animation: riss-auf 250ms ease-out; }
+/* G1 (Fabian 17.12.): Klick auf das Ziel im AB-Level, die Nadel flattert einmal */
+#welt .nadel-wackeln.nadel-flattern { animation: nadel-flattern 0.8s ease-in-out; }
+@keyframes nadel-flattern { 0%, 100% { transform: rotate(0deg); } 15% { transform: rotate(-16deg); } 35% { transform: rotate(13deg); } 55% { transform: rotate(-9deg); } 75% { transform: rotate(5deg); } }
+/* U2: Stern auf dem geheimen Mauerstein */
+#welt .geheim-stern { font: 700 26px sans-serif; fill: #ffd84d; stroke: #8a5a00; stroke-width: 1.2; text-anchor: middle; paint-order: stroke; }
 @keyframes riss-auf { from { opacity: 0; } }
 /* Schlafen: Augen zu, ruhiges Atmen, aufsteigende „z“ */
 #welt .niki-figur.schlaeft .niki-schlaf { opacity: 1; }

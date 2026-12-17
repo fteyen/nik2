@@ -868,6 +868,33 @@ export class WeltAnsicht {
     this.redeTimer = window.setTimeout(() => this.rede.classList.remove("sichtbar"), ms);
   }
 
+  /** G1 (Fabian 17.12.): die Zielnadel flattert einmal kurz (ruhig und im DOS-Stil ohne Bewegung, siehe CSS). */
+  flattere(x: number, y: number): void {
+    for (const n of this.nadeln.querySelectorAll<SVGGElement>(".nadel-wackeln")) {
+      const r = n.getBoundingClientRect();
+      const s = this.svg.getBoundingClientRect();
+      const m = s.width / BREITE;
+      const fx = (r.left + r.width / 2 - s.left) / m;
+      const fy = (r.bottom - s.top) / m;
+      if (Math.abs(fx - (X(x) + ZELLE / 2)) > ZELLE || Math.abs(fy - (X(y) + ZELLE / 2)) > ZELLE) continue;
+      n.classList.remove("nadel-flattern");
+      void n.getBoundingClientRect();
+      n.classList.add("nadel-flattern");
+      window.setTimeout(() => n.classList.remove("nadel-flattern"), 900);
+    }
+  }
+  /** U1: Niki wird gekitzelt (lachendes Gesicht) für ms */
+  kitzle(ms = 1500): void {
+    this.figur.classList.add("gekitzelt");
+    window.setTimeout(() => this.figur.classList.remove("gekitzelt"), ms);
+  }
+  /** U2: ein Stern auf dem geheimen Mauerstein, blendet nach einigen Sekunden aus */
+  stern(x: number, y: number): void {
+    const s = el("text", { x: X(x) + ZELLE / 2, y: X(y) + ZELLE / 2 + 9, class: "geheim-stern" }, "★");
+    this.effekte.append(s);
+    window.setTimeout(() => s.remove(), 3500);
+  }
+
   /** Maus berührt Niki: er lacht (nur das Gesicht ändert sich) und zeigt den Tipp zum Drehen. */
   nikiBeruehrt(an: boolean, w: Welt, mitTipp: boolean, tipp = "Klick mich, dann drehe ich mich!"): void {
     this.blase.querySelector("text")!.textContent = tipp;
