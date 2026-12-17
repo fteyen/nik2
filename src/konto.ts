@@ -138,7 +138,7 @@ export async function pruefeServer(): Promise<Konto | null> {
     }
     const h = document.documentElement;
     const zaehlen = sitzung
-      ? { gast: true, art: matchMedia("(pointer: coarse)").matches ? "tablet" : "pc", thema: h.classList.contains("dos") || h.classList.contains("kontrast") ? "kontrast" : h.dataset.thema === "dunkel" ? "dunkel" : "hell" }
+      ? { gast: true, art: matchMedia("(pointer: coarse)").matches ? "tablet" : "pc", thema: h.classList.contains("dos") || h.classList.contains("kontrast") ? "kontrast" : h.dataset.thema === "dunkel" ? "dunkel" : "hell", figur: String(Math.min(5, Math.max(0, Number(lies("niki-figur") ?? 0) || 0))) }
       : {};
     const a = await rufe("ich", zaehlen);
     serverVerfuegbar = a.ok === true;

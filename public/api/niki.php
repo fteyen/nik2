@@ -20,6 +20,8 @@ switch ($aktion) {
             // Gerät und Darstellung (Fabian 09.12.): nur grobe Anteile, feste Werte, ohne Kennung
             if (in_array($a['art'] ?? '', ['tablet', 'pc'], true)) zaehleWerkstatt('art:' . $a['art'] . ':' . $tag, 40);
             if (in_array($a['thema'] ?? '', ['hell', 'dunkel', 'kontrast'], true)) zaehleWerkstatt('thema:' . $a['thema'] . ':' . $tag, 40);
+            // gewählte Figur (Fabian 17.12.): Nummer 0–5 wie FIGUREN in view.ts
+            if (in_array($a['figur'] ?? '', ['0', '1', '2', '3', '4', '5'], true)) zaehleWerkstatt('figur:' . $a['figur'] . ':' . $tag, 40);
         }
         if (!$b) antworte(['ok' => true, 'angemeldet' => false]);
         antworte(['ok' => true, 'angemeldet' => true] + daten($b));
