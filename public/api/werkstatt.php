@@ -342,7 +342,7 @@ $liste = function (array $zeilen) use ($e): string {
 $html .= '<div class="zwei"><section><h2>Gerät und Darstellung ' . $neu . '<span class="klein rechts">Anteil der Sitzungen, letzte 30 Tage</span></h2>'
     . '<div class="streifen-name">Gerät</div>' . $streifen(['PC' => [$art['pc'], '#2f6fd6'], 'Tablet' => [$art['tablet'], '#7fb0f5']], true)
     . '<div class="streifen-name">Darstellung</div>' . $streifen(['Hell' => [$thema['hell'], '#d7dde8'], 'Dunkel' => [$thema['dunkel'], '#34405c'], 'Kontrast' => [$thema['kontrast'], '#0000aa']], true)
-    . '<div class="streifen-name">Figur</div>' . $streifen(['Niki' => [$figur['0'], '#3a7bf0'], 'Nova' => [$figur['1'], '#2cc4c0'], 'Flitz' => [$figur['2'], '#ff6a55'], 'Mimi' => [$figur['3'], '#ffab4d'], 'Lilly' => [$figur['4'], '#b48cf0'], 'Rosi' => [$figur['5'], '#ff8cc0']], true)
+    . '<div class="streifen-name">Figur <span class="klein">(nur wer selbst gewählt hat)</span></div>' . $streifen(['Niki' => [$figur['0'], '#3a7bf0'], 'Nova' => [$figur['1'], '#2cc4c0'], 'Flitz' => [$figur['2'], '#ff6a55'], 'Mimi' => [$figur['3'], '#ffab4d'], 'Lilly' => [$figur['4'], '#b48cf0'], 'Rosi' => [$figur['5'], '#ff8cc0']], true)
     . '</section><section><h2>Rang</h2>'
     . $streifen(['Schrauber' => [$kraenze['Schrauber'], '#a3adbb'], 'Programmierer' => [$kraenze['Programmierer'], '#d39a12'], 'Robotik-Profi' => [$kraenze['Robotik-Profi'], '#2e9e4a']], false)
     . '</section></div>';

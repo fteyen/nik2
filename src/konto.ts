@@ -137,8 +137,10 @@ export async function pruefeServer(): Promise<Konto | null> {
       sitzung = false;
     }
     const h = document.documentElement;
+    // Figur nur zählen, wenn sie selbst gewählt wurde (Fabian 17.12.); ohne Wahl gibt es keinen Eintrag
+    const gewaehlt = lies("niki-figur");
     const zaehlen = sitzung
-      ? { gast: true, art: matchMedia("(pointer: coarse)").matches ? "tablet" : "pc", thema: h.classList.contains("dos") || h.classList.contains("kontrast") ? "kontrast" : h.dataset.thema === "dunkel" ? "dunkel" : "hell", figur: String(Math.min(5, Math.max(0, Number(lies("niki-figur") ?? 0) || 0))) }
+      ? { gast: true, art: matchMedia("(pointer: coarse)").matches ? "tablet" : "pc", thema: h.classList.contains("dos") || h.classList.contains("kontrast") ? "kontrast" : h.dataset.thema === "dunkel" ? "dunkel" : "hell", ...(gewaehlt === null ? {} : { figur: String(Math.min(5, Math.max(0, Number(gewaehlt) || 0))) }) }
       : {};
     const a = await rufe("ich", zaehlen);
     serverVerfuegbar = a.ok === true;
