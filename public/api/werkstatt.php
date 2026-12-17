@@ -65,9 +65,11 @@ function seite(string $titel, string $inhalt, string $rechts = ''): never
         . '.zahl b{display:block;font-size:22px}.zahl span{font-size:13px;color:var(--tx2)}'
         . '.zwei{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}.zwei section{margin:0}'
         . '.streifen{display:flex;height:26px;border-radius:6px;overflow:hidden;background:var(--fl2);margin:4px 0 6px}.streifen i{display:block;height:100%}'
-        . '.legende{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--tx2)}.legende span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;background:var(--f);box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}'
+        . '.legende{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--tx2)}.legende span[style]::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;background:var(--f);box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}'
         . '.streifen-name{font-size:13px;font-weight:600;color:var(--tx2);margin-top:10px}h2+.streifen-name{margin-top:0}'
         . '.liste{display:grid;grid-template-columns:1fr auto;gap:6px 16px}.liste b{text-align:right}'
+        . '.spalten .stapel{flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:100%}.spalten .stapel i{flex:none;min-height:0;border-radius:0}'
+        . '.spalten .stapel i.gast{background:#9fc1ee;border-radius:2px 2px 0 0}.spalten .stapel i.angem{background:var(--ak)}'
         // Lernstand
         . '.legende{display:flex;gap:14px;font-size:13px;color:var(--tx2);margin-bottom:6px}.legende i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px}'
         . '.balken{display:grid;grid-template-columns:90px 1fr 46px;align-items:center;gap:8px;margin:5px 0;font-size:14px}'
@@ -298,19 +300,14 @@ $html .= '<div class="zwei"><section><h2>Wie weit sind alle? <span class="klein"
     . '<div class="legende"><span><i class="x"></i>geschafft</span><span><i class="s"></i>Silber</span><span><i class="g"></i>Gold</span></div>' . $balken . '</section>'
     . '<section><h2>Stolperstellen ' . $neu . '</h2><p class="klein unter">Oft begonnen, selten geschafft</p><table class="stolper"><tr><th>Level</th><th class="r">begonnen</th><th class="r">geschafft</th></tr>' . $stolperZeilen . '</table></section></div>';
 
-// Aktive Benutzer je Tag: 30 Säulen, Höhe im Verhältnis zum stärksten Tag
-$max = max(1, ...array_column($tage, 1));
+// Besucher je Tag (Fabian 17.12., V1): ein gestapelter Balken je Tag, unten angemeldet, oben Gäste
+$max = max(1, ...array_map(fn ($x) => $x[1] + $x[2], $tage));
 $saeulen = '';
-foreach ($tage as [$t, $n]) $saeulen .= '<i style="height:' . round($n / $max * 100) . '%" title="' . $e(date('d.m.', $t) . ': ' . $n . ' aktiv') . '"></i>';
-$html .= '<section><h2>Aktive Benutzer je Tag ' . $neu . '<span class="klein rechts">letzte 30 Tage</span></h2><div class="spalten">' . $saeulen . '</div>'
-    . '<p class="klein achse"><span>' . $e(date('d.m.', $tage[0][0])) . '</span><span>höchstens ' . $de($max === 1 && !array_sum(array_column($tage, 1)) ? 0 : $max) . ' am Tag</span><span>heute</span></p></section>';
-
-// Gäste je Tag (Fabian 09.12.): Besuche ohne Anmeldung, einmal je Browser-Sitzung, ohne Kennung
-$maxG = max(1, ...array_column($tage, 2));
-$saeulenG = '';
-foreach ($tage as [$t, $n, $g]) $saeulenG .= '<i style="height:' . round($g / $maxG * 100) . '%" title="' . $e(date('d.m.', $t) . ': ' . $g . ' Gäste, ' . $n . ' angemeldet') . '"></i>';
-$html .= '<section><h2>Gäste je Tag ' . $neu . '<span class="klein rechts">ohne Anmeldung, einmal je Browser-Sitzung, letzte 30 Tage</span></h2><div class="spalten">' . $saeulenG . '</div>'
-    . '<p class="klein achse"><span>' . $e(date('d.m.', $tage[0][0])) . '</span><span>höchstens ' . $de(array_sum(array_column($tage, 2)) ? $maxG : 0) . ' am Tag</span><span>heute</span></p></section>';
+foreach ($tage as [$t, $n, $g]) $saeulen .= '<span class="stapel" title="' . $e(date('d.m.', $t) . ': ' . $n . ' angemeldet, ' . $g . ' Gäste') . '">'
+    . '<i class="gast" style="height:' . round($g / $max * 100, 1) . '%"></i><i class="angem" style="height:' . round($n / $max * 100, 1) . '%"></i></span>';
+$html .= '<section><h2>Besucher je Tag ' . $neu . '<span class="klein rechts">Gäste einmal je Browser-Sitzung, letzte 30 Tage</span></h2><div class="spalten">' . $saeulen . '</div>'
+    . '<p class="klein achse"><span>' . $e(date('d.m.', $tage[0][0])) . '</span><span>höchstens ' . $de(array_sum(array_map(fn ($x) => $x[1] + $x[2], $tage)) ? $max : 0) . ' am Tag</span><span>heute</span></p>'
+    . '<div class="legende"><span style="--f:var(--ak)">angemeldet</span><span style="--f:#9fc1ee">Gäste</span></div></section>';
 $gaeste7 = array_sum(array_column(array_slice($tage, -7), 2));
 $gaeste30 = array_sum(array_column($tage, 2));
 // Anmelde-Quote (Fabian 09.12.): Anteil angemeldeter an allen Besuchern der letzten 30 Tage
