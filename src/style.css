@@ -567,17 +567,14 @@ body.max-spielfeld .lesezeichen { display: none; }
 /* Obere Spielfeldzeile: wird es eng, fällt erst „Vorrat“, dann „Gold ≤ … Blöcke“ als Text weg */
 .spielfeldleiste { flex-wrap: nowrap; }
 .spielfeldleiste.ohne-vorrat-text .vorrat-text { display: none; }
-.spielfeldleiste.gold-kurz .gold-text { display: none; }
-.gold-grenze { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 600; white-space: nowrap; }
-.gold-grenze input { width: 52px; padding: 2px 4px; font: inherit; }
-.gold-grenze[hidden] { display: none; }
+
 .baender-text { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
 .baender-text .lz-band { display: inline-block; vertical-align: middle; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.3)); }
 /* Lesezeichen in der Levelauswahl (K3) */
 .levelkarte { position: relative; }
 .levelkarte .karte-lz { position: absolute; top: -1px; right: 10px; display: flex; gap: 3px; align-items: flex-start; z-index: 2; pointer-events: none; }
 .levelkarte .karte-lz .lz-band { filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.3)); }
-.levelkarte.lz-gold { border-color: #d39a12 !important; box-shadow: 0 0 0 1px #d39a12 inset; }
+
 .reiter small { font-weight: 400; opacity: 0.85; margin-left: 3px; }
 .levelfilter.lz-filter { margin-top: -4px; }
 .f-lz { display: inline-flex; align-items: center; gap: 5px; padding: 4px 11px; border-radius: 999px; border: 1px solid #868fa1; background: var(--hintergrund, #fff); color: var(--text); font: inherit; font-size: 13px; cursor: pointer; }
@@ -632,7 +629,7 @@ body.max-spielfeld .lesezeichen { display: none; }
 @keyframes wpPop { 0% { transform: scale(0.4); } 100% { transform: none; } }
 #welt .wegpunkte.alle .wp .blitz { animation: wpAlleBlitz 2.4s ease-out forwards; }
 @keyframes wpAlleBlitz { 0% { opacity: 0; } 12% { opacity: 1; } 30% { opacity: 0.4; } 45% { opacity: 1; } 100% { opacity: 0; } }
-#welt .wegpunkte.alle .wp .glanz.lgl { animation: wpLgl 2.4s ease-out forwards; }
+
 @keyframes wpLgl { 0% { opacity: 0; } 12% { opacity: 1; } 30% { opacity: 0.5; } 45% { opacity: 1; } 100% { opacity: 0.6; } }
 #welt .wp.zuck { animation: wpZuck 0.4s ease-out; }
 @keyframes wpZuck { 0%, 100% { filter: none; } 20% { filter: brightness(1.9); } }
@@ -743,26 +740,17 @@ input.schalter:focus-visible + .schalter-spur { outline: 2px solid #337ab7; outl
 [data-thema="dunkel"] .schalter-spur { background: #4a5675; }
 [data-thema="dunkel"] input.schalter:checked + .schalter-spur { background: #5a95ff; }
 /* alle Bedienelemente der Zeilen bündig am rechten Rand */
-.einstellungen-liste .zeile > .thema-schalter, .einstellungen-liste .zeile > .tempo-regler, .einstellungen-liste .figur-zeile > span:last-child { margin-left: auto; }
+.einstellungen-liste .zeile > .tempo-regler, .einstellungen-liste .figur-zeile > span:last-child { margin-left: auto; }
 .einstellungen-liste .zeile-text { display: inline-flex; align-items: center; gap: 10px; }
 /* Dunkelmodus: derselbe Schalter, der Knopf trägt Sonne bzw. Mond */
-.einstellungen-liste .thema-schalter { flex: none; padding: 0; border: 0; width: 46px; height: 26px; min-height: 0; border-radius: 13px; background: #c6cdd8; box-shadow: none; }
-.einstellungen-liste .thema-schalter .schieber { display: grid; place-items: center; }
-.einstellungen-liste .thema-schalter:hover, .einstellungen-liste .thema-schalter:active { background: #c6cdd8; filter: none; }
-.einstellungen-liste .thema-schalter .spur { width: 46px; height: 26px; }
-.einstellungen-liste .thema-schalter .schieber { top: 3px; left: 3px; width: 20px; height: 20px; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3); transition: transform 0.2s; }
-.einstellungen-liste .thema-schalter .sonne, .einstellungen-liste .thema-schalter .mond { font-size: 12px; }
-.einstellungen-liste .thema-schalter .sonne { color: #b36b00; }
-.einstellungen-liste .thema-schalter .mond { color: #3a4a70; }
-[data-thema="dunkel"] .einstellungen-liste .thema-schalter { background: #5a95ff; }
-[data-thema="dunkel"] .einstellungen-liste .thema-schalter .schieber { transform: translateX(20px); background: #fff; }
+
 .einstellungen-liste .tempo-regler input[type="range"] { width: clamp(76px, 9vw, 110px); }
 /* Bewegung reduzieren: ruhige Knöpfe, LEDs, Lesezeichen und Kranz; kein Beben, kein Scheinwerfer-Flackern */
 .ruhig header button:hover, .ruhig .bau-oben-rechts button:hover { animation: none !important; transform: none !important; box-shadow: 0 0 0 4px var(--ring) !important; }
 .ruhig header button:hover .sym-svg, .ruhig .bau-oben-rechts button:hover .sym-svg { animation: none !important; transform: none !important; }
-.ruhig .mit-symbol:hover { transform: none !important; }
+
 .ruhig #welt .wp, .ruhig #welt .wp * { animation: none !important; }
-.ruhig #welt .wegpunkte.alle .wp .glanz.lgl { opacity: 0.6; }
+
 .ruhig .lz-neu, .ruhig .lz-band { animation: none !important; transition: none !important; }
 .ruhig #welt.beben { animation: none; }
 .ruhig #welt .niki-figur.schlaeft .scheinwerfer { animation: none; }
@@ -833,8 +821,7 @@ header .sym { display: inline-grid; place-items: center; }
 .chevron-feld { display: inline-grid; place-items: center; margin-left: 2px; }
 .chevron path { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 /* Menüeinträge mit Symbol auf Farbfeld */
-.mit-symbol { display: flex !important; align-items: center; justify-content: flex-start !important; text-align: left !important; gap: 10px; }
-.zeile.mit-symbol > span:first-child, .figur-zeile.mit-symbol > span:first-child { display: inline-flex; align-items: center; gap: 10px; }
+
 .m-sym { flex: none; width: 28px; height: 28px; border-radius: 7px; display: grid; place-items: center;
   background: color-mix(in srgb, var(--akzent) 16%, transparent); color: color-mix(in srgb, var(--akzent) 65%, #000); --sym-fuell: var(--akzent); transition: background 0.15s, box-shadow 0.15s; }
 [data-thema="dunkel"] .m-sym { background: color-mix(in srgb, var(--akzent-d) 22%, transparent); color: color-mix(in srgb, var(--akzent-d) 40%, #fff); --sym-fuell: var(--akzent-d); }
@@ -1199,18 +1186,6 @@ header .sym { display: inline-grid; place-items: center; }
 [data-thema="dunkel"] .levelkarte { background: #232c40; color: var(--text); border-color: #7886a8; }
 [data-thema="dunkel"] .levelkarte:hover { background: #2f3b56; }
 [data-thema="dunkel"] .levelkopf .schliessen { color: var(--text); }
-/* Hell/Dunkel-Schalter: der Knopf gleitet zur anderen Seite, dabei dreht sich die Sonne zum Mond */
-.thema-schalter { padding: 3px; border-radius: 999px; background: #cfe3ff; border: 1px solid #9dbfe8; }
-.thema-schalter:hover, .thema-schalter:active { background: #bcd6fb; }
-.thema-schalter .spur { display: block; position: relative; width: 52px; height: 26px; }
-.thema-schalter .schieber { position: absolute; top: 0; left: 0; width: 26px; height: 26px; border-radius: 50%; background: #ffd84d;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3); display: grid; place-items: center; transition: transform 0.45s cubic-bezier(.5, 1.6, .5, 1), background 0.45s; }
-.thema-schalter .sonne, .thema-schalter .mond { grid-area: 1 / 1; font-size: 16px; line-height: 1; color: #b36b00; transition: opacity 0.3s, transform 0.45s; }
-.thema-schalter .mond { opacity: 0; transform: rotate(-90deg) scale(0.5); color: #e8eefc; }
-[data-thema="dunkel"] .thema-schalter { background: #1b2234; border-color: #7886a8; }
-[data-thema="dunkel"] .thema-schalter .schieber { transform: translateX(26px) rotate(360deg); background: #5a6b92; }
-[data-thema="dunkel"] .thema-schalter .sonne { opacity: 0; transform: rotate(90deg) scale(0.5); }
-[data-thema="dunkel"] .thema-schalter .mond { opacity: 1; transform: none; }
 
 /* Alle Knöpfe und Schalter reagieren beim Darüberfahren (Maus) bzw. beim Antippen (iPad) */
 button, .umschalter label, .werkzeuge label, header label, #immer-label, .levelkarte {
@@ -1231,15 +1206,11 @@ header .sym-svg, .bau-oben-rechts .sym-svg { transition: transform 0.18s cubic-b
   header button:hover, .bau-oben-rechts button:hover { transform: translateY(-3px) scale(1.04); filter: brightness(1.15); animation: puls 1.1s ease-in-out infinite; }
   [data-thema="dunkel"] header button:hover, [data-thema="dunkel"] .bau-oben-rechts button:hover { filter: brightness(1.25); animation-name: pulsD; }
   header button:hover .sym-svg, .bau-oben-rechts button:hover .sym-svg { animation: huepf 0.55s cubic-bezier(0.3, 1.6, 0.5, 1) infinite alternate; }
-  .mit-symbol:not(:disabled):hover { background: color-mix(in srgb, var(--akzent) 24%, transparent) !important; font-weight: 700; transform: translateX(4px) !important; box-shadow: none !important; }
-  [data-thema="dunkel"] .mit-symbol:not(:disabled):hover { background: color-mix(in srgb, var(--akzent-d) 40%, transparent) !important; color: #fff; }
-  .mit-symbol:not(:disabled):hover .m-sym { background: var(--akzent); box-shadow: 0 0 16px 2px var(--akzent); color: #fff; }
-  [data-thema="dunkel"] .mit-symbol:not(:disabled):hover .m-sym { background: var(--akzent-d); box-shadow: 0 0 22px 4px var(--akzent-d); color: #fff; }
-  .mit-symbol:not(:disabled):hover .m-sym .sym-f { fill: #fff; fill-opacity: 0.4; }
+
   button:hover { filter: brightness(1.08); }
   .umschalter label:hover, .werkzeuge label:hover, header label:hover, #immer-label:hover { filter: brightness(1.12); transform: translateY(-2px) scale(1.05); }
   .levelkarte:hover { transform: translateY(-4px) scale(1.02); box-shadow: 0 10px 22px rgba(20, 40, 80, 0.25); }
-  .thema-schalter:hover .schieber { box-shadow: 0 0 0 4px rgba(255, 216, 77, 0.35), 0 1px 3px rgba(0, 0, 0, 0.3); }
+
 }
 button:active, .umschalter label:active, .levelkarte:active { transform: scale(0.96); box-shadow: none; }
 
@@ -1660,7 +1631,7 @@ html.kontrast header.mini h1.marke .neo { display: none; }
 html.kontrast #welt .lit, html.kontrast #welt .lit * { filter: none !important; }
 html.kontrast #welt .mauer-licht, html.kontrast #welt .licht { display: none !important; }
 /* Retro-DOS: Tempo-Regler als Textmodus-Balken, Zahl in eckigen Klammern */
-html.kontrast .tempo-regler .tier, html.kontrast .tempo-regler > span:has(svg) { display: none !important; }
+html.kontrast .tempo-regler > span:has(svg) { display: none !important; }
 html.kontrast .tempo-regler::before { content: "-"; color: #fff; font-family: "VT323", ui-monospace, monospace; }
 html.kontrast .tempo-regler::after { content: "+"; color: #fff; font-family: "VT323", ui-monospace, monospace; order: 9; }
 html.kontrast #tempo { -webkit-appearance: none; appearance: none; height: 16px; background: transparent; accent-color: var(--dos-gelb); }
@@ -1674,7 +1645,7 @@ html.kontrast .einstellungen-liste .zeile.tempo:hover #tempo-wert { background: 
 html.kontrast .tempo-regler #tempo-wert { order: 10; margin-left: 4px; }
 html.kontrast .m-sym { background: none !important; border: 0 !important; }
 /* Retro-DOS: Benutzer-Menü ohne Gold- und Silber-Zahnräder */
-html.kontrast .rang-zeile > svg, html.kontrast .baender-text svg, html.kontrast .feier-toast svg { display: none !important; }
+html.kontrast .rang-zeile > svg, html.kontrast .baender-text svg{ display: none !important; }
 /* Retro-DOS: kein Vorhängeschloss auf verhüllten Knobel-Karten, keine Werkzeug-Kachel neben dem Mauszeiger */
 html.kontrast .karte-schloss { display: none !important; }
 html.kontrast .zeiger-werkzeug { display: none !important; }
@@ -1860,7 +1831,7 @@ html.kontrast #vorrat-anzeige { border: 2px solid #555 !important; padding: 0 6p
 }
 @media (pointer: coarse) {
   .einstellungen-liste button.zeile, .einstellungen-liste .figur-zeile { padding: 6px 20px; }
-  .tempo-regler .tier, .tempo-regler > span:has(svg) { display: none; }
+  .tempo-regler > span:has(svg) { display: none; }
   #tempo-weniger { order: 1; } #tempo-wert { order: 2; } #tempo-mehr { order: 3; }
   #tempo-wert { background: none; }
 }
@@ -1980,8 +1951,7 @@ html.ruhig .zeit-fenster { animation: none; }
 [data-thema="dunkel"] #kurz-spiegel .k-klammer { color: #8a93a3; }
 /* gelber Laufbalken und rote Fehlermarkierung haben Vorrang */
 #kurz-spiegel mark span { color: inherit !important; }
-.kurz-vorschlaege { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 6px; margin: 0; }
-.kurz-vorschlaege[hidden] { display: none; }
+
 /* Retro-DOS: Farben der Kontrast-Blöcke, kein Fett */
 html.kontrast #kurz-spiegel span { font-weight: 400 !important; }
 html.kontrast #kurz-spiegel .k-anweisung { color: #ffff55; }
@@ -1989,7 +1959,7 @@ html.kontrast #kurz-spiegel .k-abfrage, html.kontrast #kurz-spiegel .k-verzweigu
 html.kontrast #kurz-spiegel .k-schleife { color: #55ff55; }
 html.kontrast #kurz-spiegel .k-eigene { color: #ff55ff; }
 html.kontrast #kurz-spiegel .k-klammer { color: #aaaaaa; }
-html.kontrast .kurz-vorschlaege { gap: 0; background: #0000aa; border: 4px double #fff; box-shadow: 6px 6px 0 #555; padding: 2px 0; }
+
 /* Retro-DOS: das Eingabefeld bleibt durchsichtig, damit der farbige Spiegel darunter zu sehen ist */
 html.kontrast #kurz { color: transparent !important; -webkit-text-fill-color: transparent; background: transparent !important; caret-color: #fff; }
 html.kontrast .kurz-feld { background: #000 !important; }
@@ -2117,9 +2087,7 @@ html:not(.kontrast) :is(header, .bau-oben-rechts) button:is(:hover, :active) .sy
   /* Menüzeilen: Hintergrund wie bisher, dazu der blaue Rand innen */
   html:not(.kontrast) :is(.einstellungen-liste .zeile, #oeffnen-menue button, #sichern-menue button, .mit-symbol):hover:not(:disabled) {
     filter: none !important; transform: none !important; box-shadow: inset 0 0 0 2px var(--ring-l2) !important; }
-  html:not(.kontrast) .mit-symbol:not(:disabled):hover { background: #eaf2fb !important; font-weight: inherit; }
-  html[data-thema="dunkel"]:not(.kontrast) .mit-symbol:not(:disabled):hover { background: #3a4764 !important; }
-  html:not(.kontrast) .mit-symbol:not(:disabled):hover .m-sym { box-shadow: none; }
+
 }
 /* Bewegung reduzieren: nur der innere Rand, kein Leuchten, kein Übergang (Fabian 25.10.) */
 @media (hover: hover) {
@@ -2437,12 +2405,7 @@ html body #levelwahl .levelfilter { padding-top: 14px; }
 .dos-symbol { display: none; }
 /* Konsolenzeilen in allen Darstellungen eckig wie im DOS-Stil, der Farbbalken links ist gerade (Fabian 02.11.) */
 #konsole li { border-radius: 0 !important; }
-/* Benutzer-Menü: Gold, Silber und Rang sind anklickbar (zur Statistik), beim Darüberfahren wie die anderen Zeilen */
-#konto-menue .konto-klick { cursor: pointer; border-radius: 8px; }
-@media (hover: hover) {
-  html:not(.dos) #konto-menue .konto-klick:hover { background: var(--e3-flaeche); color: var(--e3-schrift); }
-}
-#konto-menue .konto-klick:focus-visible { outline: 2px solid var(--knopf, #3a7bf0); outline-offset: -2px; }
+
 /* G1 (Fabian 02.11.): Hinweisleiste, solange die Blöcke gesperrt sind (Programm läuft oder Pause); ohne Animation, nicht anklickbar */
 #programm { position: relative; }
 .sperr-hinweis { display: none; position: absolute; bottom: 24px; left: 50%; transform: translateX(-50%); z-index: 70; pointer-events: none; text-align: center; width: max-content; box-sizing: border-box;
@@ -2739,8 +2702,7 @@ html.dos #levelwahl .karte-stempel.stempel-max { padding: 0 8px; border-radius: 
   html:not(.dos):not(.ruhig) .steuer-lasche.konsole-lasche.ablauf-ende { animation: laschenTakt 1s ease-in-out 3 !important; }
   html:not(.dos):not(.ruhig) .steuer-lasche.konsole-lasche.meldung-blinkt { animation: laschenMeldung 0.8s ease-in-out !important; }
 }
-@media (pointer: coarse) {
-}
+
 /* Q1 (Fabian 26.11.): − Zahl + unter dem Zahlenfeld von „wiederhole“ (nur am Rechner) */
 .plusminus { position: fixed; z-index: 120; display: flex; align-items: center; gap: 6px; padding: 6px; border-radius: 8px; background: #fff;
   box-shadow: inset 0 0 0 1px #868fa1, 0 12px 32px rgba(20, 40, 80, 0.3), 0 2px 6px rgba(20, 40, 80, 0.3); }

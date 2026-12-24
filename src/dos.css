@@ -276,8 +276,7 @@ html.dos #levelwahl :is(.baustein-schild, .f-lz, .levelkarte, .karte-bausteine >
 html.dos #levelwahl .baustein-schild.filter::before { border-radius: 0 !important; }
 /* N7: Konsolenzeilen eckig, damit der Farbbalken links gerade ist */
 html.dos #konsole li { border-radius: 0 !important; }
-@media (hover: hover) { html.dos #konto-menue .konto-klick:hover { background: #5555ff !important; color: #fff !important; } }
-html.dos #konto-menue .konto-klick { border-radius: 0; }
+
 /* G1 im DOS-Stil: Textzeile in VT323, eckig, ohne Schloss-Zeichen */
 html.dos .sperr-hinweis { background: #0000aa !important; color: #fff !important; border-radius: 0; box-shadow: inset 0 0 0 1px #aaaaaa !important; font: 20px/1 "VT323", ui-monospace, monospace; padding: 6px 12px; }
 html.dos .sperr-hinweis .sh-text { display: none; }

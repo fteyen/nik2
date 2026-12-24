@@ -38,14 +38,6 @@ const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as 
 
 /** Knopf mit Symbol und Text; bei wenig Platz bleibt nur das Symbol (Text dann als Tooltip).
  *  immerText: wichtige Zustände wie Countdown oder Nachfrage zeigen den Text immer. */
-/** Füllfarbe der Symbole auf den farbigen Knöpfen der Kopfleiste (Stil „Linie mit Farbfläche“). */
-const SYMBOL_FUELLUNG: Record<string, string> = {
-  neu: "#ffe09a", ordner: "#ffe09a", sichern: "#ffe09a", pause: "#ffe09a", regler: "#cfe0ff",
-  start: "#bff0c9", schritt: "#bff0c9", stopp: "#ffc7bd", anfang: "#cfe0ff", zurueck: "#fff0c2", bleiben: "#d5d9e0",
-  ordnerHoch: "#ffe09a", download: "#ffe09a", fuesse: "#bff0c9", flagge: "#cfe0ff",
-  // Weltkugel und Stoppschild: Knopfton 30 % dunkler, damit die weißen Linien sichtbar bleiben
-  globus: "color-mix(in srgb, var(--kf, var(--knopf)) 70%, #000)", schild: "color-mix(in srgb, var(--kf, var(--steuern)) 70%, #000)",
-};
 /** Setzt in einem .sym-Feld das gezeichnete Symbol statt des alten Zeichens. */
 function setzeSymbol(sym: HTMLElement, zeichen: string): void {
   // Kopfleiste H1: einheitliche weiße Symbole auf vollen Farbknöpfen
@@ -1119,7 +1111,6 @@ for (const kopf of document.querySelectorAll(".menue-abschnitt")) kopf.insertAdj
     if (n) g.insertAdjacentHTML("afterbegin", `<span class="ma-sym" aria-hidden="true">${symbol(n, 16)}</span>`);
   }
 }
-const einstellZeile = (sel: string) => document.querySelector(`#einstellungen-menue ${sel}`);
 // Am Tempo-Regler steht die Zahl ganz hinten
 {
   const regler = document.querySelector(".tempo-regler");
@@ -2107,10 +2098,6 @@ touch.addEventListener("change", zeigeSteuerung);
 zeigeSteuerung();
 
 // Das Steuerkreuz lässt sich am Griff verschieben; die Lage wird gemerkt (als Anteil der freien Fläche).
-function kreuzSpielraum(): { huelle: DOMRect; maxL: number; maxO: number } {
-  const huelle = steuerkreuz.parentElement!.getBoundingClientRect();
-  return { huelle, maxL: Math.max(1, huelle.width - steuerkreuz.offsetWidth), maxO: Math.max(1, huelle.height - steuerkreuz.offsetHeight) };
-}
 function setzeKreuzLage(links: number, oben: number): void {
   // Lage als Anteil des sichtbaren Bildes: Das Kreuz bleibt immer ganz im Bild, auch beim Drehen des iPads.
   const rand = 16; // Platz für den Griff, der etwas übersteht
@@ -3183,7 +3170,6 @@ function bearbeiteFeld(x: number, y: number, ersatz?: string): void {
   const nikiVorher = { ...s };
   let altesZiel: [number, number] | null = null;
   // Nikis Startfeld: keine Mauer. Münzen und Ziel dürfen dort liegen (wie in den AB-Leveln).
-  const startfeld = s.x === x && s.y === y;
   switch (werkzeug) {
     case "niki":
       if (f.mauer) return ungueltig(x, y);
