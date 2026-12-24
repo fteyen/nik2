@@ -3,7 +3,9 @@
 // Dateien, die nicht in dist/ liegen (z. B. api/config.php), bleiben unberührt.
 // Vor dem Hochladen: Tests (falls tests/ da ist) und Prüfung des Builds; bei einem Fehler geht nichts online.
 // api/namensliste.json und api/config.php gehören dem Server und werden nie hochgeladen.
-// Nur prüfen, ohne hochzuladen: node scripts/upload.mjs --probe
+// Nach einer neuen Buildnummer: alte Programmdateien (assets/index-*, blockly-*) löschen; die neue und die davor
+// veröffentlichte Fassung bleiben. Sonst wird auf dem Server nichts gelöscht.
+// Nur prüfen und anzeigen, ohne etwas zu ändern: node scripts/upload.mjs --probe
 // Das Passwort geht nur über stdin an curl, nie auf die Kommandozeile oder in die Ausgabe.
 import { readFileSync, readdirSync, existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
@@ -82,10 +84,7 @@ if (maengel.length) {
   process.exit(1);
 }
 console.log(`✓ Build ${nummer} geprüft: Startseite, Impressum, Für Lehrkräfte, Level.`);
-if (process.argv.includes("--probe")) {
-  console.log(`Probe: ${liste.length} Dateien würden hochgeladen.`);
-  process.exit(0);
-}
+const probe = process.argv.includes("--probe");
 
 // je Datei eine Zeile „Exitcode<TAB>Pfad“ auf stdout, daraus wird gezählt
 const zeilen = [`user = ${q(`${konf.username}:${konf.password}`)}`, "ftp-create-dirs", "silent", "show-error",
@@ -95,7 +94,7 @@ liste.forEach((datei, i) => {
   zeilen.push(`upload-file = ${q(datei)}`, `url = ${q(ziel + pfade[i].split("/").map(encodeURIComponent).join("/"))}`);
 });
 
-console.log(`Upload: ${liste.length} Dateien aus ${relative(wurzel, quelle)}/ nach ${konf.remotePath} …`);
+if (!probe) console.log(`Upload: ${liste.length} Dateien aus ${relative(wurzel, quelle)}/ nach ${konf.remotePath} …`);
 // Schlüssel des Servers: beim ersten Mal per ssh-keyscan gemerkt (.vscode/upload-home, nicht im Git),
 // danach prüft curl jede Verbindung dagegen
 const heim = join(wurzel, ".vscode", "upload-home");
@@ -110,7 +109,49 @@ if (!existsSync(bekannt)) {
   writeFileSync(bekannt, scan.stdout);
   console.log("Upload: Schlüssel des Servers gemerkt.");
 }
-const p = spawn(curl, ["-K", "-"], { stdio: ["pipe", "pipe", "pipe"], env: { ...process.env, CURL_HOME: heim, HOME: heim } });
+// ---------- Alte Programmdateien ----------
+const PROGRAMM = /^(index|blockly)-[\w-]{8}\.(js|css)$/;
+const umgebung = { ...process.env, CURL_HOME: heim, HOME: heim };
+/** Ein Aufruf an den Server; liefert die Ausgabe oder null bei einem Fehler. */
+function frage(...z) {
+  const e = spawnSync(curl, ["-K", "-"], { input: [zeilen[0], "silent", "show-error", ...z].join("\n") + "\n", encoding: "utf8", env: umgebung, maxBuffer: 1 << 26 });
+  if (e.status !== 0) console.error((e.stderr ?? "").trim());
+  return e.status === 0 ? e.stdout : null;
+}
+const merkDatei = join(heim, "letzte-buildnummer.txt");
+const neueNummer = (existsSync(merkDatei) ? readFileSync(merkDatei, "utf8").trim() : "") !== nummer;
+// Die bisher veröffentlichte Startseite vor dem Hochladen lesen: Ihre Dateien bleiben noch eine Fassung lang liegen
+const vorher = neueNummer ? frage(`url = ${q(ziel + "index.html")}`) : null;
+
+function raeumeAuf() {
+  if (!neueNummer) return;
+  const davor = [...(vorher ?? "").matchAll(/assets\/([\w.-]+)/g)].map((m) => m[1]).filter((n) => PROGRAMM.test(n));
+  const namen = frage("list-only", `url = ${q(ziel + "assets/")}`)?.split("\n").map((n) => n.trim());
+  if (!davor.length || !namen) {
+    console.error("Aufräumen übersprungen: Die vorige Fassung ließ sich nicht lesen.");
+    return;
+  }
+  const bleiben = new Set([...davor, ...pfade.filter((x) => x.startsWith("assets/")).map((x) => x.slice(7))]);
+  const alt = namen.filter((n) => PROGRAMM.test(n) && !bleiben.has(n));
+  if (probe) {
+    console.log(`Probe: ${alt.length} alte Programmdateien würden gelöscht, es bleiben: ${namen.filter((n) => PROGRAMM.test(n) && bleiben.has(n)).join(", ")}`);
+    return;
+  }
+  const ordner = (konf.remotePath ?? "/").replace(/\/?$/, "/") + "assets/";
+  if (alt.length && frage("list-only", ...alt.map((n) => `quote = ${q("rm " + ordner + n)}`), `url = ${q(ziel + "assets/")}`) === null) {
+    console.error("Aufräumen nicht vollständig; beim nächsten Hochladen wird es wiederholt.");
+    return;
+  }
+  writeFileSync(merkDatei, nummer + "\n");
+  console.log(`✓ ${alt.length} alte Programmdateien vom Server gelöscht.`);
+}
+if (probe) {
+  console.log(`Probe: ${liste.length} Dateien würden hochgeladen.`);
+  raeumeAuf();
+  process.exit(0);
+}
+
+const p = spawn(curl, ["-K", "-"], { stdio: ["pipe", "pipe", "pipe"], env: umgebung });
 let aus = "";
 let fehlerText = "";
 p.stdout.on("data", (d) => { aus += d; });
@@ -123,6 +164,7 @@ p.on("close", (code) => {
   console.log(`${ok} von ${liste.length} Dateien hochgeladen.`);
   if (fehlend === 0 && code === 0) {
     console.log("✓ Alles hat geklappt.");
+    raeumeAuf();
     process.exit(0);
   }
   const fehlgeschlagen = ergebnisse.filter(([c]) => c !== "0").map(([, url]) => {
