@@ -1,6 +1,9 @@
 // Erzeugt src/dosFarben.css: alle Farbregeln des Dunkelmodus noch einmal für die Darstellung „Kontrast“ (html.dos),
 // mit den Farben der DOS-Palette. Größen und Abstände bleiben so wie im Dunkelmodus, weil nur Farbangaben übernommen werden.
-// Aufruf: npm run dosfarben (nach Änderungen an den Dunkel-Regeln in style.css erneut ausführen)
+// Aufruf: npm run dosfarben
+// ACHTUNG (24.12.2026): Nicht einfach neu ausführen. Seit dem letzten Lauf sind viele DOS-Farben von Hand gestaltet (html.dos in
+// style.css und dos.css: Tipp-Kasten, Plus/Minus, zuletzt geöffnetes Level). Die erzeugten Regeln sind stärker und würden sie
+// überstimmen. Neue DOS-Farben deshalb als html.dos-Regel schreiben.
 import { readFileSync, writeFileSync } from "node:fs";
 
 /** Dunkel-Farbe → DOS-Farbe (Hintergrund #000033, Flächen #00004a, Ränder #3a3a9a / #aaaaaa, Text #fff / #aaa, Auswahl #ffff55) */
