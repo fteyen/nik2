@@ -428,11 +428,26 @@ function geraetSchluessel(mixed $geraet): string
 
 function zaehleWerkstatt(string $name, int $tage = 400): void
 {
+    // In einem Schritt hochzählen: Öffnet eine ganze Klasse die Seite gleichzeitig, kommen sich die Aufrufe
+    // sonst beim Löschen und Neuschreiben in die Quere (doppelter Schlüssel, Fehler 500).
     $pdo = db();
     $k = 'werkstatt:' . $name;
-    $n = werkstattWert($name) + 1;
-    $pdo->prepare('DELETE FROM niki_sperre WHERE schluessel = ?')->execute([$k]);
-    $pdo->prepare('INSERT INTO niki_sperre (schluessel, fehler, stufe, bis, zuletzt) VALUES (?, ?, 0, ?, ?)')->execute([$k, $n, time() + $tage * 86400, time()]);
+    $jetzt = time();
+    $bis = $jetzt + $tage * 86400;
+    try {
+        $plus = $pdo->prepare('UPDATE niki_sperre SET fehler = fehler + 1, bis = ?, zuletzt = ? WHERE schluessel = ?');
+        $plus->execute([$bis, $jetzt, $k]);
+        if ($plus->rowCount() > 0) return;
+        try {
+            $pdo->prepare('INSERT INTO niki_sperre (schluessel, fehler, stufe, bis, zuletzt) VALUES (?, 1, 0, ?, ?)')->execute([$k, $bis, $jetzt]);
+        } catch (PDOException) {
+            // Ein anderer Aufruf hat den Zähler eben angelegt
+            $plus->execute([$bis, $jetzt, $k]);
+        }
+    } catch (PDOException $e) {
+        // Die Zähler sind nur Statistik und dürfen Anmelden und Speichern nie aufhalten
+        error_log('Niki Neo, Zähler: ' . $e->getMessage());
+    }
 }
 
 /** Aktive Benutzer je Tag (Werkstatt): jeder Benutzer zählt einmal am Tag. Gemerkt wird nur der Tag in seiner eigenen
