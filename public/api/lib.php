@@ -389,22 +389,28 @@ function gesperrt(string $schluessel): int
 /** Fehlversuch zählen. Gerät: nach je 3 Fehlern 10 s, 30 s, dann 5 min. IP: grobe Bremse für viele Geräte. */
 function zaehleFehler(string $schluessel, int $grenze, array $stufen): int
 {
+    // Hochzählen in einem Schritt, damit gleichzeitige Fehlversuche weder Fehler 500 auslösen noch verloren gehen
     $pdo = db();
-    $s = $pdo->prepare('SELECT fehler, stufe FROM niki_sperre WHERE schluessel = ?');
-    $s->execute([$schluessel]);
-    $z = $s->fetch() ?: ['fehler' => 0, 'stufe' => 0];
-    $fehler = (int) $z['fehler'] + 1;
-    $stufe = (int) $z['stufe'];
-    $bis = 0;
-    if ($fehler >= $grenze) {
-        $bis = time() + $stufen[min($stufe, count($stufen) - 1)];
-        $stufe++;
-        $fehler = 0;
+    $jetzt = time();
+    $plus = $pdo->prepare('UPDATE niki_sperre SET fehler = fehler + 1, zuletzt = ? WHERE schluessel = ?');
+    $plus->execute([$jetzt, $schluessel]);
+    if ($plus->rowCount() === 0) {
+        try {
+            $pdo->prepare('INSERT INTO niki_sperre (schluessel, fehler, stufe, bis, zuletzt) VALUES (?, 1, 0, 0, ?)')->execute([$schluessel, $jetzt]);
+        } catch (PDOException) {
+            $plus->execute([$jetzt, $schluessel]); // ein anderer Aufruf hat die Zeile eben angelegt
+        }
     }
-    $pdo->prepare('DELETE FROM niki_sperre WHERE schluessel = ?')->execute([$schluessel]);
-    $pdo->prepare('INSERT INTO niki_sperre (schluessel, fehler, stufe, bis, zuletzt) VALUES (?, ?, ?, ?, ?)')
-        ->execute([$schluessel, $fehler, $stufe, $bis, time()]);
-    return max(0, $bis - time());
+    $lies = $pdo->prepare('SELECT fehler, stufe, bis FROM niki_sperre WHERE schluessel = ?');
+    $lies->execute([$schluessel]);
+    $z = $lies->fetch() ?: ['fehler' => 0, 'stufe' => 0, 'bis' => 0];
+    if ((int) $z['fehler'] < $grenze) return max(0, (int) $z['bis'] - $jetzt);
+    // Grenze erreicht: Nur ein Aufruf setzt die Sperre und erhöht die Stufe
+    $stufe = (int) $z['stufe'];
+    $bis = $jetzt + $stufen[min($stufe, count($stufen) - 1)];
+    $pdo->prepare('UPDATE niki_sperre SET fehler = 0, stufe = stufe + 1, bis = ?, zuletzt = ? WHERE schluessel = ? AND stufe = ? AND fehler >= ?')
+        ->execute([$bis, $jetzt, $schluessel, $stufe, $grenze]);
+    return gesperrt($schluessel);
 }
 
 function loescheSperre(string $schluessel): void
@@ -516,19 +522,29 @@ function anlegenGesperrt(array $schluessel): ?string
 /** Ein neuer Benutzer wurde angelegt: Minutensperre setzen und den Tageszähler erhöhen. */
 function zaehleAnlegen(array $schluessel): void
 {
+    // Ohne Löschen und Neuschreiben, damit gleichzeitige Aufrufe keinen Fehler 500 auslösen
     $pdo = db();
     $t = time();
+    $minute = $pdo->prepare('UPDATE niki_sperre SET bis = ?, zuletzt = ? WHERE schluessel = ?');
+    $plus = $pdo->prepare('UPDATE niki_sperre SET fehler = fehler + 1, zuletzt = ? WHERE schluessel = ? AND bis > ?');
+    $neuerTag = $pdo->prepare('UPDATE niki_sperre SET fehler = 1, bis = ?, zuletzt = ? WHERE schluessel = ? AND bis <= ?');
+    $anlegen = $pdo->prepare('INSERT INTO niki_sperre (schluessel, fehler, stufe, bis, zuletzt) VALUES (?, ?, 0, ?, ?)');
     foreach ($schluessel as $k) {
-        $pdo->prepare('DELETE FROM niki_sperre WHERE schluessel = ?')->execute(['neu:' . $k]);
-        $pdo->prepare('INSERT INTO niki_sperre (schluessel, fehler, stufe, bis, zuletzt) VALUES (?, 0, 0, ?, ?)')->execute(['neu:' . $k, $t + 60, $t]);
-        $s = $pdo->prepare('SELECT fehler, bis FROM niki_sperre WHERE schluessel = ?');
-        $s->execute(['neutag:' . $k]);
-        $z = $s->fetch();
-        $laeuft = $z && (int) $z['bis'] > $t;
-        $anzahl = $laeuft ? (int) $z['fehler'] + 1 : 1;
-        $bis = $laeuft ? (int) $z['bis'] : $t + 86400;
-        $pdo->prepare('DELETE FROM niki_sperre WHERE schluessel = ?')->execute(['neutag:' . $k]);
-        $pdo->prepare('INSERT INTO niki_sperre (schluessel, fehler, stufe, bis, zuletzt) VALUES (?, ?, 0, ?, ?)')->execute(['neutag:' . $k, $anzahl, $bis, $t]);
+        try {
+            $anlegen->execute(['neu:' . $k, 0, $t + 60, $t]);
+        } catch (PDOException) {
+            $minute->execute([$t + 60, $t, 'neu:' . $k]); // Zeile gibt es schon
+        }
+        $tag = 'neutag:' . $k;
+        $plus->execute([$t, $tag, $t]);
+        if ($plus->rowCount() > 0) continue;
+        $neuerTag->execute([$t + 86400, $t, $tag, $t]);
+        if ($neuerTag->rowCount() > 0) continue;
+        try {
+            $anlegen->execute([$tag, 1, $t + 86400, $t]);
+        } catch (PDOException) {
+            $plus->execute([$t, $tag, $t]); // ein anderer Aufruf hat die Zeile eben angelegt
+        }
     }
 }
 
