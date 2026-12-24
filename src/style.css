@@ -316,7 +316,7 @@ body.max-spielfeld #weltbereich > .spielfeldleiste, body.max-spielfeld .werkzeug
 #welt .geheim-schimmer { fill: #ffd84d; opacity: 0; animation: geheim-schimmer 1s ease-in-out; pointer-events: none; }
 @keyframes geheim-schimmer { 40% { opacity: 0.6; } }
 #welt .geheim-schimmer.fest { animation: none; opacity: 0.55; }
-html.dos #welt .geheim-schimmer.fest, html.kontrast #welt .geheim-schimmer.fest { fill: #ffff55; }
+html.dos #welt .geheim-schimmer.fest{ fill: #ffff55; }
 /* U2: Stern auf dem geheimen Mauerstein */
 #welt .geheim-stern { font: 700 26px sans-serif; fill: #ffd84d; stroke: #8a5a00; stroke-width: 1.2; text-anchor: middle; paint-order: stroke; }
 @keyframes riss-auf { from { opacity: 0; } }
@@ -1329,460 +1329,27 @@ html.ruhig[data-thema="dunkel"] #programm .blocklyFlyoutBackground { fill: #2a31
 [data-thema="dunkel"] .darstellung button { background: #2c3750; color: #cfe0ff; border-color: #7886a8; }
 [data-thema="dunkel"] .darstellung button[aria-checked="true"] { background: #5a95ff; border-color: #5a95ff; color: #0b1530; }
 
-/* ---------- Kontrast: Retro-DOS „Schwarze Eingabe“ (R2) ---------- */
-html.kontrast, html.kontrast[data-thema] {
-  --hintergrund: #000; --text: #fff; --feld: #000; --gitter: #555555; --rand: #ff5555; --fehler: #ff5555;
-  --dos-tuerkis: #00aaaa; --dos-grau: #aaaaaa; --dos-gelb: #ffff55; --dos-gruen: #55ff55; --dos-cyan: #55ffff; --dos-rot: #ff5555; --dos-lila: #ff55ff;
-}
-html.kontrast body, html.kontrast button, html.kontrast input, html.kontrast select, html.kontrast textarea, html.kontrast dialog { font-family: "VT323", ui-monospace, monospace !important; }
-html.kontrast body { font-size: 17px; background: #000; color: #fff; }
-html.kontrast *, html.kontrast *::before, html.kontrast *::after { border-radius: 0 !important; box-shadow: none !important; text-shadow: none !important; }
-html.kontrast :focus-visible { outline: 2px solid var(--dos-gelb) !important; outline-offset: 2px; }
-/* Kopfleiste: schwarz, Knöpfe mit Doppelrahmen in der Symbolfarbe */
-html.kontrast header { background: #000; border-bottom: 3px solid #555; }
-html.kontrast header h1.marke .neo { background: var(--dos-tuerkis); color: #000; }
-html.kontrast header .gruppe.datei, html.kontrast header .gruppe.steuerung, html.kontrast header .figur-insel { background: none !important; }
-html.kontrast header #neu, html.kontrast header #oeffnen, html.kontrast header #sichern { --dosk: var(--dos-cyan); }
-html.kontrast header #ausfuehren, html.kontrast header #schritt { --dosk: var(--dos-gruen); }
-html.kontrast header #stopp { --dosk: var(--dos-rot); }
-html.kontrast header #anfang, html.kontrast header #bleiben { --dosk: var(--dos-gelb); }
-html.kontrast header #einstellungen, html.kontrast header #konto-knopf { --dosk: #fff; }
-html.kontrast header #neu, html.kontrast header #oeffnen, html.kontrast header #sichern, html.kontrast header #ausfuehren, html.kontrast header #schritt, html.kontrast header #stopp, html.kontrast header #anfang, html.kontrast header #bleiben, html.kontrast header #einstellungen, html.kontrast header #konto-knopf {
-  background: #000 !important; color: var(--dosk) !important; border: 4px double var(--dosk) !important; animation: none !important; }
-html.kontrast header button .kopf-sym, html.kontrast header button .sym { color: var(--dosk) !important; }
-html.kontrast header button svg { stroke-linecap: square; stroke-linejoin: miter; }
-html.kontrast header #oeffnen[aria-expanded="true"], html.kontrast header #sichern[aria-expanded="true"], html.kontrast header #einstellungen[aria-expanded="true"], html.kontrast header #konto-knopf[aria-expanded="true"] { background: var(--dosk) !important; color: #000 !important; }
-@media (hover: hover) { html.kontrast header button:hover { background: var(--dosk, #fff) !important; color: #000 !important; } html.kontrast header button:hover .kopf-sym { color: #000 !important; } }
-html.kontrast header button[aria-expanded="true"] .kopf-sym { color: #000 !important; }
-html.kontrast header #neu.nachfragen, html.kontrast header #anfang.nachfragen { --dosk: var(--dos-rot); background: var(--dos-rot) !important; color: #000 !important; }
-/* Menüs und Fenster: schwarz mit grauem Doppelrahmen, Auswahl gelb */
-html.kontrast .einstellungen-liste, html.kontrast dialog { background: #000 !important; color: #fff !important; border: 4px double var(--dos-grau) !important; }
-html.kontrast .menue-gruppe { color: var(--dos-tuerkis) !important; }
-html.kontrast .menue-trenner { background: #555 !important; height: 2px; }
-html.kontrast .einstellungen-liste .zeile:hover, html.kontrast .einstellungen-liste button.zeile:hover { background: var(--m2-wahl) !important; color: #000 !important; }
-html.kontrast .einstellungen-liste small, html.kontrast .einstellungen-liste .zeile > span:last-child { color: inherit !important; }
-html.kontrast .einstellungen-liste .darstellung-zeile:hover { background: none !important; color: #fff !important; }
-html.kontrast .darstellung button { background: #000; color: #fff; border: 2px solid #fff; }
-html.kontrast .darstellung button + button { border-left-width: 0; }
-html.kontrast .darstellung button[aria-checked="true"] { background: var(--dos-gelb); border-color: var(--dos-gelb); color: #000; }
-html.kontrast .schalter-spur { background: #000 !important; border: 2px solid #fff; }
-html.kontrast input.schalter:checked + .schalter-spur { background: var(--dos-gelb) !important; border-color: var(--dos-gelb); }
-html.kontrast .schalter-knopf { background: #fff !important; }
-html.kontrast input.schalter:checked + .schalter-spur .schalter-knopf { background: #000 !important; }
-html.kontrast .m-sym { color: #fff !important; }
-html.kontrast input[type="range"] { accent-color: var(--dos-gelb); }
-html.kontrast dialog button, html.kontrast .konto-haupt, html.kontrast .konto-zweit { background: #000 !important; color: #fff !important; border: 4px double #fff !important; }
-html.kontrast dialog button:hover, html.kontrast .konto-haupt:hover { background: var(--dos-gelb) !important; color: #000 !important; border-color: var(--dos-gelb) !important; }
-html.kontrast dialog input, html.kontrast .konto-eingabe { background: #000 !important; color: #fff !important; border: 2px solid #fff !important; }
-/* Programmbereich als Fenster mit Titel */
-html.kontrast #programm { border: 4px double var(--dos-grau); }
-html.kontrast[data-thema][class] #programm .blocklyFlyoutBackground, html.kontrast[data-thema][class] #programm .blocklyMainBackground { fill: #000 !important; transition: none; }
-html.kontrast .blocklyToolbox, html.kontrast .blocklyToolboxDiv { background: #000 !important; border-right: 2px solid #555; }
-html.kontrast .blocklyToolboxCategory, html.kontrast .blocklyTreeRow { color: #fff !important; }
-html.kontrast .blocklyToolboxSelected, html.kontrast .blocklyTreeSelected { background: var(--dos-gelb) !important; color: #000 !important; }
-/* Bausteine: schwarz, Rand und Schrift in der DOS-Farbe der Gruppe (--dos am Block, siehe main.ts) */
-html.kontrast .blocklyDraggable > .blocklyPath { fill: #000 !important; stroke: var(--dos, #fff) !important; stroke-width: 3px !important; }
-html.kontrast .blocklyDraggable .blocklyText { fill: var(--dos, #fff) !important; font-family: "VT323", ui-monospace, monospace !important; }
-html.kontrast .blocklyEditableField > rect, html.kontrast .blocklyEditableText > rect { fill: #000 !important; stroke: var(--dos, #fff); }
-html.kontrast .blocklySelected > .blocklyPath { stroke: var(--dos-gelb) !important; }
-html.kontrast .nikiTrennlinie { stroke: #555 !important; }
 /* Konsole: Prompt „C:\NIKI>“ und blinkender Cursor (nicht bei „Bewegung reduzieren“) */
-html.kontrast #konsole { background: #000 !important; color: #fff !important; border: 4px double var(--dos-grau) !important; }
-html.kontrast #konsole li { background: none !important; color: #fff !important; border: 0 !important; }
-html.kontrast #konsole li::before { content: "C:\\NIKI> "; color: var(--dos-grau); }
-html.kontrast #konsole li:first-child::after { content: ""; display: inline-block; width: 0.55em; height: 0.95em; margin-left: 0.2em; background: #fff; vertical-align: -0.1em; animation: dosCursor 1s steps(1) infinite; }
-html.ruhig.kontrast #konsole li:first-child::after { animation: none; }
+
 @keyframes dosCursor { 50% { opacity: 0; } }
-html.kontrast #konsole li.erfolg { color: var(--dos-gruen) !important; }
-html.kontrast #konsole li.fehler { color: var(--dos-rot) !important; }
-html.kontrast #konsole .etikett { background: #000 !important; color: var(--dos-gelb) !important; border: 2px solid currentColor; }
-/* Laschen unten wie die DOS-Fußleiste: türkis mit schwarzer Schrift, aktiv gelb */
-html.kontrast .steuer-lasche, html.kontrast .kurz-lasche { background: var(--dos-tuerkis) !important; color: #000 !important; border: 0 !important; }
-html.kontrast .steuer-lasche[aria-expanded="true"], html.kontrast .steuer-unterteil:not(.zu) .steuer-lasche, html.kontrast .kurzschrift:not(.zu) .kurz-lasche { background: var(--dos-gelb) !important; color: #000 !important; }
-html.kontrast .lasche-punkt { display: none !important; } /* Retro-DOS: kein Statuspunkt auf den Laschen */
-html.kontrast #kurz { background: #000 !important; color: #fff !important; border: 2px solid #fff !important; }
-/* Spielfeld: schwarz, gestricheltes graues Gitter, Rahmen und Mauern rot */
-html.kontrast #welt .gitter line { stroke: #555 !important; stroke-dasharray: 2 6; }
-html.kontrast #welt .rahmen { stroke: var(--dos-rot) !important; }
-html.kontrast #welt .rahmen-innen { display: none; }
-html.kontrast #welt .boden { filter: none !important; }
-html.kontrast .direkt-knopf, html.kontrast .vorrat-box, html.kontrast .umschalter label, html.kontrast .werkzeuge label { background: #000 !important; color: #fff !important; border: 2px solid #fff !important; }
-html.kontrast .umschalter label:has(input:checked), html.kontrast .werkzeuge label:has(input:checked) { background: var(--dos-gelb) !important; color: #000 !important; border-color: var(--dos-gelb) !important; }
 
 /* ---------- Retro-DOS, zweiter Teil ---------- */
-/* Keine Schrift kleiner als in den Bausteinen (Blockly 15 pt = 20 px); SVG-Texte (Spielfeld, Bausteine) bleiben wie sie sind */
-html.kontrast body *:not(svg):not(svg *) { font-size: max(20px, 1em) !important; }
-html.kontrast body { font-size: 20px; }
-/* Kategorie-Spalte: Pixelschrift, Zeichen davor, Kreise schwarz mit Ring, Auswahl schwarz auf Gelb */
-html.kontrast .blocklyToolboxCategoryLabel { font-family: "VT323", ui-monospace, monospace !important; color: #fff !important; }
-html.kontrast .blocklyToolboxCategory { background: #000 !important; }
-html.kontrast .blocklyToolboxSelected { background: var(--dos-gelb) !important; }
-html.kontrast .blocklyToolboxSelected .blocklyToolboxCategoryLabel { color: #000 !important; }
-html.kontrast .categoryBubble { background: #000 !important; border: 3px solid var(--ring, #fff) !important; box-sizing: border-box; }
-html.kontrast .categoryBubble[style*="240, 173, 78"] { --ring: var(--dos-gelb); }
-html.kontrast .categoryBubble[style*="91, 128, 165"] { --ring: var(--dos-cyan); }
-html.kontrast .categoryBubble[style*="91, 165, 91"] { --ring: var(--dos-gruen); }
-html.kontrast .categoryBubble[style*="153, 91, 165"] { --ring: var(--dos-lila); }
-html.kontrast .blocklyToolboxSelected .categoryBubble { border-color: #000 !important; }
-/* Effekte aus: Scheinwerfer, Leuchten, Glanz, Schatten, Funken */
-html.kontrast #welt .scheinwerfer, html.kontrast #welt .glanz, html.kontrast #welt .ziel-gluehen, html.kontrast #welt .funken,
-html.kontrast #welt .wegpunkt-schein, html.kontrast #welt .wp .glanz, html.kontrast #welt .wp .blitz, html.kontrast .weltbild .scheinwerfer { display: none !important; }
-html.kontrast #welt [filter], html.kontrast .weltbild [filter] { filter: none !important; }
-html.kontrast #welt * { animation: none !important; }
-html.kontrast #welt .dos-zahl { font-family: "VT323", ui-monospace, monospace; font-size: 13px; text-anchor: middle; }
-/* Symbole als DOS-Zeichen */
-html.kontrast .sym[data-sym] svg { display: none !important; }
-html.kontrast .sym[data-sym]::before { font-family: "VT323", ui-monospace, monospace; font-weight: 400; line-height: 1; }
-html.kontrast .sym[data-sym="neu"]::before { content: "[+]"; }
-html.kontrast .sym[data-sym="oeffnen"]::before { content: "[▲]"; }
-html.kontrast .sym[data-sym="sichern"]::before { content: "[▼]"; }
-html.kontrast .sym[data-sym="start"]::before { content: "►"; }
-html.kontrast .sym[data-sym="pause"]::before { content: "║"; }
-html.kontrast .sym[data-sym="schritt"]::before { content: "►|"; }
-html.kontrast .sym[data-sym="stopp"]::before { content: "✎"; }
-html.kontrast .sym[data-sym="anfang"]::before { content: "|◄"; }
-html.kontrast .sym[data-sym="zurueck"]::before { content: "◄─"; }
-html.kontrast .sym[data-sym="bleiben"]::before { content: "x"; }
-html.kontrast .sym[data-sym="regler"]::before { content: "≡"; }
-html.kontrast #avatar svg { display: none; }
-html.kontrast #avatar:not(.angemeldet)::before { content: "☺"; font-family: "VT323", ui-monospace, monospace; }
-html.kontrast #avatar { background: #000 !important; color: #fff !important; }
-/* Menü-Symbole: ein Zeichen statt der Grafik */
-html.kontrast .m-sym svg { display: none; }
-html.kontrast .m-sym::before { content: "►"; font-family: "VT323", ui-monospace, monospace; color: var(--dos-tuerkis); }
-html.kontrast .zeile:hover .m-sym::before { color: #000; }
+
 /* Lesezeichen als Textmarken */
-html.kontrast #lesezeichen button svg { display: none !important; }
-html.kontrast #lesezeichen button { background: #000 !important; border: 0 !important; color: #555 !important; min-width: 0; padding: 0 4px !important; font-family: "VT323", ui-monospace, monospace; }
-html.kontrast #lesezeichen button[aria-pressed="true"] { color: #fff !important; }
-html.kontrast #lesezeichen button[data-art="g"]::before { content: "[√]"; }
-html.kontrast #lesezeichen button[data-art="l"]::before { content: "[!]"; }
-html.kontrast #lesezeichen button[data-art="gold"]::before { content: "[G]"; }
-html.kontrast #lesezeichen button[data-art="silber"]::before { content: "[S]"; }
-html.kontrast #lesezeichen button[data-art="gold"][aria-pressed="true"] { color: var(--dos-gelb) !important; }
-html.kontrast #lesezeichen button[data-art="silber"][aria-pressed="true"] { color: var(--dos-grau) !important; }
+
 .lz-dos { display: none; }
-html.kontrast .karte-lz svg { display: none; }
-html.kontrast .lz-dos { display: inline; font-family: "VT323", ui-monospace, monospace; color: #fff; background: #000; padding: 0 2px; }
-html.kontrast .lz-dos .g { color: var(--dos-gelb); font-weight: 400; }
-html.kontrast .lz-dos .s { color: var(--dos-grau); font-weight: 400; }
-html.kontrast .blocklyToolbox .blocklyToolboxCategoryLabel[data-kurz] { font-size: 0 !important; }
-html.kontrast .blocklyToolbox .blocklyToolboxCategoryLabel[data-kurz]::after { font-size: 20px; }
-html.kontrast #immer-label { font-size: 0 !important; }
-html.kontrast #immer-label::after { content: "immer"; font-size: 20px; letter-spacing: -1.5px; }
-html.kontrast .nikiKategorie .blocklyFlyoutLabelText { font-family: "VT323", ui-monospace, monospace !important; font-size: 20px !important; font-weight: 400; letter-spacing: 0; fill: #fff !important; }
 
 /* ---------- Retro-DOS, dritter Teil ---------- */
-/* keine Animationen und Übergänge (nur der blinkende Cursor bleibt, außer bei „Bewegung reduzieren“) */
-html.kontrast *, html.kontrast *::before, html.kontrast *::after { animation: none !important; transition: none !important; }
-html.kontrast:not(.ruhig) #konsole li:first-child::after { animation: dosCursor 1s steps(1) infinite !important; }
+
 /* Gewinnmeldung als Textmodus-Kasten */
 #welt .dos-gewinn-titel { font-family: "VT323", ui-monospace, monospace; font-size: 46px; fill: #55ff55; text-anchor: middle; }
 #welt .dos-gewinn-zeile { font-family: "VT323", ui-monospace, monospace; font-size: 24px; fill: #ffffff; text-anchor: middle; }
-/* Darüberfahren: Zeichen schwarz auf der Knopffarbe (nicht in der Knopffarbe verschwinden lassen) */
-@media (hover: hover) { html.kontrast header button:hover .sym, html.kontrast header button:hover .btn-text, html.kontrast header button:hover .pfeil { color: #000 !important; } }
-html.kontrast header button[aria-expanded="true"] .sym, html.kontrast header button[aria-expanded="true"] .btn-text { color: #000 !important; }
-html.kontrast button:hover .m-sym::before { color: #000; }
-/* Benutzer: Buchstabe in der DOS-Palette, kein Kranz */
-html.kontrast .kranz-svg { display: none !important; }
-html.kontrast #avatar { background: #000 !important; color: var(--dos-gelb) !important; border: 3px double var(--dos-gelb) !important; font-family: "VT323", ui-monospace, monospace; }
-html.kontrast #avatar span { color: var(--dos-gelb) !important; font-family: "VT323", ui-monospace, monospace; }
-@media (hover: hover) { html.kontrast header #konto-knopf:hover #avatar, html.kontrast header #konto-knopf:hover #avatar span { background: #000 !important; color: var(--dos-gelb) !important; } }
-/* Steuerung: Pixelschrift, weiße Schrift */
-html.kontrast .direkt-knopf, html.kontrast .direkt-knopf span { font-family: "VT323", ui-monospace, monospace !important; color: #fff !important; }
-html.kontrast .direkt-knopf svg { color: #fff; }
-html.kontrast .direkt-knopf:hover { background: var(--dos-gelb) !important; color: #000 !important; }
-html.kontrast .direkt-knopf:hover span, html.kontrast .direkt-knopf:hover svg { color: #000 !important; }
-html.kontrast .steuer-innen, html.kontrast .steuer-unterteil, html.kontrast .steuerkreuz { background: #000 !important; border-color: #555 !important; }
-html.kontrast .direkt-knopf { width: auto !important; min-width: 60px; padding: 0 8px !important; border: 3px double #fff !important; background: #000 !important; }
-html.kontrast .direkt-knopf span { line-height: 1; }
-/* Retro-DOS: keine Farbverläufe (auch nicht am Vorrat) */
-html.kontrast *:not(.sym-kontrast), html.kontrast *::before, html.kontrast *::after { background-image: none !important; }
-html.kontrast .vorrat-box, html.kontrast .vorrat-box *, html.kontrast #vorrat-anzeige { background: #000 !important; color: #fff !important; }
-html.kontrast .vorrat-box .pfeil { border: 2px solid #fff !important; }
-/* Retro-DOS: Knöpfe am Spielfeld ohne Beschriftung (nur Zeichen) */
-html.kontrast .direkt-knopf > span, html.kontrast .werkzeuge .btn-text, html.kontrast #bau .btn-text, html.kontrast #werkzeug-name { display: none !important; }
-html.kontrast .direkt-knopf { min-width: 44px; }
-/* Retro-DOS: großes Spielfeld – „Zum Anfang“ und „Schließen“ wie die Knöpfe der Kopfleiste */
-html.kontrast .bau-anfang { --dosk: var(--dos-gelb); }
-html.kontrast .bau-verlassen { --dosk: #fff; }
-html.kontrast .bau-anfang, html.kontrast .bau-verlassen { background: #000 !important; color: var(--dosk) !important; border: 4px double var(--dosk) !important; font-family: "VT323", ui-monospace, monospace !important; }
-html.kontrast .bau-anfang .sym, html.kontrast .bau-anfang .sym::before { color: var(--dosk) !important; }
-@media (hover: hover) { html.kontrast .bau-anfang:hover, html.kontrast .bau-verlassen:hover { background: var(--dosk) !important; color: #000 !important; } html.kontrast .bau-anfang:hover .sym, html.kontrast .bau-anfang:hover .sym::before { color: #000 !important; } }
-html.kontrast .bau-anfang.nachfragen { --dosk: var(--dos-rot); }
-/* Retro-DOS: Spielfeldgröße als Buchstaben */
-html.kontrast .umschalter.fenster label svg { display: none; }
-html.kontrast .umschalter.fenster label { width: auto !important; padding: 0 6px !important; font-family: "VT323", ui-monospace, monospace; }
-html.kontrast .umschalter.fenster label:has(input[value="max"])::after { content: "gr."; }
-html.kontrast .umschalter.fenster label:has(input[value="normal"])::after { content: "mi."; }
-html.kontrast .umschalter.fenster label:has(input[value="klein"])::after { content: "kl."; }
-html.kontrast .umschalter.fenster label:has(input[value="aus"])::after { content: "aus."; }
-html.kontrast[data-thema] { --bau-grund: #000; --bau-flaeche: #000; --bau-rand: #aaaaaa; --bau-wahl: #ffff55; --bau-akzent: #ffff55; }
-html.kontrast #bau { background: #000 !important; }
-html.kontrast .bau-dock, html.kontrast #bau .bau-ausgabe, html.kontrast #bau .bau-steuer { background: #000 !important; border: 4px double var(--dos-grau) !important; }
-html.kontrast .bau-rueckgaengig { background: #000 !important; color: var(--dos-gelb) !important; border: 4px double var(--dos-gelb) !important; }
-html.kontrast .nikiKategorie .blocklyFlyoutLabelText.dos-trenner { fill: var(--dos-trenner, #fff) !important; letter-spacing: 0; }
-/* Retro-DOS: Kategorien immer mit Kurznamen wie im schmalen Fenster; ausgewählt schwarz auf Gelb */
-html.kontrast .blocklyToolbox .blocklyToolboxCategoryLabel[data-kurz] { width: 52px; font-size: 0 !important; }
-html.kontrast .blocklyToolbox .blocklyToolboxCategoryLabel[data-kurz]::after { content: attr(data-kurz); font-size: 20px; color: #fff; }
-html.kontrast .blocklyToolbox .blocklyToolboxSelected .blocklyToolboxCategoryLabel[data-kurz]::after { color: #000 !important; }
-html.kontrast .blocklyToolboxSelected .blocklyTreeRowContentContainer, html.kontrast .blocklyToolboxSelected * { color: #000 !important; }
-html.kontrast .blocklyToolbox .blocklyToolboxCategoryLabel[data-kurz]::after { font-size: 20px; }
-/* Retro-DOS: im großen Spielfeld „Rückgängig“ abgekürzt, damit es in den Knopf passt */
-html.kontrast .bau-rueckgaengig > span:not(.sym) { font-size: 0 !important; }
-html.kontrast .bau-rueckgaengig > span:not(.sym)::after { content: "Rückg."; font-size: 20px; }
+
 /* Retro-DOS: Darüberfahren kehrt die Farben um (Fläche in Knopffarbe, Zeichen und Text schwarz) */
-@media (hover: hover) {
-  html.kontrast header #neu:hover, html.kontrast header #oeffnen:hover, html.kontrast header #sichern:hover, html.kontrast header #ausfuehren:hover, html.kontrast header #schritt:hover, html.kontrast header #stopp:hover, html.kontrast header #anfang:hover, html.kontrast header #bleiben:hover, html.kontrast header #einstellungen:hover, html.kontrast header #konto-knopf:hover { background: var(--dosk) !important; color: #000 !important; }
-  html.kontrast header #neu:hover *, html.kontrast header #oeffnen:hover *, html.kontrast header #sichern:hover *, html.kontrast header #ausfuehren:hover *, html.kontrast header #schritt:hover *, html.kontrast header #stopp:hover *, html.kontrast header #anfang:hover *, html.kontrast header #bleiben:hover *, html.kontrast header #einstellungen:hover *, html.kontrast header #konto-knopf:hover * { color: #000 !important; }
-  html.kontrast header #konto-knopf:hover #avatar, html.kontrast header #konto-knopf:hover #avatar span { background: #000 !important; color: var(--dos-gelb) !important; }
-}
-/* Retro-DOS: Lesezeichen über dem Spielfeld als Textknöpfe [g] [m] [s] in ihrer Farbe */
-html.kontrast #lesezeichen { z-index: 50 !important; }
-html.kontrast #lesezeichen button { position: relative; z-index: 50; transform: none !important; background: #000 !important; border: 3px double currentColor !important; padding: 0 6px !important; min-height: 0; height: auto; font-family: "VT323", ui-monospace, monospace; font-size: 20px !important; line-height: 1.1; opacity: 1 !important; }
-html.kontrast #lesezeichen button[data-art="g"] { color: var(--dos-gruen) !important; }
-html.kontrast #lesezeichen button[data-art="l"] { color: var(--dos-gelb) !important; }
-html.kontrast #lesezeichen button[data-art="silber"] { color: var(--dos-grau) !important; }
-html.kontrast #lesezeichen button[data-art="gold"] { color: var(--dos-gelb) !important; }
-html.kontrast #lesezeichen button[aria-pressed="false"] { border-style: solid !important; border-width: 1px !important; }
-html.kontrast #lesezeichen button[aria-pressed="false"]::before { opacity: 0.6; }
-html.kontrast #lesezeichen button[data-art="g"]::before { content: "[g]" !important; }
-html.kontrast #lesezeichen button[data-art="l"]::before { content: "[m]" !important; }
-html.kontrast #lesezeichen button[data-art="gold"]::before, html.kontrast #lesezeichen button[data-art="silber"]::before { content: "[s]" !important; }
-@media (hover: hover) { html.kontrast #lesezeichen button:hover { background: currentColor !important; } html.kontrast #lesezeichen button:hover::before { color: #000; opacity: 1; } }
-html.kontrast #lesezeichen { overflow: visible !important; }
-html.kontrast #lesezeichen button { top: -20px !important; }
-/* Retro-DOS: Vorrat ohne äußeren Rahmen (die Pfeilknöpfe behalten ihren Rahmen) */
-html.kontrast .vorrat-box { border: 0 !important; }
-/* Retro-DOS: Knöpfe der eigenen Anweisungen (Datei laden, Laden, Sichern) in der Blockauswahl */
-html.kontrast .blocklyFlyoutButton { fill: #000 !important; }
-html.kontrast .blocklyFlyoutButton > rect, html.kontrast .blocklyFlyoutButtonBackground { fill: #000 !important; stroke: var(--dos-lila) !important; stroke-width: 3px !important; rx: 0; ry: 0; }
-html.kontrast .blocklyFlyoutButton .blocklyText { fill: var(--dos-lila) !important; font-family: "VT323", ui-monospace, monospace !important; font-size: 20px !important; }
-html.kontrast .blocklyFlyoutButton:hover > rect, html.kontrast .blocklyFlyoutButton:hover .blocklyFlyoutButtonBackground { fill: var(--dos-lila) !important; }
-html.kontrast .blocklyFlyoutButton:hover .blocklyText { fill: #000 !important; }
-html.kontrast .blocklyFlyoutButtonShadow { display: none; }
-/* Retro-DOS: Lesezeichen-Filter der Levelauswahl als Textzeichen in ihrer Farbe */
-html.kontrast .f-lz svg { display: none !important; }
-html.kontrast .f-lz { background: #000 !important; border: 2px solid currentColor !important; font-family: "VT323", ui-monospace, monospace; }
-html.kontrast .f-lz::before { margin-right: 4px; }
-html.kontrast .f-lz-g { color: var(--dos-gruen) !important; } html.kontrast .f-lz-g::before { content: "[g]"; }
-html.kontrast .f-lz-l { color: var(--dos-gelb) !important; } html.kontrast .f-lz-l::before { content: "[m]"; }
-html.kontrast .f-lz-gold { color: var(--dos-gelb) !important; } html.kontrast .f-lz-gold::before { content: "[G]"; }
-html.kontrast .f-lz-silber { color: var(--dos-grau) !important; } html.kontrast .f-lz-silber::before { content: "[S]"; }
-html.kontrast .f-lz span { color: inherit !important; }
-html.kontrast .f-lz[aria-pressed="true"] { background: currentColor !important; }
-html.kontrast .f-lz[aria-pressed="true"]::before, html.kontrast .f-lz[aria-pressed="true"] span { color: #000 !important; }
-/* Retro-DOS: Laschen ohne Symbole, nur Text */
-html.kontrast .steuer-lasche svg, html.kontrast .kurz-lasche svg, html.kontrast .steuer-lasche .m-sym, html.kontrast .kurz-lasche .m-sym { display: none !important; }
-/* Retro-DOS: „Blöcke immer anzeigen“ als Textschalter [x] / [ ] */
-html.kontrast #immer-label { position: relative; cursor: pointer; }
-html.kontrast #immer { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }
-html.kontrast #immer-label::after { content: "[ ]\Aimmer" !important; white-space: pre; text-align: center; line-height: 1; color: #fff; font-family: "VT323", ui-monospace, monospace; }
-html.kontrast #immer-label:has(#immer:checked)::after { content: "[x]\Aimmer" !important; color: var(--dos-gelb); }
-html.kontrast #immer-label:has(#immer:focus-visible) { outline: 2px solid var(--dos-gelb); }
+
 /* Knöpfe mit vorübergehendem Text (Sicher?, Rückg.): feste Breite, Text bleibt in einer Zeile */
 header #neu, header #anfang { overflow: hidden; }
 header #neu .btn-text, header #anfang .btn-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-/* Retro-DOS D2: Pixelbilder auf dem Spielfeld */
-html.kontrast #welt, html.kontrast .weltbild { shape-rendering: crispEdges; }
-html.kontrast #welt .dos-gitter line { stroke: #555 !important; stroke-width: 0.8 !important; stroke-dasharray: 2 6; }
-html.kontrast #welt .dos-punkt, html.kontrast .weltbild .dos-punkt { fill: #555; stroke: none; }
-html.kontrast #welt .dos-spur { fill: #555; stroke: none; }
-html.kontrast #welt .dos-zahl, html.kontrast .weltbild .dos-zahl { font-family: "VT323", ui-monospace, monospace; font-size: 18px; text-anchor: middle; dominant-baseline: central; }
-html.kontrast #welt .feld-hover { fill: none !important; stroke: #fff !important; stroke-width: 2.5 !important; stroke-dasharray: 4 3; }
-/* Retro-DOS: Lesezeichen vom Spiel (Silber, Gold) als Textmarke [s] */
-html.kontrast #lesezeichen .lz-spiel svg { display: none !important; }
-html.kontrast #lesezeichen .lz-spiel { position: relative; top: -20px; z-index: 50; display: inline-block; transform: none !important; background: #000; border: 3px double currentColor; padding: 0 6px; font-family: "VT323", ui-monospace, monospace; font-size: 20px; line-height: 1.1; animation: none !important; }
-html.kontrast #lesezeichen .lz-spiel::before { content: "[s]"; }
-html.kontrast #lesezeichen .lz-spiel[data-art="silber"] { color: var(--dos-grau); }
-html.kontrast #lesezeichen .lz-spiel[data-art="gold"] { color: var(--dos-gelb); }
-/* Retro-DOS: Schloss „Spielfeld sperren“ als Textzeichen */
-html.kontrast .werkzeuge .sperre .sym > *, html.kontrast .werkzeuge .sperre .sym img { display: none !important; }
-html.kontrast .werkzeuge .sperre .sym { font-size: 0 !important; }
-html.kontrast .werkzeuge .sperre .sym::before { content: "[ ]"; font-size: 20px; font-family: "VT323", ui-monospace, monospace; color: #fff; }
-html.kontrast .werkzeuge .sperre:has(input:checked) .sym::before { content: "[#]"; color: #000; }
-/* Retro-DOS: Gold [G], Silber [S]; gesetzte Lesezeichen mit umgekehrten Farben (Fläche farbig, Schrift schwarz) */
-html.kontrast #lesezeichen .lz-spiel[data-art="gold"]::before { content: "[G]"; }
-html.kontrast #lesezeichen .lz-spiel[data-art="silber"]::before { content: "[S]"; }
-html.kontrast #lesezeichen .lz-spiel[data-art="gold"] { background: var(--dos-gelb) !important; border-color: var(--dos-gelb); color: #000 !important; }
-html.kontrast #lesezeichen .lz-spiel[data-art="silber"] { background: var(--dos-grau) !important; border-color: var(--dos-grau); color: #000 !important; }
-html.kontrast #lesezeichen button[aria-pressed="true"][data-art="g"] { background: var(--dos-gruen) !important; }
-html.kontrast #lesezeichen button[aria-pressed="true"][data-art="l"] { background: var(--dos-gelb) !important; }
-html.kontrast #lesezeichen button[aria-pressed="true"]::before { color: #000 !important; opacity: 1; }
-/* Retro-DOS: Einklapp-Knopf und Warnzeichen „!“ an den Bausteinen */
-html.kontrast .nikiKlappFlaeche { fill: #000 !important; fill-opacity: 1 !important; stroke: var(--dos, #fff) !important; stroke-width: 2px; rx: 0; ry: 0; }
-html.kontrast .nikiKlappZeichen { stroke: var(--dos, #fff) !important; stroke-linecap: square; stroke-width: 2.5px; }
-html.kontrast .nikiKlappKnopf:hover .nikiKlappFlaeche { fill: var(--dos, #fff) !important; }
-html.kontrast .nikiKlappKnopf:hover .nikiKlappZeichen { stroke: #000 !important; }
-html.kontrast .blocklyWarningIcon .blocklyIconShape, html.kontrast .blocklyIconGroup .blocklyIconShape { fill: #000 !important; stroke: var(--dos-gelb) !important; stroke-width: 2px; }
-html.kontrast .blocklyIconGroup .blocklyIconSymbol { fill: var(--dos-gelb) !important; font-family: "VT323", ui-monospace, monospace !important; font-weight: 400 !important; }
-html.kontrast .blocklyBubble .blocklyDraggable > path, html.kontrast .blocklyBubbleBackground { fill: #000 !important; stroke: var(--dos-gelb) !important; }
-html.kontrast .blocklyBubble text, html.kontrast .blocklyBubbleText { fill: var(--dos-gelb) !important; font-family: "VT323", ui-monospace, monospace !important; }
-/* Retro-DOS: Lesezeichen immer gleich groß, einfacher Rahmen; gesetzt nur mit umgekehrten Farben */
-html.kontrast #lesezeichen button, html.kontrast #lesezeichen button[aria-pressed], html.kontrast #lesezeichen .lz-spiel { border: 2px solid currentColor !important; padding: 0 6px !important; box-sizing: border-box; }
-html.kontrast #lesezeichen button[aria-pressed="true"][data-art="g"] { border-color: var(--dos-gruen) !important; }
-html.kontrast #lesezeichen button[aria-pressed="true"][data-art="l"] { border-color: var(--dos-gelb) !important; }
-/* Retro-DOS: Logo L3 Menükachel (Pixel-Niki im Doppelrahmen, „Niki“ in DOS-Schrift, „Neo“ als gelbe Kachel) */
-html.kontrast header h1.marke { gap: 8px; }
-html.kontrast header h1.marke img { width: 28px; height: 28px; border: 3px double #fff; padding: 1px; background: #000; image-rendering: pixelated; box-sizing: content-box; }
-html.kontrast header h1.marke > span:not(.neo) { font-family: "VT323", ui-monospace, monospace; font-size: 30px !important; font-weight: 400; color: #fff; line-height: 1; }
-html.kontrast header h1.marke .neo { background: #ffff55 !important; color: #000 !important; padding: 0 6px; font-family: "VT323", ui-monospace, monospace; font-weight: 400; font-size: 30px !important; line-height: 1; box-shadow: 4px 4px 0 #555 !important; margin-left: -2px; }
-html.kontrast header.mini h1.marke .neo { display: none; }
-html.kontrast #welt .lit, html.kontrast #welt .lit * { filter: none !important; }
-html.kontrast #welt .mauer-licht, html.kontrast #welt .licht { display: none !important; }
-/* Retro-DOS: Tempo-Regler als Textmodus-Balken, Zahl in eckigen Klammern */
-html.kontrast .tempo-regler > span:has(svg) { display: none !important; }
-html.kontrast .tempo-regler::before { content: "-"; color: #fff; font-family: "VT323", ui-monospace, monospace; }
-html.kontrast .tempo-regler::after { content: "+"; color: #fff; font-family: "VT323", ui-monospace, monospace; order: 9; }
-html.kontrast #tempo { -webkit-appearance: none; appearance: none; height: 16px; background: transparent; accent-color: var(--dos-gelb); }
-html.kontrast #tempo::-webkit-slider-runnable-track { height: 12px; background: #000; border: 2px solid #fff; }
-html.kontrast #tempo::-webkit-slider-thumb { -webkit-appearance: none; width: 10px; height: 18px; margin-top: -5px; background: var(--dos-gelb); border: 0; border-radius: 0; }
-html.kontrast #tempo::-moz-range-track { height: 8px; background: #000; border: 2px solid #fff; }
-html.kontrast #tempo::-moz-range-thumb { width: 10px; height: 18px; background: var(--dos-gelb); border: 0; border-radius: 0; }
-html.kontrast #tempo-wert { background: #000 !important; color: var(--dos-gelb) !important; padding: 0 !important; font-family: "VT323", ui-monospace, monospace; font-weight: 400; min-width: 2.2em; }
-html.kontrast #tempo-wert::before { content: "["; color: #fff; } html.kontrast #tempo-wert::after { content: "]"; color: #fff; }
-html.kontrast .einstellungen-liste .zeile.tempo:hover #tempo-wert { background: #000 !important; }
-html.kontrast .tempo-regler #tempo-wert { order: 10; margin-left: 4px; }
-html.kontrast .m-sym { background: none !important; border: 0 !important; }
-/* Retro-DOS: Benutzer-Menü ohne Gold- und Silber-Zahnräder */
-html.kontrast .rang-zeile > svg, html.kontrast .baender-text svg{ display: none !important; }
-/* Retro-DOS: kein Vorhängeschloss auf verhüllten Knobel-Karten, keine Werkzeug-Kachel neben dem Mauszeiger */
-html.kontrast .karte-schloss { display: none !important; }
-html.kontrast .zeiger-werkzeug { display: none !important; }
-/* Retro-DOS: Spielfeldrahmen mit eckigen Ecken */
-html.kontrast #welt .rahmen, html.kontrast #welt .boden { rx: 0; ry: 0; }
-
-/* ---------- Retro-DOS: Menüs und Fenster einheitlich (M2 Blau, wie MS-DOS Edit) ---------- */
-html.kontrast { --m2-grund: #0000aa; --m2-wahl: #00aaaa; --m2-leise: #aaaaaa; }
-html.kontrast #oeffnen-menue, html.kontrast #sichern-menue, html.kontrast .einstellungen-liste, html.kontrast dialog {
-  background: var(--m2-grund) !important; color: #fff !important; border: 4px double #fff !important; border-radius: 0 !important;
-  box-shadow: 10px 10px 0 #555 !important; overflow: visible !important; backdrop-filter: none !important;
-}
-html.kontrast #oeffnen-menue, html.kontrast #sichern-menue, html.kontrast .einstellungen-liste { padding: 14px 0 6px !important; }
-/* Menüname gelb, mittig im oberen Rahmen */
-html.kontrast #oeffnen-menue::before, html.kontrast #sichern-menue::before, html.kontrast .einstellungen-liste::before {
-  position: absolute; top: -15px; left: 50%; transform: translateX(-50%); padding: 0 8px; background: var(--m2-grund);
-  color: var(--dos-gelb); font: 24px/1 "VT323", ui-monospace, monospace; text-transform: uppercase; letter-spacing: 0.06em; white-space: nowrap;
-}
-html.kontrast #oeffnen-menue::before { content: "Öffnen"; }
-html.kontrast #sichern-menue::before { content: "Sichern"; }
-html.kontrast #einstellungen-menue::before { content: "Einstellungen"; }
-html.kontrast #konto-menue::before { content: "Benutzer"; }
-/* Zeilen: Text links, Wert rechts gelb, Auswahl als türkiser Balken über die volle Breite */
-html.kontrast #oeffnen-menue button, html.kontrast #sichern-menue button, html.kontrast .einstellungen-liste .zeile {
-  background: transparent !important; color: #fff !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; padding: 4px 14px !important; margin: 0 !important;
-}
-html.kontrast #oeffnen-menue button:hover, html.kontrast #oeffnen-menue button:focus-visible, html.kontrast #sichern-menue button:hover, html.kontrast #sichern-menue button:focus-visible,
-html.kontrast .einstellungen-liste .zeile:hover, html.kontrast .einstellungen-liste .zeile:focus-visible, html.kontrast .einstellungen-liste .zeile:focus-within {
-  background: var(--m2-wahl) !important; color: #000 !important; outline: none !important;
-}
-html.kontrast .einstellungen-liste .zeile:hover *, html.kontrast .einstellungen-liste .zeile:focus-within *, html.kontrast #oeffnen-menue button:hover *, html.kontrast #sichern-menue button:hover * { color: #000 !important; }
-html.kontrast .einstellungen-liste .darstellung-zeile:hover, html.kontrast .einstellungen-liste .darstellung-zeile:focus-within { background: transparent !important; }
-html.kontrast .einstellungen-liste .darstellung-zeile:hover > span, html.kontrast .einstellungen-liste .darstellung-zeile:focus-within > span { color: #fff !important; }
-html.kontrast #oeffnen-menue .m-sym, html.kontrast #sichern-menue .m-sym, html.kontrast .einstellungen-liste .m-sym { display: none !important; }
-html.kontrast .einstellungen-liste .zeile > span:last-child:not(:first-child), html.kontrast .einstellungen-liste .rang-zeile b, html.kontrast #figur-name { color: var(--dos-gelb) !important; }
-html.kontrast .einstellungen-liste small, html.kontrast .einstellungen-liste .konto-klein { color: var(--m2-leise) !important; }
-/* Zeilen, die ein Fenster öffnen, enden auf „...“ */
-html.kontrast .einstellungen-liste .figur-zeile > span:first-child::after { content: " ..."; }
-/* Gruppennamen gelb, Trenner doppelte graue Linie */
-html.kontrast .einstellungen-liste .menue-gruppe { color: var(--dos-gelb) !important; text-transform: uppercase; letter-spacing: 0.06em; font-size: 22px !important; padding: 8px 14px 2px !important; }
-html.kontrast .einstellungen-liste .menue-trenner { background: none !important; height: 0 !important; border-top: 3px double var(--m2-leise); opacity: 0.6; margin: 6px 14px 0 !important; }
-html.kontrast #oeffnen-anweisungen, html.kontrast #sichern-anweisungen { margin-bottom: 10px !important; position: relative; }
-html.kontrast #oeffnen-anweisungen::after, html.kontrast #sichern-anweisungen::after { content: ""; position: absolute; left: 14px; right: 14px; bottom: -7px; border-top: 3px double var(--m2-leise); opacity: 0.6; }
-/* Schalter als [X] und [ ] in Gelb rechts */
-html.kontrast .einstellungen-liste .schalter-spur { background: none !important; border: 0 !important; width: auto !important; height: auto !important; box-shadow: none !important; }
-html.kontrast .einstellungen-liste .schalter-knopf { display: none !important; }
-html.kontrast .einstellungen-liste .schalter-spur::before { content: "[ ]"; color: var(--dos-gelb); white-space: pre; font-family: "VT323", ui-monospace, monospace; }
-html.kontrast .einstellungen-liste input.schalter:checked + .schalter-spur::before { content: "[X]"; }
-html.kontrast .einstellungen-liste .zeile:hover .schalter-spur::before { color: #000; }
-/* Darstellung: ( ) Hell  ( ) Dunkel  (*) Kontrast */
-html.kontrast .darstellung .d-sym { display: none !important; }
-html.kontrast .darstellung button { background: transparent !important; border: 0 !important; color: #fff !important; padding: 2px 6px !important; border-radius: 0 !important; box-shadow: none !important; }
-html.kontrast .darstellung button::before { content: "( ) "; white-space: pre; }
-html.kontrast .darstellung button[aria-checked="true"] { color: var(--dos-gelb) !important; }
-html.kontrast .darstellung button[aria-checked="true"]::before { content: "(*) "; }
-html.kontrast .darstellung button:hover, html.kontrast .darstellung button:focus-visible { background: var(--m2-wahl) !important; color: #000 !important; outline: none !important; }
-/* Tempo: - [===       ] +  3 */
-html.kontrast .tempo-regler { position: relative; }
-html.kontrast .tempo-regler::after { content: none !important; }
-html.kontrast #tempo { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; margin: 0; cursor: pointer; }
-html.kontrast #tempo-wert, html.kontrast .einstellungen-liste .zeile.tempo:hover #tempo-wert { background: transparent !important; color: var(--dos-gelb) !important; margin-left: 4px; }
-html.kontrast #tempo-wert::before { content: attr(data-balken); white-space: pre; color: var(--dos-gelb); }
-html.kontrast #tempo-wert::after { content: none !important; }
-html.kontrast .tempo-regler::before { color: var(--dos-gelb) !important; }
-html.kontrast .einstellungen-liste .zeile.tempo:hover #tempo-wert, html.kontrast .einstellungen-liste .zeile.tempo:hover #tempo-wert::before, html.kontrast .einstellungen-liste .zeile.tempo:hover .tempo-regler::before { color: #000 !important; }
-/* Benutzer: Rang gelb, Fortschritt als [##........]  3/10 */
-html.kontrast .einstellungen-liste .rang-name > b { color: var(--dos-gelb) !important; font-weight: 400; }
-html.kontrast .rang-leiste { background: none !important; border: 0 !important; height: auto !important; border-radius: 0 !important; }
-html.kontrast .rang-leiste .rang-fuellung { display: none !important; }
-html.kontrast .rang-leiste::before { content: attr(data-dos); white-space: pre; color: var(--dos-gelb); font-family: "VT323", ui-monospace, monospace; }
-/* Fenster: Titel gelb links im oberen Rahmen, rechts [X] */
-html.kontrast dialog { padding-top: 10px !important; }
-html.kontrast dialog .levelkopf { background: transparent !important; border: 0 !important; }
-html.kontrast dialog .levelkopf h2, html.kontrast dialog > h2 { color: var(--dos-gelb) !important; background: var(--m2-grund) !important; text-transform: uppercase; letter-spacing: 0.06em; font-weight: 400 !important; font-size: 24px !important; }
-html.kontrast dialog .levelkopf h2 { position: absolute; top: -15px; left: 14px; margin: 0 !important; padding: 0 8px !important; line-height: 1 !important; }
-html.kontrast dialog .schliessen, html.kontrast dialog .schliessen:hover { position: absolute !important; top: -15px !important; right: 14px !important; background: var(--m2-grund) !important; border: 0 !important; color: #fff !important; font-size: 0 !important; padding: 0 6px !important; width: auto !important; height: auto !important; min-width: 0 !important; box-shadow: none !important; border-radius: 0 !important; }
-html.kontrast dialog .schliessen::before { content: "[X]"; font: 24px/1 "VT323", ui-monospace, monospace; }
-html.kontrast dialog .schliessen:hover::before, html.kontrast dialog .schliessen:focus-visible::before { background: var(--m2-wahl); color: #000; }
-/* Level auswählen: Zeilen ORDNER / BAUSTEINE / LESEZEICHEN mit gelbem Etikett */
-html.kontrast #levelwahl .reiter::before { content: "Ordner:"; color: var(--dos-gelb); text-transform: uppercase; letter-spacing: 0.04em; min-width: 7.5em; }
-html.kontrast #levelwahl .reiter { align-items: baseline; flex-wrap: wrap; gap: 4px 10px; }
-html.kontrast #levelwahl .levelfilter-label { color: var(--dos-gelb) !important; text-transform: uppercase; letter-spacing: 0.04em; min-width: 7.5em; font-weight: 400 !important; }
-html.kontrast #levelwahl .reiter button, html.kontrast #levelwahl .levelfilter button { background: transparent !important; color: #fff !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; padding: 0 6px !important; }
-html.kontrast #levelwahl .reiter button small { color: inherit !important; }
-html.kontrast #levelwahl .reiter button[aria-selected="true"] { background: var(--m2-wahl) !important; color: #000 !important; }
-html.kontrast #levelwahl .reiter button:hover, html.kontrast #levelwahl .levelfilter button:hover, html.kontrast #levelwahl .levelfilter button:focus-visible { background: var(--m2-wahl) !important; color: #000 !important; outline: none !important; }
-html.kontrast #levelwahl .reiter button:hover *, html.kontrast #levelwahl .levelfilter button:hover * { color: #000 !important; }
-html.kontrast #levelwahl .levelfilter .baustein-schild::before { content: "[ ] "; white-space: pre; }
-html.kontrast #levelwahl .levelfilter .baustein-schild[aria-pressed="true"]::before { content: "[X] "; }
-html.kontrast #levelwahl .levelfilter .baustein-schild[aria-pressed="true"], html.kontrast #levelwahl .f-lz[aria-pressed="true"], html.kontrast #levelwahl .f-lz[aria-pressed="true"] span { color: var(--dos-gelb) !important; background: transparent !important; }
-html.kontrast #levelwahl .f-lz, html.kontrast #levelwahl .f-lz span { color: #fff !important; }
-html.kontrast #levelwahl .f-lz::before { content: "( ) " !important; white-space: pre; color: inherit !important; margin: 0 !important; }
-html.kontrast #levelwahl .f-lz[aria-pressed="true"]::before { content: "(*) " !important; color: var(--dos-gelb) !important; }
-html.kontrast #levelwahl .f-lz:hover, html.kontrast #levelwahl .f-lz:hover span, html.kontrast #levelwahl .f-lz:hover::before { color: #000 !important; }
-html.kontrast #levelwahl .knobel-sperre { background: transparent !important; border: 0 !important; color: #fff !important; }
-/* Karten mit grauem Doppelrahmen, beim Darüberfahren gelb; Kürzel als [Anw] [Abfr] [falls] [whs] */
-html.kontrast #levelwahl .levelkarte, html.kontrast #figurwahl .figurkarte { background: transparent !important; border: 3px double var(--m2-leise) !important; border-radius: 0 !important; box-shadow: none !important; color: #fff !important; }
-html.kontrast #levelwahl .levelkarte:hover, html.kontrast #levelwahl .levelkarte:focus-visible, html.kontrast #figurwahl .figurkarte:hover, html.kontrast #figurwahl .figurkarte:focus-visible { border-color: var(--dos-gelb) !important; outline: none !important; }
-html.kontrast #levelwahl .levelkarte .baustein-schild.kreis { background: transparent !important; border: 0 !important; color: var(--m2-leise) !important; width: auto !important; height: auto !important; border-radius: 0 !important; padding: 0 !important; box-shadow: none !important; font-size: inherit !important; }
-html.kontrast #levelwahl .levelkarte .baustein-schild.kreis::before { content: "["; }
-html.kontrast #levelwahl .levelkarte .baustein-schild.kreis::after { content: "]"; }
-/* Figur: (*) Niki, ( ) Nova usw. */
-html.kontrast #figurwahl .figurkarte > span::before { content: "( ) "; white-space: pre; }
-html.kontrast #figurwahl .figurkarte[aria-pressed="true"] { border-color: var(--dos-gelb) !important; }
-html.kontrast #figurwahl .figurkarte[aria-pressed="true"] > span { color: var(--dos-gelb) !important; }
-html.kontrast #figurwahl .figurkarte[aria-pressed="true"] > span::before { content: "(*) "; }
-html.kontrast #oeffnen-menue, html.kontrast #sichern-menue { width: max-content !important; min-width: 300px; max-width: none !important; }
-html.kontrast #oeffnen-menue button, html.kontrast #sichern-menue button { white-space: nowrap; width: 100%; text-align: left; }
-html.kontrast .darstellung button { display: inline-flex !important; flex-direction: row !important; align-items: baseline; white-space: nowrap; gap: 0 !important; }
-html.kontrast .einstellungen-liste input.schalter:checked + .schalter-spur, html.kontrast .einstellungen-liste input.schalter + .schalter-spur { background: none !important; border: 0 !important; }
-html.kontrast .einstellungen-liste { min-width: 360px !important; }
-html.kontrast .einstellungen-liste .zeile > span { white-space: nowrap; }
-html.kontrast .einstellungen-liste .menue-gruppe { font-weight: 400 !important; }
-html.kontrast .levelleer-sym { display: none !important; }
-html.kontrast .levelleer { color: var(--dos-gelb) !important; }
-html.kontrast .levelleer::before { content: "[!] "; white-space: pre; }
-
-/* ---------- Retro-DOS: Spielfeld-Knöpfe als Pixel-Kacheln (S1) ---------- */
-html.kontrast .werkzeuge label:not(.sperre) { width: 44px !important; height: 44px !important; padding: 0 !important; display: inline-flex !important; align-items: center; justify-content: center; background: #000 !important; border: 2px solid #fff !important; border-radius: 0 !important; }
-html.kontrast .werkzeuge label .sym svg { display: block; width: 32px; height: 32px; filter: none !important; }
-html.kontrast .werkzeuge label:has(input:checked) { background: #000 !important; color: #fff !important; border: 2px solid var(--dos-gelb) !important; box-shadow: 0 0 0 3px #000, 0 0 0 5px var(--dos-gelb) !important; }
-html.kontrast .werkzeuge .sperre:has(input:checked) .sym::before { content: "[X]"; color: var(--dos-gelb); }
-html.kontrast .werkzeuge.gesperrt label:not(.sperre) { opacity: 0.4; filter: none !important; }
-/* darunter: Werkzeug: <Name> */
-html.kontrast .werkzeuge { flex-wrap: wrap; }
-html.kontrast .werkzeuge #werkzeug-name { display: block !important; visibility: visible !important; flex-basis: 100%; color: var(--dos-gelb) !important; font: 20px/1.2 "VT323", ui-monospace, monospace !important; background: none !important; border: 0 !important; padding: 2px 0 0 !important; }
-html.kontrast .werkzeuge #werkzeug-name::before { content: "Werkzeug: "; color: var(--m2-leise); }
-html.kontrast .werkzeuge #werkzeug-name.leer { color: var(--m2-leise) !important; }
-html.kontrast .werkzeuge #werkzeug-name.leer::before { content: none; }
-html.kontrast .werkzeuge.gesperrt #werkzeug-name { font-size: 0 !important; }
-html.kontrast .werkzeuge.gesperrt #werkzeug-name::before { content: "Spielfeld gesperrt"; font-size: 20px; color: var(--m2-leise); }
-/* Vorrat [-] 2 [+] */
-html.kontrast .vorrat-box .pfeil { font-size: 0 !important; width: auto !important; min-width: 0 !important; padding: 0 6px !important; border: 2px solid #fff !important; border-radius: 0 !important; }
-html.kontrast #vorrat-weniger::before { content: "-"; font: 20px/1.1 "VT323", ui-monospace, monospace; }
-html.kontrast #vorrat-mehr::before { content: "+"; font: 20px/1.1 "VT323", ui-monospace, monospace; }
-html.kontrast .vorrat-box .pfeil:hover { background: var(--dos-gelb) !important; color: #000 !important; }
-html.kontrast #vorrat-anzeige { border: 2px solid #555 !important; padding: 0 6px !important; border-radius: 0 !important; color: var(--dos-gelb) !important; }
 
 /* ---------- iPad: größere Menüs zum Tippen (T1), am Rechner wie bisher ---------- */
 .tempo-knopf { display: none; }
@@ -1815,19 +1382,7 @@ html.kontrast #vorrat-anzeige { border: 2px solid #555 !important; padding: 0 6p
   [data-thema="dunkel"] .tempo-knopf { background: #3a4764; color: #8fb6ff; }
   #tempo-wert { font-size: 20px; font-weight: 700; color: #2f6fb3; min-width: 1.6em; text-align: center; }
   [data-thema="dunkel"] #tempo-wert { color: #8fb6ff; }
-  /* Retro-DOS: gleiche Maße, aber eckig und mit Textknöpfen [-] [+] */
-  html.kontrast #oeffnen-menue, html.kontrast #sichern-menue, html.kontrast .einstellungen-liste { padding-top: 16px !important; }
-  html.kontrast #oeffnen-menue button, html.kontrast #sichern-menue button, html.kontrast .einstellungen-liste .zeile { min-height: 56px; padding: 6px 20px !important; }
-  html.kontrast .einstellungen-liste .menue-gruppe { padding: 14px 20px 2px !important; }
-  html.kontrast .einstellungen-liste .menue-trenner { margin: 6px 20px 0 !important; }
-  html.kontrast .darstellung button { min-height: 56px; }
-  html.kontrast .tempo-regler::before { content: none !important; }
-  html.kontrast #tempo { display: none; }
-  html.kontrast .tempo-knopf { position: relative; z-index: 1; border-radius: 0; background: #000 !important; color: #fff !important; border: 2px solid #fff !important; font: 26px/1 "VT323", ui-monospace, monospace !important; }
-  html.kontrast .tempo-knopf:active { background: var(--m2-wahl) !important; color: #000 !important; }
-  html.kontrast #tempo-wert::before { content: none !important; }
-  html.kontrast #tempo-wert { font-weight: 400; color: var(--dos-gelb) !important; }
-  html.kontrast .einstellungen-liste .zeile:active { background: var(--m2-wahl) !important; }
+
 }
 @media (pointer: coarse) {
   .einstellungen-liste button.zeile, .einstellungen-liste .figur-zeile { padding: 6px 20px; }
@@ -1837,82 +1392,17 @@ html.kontrast #vorrat-anzeige { border: 2px solid #555 !important; padding: 0 6p
 }
 
 /* ---------- Retro-DOS am iPad: Knopfkästen (D2), ergänzt M2 und T1 ---------- */
-@media (pointer: coarse) {
-  html.kontrast #oeffnen-menue, html.kontrast #sichern-menue, html.kontrast .einstellungen-liste { min-width: 420px !important; }
-  html.kontrast #oeffnen-menue button, html.kontrast #sichern-menue button, html.kontrast .einstellungen-liste .zeile { min-height: 56px; padding: 4px 20px !important; font-size: 24px !important; white-space: nowrap; }
-  html.kontrast #oeffnen-menue button *, html.kontrast #sichern-menue button *, html.kontrast .einstellungen-liste .zeile * { font-size: 24px !important; }
-  html.kontrast .einstellungen-liste .zeile small { font-size: 20px !important; }
-  html.kontrast #oeffnen-menue button:active, html.kontrast #sichern-menue button:active, html.kontrast .einstellungen-liste .zeile:active { background: var(--m2-wahl) !important; color: #000 !important; }
-  /* Schalter: Kasten rechts, an [ AN ] gelb gefüllt, aus [ AUS ] */
-  html.kontrast .einstellungen-liste .schalter-spur { display: grid !important; place-items: center; min-width: 84px; min-height: 44px; border: 3px double #fff !important; }
-  html.kontrast .einstellungen-liste .schalter-spur::before { content: "[ AUS ]" !important; color: #fff !important; font-size: 22px; }
-  html.kontrast .einstellungen-liste input.schalter:checked + .schalter-spur { background: var(--dos-gelb) !important; border-color: var(--dos-gelb) !important; }
-  html.kontrast .einstellungen-liste input.schalter:checked + .schalter-spur::before { content: "[ AN ]" !important; color: #000 !important; }
-  /* Darstellung: drei gleich breite Kästen */
-  html.kontrast .einstellungen-liste .darstellung-zeile { min-height: 0; }
-  html.kontrast .darstellung { display: flex !important; gap: 8px; margin: 4px 0 8px !important; width: 100%; }
-  html.kontrast .darstellung button, html.kontrast .darstellung button + button { flex: 1 1 0; min-height: 56px; justify-content: center; align-items: center !important; border: 3px double #fff !important; font-size: 24px !important; }
-  html.kontrast .darstellung button::before, html.kontrast .darstellung button[aria-checked="true"]::before { content: none !important; }
-  html.kontrast .darstellung button[aria-checked="true"] { background: var(--dos-gelb) !important; border-color: var(--dos-gelb) !important; color: #000 !important; }
-  html.kontrast .darstellung button:active { background: var(--m2-wahl) !important; color: #000 !important; }
-  /* Tempo: Kästen - und + mit gelber Zahl dazwischen */
-  html.kontrast .tempo-knopf { width: 52px; height: 44px; border: 3px double #fff !important; font-size: 28px !important; }
-  html.kontrast #tempo-wert { font-size: 28px !important; min-width: 1.4em; }
-  html.kontrast .einstellungen-liste .zeile.tempo:active { background: transparent !important; }
-}
-@media (pointer: coarse) {
-  html.kontrast .einstellungen-liste input.schalter + .schalter-spur { border: 3px double #fff !important; }
-  html.kontrast .einstellungen-liste input.schalter:checked + .schalter-spur { border: 3px double var(--dos-gelb) !important; }
-  html.kontrast .tempo-regler #tempo-weniger { order: 1; } html.kontrast .tempo-regler #tempo-wert { order: 2; margin: 0 4px; text-align: center; } html.kontrast .tempo-regler #tempo-mehr { order: 3; }
-}
-@media (pointer: coarse) { html.kontrast .tempo-knopf { background: transparent !important; } html.kontrast .tempo-knopf:active { background: var(--m2-wahl) !important; } }
 
 /* ---------- Retro-DOS: Arbeitsfläche (Idee 5) ---------- */
 .dos-kasten { display: none; }
-html.kontrast .blocklyZoom > image, html.kontrast .blocklyZoom > svg, html.kontrast .blocklyTrash > image, html.kontrast .blocklyTrash > .blocklyTrashLid { display: none; }
-html.kontrast .dos-kasten { display: inline; cursor: pointer; }
-html.kontrast .dos-kasten rect { fill: #000; stroke: #fff; stroke-width: 3px; }
-html.kontrast .dos-kasten text { fill: #fff; font: 22px "VT323", ui-monospace, monospace; text-anchor: middle; dominant-baseline: central; }
-html.kontrast .blocklyZoom:hover .dos-kasten rect, html.kontrast .blocklyZoom:active .dos-kasten rect { fill: var(--dos-gelb); stroke: var(--dos-gelb); }
-html.kontrast .blocklyZoom:hover .dos-kasten text, html.kontrast .blocklyZoom:active .dos-kasten text { fill: #000; }
-html.kontrast .blocklyTrash .dos-kasten rect { stroke: #aaa; }
-html.kontrast .blocklyTrash .dos-kasten text { fill: #aaa; font-size: 20px; }
-html.kontrast body:has(.blocklyDraggingDelete) .blocklyTrash .dos-kasten rect { stroke: var(--dos-rot); }
-html.kontrast body:has(.blocklyDraggingDelete) .blocklyTrash .dos-kasten text { fill: var(--dos-rot); }
-html.kontrast .blocklyZoom, html.kontrast .blocklyTrash { opacity: 1 !important; }
-/* Bildlaufleisten eckig: Leiste grau auf dunkler Schiene */
-html.kontrast .blocklyScrollbarHandle { rx: 0; ry: 0; fill: #aaa !important; fill-opacity: 1 !important; }
-html.kontrast .blocklyScrollbarBackground { fill: #333 !important; fill-opacity: 1 !important; }
 
-/* ---------- Retro-DOS: Laschen nur mit Wort, aktive mit „*“ (Idee 6) ---------- */
-html.kontrast .steuer-lasche .pf, html.kontrast .kurz-lasche .kurz-pfeil { display: none !important; }
-html.kontrast .steuer-lasche, html.kontrast .kurz-lasche { background: #00aaaa !important; color: #000 !important; }
-html.kontrast .steuer-lasche > span, html.kontrast .kurz-lasche > span { color: #000 !important; }
-html.kontrast .steuer-lasche[aria-expanded="true"] > span:not(.lasche-punkt):not(.pf)::after, html.kontrast .kurz-lasche[aria-expanded="true"] > span:not(.lasche-punkt):not(.kurz-pfeil)::after { content: " *"; white-space: pre; color: #005500; }
 /* ---------- Retro-DOS: Lesezeichen oben rechts mit ganzen Wörtern (Idee 8), im schmalen Fenster Kurzformen ---------- */
-@media (min-width: 900px) {
-  html.kontrast #lesezeichen button[data-art="g"]::before { content: "geschafft" !important; }
-  html.kontrast #lesezeichen button[data-art="l"]::before { content: "Merken" !important; }
-  html.kontrast #lesezeichen button[data-art="gold"]::before, html.kontrast #lesezeichen .lz-spiel[data-art="gold"]::before { content: "Gold" !important; }
-  html.kontrast #lesezeichen button[data-art="silber"]::before, html.kontrast #lesezeichen .lz-spiel[data-art="silber"]::before { content: "Silber" !important; }
-  html.kontrast #lesezeichen button, html.kontrast #lesezeichen .lz-spiel { border: 3px double currentColor !important; }
-}
-/* ---------- Retro-DOS: Kurzschrift in derselben Schrift und Größe wie die Konsole ---------- */
-html.kontrast #kurz, html.kontrast #kurz-spiegel, html.kontrast #kurz-fehler { font-family: "VT323", ui-monospace, monospace !important; font-size: 20px !important; }
-html.kontrast #kurz-lasche, html.kontrast #kurz-lasche[aria-expanded="true"], html.kontrast #konsole-lasche, html.kontrast #konsole-lasche[aria-expanded="true"], html.kontrast #steuer-lasche, html.kontrast #steuer-lasche[aria-expanded="true"] { background: #00aaaa !important; color: #000 !important; opacity: 1 !important; filter: none !important; }
-/* Retro-DOS: auf dem türkisen Balken auch der gelbe Wert schwarz (Figur, Info, Impressum) */
-html.kontrast .einstellungen-liste .zeile:hover > span:last-child:not(:first-child), html.kontrast .einstellungen-liste .zeile:focus-visible > span:last-child:not(:first-child), html.kontrast .einstellungen-liste .zeile:hover #figur-name, html.kontrast .einstellungen-liste .zeile:focus-visible #figur-name { color: #000 !important; }
-/* Retro-DOS: laufender Block in der Kurzschrift als gelber Textbalken (umgekehrte Farben) */
-html.kontrast #kurz-spiegel mark { background: var(--dos-gelb) !important; color: #000 !important; border-radius: 0 !important; box-shadow: none !important; font-weight: 400 !important; }
-html.kontrast #kurz-spiegel mark.warnung { background: var(--dos-rot) !important; color: #000 !important; }
+
 /* ---------- Retro-DOS: Spiel gegen die Zeit ---------- */
 /* Großes Spielfeld (K3): Ausgabe frei über dem Raum rechts vom Spielfeld; die Spalte behält ihre Breite, damit das Spielfeld nicht wandert */
 #bau.k3 { grid-template-columns: auto 1fr 240px; }
 #bau.k3 .bau-ausgabe { position: fixed; box-sizing: border-box; margin: 0; z-index: 31; align-self: auto; }
 @media (pointer: coarse) { #bau.k3 { grid-template-columns: auto auto minmax(182px, 1fr); } }
-/* Großes Spielfeld: kein Werkzeugname im Dock (sonst zu breit), der Sperr-Knopf bleibt */
-html.kontrast #bau .werkzeuge #werkzeug-name { display: none !important; }
-html.kontrast #bau .werkzeuge { flex-wrap: nowrap; }
 
 /* ---------- Spiel gegen die Zeit: Stoppuhr-Fenster „Geschafft“ (Z2) ---------- */
 .zeit-fenster { position: absolute; z-index: 16; left: 50%; top: 50%; width: 72%; max-width: 520px; box-sizing: border-box; transform: translate(-50%, -50%);
@@ -1952,19 +1442,6 @@ html.ruhig .zeit-fenster { animation: none; }
 /* gelber Laufbalken und rote Fehlermarkierung haben Vorrang */
 #kurz-spiegel mark span { color: inherit !important; }
 
-/* Retro-DOS: Farben der Kontrast-Blöcke, kein Fett */
-html.kontrast #kurz-spiegel span { font-weight: 400 !important; }
-html.kontrast #kurz-spiegel .k-anweisung { color: #ffff55; }
-html.kontrast #kurz-spiegel .k-abfrage, html.kontrast #kurz-spiegel .k-verzweigung, html.kontrast #kurz-spiegel .k-logik { color: #55ffff; }
-html.kontrast #kurz-spiegel .k-schleife { color: #55ff55; }
-html.kontrast #kurz-spiegel .k-eigene { color: #ff55ff; }
-html.kontrast #kurz-spiegel .k-klammer { color: #aaaaaa; }
-
-/* Retro-DOS: das Eingabefeld bleibt durchsichtig, damit der farbige Spiegel darunter zu sehen ist */
-html.kontrast #kurz { color: transparent !important; -webkit-text-fill-color: transparent; background: transparent !important; caret-color: #fff; }
-html.kontrast .kurz-feld { background: #000 !important; }
-html.kontrast #kurz-spiegel { color: #fff; }
-html.kontrast #kurz::placeholder { color: #aaaaaa; -webkit-text-fill-color: #aaaaaa; }
 /* in allen Darstellungen: das Eingabefeld ist durchsichtig, sichtbar ist der farbige Spiegel */
 #kurz { color: transparent !important; -webkit-text-fill-color: transparent; }
 #kurz::placeholder { -webkit-text-fill-color: #8a93a3; }
@@ -1973,22 +1450,14 @@ html.kontrast #kurz::placeholder { color: #aaaaaa; -webkit-text-fill-color: #aaa
 /* Kurzschrift G1: Vorschlag als blasser Rest hinter dem Cursor */
 #kurz-spiegel .k-geist { color: #9aa3b2 !important; font-weight: 400 !important; }
 [data-thema="dunkel"] #kurz-spiegel .k-geist { color: #6a7590 !important; }
-html.kontrast #kurz-spiegel .k-geist { color: #555555 !important; }
+
 /* Kurzschrift-Lasche so breit wie ihr Inhalt, damit der Pfeil ganz hineinpasst (Kontrast bleibt, wie er ist) */
 html:not(.kontrast) .kurz-lasche { width: auto; min-width: 128px; white-space: nowrap; flex: none; }
 html:not(.kontrast) .kurz-lasche .kurz-pfeil { margin-left: 6px; }
 @media (pointer: coarse) { html:not(.kontrast) .kurz-lasche { width: auto; min-width: 150px; } }
-/* DOS-Menü: die drei Darstellungen stehen untereinander wie Optionsfelder */
-html.kontrast .einstellungen-liste .darstellung { flex-direction: column !important; align-items: flex-start !important; width: 100%; }
-html.kontrast .einstellungen-liste .darstellung button { width: 100%; justify-content: flex-start; }
-@media (pointer: coarse) {
-  html.kontrast .einstellungen-liste .darstellung { flex-direction: row !important; align-items: stretch !important; }
-  html.kontrast .einstellungen-liste .darstellung button { white-space: normal !important; justify-content: center; text-align: center; line-height: 1.05; }
-}
+
 /* Tipps leiser als echte Meldungen */
 #konsole li.tipp { font-size: 90%; opacity: 0.75; }
-html.kontrast #konsole li.tipp { font-size: inherit; opacity: 1; color: #aaaaaa !important; }
-html.kontrast #konsole li.tipp * { color: #aaaaaa !important; }
 
 /* ---------- Kurzschrift als mehrzeiliges Feld (Textarea), im kleinen Zustand wie eine Zeile ---------- */
 #kurz { display: block; resize: none; overflow: hidden; white-space: pre; overflow-wrap: normal; }
@@ -2003,11 +1472,7 @@ html.kontrast #konsole li.tipp * { color: #aaaaaa !important; }
 [data-thema="dunkel"] .kurz-gross { background: #252e44; border-color: #7886a8; color: #e6eaf2; }
 [data-thema="dunkel"] .kurz-gross[aria-pressed="true"] { background: #8fb6ff; border-color: #8fb6ff; color: #fff; }
 @media (pointer: coarse) { .kurz-gross { height: 25px; min-width: 44px; font-size: 15px !important; } }
-html.kontrast .kurz-gross { background: #00aaaa !important; color: #000 !important; border: 0 !important; border-radius: 0 !important; font: 400 20px "VT323", ui-monospace, monospace !important; }
-html.kontrast .kurz-gross .kg-sym { display: none; }
-html.kontrast .kurz-gross { font-size: 0 !important; }
-html.kontrast .kurz-gross::before { content: "[GROSS]"; font-size: 20px; }
-html.kontrast .kurz-gross[aria-pressed="true"] { background: #ffff55 !important; }
+
 /* große Ansicht: die Leiste wächst nach oben bis etwa 30 % unter die Oberkante der Programmfläche */
 .kurzschrift.gross:not(.zu) { flex: 0 0 35%; display: grid; grid-template-columns: auto 1fr auto; grid-template-rows: 1fr auto; align-items: start; min-height: 0; box-sizing: border-box; }
 .kurzschrift.gross:not(.zu) > label { grid-column: 1; grid-row: 1; padding-top: 8px; }
@@ -2017,11 +1482,10 @@ html.kontrast .kurz-gross[aria-pressed="true"] { background: #ffff55 !important;
 .kurzschrift.gross #kurz, .kurzschrift.gross #kurz-spiegel { height: 100%; font-size: 26px; line-height: 1.4; padding: 6px 10px; white-space: pre-wrap; overflow-wrap: anywhere; }
 .kurzschrift.gross #kurz { overflow-y: auto; }
 .kurzschrift.gross #kurz-spiegel { overflow: hidden; }
-html.kontrast .kurzschrift.gross #kurz, html.kontrast .kurzschrift.gross #kurz-spiegel { font-size: 34px !important; line-height: 1.2; }
+
 /* Bildlaufleiste im großen Feld: im Spiegel denselben Platz freihalten, damit die Zeilen gleich umbrechen */
 .kurzschrift.gross #kurz, .kurzschrift.gross #kurz-spiegel { scrollbar-gutter: stable; }
-/* Die Laschen liegen über der Programmfläche und nehmen keinen Platz weg (Fabian 24.10.); zugeklappt sitzen sie unten am Rand, wie Konsole und Steuerung */
-html.kontrast .kurz-laschen > .kurz-lasche, html.kontrast .kurz-laschen > .kurz-gross { border: 0 !important; }
+
 /* iPad: die drei Darstellungs-Knöpfe passen ins Menü */
 @media (pointer: coarse) {
   html:not(.kontrast) .darstellung button { white-space: normal; min-width: 0; font-size: 15px; line-height: 1.15; padding: 4px 6px; hyphens: manual; }
@@ -2040,7 +1504,7 @@ html.kontrast .kurz-laschen > .kurz-lasche, html.kontrast .kurz-laschen > .kurz-
 @media not (pointer: coarse) { html:not(.kontrast) header .darstellung button { flex-direction: row; justify-content: center; gap: 4px; padding: 5px 3px; min-height: 0; font-size: 13px; } }
 html:not(.kontrast) .darstellung button .d-sym { font-size: 14px; }
 @media (pointer: coarse) {
-  .darstellung button, html.kontrast .darstellung button, html.kontrast .darstellung button + button { min-height: 44px !important; }
+  .darstellung button{ min-height: 44px !important; }
 }
 /* Kopfleiste ohne getönte Inseln hinter den Gruppen, Abstände bleiben */
 header .gruppe.datei, header .gruppe.steuerung, header .figur-insel { background: none; border: 0; box-shadow: none; }
@@ -2056,15 +1520,7 @@ html:not(.kontrast) .vorrat-box .pfeil { min-width: 30px; min-height: 30px; padd
 html:not(.kontrast) #vorrat-anzeige { background: none; border: 0; color: inherit; min-width: 22px; padding: 0 2px; font-weight: 800; font-size: 17px; }
 @media (pointer: coarse) { html:not(.kontrast) .vorrat-box .pfeil { min-width: 44px; min-height: 44px; } }
 /* DOS am PC: „-“ und „+“ am Tempo sind echte Knöpfe über dem unsichtbaren Regler (Fabian 25.10.) */
-@media not (pointer: coarse) {
-  html.kontrast .tempo-regler::before { content: none !important; }
-  html.kontrast .tempo-knopf { display: inline-block; position: relative; z-index: 1; min-width: 0 !important; min-height: 0 !important; padding: 0 4px !important; border: 0 !important; border-radius: 0;
-    background: transparent !important; color: var(--dos-gelb) !important; font: 20px/1 "VT323", ui-monospace, monospace !important; box-shadow: none !important; cursor: pointer; }
-  html.kontrast .tempo-knopf:hover, html.kontrast .tempo-knopf:focus-visible { background: var(--dos-gelb) !important; color: #000 !important; outline: none; }
-  html.kontrast .einstellungen-liste .zeile.tempo:hover .tempo-knopf:not(:hover) { color: #000 !important; }
-  html.kontrast .tempo-regler #tempo-weniger { order: 0; } html.kontrast .tempo-regler #tempo-mehr { order: 11; }
-  html.kontrast #tempo-weniger { font-size: 0 !important; } html.kontrast #tempo-weniger::before { content: "-"; font-size: 20px; }
-}
+
 /* Hover L2 „Leuchten von innen“ (Fabian 25.10.): nichts bewegt sich, der Knopf leuchtet innen; nur Hell und Dunkel */
 html:not(.kontrast) { --ring-l2: #2f6fd6; }
 html[data-thema="dunkel"]:not(.kontrast) { --ring-l2: #8fb6ff; }
@@ -2097,9 +1553,7 @@ html:not(.kontrast) :is(header, .bau-oben-rechts) button:is(:hover, :active) .sy
   html.ruhig:not(.kontrast) :is(.einstellungen-liste .zeile, #oeffnen-menue button, #sichern-menue button, .mit-symbol):hover:not(:disabled) {
     filter: none !important; box-shadow: inset 0 0 0 2px var(--ring-l2) !important; }
 }
-/* DOS: beim Darüberfahren und Drücken keine Größen- oder Lageänderung, nur die DOS-Farbe (Fabian 25.10.) */
-html.kontrast :is(button, .umschalter label, .werkzeuge label, header label, #immer-label, .levelkarte, .mit-symbol, .lz-spiel):is(:hover, :active),
-html.kontrast :is(button, header label, .lz-spiel):is(:hover, :active) :is(.sym-svg, .sym, .lz-band) { transform: none !important; filter: none !important; animation: none !important; }
+
 /* Tempo T1 (Fabian 25.10.): runde Knöpfe − und + links und rechts vom Regler, nur Hell und Dunkel */
 html:not(.kontrast) .tempo-regler { gap: 6px; }
 html:not(.kontrast) .tempo-knopf { display: grid; place-items: center; width: 28px !important; height: 28px !important; min-width: 0 !important; min-height: 0 !important; padding: 0 !important; flex: none; border: 1px solid #868fa1; border-radius: 50%;
@@ -2137,8 +1591,7 @@ html:not(.kontrast) #levelwahl .f-lz.f-lz-silber[aria-pressed="true"] { backgrou
   html.ruhig:not(.kontrast) #levelwahl :is(.baustein-schild.filter, .f-lz):not([aria-pressed="true"]):hover { box-shadow: inset 0 0 0 2px var(--ring-l2) !important; }
   html.ruhig:not(.kontrast) #levelwahl :is(.baustein-schild.filter, .f-lz)[aria-pressed="true"]:hover { filter: none !important; }
 }
-/* DOS: Bausteine wie die Lesezeichen, weiße Schrift, nicht fett und nicht abgeblendet */
-html.kontrast #levelwahl .levelfilter .baustein-schild.filter { opacity: 1 !important; font-weight: 400 !important; }
+
 /* Werkzeug-Knöpfe F2 (Fabian 25.10.): Feldbild herangezoomt auf Feldgrund; gewählt = blauer Ring statt blauer Füllung (DOS bleibt S1) */
 html:not(.kontrast) .werkzeuge label:not(.sperre) { background: #fff; padding: 0 4px; }
 html[data-thema="dunkel"]:not(.kontrast) .werkzeuge label:not(.sperre) { background: #32405c; }
@@ -2170,7 +1623,7 @@ html:not(.kontrast) .werkzeuge .sperre:has(input:checked) .btn-text { color: var
   header :is(#neu, #anfang).nachfragen { flex: none; height: 56px; overflow: hidden; box-sizing: border-box; }
   header :is(#neu, #anfang).nachfragen :is(.sym, .chevron-feld, .pfeil) { display: none !important; }
   header :is(#neu, #anfang).nachfragen .btn-text { display: inline !important; font: 700 14px/1 system-ui, sans-serif; color: #fff; text-align: center; white-space: nowrap; }
-  html.kontrast header :is(#neu, #anfang).nachfragen .btn-text { font: 20px/1 "VT323", ui-monospace, monospace !important; color: inherit; }
+
 }
 /* Großes Spielfeld A1 (Fabian 25.10.): „Zum Anfang“ und „Verlassen“ wie die Knöpfe der Menüleiste, Verlassen im Rot von Stopp */
 #bau .bau-anfang { --kf: #b45309; display: inline-flex; align-items: center; gap: 8px; width: auto; height: 48px; min-height: 48px; padding: 10px 18px; border-radius: 8px; border: 2px solid var(--kf) !important;
