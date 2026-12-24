@@ -2,6 +2,12 @@
 
 Buildnummer: yy.name, die Namen gehen alphabetisch von alex bis zoi und beginnen jedes Jahr neu. Sie steht in der App unter Einstellungen → Info.
 
+## 26.rosa
+- Besucher- und Anmeldezähler zählen auch dann richtig, wenn viele gleichzeitig Niki Neo benutzen.
+- DOS: Der Rand des geöffneten Größenknopfs ist gelb statt hellblau.
+- Aufgeräumt: rund 590 überflüssige oder doppelte Gestaltungsregeln entfernt, das Aussehen bleibt gleich.
+- Hochladen nur nach bestandenen Tests und geprüftem Build; die Namensliste auf dem Server wird nie überschrieben.
+
 ## 26.quin
 - Vier neue Level in AB4 nach den Hupfeld-Aufgaben: A4 Lagerhalle, A5 Müll, A6 Tunnel und A7 Schnitzeljagd, mit Ziel, Tipp und Gold-Grenze.
 - AB-Level, Labyrinth und Knobeln öffnen gesperrt ohne Warnton; ein Klick auf Niki nennt das Ziel, Zahnrad, Ziel und Wegpunkt erklären sich, und in 14 Leveln ist ein geheimer Stein versteckt.

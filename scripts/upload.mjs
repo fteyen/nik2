@@ -1,6 +1,9 @@
 // Lädt dist/ per SFTP auf den Server, wie „SFTP: Sync Local → Remote“ in VSCodium.
 // Zugangsdaten kommen aus .vscode/sftp.json (nicht im Git). Auf dem Server wird nichts gelöscht,
 // Dateien, die nicht in dist/ liegen (z. B. api/config.php), bleiben unberührt.
+// Vor dem Hochladen: Tests (falls tests/ da ist) und Prüfung des Builds; bei einem Fehler geht nichts online.
+// api/namensliste.json und api/config.php gehören dem Server und werden nie hochgeladen.
+// Nur prüfen, ohne hochzuladen: node scripts/upload.mjs --probe
 // Das Passwort geht nur über stdin an curl, nie auf die Kommandozeile oder in die Ausgabe.
 import { readFileSync, readdirSync, existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
@@ -34,12 +37,60 @@ function dateien(ordner) {
 }
 const q = (s) => `"${String(s).replace(/\\/g, "\\\\").replace(/"/g, '\\"')}"`;
 const ziel = `sftp://${konf.host}:${konf.port ?? 22}${(konf.remotePath ?? "/").replace(/\/?$/, "/")}`;
-const liste = dateien(quelle);
+const alsPfad = (datei) => relative(quelle, datei).split("\\").join("/");
+const NUR_SERVER = new Set(["api/namensliste.json", "api/config.php"]);
+const liste = dateien(quelle).filter((d) => !NUR_SERVER.has(alsPfad(d)));
+
+// ---------- Prüfung vor dem Hochladen ----------
+const nummer = readFileSync(join(wurzel, "buildnummer.txt"), "utf8").trim();
+
+function pruefeBuild() {
+  const fehler = [];
+  const lies = (pfad) => {
+    if (existsSync(join(quelle, pfad))) return readFileSync(join(quelle, pfad), "utf8");
+    fehler.push(`${pfad} fehlt`);
+    return "";
+  };
+  const programm = [...lies("index.html").matchAll(/assets\/([\w.-]+\.(?:js|css))/g)].map((m) => m[1]);
+  if (!programm.some((n) => n.endsWith(".js")) || !programm.some((n) => n.endsWith(".css"))) fehler.push("index.html lädt kein Programm oder keine Gestaltung");
+  const texte = programm.map((n) => lies(`assets/${n}`));
+  if (!texte.some((t) => t.includes(nummer))) fehler.push(`der Build enthält nicht die Buildnummer ${nummer} (npm run build vergessen?)`);
+  for (const seite of ["impressum", "lehrkraefte", "level"]) {
+    const html = lies(`${seite}/index.html`);
+    if (!html) continue;
+    const zahl = (re) => (html.match(re) ?? []).length;
+    if (/<\/?dialog/.test(html)) fehler.push(`${seite}: Teile eines Fensters der App sind hineingeraten`);
+    if (zahl(/<div[\s>]/g) !== zahl(/<\/div>/g)) fehler.push(`${seite}: <div> und </div> passen nicht zusammen`);
+    if (!/<\/html>\s*$/.test(html)) fehler.push(`${seite}: Die Seite ist unvollständig`);
+    if (seite === "impressum" && !(/Impressum/.test(html) && /Datenschutz/.test(html))) fehler.push("impressum: Impressum oder Datenschutz fehlt");
+  }
+  return fehler;
+}
+
+if (existsSync(join(wurzel, "tests"))) {
+  const t = spawnSync(process.execPath, [join(wurzel, "node_modules", "vitest", "vitest.mjs"), "run"], { cwd: wurzel, encoding: "utf8" });
+  if (t.status !== 0) {
+    console.error((t.stdout ?? "").slice(-3000) + (t.stderr ?? "").slice(-1000));
+    console.error("✗ Tests nicht bestanden, nichts hochgeladen.");
+    process.exit(1);
+  }
+  console.log("✓ Tests bestanden.");
+} else console.log("Hinweis: Kein Ordner tests/, Tests übersprungen.");
+const maengel = pruefeBuild();
+if (maengel.length) {
+  console.error("✗ Der Build ist nicht in Ordnung, nichts hochgeladen:\n  " + maengel.join("\n  "));
+  process.exit(1);
+}
+console.log(`✓ Build ${nummer} geprüft: Startseite, Impressum, Für Lehrkräfte, Level.`);
+if (process.argv.includes("--probe")) {
+  console.log(`Probe: ${liste.length} Dateien würden hochgeladen.`);
+  process.exit(0);
+}
 
 // je Datei eine Zeile „Exitcode<TAB>Pfad“ auf stdout, daraus wird gezählt
 const zeilen = [`user = ${q(`${konf.username}:${konf.password}`)}`, "ftp-create-dirs", "silent", "show-error",
   String.raw`write-out = "%{exitcode}\t%{url_effective}\n"`];
-const pfade = liste.map((datei) => relative(quelle, datei).split("\\").join("/"));
+const pfade = liste.map(alsPfad);
 liste.forEach((datei, i) => {
   zeilen.push(`upload-file = ${q(datei)}`, `url = ${q(ziel + pfade[i].split("/").map(encodeURIComponent).join("/"))}`);
 });
