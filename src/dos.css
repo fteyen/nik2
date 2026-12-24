@@ -2,18 +2,6 @@
    DOS-Palette. Die Farbregeln des Dunkelmodus stehen umgerechnet in dosFarben.css (npm run dosfarben); hier nur, was
    darüber hinausgeht. Kein Leuchten, keine Bewegung (html.dos setzt zusätzlich html.ruhig). */
 
-:root.dos[data-thema="dunkel"] {
-  --hintergrund: #000033;
-  --text: #ffffff;
-  --feld: #000000;
-  --gitter: #aaaaaa; /* K2 (Fabian 25.10.): dünne hellgraue Gitterlinien */
-  --rand: #00aaaa;
-  --knopf: #0000aa;
-  --knopf-rand: #5555ff;
-  --knopf-aktiv: #0000aa;
-  --ring-l2: #ffff55;
-  --rahmen-fein: #5555ff;
-}
 html.dos body { background: var(--hintergrund); color: var(--text); }
 html.dos :focus-visible { outline-color: #ffff55 !important; }
 
@@ -83,7 +71,17 @@ html.dos #konsole .etikett-abfrage { background: #55ffff; }
 html.dos #konsole .etikett-eigene { background: #ff55ff; }
 html.dos #konsole .etikett-anweisung { background: #ffff55; }
 /* Steuerknöpfe S3 „Neutral“ (ersetzt die gelben aus V1) */
-:root.dos[data-thema="dunkel"] { --direkt: #00004a; --direkt-kante: #5555ff; --direkt-text: #ffffff; }
+:root.dos[data-thema="dunkel"] {
+  --hintergrund: #000033;
+  --text: #ffffff;
+  --feld: #000000;
+  --gitter: #aaaaaa; /* K2 (Fabian 25.10.): dünne hellgraue Gitterlinien */
+  --rand: #00aaaa;
+  --knopf: #0000aa;
+  --knopf-rand: #5555ff;
+  --knopf-aktiv: #0000aa;
+  --ring-l2: #ffff55;
+  --rahmen-fein: #5555ff; --direkt: #00004a; --direkt-kante: #5555ff; --direkt-text: #ffffff; }
 html.dos .direkt-knopf { border-radius: 0; color: var(--direkt-text); }
 
 /* Laschen L2 (Fabian 25.10.): geschlossen blau mit grauem Rand wie die Datei-Knöpfe, offen türkis mit schwarzer Schrift;
